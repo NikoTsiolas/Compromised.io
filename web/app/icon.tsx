@@ -17,7 +17,6 @@ export default async function Icon() {
     : null;
   return new ImageResponse(
     mark ? (
-       
       <img src={mark} width={64} height={64} alt="" />
     ) : (
       <div

@@ -1,15 +1,15 @@
 "use client";
 
 // The incident log's body (#18): the calendar on top, then the cards, filtered by the day chosen
-// on the calendar and by the pills (All, or only the organisations this reader watches), with
-// search at their right. The globe and the chart (`rail`) sit beside the cards from 1024px; on
+// on the calendar and by the pills (All, or only the organisations this reader watches). Search
+// is the masthead's. The globe and the chart (`rail`) sit beside the cards from 1024px; on
 // smaller screens they come after the first three cards, so a phone reaches an incident within
 // about a screen and still meets the instruments early.
 //
 // The Watching list lives in this browser only (lib/watchlist.ts), so the server renders every
 // card and the browser narrows them. A chosen day lists the incidents of that day held on this
 // page as cards; any of that day's incidents not among them are linked by name.
-import { Search, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
@@ -66,7 +66,7 @@ export function LogBody({
   const rest = shown.slice(BEFORE_RAIL);
 
   return (
-    <div className="grid grid-cols-1 gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,680px)_340px] lg:justify-center">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="rounded-[16px] border border-rule p-5 lg:col-span-2" data-slot="calendar-band">
         <CalendarPanel days={days} chosen={day} onChoose={setDay} />
       </div>
@@ -109,13 +109,6 @@ export function LogBody({
               </button>
             )}
           </div>
-          <Link
-            href="/search"
-            aria-label="Find incidents"
-            className="grid size-9 place-items-center rounded-full border border-rule text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink"
-          >
-            <Search aria-hidden className="size-4" strokeWidth={1.75} />
-          </Link>
         </div>
         <Cards items={first} now={now} label="Incidents" />
         {shown.length === 0 && <Nothing watching={watching} day={chosen?.date ?? null} known={list.length} />}

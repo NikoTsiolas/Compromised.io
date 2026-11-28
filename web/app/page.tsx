@@ -8,7 +8,7 @@ import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { IngestionIndicator } from "@/components/ingestion-status";
-import { LogView, LOG_LENGTH } from "@/components/log/log-view";
+import { LogView, LOG_HOLD } from "@/components/log/log-view";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getDays, getExploitedByMonth, getPlaces, listEvents, type EventPage } from "@/lib/api";
@@ -64,12 +64,12 @@ async function IncidentLog() {
   // The globe loads its longest period once and narrows it in the browser.
   const figures = Promise.all([
     orNull(getPlaces(Math.max(...PERIODS))),
-    orNull(getDays()),
+    orNull(getDays(182)),
     orNull(getExploitedByMonth()),
   ]);
   let page: EventPage;
   try {
-    page = await listEvents(DEFAULT_TAB, undefined, LOG_LENGTH);
+    page = await listEvents(DEFAULT_TAB, undefined, LOG_HOLD);
   } catch {
     return (
       <p className="py-12 text-[15px] text-ink-2">

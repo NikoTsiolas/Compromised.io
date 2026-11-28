@@ -30,7 +30,7 @@ export async function GET() {
         }}
       >
         {mark ? (
-           
+          // eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG, not the page
           <img src={mark} height={96} alt="" />
         ) : (
           <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: -3 }}>{BRAND.name}</div>
