@@ -8,3 +8,7 @@ export const webPort = Number(process.env.E2E_WEB_PORT ?? 3100);
 // server shares with the web app's server. Test values only.
 export const directBudget = 30;
 export const webServerToken = "browser-suite-token";
+// The suite's "now": the API's clock is held here (TEST_NOW), and specs date their synthetic
+// stories from it, so no result depends on the day the suite runs (#14). The seeded captures
+// are from 25-26 November 2026.
+export const suiteNow = new Date("2026-11-28T12:00:00Z");

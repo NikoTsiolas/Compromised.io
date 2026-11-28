@@ -303,11 +303,14 @@ def create_app(
         lookup_per_minute=settings.rate_limit_lookup_per_minute,
         web_per_minute=settings.rate_limit_web_per_minute,
     )
+    # The browser suite's seeded events are from November 2026; it fixes the API's clock with
+    # TEST_NOW so the lookup's window, Trending, the widgets and source health never depend on
+    # the day it runs. Honoured only in the test environment.
+    fixed = os.environ.get("TEST_NOW") if settings.environment == "test" else None
+    if clock is None and fixed:
+        fixed_at = datetime.fromisoformat(fixed)
+        clock = lambda: fixed_at
     now = clock or (lambda: datetime.now(UTC))
-    # The browser suite's seeded events are from November 2026; it fixes the lookup's clock so
-    # they stay inside the 90-day window. Honoured only in the test environment.
-    fixed = os.environ.get("TEST_LOOKUP_NOW") if settings.environment == "test" else None
-    lookup_now = (lambda: datetime.fromisoformat(fixed)) if fixed and clock is None else now
     url = database_url or settings.database_url
 
     @asynccontextmanager
@@ -465,7 +468,7 @@ def create_app(
                 )
             if name.casefold() not in {n.casefold() for n in names}:
                 names.append(name)
-        since = lookup_now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
+        since = now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
         known = catalog.load()
         results = []
         with request.app.state.pool.connection() as conn:

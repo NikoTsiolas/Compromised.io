@@ -274,7 +274,7 @@ def _rows_containing(conn, needle: str) -> int:
 
 def test_the_browser_suites_fixed_clock_works_only_in_the_test_environment(loaded, monkeypatch):
     # 2027-03-01 puts the November 2026 events outside the window.
-    monkeypatch.setenv("TEST_LOOKUP_NOW", "2027-03-01T00:00:00+00:00")
+    monkeypatch.setenv("TEST_NOW", "2027-03-01T00:00:00+00:00")
     monkeypatch.setenv("ENVIRONMENT", "test")
     with TestClient(create_app(database_url=loaded)) as c:
         assert titles(lookup(c, "Windows")["results"][0]) == []

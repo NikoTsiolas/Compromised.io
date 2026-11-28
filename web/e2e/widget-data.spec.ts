@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { offline, expect, test, type Page } from "./test";
 
-import { databaseUrl } from "./env";
+import { databaseUrl, suiteNow } from "./env";
 
 offline();
 // One seeding for the whole file: in parallel, every worker would run beforeAll and add its own
@@ -20,9 +20,9 @@ test.describe.configure({ mode: "serial" });
 
 const rail = (page: Page) => page.getByRole("complementary", { name: "Widgets" });
 
-/** The 10th (or given day) of the month `monthsAgo` months before this one, "YYYY-MM-DD". */
+/** The 10th (or given day) of the month `monthsAgo` months before the suite's, "YYYY-MM-DD". */
 function dayIn(monthsAgo: number, day: number): string {
-  const now = new Date();
+  const now = suiteNow;
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, day))
     .toISOString()
     .slice(0, 10);
@@ -84,7 +84,7 @@ function syntheticBreach(id: string): string {
     <link>https://example.com/synthetic-widget-data/${id}</link>
     <guid>https://example.com/synthetic-widget-data/${id}</guid>
     <category>Contoso Pharmacy</category>
-    <pubDate>${new Date().toUTCString()}</pubDate>
+    <pubDate>${new Date(suiteNow.getTime() - 3_600_000).toUTCString()}</pubDate>
     <description>Synthetic excerpt.</description>
   </item>
 </channel></rss>`;

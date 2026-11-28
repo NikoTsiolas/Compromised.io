@@ -143,3 +143,23 @@ def test_the_source_recovers_when_the_lookup_succeeds_again(fixed_client, conn):
     checked(conn, "msrc-update-guide", NOW)
 
     assert microsoft(fixed_client.get("/v1/status").json())["state"] == "ok"
+
+
+def test_the_browser_suites_fixed_clock_fixes_every_endpoint_in_the_test_environment(
+    conn, database_url, monkeypatch
+):
+    # The browser suite's seeded stories are from November 2026. TEST_NOW holds the API's
+    # clock there, so Trending, the widgets' windows and source staleness never depend on the
+    # day the suite runs. Anywhere but ENVIRONMENT=test it is ignored.
+    for source in REGISTRY:
+        storage.upsert_source(conn, source)
+    checked(conn, "therecord", NOW - timedelta(minutes=1))
+    monkeypatch.setenv("TEST_NOW", NOW.isoformat())
+
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    with TestClient(create_app(database_url=database_url)) as client:
+        assert client.get("/v1/status").json()["status"] == "live"
+
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    with TestClient(create_app(database_url=database_url)) as client:
+        assert client.get("/v1/status").json()["status"] == "down"  # stale by the real clock
