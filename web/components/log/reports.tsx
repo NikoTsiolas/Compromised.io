@@ -33,8 +33,8 @@ export function ReportsToggle({ sources }: { sources: FeedSource[] }) {
             <ol aria-label="Reports, earliest first" className="flex flex-col gap-2 pt-1 pb-2">
               {sources.map((s) => (
                 <li key={s.url} className="flex flex-col gap-0.5 text-[13px] leading-[18px]">
-                  <span className="font-mono text-xs text-ink-3">
-                    <LocalTime iso={s.publishedAt} style="short" />
+                  <span className="text-xs text-ink-3">
+                    <LocalTime iso={s.publishedAt} style="short" className="font-mono" />
                     {" · "}
                     {s.publisher}
                   </span>

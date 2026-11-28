@@ -10,7 +10,7 @@
 // with figures), Squarespace's visits by country (a sorted location table under the map) and
 // sweetgreen's location finder (choosing from the list moves the map).
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { IncidentGlobe } from "@/components/bencho-pro/incident-globe/incident-globe";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ export function GlobePanel({ places }: { places: Places | null }) {
   return (
     <section aria-labelledby="globe-title" className="flex min-w-0 flex-col">
       <h2 id="globe-title" className="text-[15px] leading-5 font-bold text-ink">
-        Where they are based
+        Where the organisations hit are based
       </h2>
       <p className="mt-1 max-w-[42ch] text-[14px] leading-5 text-ink-2">
         A dot for each country where organisations hit in the last {period} days are based.
@@ -79,7 +79,10 @@ export function GlobePanel({ places }: { places: Places | null }) {
                   className="flex min-h-9 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[14px] leading-5 text-ink hover:underline underline-offset-4"
                 >
                   <span>{p.name}</span>
-                  <span className="font-mono text-xs text-ink-2 tabular">{incidents(p.count)}</span>
+                  <span className="text-[13px] text-ink-2">
+                    <span className="font-mono text-xs tabular">{p.count}</span>{" "}
+                    {p.count === 1 ? "incident" : "incidents"}
+                  </span>
                 </button>
               </li>
             ))}
@@ -98,7 +101,7 @@ export function GlobePanel({ places }: { places: Places | null }) {
           </div>
 
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden bg-background p-0 sm:max-w-[880px]">
+            <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden bg-background p-0 sm:max-w-[960px]">
               <MapView
                 places={places!}
                 period={period}
@@ -131,6 +134,18 @@ function MapView({
   onChoose: (code: string | null) => void;
 }) {
   const view = useMemo(() => inPeriod(places, period), [places, period]);
+  // The larger view: the globe fills its column (up to 440px), never wider than the screen.
+  const [size, setSize] = useState(340);
+  const column = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = column.current;
+    if (!el) return;
+    const fit = () => setSize(Math.max(240, Math.min(440, Math.floor(el.clientWidth))));
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   const place = view.places.find((p) => p.country === chosen) ?? null;
   const list: IncidentRef[] =
     chosen === UNPLACED ? view.unplaced : place ? place.incidents : [];
@@ -165,10 +180,11 @@ function MapView({
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="grid place-items-center py-2">
+        <div ref={column} className="grid flex-1 place-items-center py-2">
           <IncidentGlobe
+            key={size}
             places={view.places}
-            size={340}
+            size={size}
             selected={chosen === UNPLACED ? null : chosen}
             onSelect={(code) => onChoose(code)}
           />
@@ -176,8 +192,9 @@ function MapView({
       </div>
 
       <div className="flex min-h-0 flex-col md:overflow-y-auto">
-        <h3 className="px-5 pt-5 font-mono text-xs leading-4 text-ink-3">
-          {incidents(view.total)} · last {period} days
+        <h3 className="px-5 pt-5 text-[13px] leading-[18px] text-ink-3">
+          <span className="font-mono text-xs tabular">{view.total}</span>{" "}
+          {view.total === 1 ? "incident" : "incidents"} in the last {period} days
         </h3>
         <ul aria-label="Places" className="mt-2 flex flex-col px-5">
           {view.places.map((p) => (

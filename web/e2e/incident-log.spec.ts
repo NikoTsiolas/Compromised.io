@@ -29,7 +29,7 @@ type DaysBody = {
 
 const cards = (page: Page) =>
   page.getByRole("list", { name: "Incidents" }).getByRole("article");
-const globe = (page: Page) => page.getByRole("region", { name: "Where they are based" });
+const globe = (page: Page) => page.getByRole("region", { name: "Where the organisations hit are based" });
 const calendar = (page: Page) => page.getByRole("region", { name: "Incidents each day" });
 const map = (page: Page) =>
   page.getByRole("dialog", { name: "Where the organisations hit are based" });
@@ -46,7 +46,7 @@ test("the first page is the incident log: three instruments, each said in one se
     "page",
   );
   await expect(nav.getByRole("link", { name: "Feed" })).toBeVisible();
-  for (const name of ["Where they are based", "Incidents each day", "Flaws attackers are using"]) {
+  for (const name of ["Where the organisations hit are based", "Incidents each day", "Flaws attackers are using"]) {
     const region = page.getByRole("region", { name });
     await expect(region).toBeVisible();
     // One plain sentence (or two) under the title, before the instrument.

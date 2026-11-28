@@ -20,7 +20,11 @@ export function NewEventsBar({
   newestId,
   newestPublishedAt,
   tab,
+  quietLine = true,
 }: {
+  /** False: while nothing waits the slot is empty and unruled (the incident log, #18, whose
+   * header already says how the sources are doing); the bar still appears in it. */
+  quietLine?: boolean;
   /** Count only events in this feed tab (the Feed's categories); all events when absent. */
   tab?: string;
   /** The event at the top of what the reader is looking at. */
@@ -72,7 +76,9 @@ export function NewEventsBar({
       className={
         count > 0
           ? "sticky top-0 z-10 h-11 border-b border-rule bg-background"
-          : "relative h-11 border-b border-rule"
+          : quietLine
+            ? "relative h-11 border-b border-rule"
+            : "relative h-11"
       }
     >
       <AnimatePresence initial={false} mode="popLayout">
@@ -97,7 +103,7 @@ export function NewEventsBar({
             </span>
             <span className="underline underline-offset-[3px]">Show</span>
           </motion.button>
-        ) : (
+        ) : !quietLine ? null : (
           <motion.p
             key="quiet"
             initial={false}

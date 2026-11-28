@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: Compromised",
+  "extensions": {
+    "colorMeta": {
+      "attacker-red": {
+        "role": "primary",
+        "displayName": "Attacker Red",
+        "canonical": "#b0322b",
+        "dark": "#d9706a",
+        "tonalRamp": [
+          "#4f1612",
+          "#6e1f1a",
+          "#8f2822",
+          "#b0322b",
+          "#c4544c",
+          "#d9706a",
+          "#efc4c0",
+          "#fbeeec"
+        ],
+        "purpose": "Attacker claims, live state, spike months; nothing else."
+      },
+      "attacker-red-soft": {
+        "role": "primary",
+        "displayName": "Attacker Red Soft",
+        "canonical": "#fbeeec",
+        "dark": "#2b1b1a",
+        "tonalRamp": [
+          "#4f1612",
+          "#6e1f1a",
+          "#8f2822",
+          "#b0322b",
+          "#c4544c",
+          "#d9706a",
+          "#efc4c0",
+          "#fbeeec"
+        ],
+        "purpose": "Ground for the sample-data banner and attacker-name chips."
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "dark": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "Page, cards, canvases."
+      },
+      "bench-grey": {
+        "role": "neutral",
+        "displayName": "Bench Grey",
+        "canonical": "#f7f7f5",
+        "dark": "#1a1a19",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "The one surface step: loading frames, popovers, hover."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "dark": "#edebe6",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "Headings, names, scores, inverted bars, focus."
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#3a3a38",
+        "dark": "#c4c1ba",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "Instrument sentences, summaries, secondary links."
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#62605c",
+        "dark": "#9a9790",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "Metadata, captions, unselected tabs."
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e2dd",
+        "dark": "#2e2d2b",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "Every rule and border."
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#111111",
+        "dark": "#edebe6",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "A full-ink rule for a hard stop."
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "canonical": "#111111",
+        "dark": "#edebe6",
+        "tonalRamp": [
+          "#111111",
+          "#3a3a38",
+          "#3e3b37",
+          "#62605c",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#f7f7f5"
+        ],
+        "purpose": "2px focus outline, offset 2px."
+      },
+      "heat-0": {
+        "role": "neutral",
+        "displayName": "Heat 0",
+        "canonical": "#efeee9",
+        "dark": "#262624",
+        "tonalRamp": [
+          "#111111",
+          "#3e3b37",
+          "#68645d",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#efeee9",
+          "#f7f7f5"
+        ],
+        "purpose": "Count ramp step for 0 incidents a day; dark theme inverts the anchor."
+      },
+      "heat-1": {
+        "role": "neutral",
+        "displayName": "Heat 1",
+        "canonical": "#928e87",
+        "dark": "#6f6c66",
+        "tonalRamp": [
+          "#111111",
+          "#3e3b37",
+          "#68645d",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#efeee9",
+          "#f7f7f5"
+        ],
+        "purpose": "Count ramp step for 1 incident a day; dark theme inverts the anchor."
+      },
+      "heat-2": {
+        "role": "neutral",
+        "displayName": "Heat 2",
+        "canonical": "#68645d",
+        "dark": "#9a978f",
+        "tonalRamp": [
+          "#111111",
+          "#3e3b37",
+          "#68645d",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#efeee9",
+          "#f7f7f5"
+        ],
+        "purpose": "Count ramp step for 2 incidents a day; dark theme inverts the anchor."
+      },
+      "heat-3": {
+        "role": "neutral",
+        "displayName": "Heat 3",
+        "canonical": "#3e3b37",
+        "dark": "#c6c3bc",
+        "tonalRamp": [
+          "#111111",
+          "#3e3b37",
+          "#68645d",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#efeee9",
+          "#f7f7f5"
+        ],
+        "purpose": "Count ramp step for 3 incidents a day; dark theme inverts the anchor."
+      },
+      "heat-4": {
+        "role": "neutral",
+        "displayName": "Heat 4",
+        "canonical": "#111111",
+        "dark": "#edebe6",
+        "tonalRamp": [
+          "#111111",
+          "#3e3b37",
+          "#68645d",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#efeee9",
+          "#f7f7f5"
+        ],
+        "purpose": "Count ramp step for 4 or more incidents a day; dark theme inverts the anchor."
+      },
+      "heat-untracked": {
+        "role": "neutral",
+        "displayName": "Heat Untracked",
+        "canonical": "#c9c6bf",
+        "dark": "#4a4946",
+        "tonalRamp": [
+          "#111111",
+          "#3e3b37",
+          "#68645d",
+          "#928e87",
+          "#c9c6bf",
+          "#e4e2dd",
+          "#efeee9",
+          "#f7f7f5"
+        ],
+        "purpose": "Outline only, for days before tracking began."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The wordmark only (22px on phones)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles such as Latest incidents."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "An incident's name on its card."
+      },
+      "title-instrument": {
+        "displayName": "Instrument title",
+        "purpose": "Each instrument's title; nav tabs at medium weight."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The plain sentence under each instrument; card summaries."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, trust lines, captions, quiet links."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Counts, times, dates, scores, identifiers; nothing else."
+      },
+      "tagline": {
+        "displayName": "Tagline",
+        "purpose": "The wordmark's uppercase tagline; nowhere else."
+      }
+    },
+    "shadows": [
+      {
+        "name": "none",
+        "value": "none",
+        "purpose": "The system is flat; depth comes from hairlines, the Bench Grey step and ink inversion."
+      },
+      {
+        "name": "tile-hairline",
+        "value": "inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent)",
+        "purpose": "The event tile's inner edge; a rule, not a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-fast",
+        "value": "140ms",
+        "purpose": "Hover and focus: colour, background, border, underline, opacity."
+      },
+      {
+        "name": "motion-base",
+        "value": "220ms",
+        "purpose": "State changes: tabs, expands, picture fade-in."
+      },
+      {
+        "name": "motion-slow",
+        "value": "320ms",
+        "purpose": "Arrivals: new events, rail side, view transitions."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The one curve for every interaction."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "prefers-reduced-motion zeroes every transition and animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "container",
+        "value": "1240px"
+      }
+    ],
+    "eventTiles": {
+      "light": [
+        "#f2f0eb",
+        "#edf0eb",
+        "#eceef2",
+        "#f5f0e7",
+        "#f4ede9"
+      ],
+      "dark": [
+        "#1f1e1c",
+        "#1c1f1c",
+        "#1c1e22",
+        "#221f1a",
+        "#231d1c"
+      ],
+      "purpose": "Five near-white grounds for picture stand-ins, picked by organisation name."
+    }
+  },
+  "components": [
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "The common button, e.g. Open the map.",
+      "html": "<button class=\"ds-btn-outline\">Open the map</button>",
+      "css": ".ds-btn-outline{height:28px;padding:0 10px;background:var(--c-bg,#fff);color:var(--c-ink,#111);border:1px solid var(--c-rule,#e4e2dd);border-radius:2px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms cubic-bezier(.22,1,.36,1)}.ds-btn-outline:hover{background:var(--c-surface,#f7f7f5)}.ds-btn-outline:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "New Events Bar",
+      "kind": "button",
+      "refersTo": "new-events-bar",
+      "description": "The one inverted, filled button: new events waiting at the top of the log.",
+      "html": "<button class=\"ds-new-bar\"><span><span class=\"ds-mono\">3</span> new events</span><span class=\"ds-dot\">&middot;</span><span class=\"ds-u\">Show</span></button>",
+      "css": ".ds-new-bar{display:flex;width:100%;height:36px;align-items:center;justify-content:center;gap:8px;background:var(--c-ink,#111);color:var(--c-bg,#fff);border:0;border-radius:2px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms cubic-bezier(.22,1,.36,1)}.ds-new-bar:hover{background:var(--c-ink-2,#3a3a38)}.ds-new-bar:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}.ds-new-bar .ds-dot{opacity:.6}.ds-new-bar .ds-u{text-decoration:underline;text-underline-offset:3px}"
+    },
+    {
+      "name": "Primary Nav",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Underline tabs for Incidents, Feed and Lookup.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\" href=\"#\">Incidents</a><a href=\"#\">Feed</a><a href=\"#\">Lookup</a></nav>",
+      "css": ".ds-nav{display:flex;gap:20px}.ds-nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;font:500 15px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-3,#62605c);text-decoration:none;transition:color 140ms cubic-bezier(.22,1,.36,1)}.ds-nav a::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--c-ink,#111);opacity:0;transition:opacity 220ms}.ds-nav a:hover{color:var(--c-ink,#111)}.ds-nav a[aria-current]{font-weight:700;color:var(--c-ink,#111)}.ds-nav a[aria-current]::after{opacity:1}.ds-nav a:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "Period Toggle",
+      "kind": "chip",
+      "refersTo": "toggle-period",
+      "description": "Outline toggles; pressed goes to ink border and text, no fill.",
+      "html": "<div class=\"ds-toggles\"><button aria-pressed=\"false\">7 days</button><button aria-pressed=\"true\">30 days</button></div>",
+      "css": ".ds-toggles{display:inline-flex}.ds-toggles button{height:28px;padding:0 10px;background:transparent;color:var(--c-ink-3,#62605c);border:1px solid var(--c-rule,#e4e2dd);border-radius:2px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:color 140ms,border-color 140ms}.ds-toggles button+button{margin-left:-1px}.ds-toggles button:hover{color:var(--c-ink,#111)}.ds-toggles button[aria-pressed=true]{color:var(--c-ink,#111);border-color:var(--c-ink,#111);position:relative}.ds-toggles button:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "Trust Line",
+      "kind": "custom",
+      "refersTo": "trust-line",
+      "description": "Label with glyph, score never alone, sources; red only when claimed.",
+      "html": "<p class=\"ds-trust\"><span class=\"ds-tl\"><span class=\"ds-glyph\"></span>Reported by 3 news outlets</span> &middot; <span class=\"ds-score\"><b>70</b>/100</span> &middot; Sources: <span class=\"ds-src\">SecurityWeek, The Record</span></p><p class=\"ds-trust\"><span class=\"ds-tl ds-claimed\"><span class=\"ds-glyph ds-half\"></span>Claimed by attackers, not confirmed</span> &middot; <span class=\"ds-score\"><b>20</b>/100</span> &middot; Sources: <span class=\"ds-src\">Ransomware.live</span></p>",
+      "css": ".ds-trust{margin:0 0 8px;font:400 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-3,#62605c);border-top:1px solid var(--c-rule,#e4e2dd);padding-top:8px}.ds-tl{font-weight:500;color:var(--c-ink,#111)}.ds-claimed{color:var(--c-accent,#b0322b)}.ds-glyph{display:inline-block;width:8px;height:8px;border:1px solid currentColor;background:currentColor;margin-right:6px}.ds-half{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.ds-score{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px;white-space:nowrap}.ds-score b{font-size:15px;color:var(--c-ink,#111);font-variant-numeric:tabular-nums}.ds-src{color:var(--c-ink-2,#3a3a38)}"
+    },
+    {
+      "name": "Incident Card",
+      "kind": "card",
+      "refersTo": "incident-card",
+      "description": "Frameless: picture, name, metadata, summary, trust line, actions.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-media\"><span>HX</span></div><h3><a href=\"#\">Hex data breach</a></h3><p class=\"ds-meta\"><span class=\"ds-mono\">1</span> report from <span class=\"ds-mono\">1</span> source &middot; first reported <span class=\"ds-mono\">27 Nov 07:44</span></p><p class=\"ds-sum\">A vulnerability in hex.pm allowed hackers to run commands on web servers. No evidence of data modification was found.</p><div class=\"ds-actions\"><a href=\"#\">Read the report</a><a href=\"#\">Watch</a></div></article>",
+      "css": ".ds-card{max-width:340px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink,#111)}.ds-media{aspect-ratio:16/10;display:grid;place-items:center;background:#f5f0e7;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(17,17,17,.08);font-weight:700;font-size:48px}.ds-card h3{margin:12px 0 0;font:700 17px/22px inherit;font-family:inherit;letter-spacing:-.01em}.ds-card h3 a{color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color 140ms cubic-bezier(.22,1,.36,1)}.ds-card h3 a:hover,.ds-card h3 a:focus-visible{text-decoration-color:currentColor}.ds-meta{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-mono{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px;font-variant-numeric:tabular-nums}.ds-sum{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--c-ink-2,#3a3a38)}.ds-actions{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;line-height:18px}.ds-actions a{color:var(--c-ink-2,#3a3a38);text-decoration:none;text-underline-offset:4px}.ds-actions a:hover{color:var(--c-ink,#111);text-decoration:underline}"
+    },
+    {
+      "name": "Place Row",
+      "kind": "custom",
+      "refersTo": "place-row",
+      "description": "The globe's keyboard way in: a hairline row, square marker filled when chosen, mono count.",
+      "html": "<ul class=\"ds-places\"><li><button aria-pressed=\"true\"><span><i></i>United States</span><span class=\"ds-n\">6</span></button></li><li><button aria-pressed=\"false\"><span><i></i>Canada</span><span class=\"ds-n\">1</span></button></li></ul>",
+      "css": ".ds-places{list-style:none;margin:0;padding:0;max-width:320px}.ds-places button{display:flex;width:100%;min-height:40px;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border:0;border-top:1px solid var(--c-rule,#e4e2dd);background:none;text-align:left;font:400 14px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3a3a38);cursor:pointer;transition:color 140ms}.ds-places button:hover{color:var(--c-ink,#111)}.ds-places button[aria-pressed=true]{font-weight:700;color:var(--c-ink,#111)}.ds-places i{display:inline-block;width:8px;height:8px;border:1px solid currentColor;margin-right:8px}.ds-places button[aria-pressed=true] i{background:currentColor}.ds-n{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px;font-variant-numeric:tabular-nums}.ds-places button:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "Count Key",
+      "kind": "custom",
+      "refersTo": "heat-0",
+      "description": "The calendar's key: untracked outlined, zero, then the ink ramp with mono figures.",
+      "html": "<ul class=\"ds-key\"><li><i class=\"ds-o\"></i>Not tracked</li><li><i style=\"background:var(--c-heat-0,#efeee9)\"></i>None</li><li><i style=\"background:var(--c-heat-1,#928e87)\"></i><b>1</b></li><li><i style=\"background:var(--c-heat-2,#68645d)\"></i><b>2</b></li><li><i style=\"background:var(--c-heat-3,#3e3b37)\"></i><b>3</b></li><li><i style=\"background:var(--c-heat-4,#111)\"></i><b>4+</b></li></ul>",
+      "css": ".ds-key{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;margin:0;padding:0;font:400 12px/16px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-3,#62605c)}.ds-key li{display:flex;align-items:center;gap:6px}.ds-key i{display:inline-block;width:10px;height:10px}.ds-key .ds-o{border:1px solid var(--c-heat-untracked,#c9c6bf)}.ds-key b{font:400 11px ui-monospace,\"SF Mono\",Menlo,monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrument Log",
+    "overview": "Compromised reads like a well-kept ledger with gauges on top: near-black ink on a white ground, hairline rules where other sites draw boxes, and figures set in monospace so they line up and read as data. Pages lead with instruments that answer one plain question each (where, when, how often), then list incidents named for what happened. Nothing is set as a front page; no publisher headline leads.\n\nThe system is flat and quiet. Depth comes from rules and one grey surface step, never from shadow. Colour is almost absent: one ink ramp carries every count, and one muted red is kept for the three things that must stand apart (attacker claims, live state, spike months). Motion is short and functional, eased on one curve, and zeroed under reduced motion. The owner's standing rule governs everything that might decorate: \"no vibecoded signs and such please. no glowing dots.\"\n\nLight is the default for every visitor; dark sits behind the header toggle and flips every token, including the count ramp, whose anchor inverts so more is lighter.",
+    "keyCharacteristics": [
+      "White ground, near-black ink, hairline rules instead of containers.",
+      "Helvetica Neue through the system stack; no shipped font files.",
+      "Monospace only for figures, times, dates, counts, scores and identifiers.",
+      "One ink ramp for every quantity; one muted red for claims, live state and spikes.",
+      "Flat: no shadows, glows, blurs, gradients or pulsing.",
+      "Corners almost square (2px) everywhere."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Attacker Red marks attacker claims, live state and spike months, and nothing else. If a red element is not one of those three, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Words-Not-Hue Rule",
+        "body": "Trust statuses differ by glyph (an 8px square: filled, half-filled, dashed outline) and by wording, never by colour; only \"claimed\" turns red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hollow Unknown Rule",
+        "body": "Days before tracking are drawn as outlines, never filled. Absence of data and a count of zero must never look alike.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Means Data Rule",
+        "body": "Monospace is for figures, times, dates, counts, scores and identifiers. A word set in mono is a defect.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Sentence Rule",
+        "body": "Every instrument has a bold title and one plain sentence beneath saying what it shows; no label sits above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rule-Not-Box Rule",
+        "body": "Regions are separated by 1px hairlines, not by cards, panels or backgrounds.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-Ledger Rule",
+        "body": "No shadows, glows, blur halos, bloom or gradient washes, at rest or on hover. If something must stand forward, invert it to ink.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do separate regions with 1px Hairline rules and keep cards frameless.",
+      "Do give every instrument a bold title and one plain sentence saying what it shows.",
+      "Do set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.",
+      "Do encode quantity with the one ink ramp (or dot area), and always pair it with a key or a number in words.",
+      "Do draw unknowns honestly: untracked days outlined, unplaced incidents counted and named.",
+      "Do use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, all on the ease-out curve, and zero them under reduced motion.",
+      "Do keep every corner at 2px."
+    ],
+    "donts": [
+      "Don't use Attacker Red for anything but attacker claims, live state and spike months.",
+      "Don't add glow, bloom, blur halos, pulsing, radar pings, gradient washes, emoji or decorative sparkle (\"no vibecoded signs and such please. no glowing dots.\").",
+      "Don't put a kicker or eyebrow label above a heading.",
+      "Don't ship font files or introduce a second sans or a display face.",
+      "Don't add drop shadows; invert to ink when something must stand forward.",
+      "Don't use neon, Matrix imagery, hooded figures, shields or threat maps in the site's own graphics; publishers' photos are shown as sent, with credit. Never plot attack origin.",
+      "Don't let a publisher's headline lead; name incidents for what happened."
+    ]
+  }
+}

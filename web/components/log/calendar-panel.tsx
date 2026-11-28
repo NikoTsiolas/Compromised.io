@@ -10,7 +10,7 @@
 // Mobbin references: Atoms and Brick (a "since <date>" line under a day grid, so the empty start
 // is explained), Bevel's fitness calendar (a small key that names each step), Finch's mood
 // calendar (days with no data drawn differently from days with a zero).
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   countLabel,
@@ -30,6 +30,18 @@ export function CalendarPanel({ days }: { days: Days | null }) {
   const [chosen, setChosen] = useState<string | null>(latest);
   const day = days?.days.find((d) => d.date === chosen) ?? null;
   const total = days?.days.reduce((n, d) => n + d.count, 0) ?? 0;
+  // The calendar takes its column's whole width, so its grid lines up with the text above it.
+  const [width, setWidth] = useState(328);
+  const column = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = column.current;
+    if (!el) return;
+    const fit = () => setWidth(Math.max(260, Math.floor(el.clientWidth)));
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
 
   return (
     <section aria-labelledby="calendar-title" className="flex min-w-0 flex-col">
@@ -46,8 +58,11 @@ export function CalendarPanel({ days }: { days: Days | null }) {
         </p>
       ) : (
         <>
-          <div className="mt-1">
+          <div ref={column} className="mt-1">
             <IncidentCalendar
+              width={width}
+              // 13 weeks by 7 days and the month names: about 3 wide to 2 tall.
+              height={Math.min(260, Math.round(width / 1.55))}
               days={days.days}
               selected={chosen}
               onSelect={setChosen}
@@ -65,9 +80,7 @@ export function CalendarPanel({ days }: { days: Days | null }) {
               <>
                 <h3 className="flex items-baseline justify-between gap-4 text-[14px] leading-5 font-bold text-ink">
                   <span>{dayLabel(day.date)}</span>
-                  <span className="font-mono text-xs font-normal text-ink-2">
-                    {countLabel(day)}
-                  </span>
+                  <span className="text-[13px] font-normal text-ink-2">{countLabel(day)}</span>
                 </h3>
                 <IncidentLinks items={day.incidents} />
               </>
@@ -89,7 +102,7 @@ function Key() {
   return (
     <ul
       aria-label="Key"
-      className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] leading-4 text-ink-3"
+      className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] leading-4 text-ink-3"
     >
       <li className="flex items-center gap-1.5">
         <span aria-hidden className={cn(swatch, "border border-(--c-heat-untracked)")} />
@@ -102,7 +115,7 @@ function Key() {
       {[1, 2, 3, 4].map((n) => (
         <li key={n} className="flex items-center gap-1.5">
           <span aria-hidden className={swatch} style={{ background: `var(--c-heat-${n})` }} />
-          {n === 4 ? "4+" : n}
+          <span className="font-mono text-[11px] tabular">{n === 4 ? "4+" : n}</span>
         </li>
       ))}
     </ul>

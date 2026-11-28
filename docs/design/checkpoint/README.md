@@ -1,4 +1,61 @@
-# Design checkpoint: tickets #10, #11, #15 and #16 merged
+# Design checkpoint: the incident log (ticket #18)
+
+Screenshots taken on 2026-11-28 from a production build (`SAMPLE_PREVIEW=1`) of branch
+`claude/ticket-18-incident-log-0afe47` after merging `origin/mvp` (so the header carries the
+approved tagline "The internet's incident log" and the Lookup tab of #12), as a reader in London
+sees them, with reduced motion. The first page (`/`) is now the **incident log**: the globe of
+where the hit organisations are based, the calendar of incidents per day and the exploited-flaws
+chart, each with one plain sentence, then the latest incidents as cards named for the incident.
+In each full-page image one card's reports are open.
+
+The real pages are a fresh database filled on 2026-11-28 by one fetch of every feed (CISA
+advisories 403 and MSRC 400, both known; The Hacker News and Google Threat Intelligence reachable
+this time). On that data the globe places 11 of the 19 incidents of the last 30 days (United
+States 8, Canada, Germany, Israel) and says 8 are not placed; the calendar says tracking began
+29 October 2026 and outlines the days before. The sample route (`/preview`) shows the same
+components with invented figures under its banner.
+
+| | Light | Dark | Phone light | Phone dark | Tablet light | Tablet dark |
+|---|---|---|---|---|---|---|
+| Incident log, real (`/`) | [log-light](log-light.png) | [log-dark](log-dark.png) | [log-phone-light](log-phone-light.png) | [log-phone-dark](log-phone-dark.png) | [log-tablet-light](log-tablet-light.png) | [log-tablet-dark](log-tablet-dark.png) |
+| Map open on the busiest place, real | [log-map-light](log-map-light.png) | [log-map-dark](log-map-dark.png) | [log-map-phone-light](log-map-phone-light.png) | [log-map-phone-dark](log-map-phone-dark.png) | [log-map-tablet-light](log-map-tablet-light.png) | [log-map-tablet-dark](log-map-tablet-dark.png) |
+| Calendar standing, real | [log-standing-light](log-standing-light.png) | [log-standing-dark](log-standing-dark.png) | [log-standing-phone-light](log-standing-phone-light.png) | [log-standing-phone-dark](log-standing-phone-dark.png) | [log-standing-tablet-light](log-standing-tablet-light.png) | [log-standing-tablet-dark](log-standing-tablet-dark.png) |
+| Incident log, sample (`/preview`) | [sample-log-light](sample-log-light.png) | [sample-log-dark](sample-log-dark.png) | [sample-log-phone-light](sample-log-phone-light.png) | [sample-log-phone-dark](sample-log-phone-dark.png) | [sample-log-tablet-light](sample-log-tablet-light.png) | [sample-log-tablet-dark](sample-log-tablet-dark.png) |
+
+Desktop 1440px, phone 390px at 2x, tablet 820px. The log and the sample are full page; the map
+and the standing calendar are the screen as the reader sees it after opening the map (on the
+place with most incidents) or standing the calendar up. To regenerate: run a web build with
+`SAMPLE_PREVIEW=1` against an API with real events, then
+
+    BASE_URL=http://localhost:3000 ONLY=log,log-map,log-standing,sample-log \
+      node web/scripts/capture-checkpoint.mjs
+
+### What the design drew on
+
+- **Impeccable** (the owner's design skill): PRODUCT.md written from the wiki (`web/PRODUCT.md`);
+  the surface-scope roll, which dealt a three-up instrument band, a globe-led split and a sideways
+  rail (the band was chosen: it is the owner's own description); the direction contract in
+  `web/.impeccable/surfaces/app-page-tsx.md`; the craft floor; the detector (no findings); and the
+  finish reviewer, whose first verdict was "fix" (seven items: the heading, a status eyebrow,
+  monospace on words, the map's size, the calendar's alignment and standing bars, the contract's
+  seed) and whose verdict after one correction round was "ship".
+- **Mobbin**: Vercel's CDN overview and Squarespace's visits by country (a dotted world with a
+  plain list of places and figures: the map's place list); sweetgreen's location finder (choosing
+  in the list moves the map); Atoms and Brick (a "since" line under a day grid: the tracking
+  caption); Bevel (a key that names each step); Finch (no-data days drawn differently from zero
+  days: the outlined not-tracked days); Etsy and Fabric grids (picture on top, short title, one
+  line of facts beneath: the cards). Scoot's numbered map markers were seen and not used (a
+  count on a dot is noise at this scale).
+- **Bencho** (Pro): Orders globe and Standing calendar, kept with their comments in
+  `web/components/bencho-pro/` (see its README).
+- **shadcn**: Dialog (the map; its backdrop blur removed), ToggleGroup (period and calendar view),
+  Button, Collapsible (a card's reports), Empty.
+
+The Featured images of the previous rounds (`featured-*`, `sample-featured-*`) were removed with
+the page they showed. The Feed, search and event-page images below were not regenerated in this
+round, so their headers still show "Featured" and the old tagline.
+
+## Earlier: tickets #10, #11, #15 and #16 merged
 
 Screenshots taken on 2026-11-26 from a production build (`SAMPLE_PREVIEW=1`) of branch
 `merge-tickets-10-11-15-16`, as a reader in London sees them, with reduced motion. The two-tab

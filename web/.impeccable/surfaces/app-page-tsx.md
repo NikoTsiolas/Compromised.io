@@ -43,7 +43,7 @@ recorded each day", "Flaws attackers are using, by month"), sees the busiest pla
 opens the globe or a day, and lands on an incident's page. They believe the figures because the
 page says what is not known (incidents not placed, days not tracked yet).
 
-FIRST VIEWPORT: Header with "Incidents" and "Feed". Then a band of three equal columns on a
+FIRST VIEWPORT: Header with "Incidents" and "Feed" (no status line under it while nothing new waits). Then a band of three equal columns on a
 hairline: Globe (canvas 220px, the place list's top three beneath with counts, "Open the map"
 button), Calendar (13 weeks of day squares with flat / standing switch, the tracking caption),
 Exploited flaws chart. On a 1440px screen the first row of incident cards begins at the fold.
@@ -51,7 +51,6 @@ Primary action: "Open the map" (globe) and choosing a day.
 
 FORM: Instrument band over a card grid; position 1 on my ordered list. Signature move: choosing a place turns the globe to it, slowly, and
 lists its incidents beside it; the calendar stands up into bars on request.
-seed: 35a96cfa1b5607f8 (the roll printed no separate SEED REFERENCE line; these are the first 16
-hex of the key it printed)
+seed: 91a9ff454ff2d5aa
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

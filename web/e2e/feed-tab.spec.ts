@@ -51,7 +51,7 @@ test("the header reaches the incident log and the Feed, each with its own URL", 
 
   await primaryNav(page).getByRole("link", { name: "Incidents" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("region", { name: "Where they are based" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Where the organisations hit are based" })).toBeVisible();
 });
 
 test("the incident log carries no category tabs; the Feed does", async ({ page }) => {

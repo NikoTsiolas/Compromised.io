@@ -62,16 +62,14 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
         )}
       </h3>
 
-      <p className="mt-1 font-mono text-xs leading-4 text-ink-3">
-        <span>
-          {reports} {reports === 1 ? "report" : "reports"} from {outlets}{" "}
-          {outlets === 1 ? "source" : "sources"}
-        </span>
+      <p className="mt-1 text-[13px] leading-[18px] text-ink-3">
+        <span className="font-mono text-xs tabular">{reports}</span>{" "}
+        {reports === 1 ? "report" : "reports"} from{" "}
+        <span className="font-mono text-xs tabular">{outlets}</span>{" "}
+        {outlets === 1 ? "source" : "sources"}
         <span aria-hidden> · </span>
-        <span>
-          {changed === item.publishedAt ? "first reported " : "updated "}
-          <LocalTime iso={changed} style="short" now={now} />
-        </span>
+        {changed === item.publishedAt ? "first reported " : "updated "}
+        <LocalTime iso={changed} style="short" now={now} className="font-mono text-xs" />
       </p>
 
       {summary && (

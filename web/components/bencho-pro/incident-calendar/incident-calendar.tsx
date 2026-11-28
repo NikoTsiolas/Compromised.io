@@ -303,14 +303,14 @@ export function IncidentCalendar({
              a touch more, and an end only once a drag shows it */
           faces.push({
             pts: sideA.map((p) => [p.sx, p.sy]),
-            fill: css(mix(col, dark, 0.12)),
+            fill: css(mix(col, dark, 0.22)),
             depth: depth - 0.01,
             i,
           });
           if (Math.abs(sy) > 0.06)
             faces.push({
               pts: sideB.map((p) => [p.sx, p.sy]),
-              fill: css(mix(col, dark, 0.2)),
+              fill: css(mix(col, dark, 0.34)),
               depth: depth - 0.02,
               i,
             });
@@ -344,8 +344,12 @@ export function IncidentCalendar({
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
         }
-      const s = Math.min(1.7, (W - 16) / (maxX - minX || 1), (H - 12) / (maxY - minY || 1));
-      const dx = W / 2 - ((minX + maxX) / 2) * s;
+      const s = Math.min(2.2, (W - 4) / (maxX - minX || 1), (H - 12) / (maxY - minY || 1));
+      /* (Compromised: the flat calendar starts at the column's left text edge, like the chart
+         beside it; standing, it is centred so the turned skyline has room both ways) */
+      const centred = W / 2 - ((minX + maxX) / 2) * s;
+      const flush = 1 - minX * s;
+      const dx = flush + (centred - flush) * Math.min(1, ts);
       const dy = H / 2 - ((minY + maxY) / 2) * s;
 
       ctx.clearRect(0, 0, W, H);
@@ -355,6 +359,7 @@ export function IncidentCalendar({
          stay crisp */
       const round = CELL * 0.18 * s * Math.max(0, 1 - Math.min(1, ts) * 1.6);
       const ring: { q: [number, number][] }[] = [];
+      const day0 = (f: Face) => (g.cells[f.i]?.count ?? 0) > 0;
       for (const f of faces) {
         const q = f.pts.map(([x, y]) => [dx + x * s, dy + y * s] as [number, number]);
         ctx.beginPath();
@@ -364,6 +369,15 @@ export function IncidentCalendar({
         if (f.fill) {
           ctx.fillStyle = f.fill;
           ctx.fill();
+          /* (Compromised: standing, every face gets a hairline in the ground's colour, so two
+             tall neighbours read as two days, not one block) */
+          if (ts > 0.05 && day0(f)) {
+            ctx.strokeStyle = css(ground);
+            ctx.globalAlpha = Math.min(1, ts);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
         }
         if (f.stroke) {
           ctx.strokeStyle = f.stroke;

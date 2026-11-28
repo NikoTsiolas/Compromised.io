@@ -274,7 +274,7 @@ test.describe("at phone width", () => {
 
     const top = async (name: string) =>
       (await page.getByRole("region", { name }).boundingBox())!.y;
-    expect(await top("Where they are based")).toBeLessThan(await top("Incidents each day"));
+    expect(await top("Where the organisations hit are based")).toBeLessThan(await top("Incidents each day"));
     expect(await top("Incidents each day")).toBeLessThan(await top("Flaws attackers are using"));
     expect(await top("Flaws attackers are using")).toBeLessThan(await top("Latest incidents"));
 

@@ -43,18 +43,22 @@ export function LogView({
   return (
     <>
       <h1 className="sr-only">Incident log</h1>
-      {polling && (
+      {polling ? (
         <NewEventsBar
           key={newest?.id ?? "none"}
           newestId={newest?.id ?? null}
           newestPublishedAt={newest?.publishedAt ?? null}
+          quietLine={false}
         />
+      ) : (
+        // The same slot where nothing polls (the sample preview), so both share one rhythm.
+        <div aria-hidden className="h-11" />
       )}
       <MarkSeen ids={items.map((i) => i.id)} />
 
       <div
         data-slot="instruments"
-        className="grid grid-cols-1 gap-y-8 border-b border-rule pt-6 pb-8 sm:pt-8 md:grid-cols-2 md:gap-x-8 lg:grid-cols-3 lg:gap-x-0 lg:divide-x lg:divide-rule"
+        className="grid grid-cols-1 gap-y-8 border-b border-rule pt-2 pb-8 sm:pt-3 md:grid-cols-2 md:gap-x-8 lg:grid-cols-3 lg:gap-x-0 lg:divide-x lg:divide-rule"
       >
         <div className="flex min-w-0 lg:pr-8">
           <GlobePanel places={places} />
