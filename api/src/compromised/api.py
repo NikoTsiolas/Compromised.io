@@ -81,6 +81,9 @@ class EventOut(BaseModel):
     commentary: bool
     affected_organization: str  # "unknown" when no organization is known
     organization_key: str | None
+    # The vendor of the affected product (Microsoft for Windows), from the alias catalog; None
+    # when the organization is not a vendor's product. Watching a vendor matches its products.
+    organization_vendor: str | None
     logo_key: str | None
     tabs: list[str]
     summary: str | None  # plain-language summary written by the model; show as "AI summary"
@@ -623,7 +626,17 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "source_count": len(event.sources),
         "trust": _trust(event),
         "image": _image(event, settings),
+        "organization_vendor": _vendor(event.organization_key),
     }
+
+
+def _vendor(organization_key: str | None) -> str | None:
+    if not organization_key:
+        return None
+    known = catalog.load()
+    product = known.by_key(organization_key)
+    vendor = known.by_key(product.vendor) if product and product.vendor else None
+    return vendor.name if vendor and vendor.key != organization_key else None
 
 
 def _trust(event) -> dict | None:

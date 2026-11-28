@@ -9,18 +9,18 @@ import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
 import { feedHref } from "@/lib/feed-url";
-import { isWatched, unwatch, useWatchlist } from "@/lib/watchlist";
+import { unwatch, useWatchlist, watchesSubject, type WatchSubject } from "@/lib/watchlist";
 
 export function WatchingList({
   watching,
   organizations,
 }: {
   watching: boolean;
-  organizations: string[];
+  organizations: WatchSubject[];
 }) {
   const list = useWatchlist();
   const titleId = useId();
-  const count = (company: string) => organizations.filter((o) => isWatched([company], o)).length;
+  const count = (company: string) => organizations.filter((o) => watchesSubject([company], o)).length;
   return (
     <section aria-labelledby={titleId} data-watching-list>
       <div className="flex items-baseline justify-between gap-2 px-3">
@@ -80,14 +80,16 @@ export function WatchingList({
 export function WatchGate({
   active,
   organization,
+  vendor,
   children,
 }: {
   active: boolean;
   organization: string | null | undefined;
+  vendor?: string | null;
   children: ReactNode;
 }) {
   const list = useWatchlist();
-  if (active && !(organization && isWatched(list, organization))) return null;
+  if (active && !watchesSubject(list, { organization, vendor })) return null;
   return <>{children}</>;
 }
 
@@ -96,11 +98,11 @@ export function WatchingEmpty({
   organizations,
 }: {
   active: boolean;
-  organizations: string[];
+  organizations: WatchSubject[];
 }) {
   const list = useWatchlist();
   if (!active) return null;
-  const shown = organizations.some((o) => isWatched(list, o));
+  const shown = organizations.some((o) => watchesSubject(list, o));
   if (shown) return null;
   return (
     <div className="px-4 py-12 sm:px-5">

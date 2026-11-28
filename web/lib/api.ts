@@ -41,6 +41,8 @@ export type FeedEvent = {
   /** "unknown" when no organization is known. */
   affected_organization: string;
   organization_key: string | null;
+  /** The affected product's vendor ("Microsoft" for Windows), or null (#14). */
+  organization_vendor?: string | null;
   logo_key: string | null;
   tabs: string[];
   /** Plain-language summary written by the model; show it labelled "AI summary". */
