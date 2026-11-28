@@ -353,8 +353,10 @@ export async function getRecentlyExploited(): Promise<RecentlyExploited> {
   return getJson(new URL("/v1/widgets/recently-exploited", API_URL));
 }
 
-export async function getMostReported(): Promise<MostReported> {
-  return getJson(new URL("/v1/widgets/most-reported", API_URL));
+export async function getMostReported(days?: 7 | 30 | 90): Promise<MostReported> {
+  const url = new URL("/v1/widgets/most-reported", API_URL);
+  if (days) url.searchParams.set("days", String(days));
+  return getJson(url);
 }
 
 async function getJson<T>(url: URL, reader?: string | null): Promise<T> {

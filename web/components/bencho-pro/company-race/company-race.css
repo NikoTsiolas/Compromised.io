@@ -1,0 +1,120 @@
+/* ══ Race bars ════════════════════════════════════════════
+   Bencho Pro, adapted from RaceBars.css (race-bars) for "Companies hit most" (#18). Kept: rows
+   absolutely placed at their rank and sliding there, the round mark, the bar and the figure.
+   Changed: our tokens; the block's overshooting spring is our ease-out curve (no bounce); no
+   play button or track. */
+.crace-periods {
+  display: flex;
+  gap: 4px;
+}
+
+.crace-period {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--c-rule);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-ink-3);
+  transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+.crace-period:hover {
+  color: var(--c-ink);
+}
+
+.crace-period[aria-pressed="true"] {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
+
+/* a row sits at its rank; an overtake is the two rows sliding past */
+.crace-rows {
+  position: relative;
+  margin: 10px -14px 0;
+}
+
+.crace-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--motion-base) ease;
+}
+
+.crace-row[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.crace-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  text-align: left;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.crace-btn:hover,
+.crace-btn-on {
+  background: var(--c-surface);
+}
+
+.crace-mid {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.crace-name {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 16px;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.crace-btn-on .crace-name {
+  font-weight: 500;
+  color: var(--c-ink);
+}
+
+.crace-track {
+  display: block;
+  height: 4px;
+}
+
+/* the width is the count against the fixed scale; it eases when the period changes */
+.crace-bar {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  transition:
+    width var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--motion-base) ease;
+}
+
+.crace-val {
+  flex: none;
+  font-size: 12px;
+  color: var(--c-ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crace-row,
+  .crace-bar {
+    transition: none;
+  }
+}

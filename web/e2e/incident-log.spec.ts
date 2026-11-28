@@ -458,11 +458,11 @@ test("the sidebar narrows the cards to one kind of incident, by the API's own ta
 test("choosing a company the sidebar lists narrows the cards to it, and its chip shows every company again", async ({
   page,
 }) => {
+  const { items } = await api<{ items: { name: string; count: number }[] }>("/v1/widgets/most-reported?days=30");
+  const name = items[0].name;
   await page.goto("/");
   const companies = page.getByRole("region", { name: "Companies hit most" });
-  const button = companies.getByRole("button").first();
-  await expect(button).toBeVisible();
-  const name = (await button.locator("span").first().textContent())!.trim();
+  const button = companies.getByRole("button", { name: new RegExp(`^${name} `) });
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: `Incidents at ${name}`, level: 2 })).toBeVisible();
@@ -471,6 +471,48 @@ test("choosing a company the sidebar lists narrows the cards to it, and its chip
   for (let i = 0; i < count; i++) await expect(cardsShown.nth(i)).toContainText(name);
   await page.getByRole("button", { name: /show every company/ }).click();
   await expect(page.getByRole("heading", { name: "Latest incidents", level: 2 })).toBeVisible();
+});
+
+test("Companies hit most ranks the API's counts for the chosen period, each with its mark, bar and count", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const companies = page.getByRole("region", { name: "Companies hit most" });
+  for (const days of [30, 7, 90]) {
+    const { items } = await api<{ items: { name: string; count: number }[] }>(
+      `/v1/widgets/most-reported?days=${days}`,
+    );
+    await companies.getByRole("button", { name: `${days} days` }).click();
+    await expect(companies.getByRole("button", { name: `${days} days` })).toHaveAttribute("aria-pressed", "true");
+    const list = companies.getByRole("list", { name: `Companies hit most, last ${days} days` });
+    if (items.length === 0) {
+      await expect(companies.getByText("No incidents in this period yet.")).toBeVisible();
+      continue;
+    }
+    // In rank order on screen (rows keep their place in the page and slide to their rank).
+    const rows = list.getByRole("button");
+    await expect(rows).toHaveCount(Math.min(6, items.length));
+    await expect
+      .poll(async () => {
+        const seen = await rows.evaluateAll((els) =>
+          els
+            .map((el) => {
+              // What a screen reader hears: the text outside the decorative (aria-hidden) mark.
+              const said = (n: Node): string =>
+                n.nodeType === Node.TEXT_NODE
+                  ? (n.textContent ?? "")
+                  : (n as Element).getAttribute?.("aria-hidden") === "true"
+                    ? ""
+                    : [...n.childNodes].map(said).join("");
+              return { y: el.getBoundingClientRect().top, t: said(el) };
+            })
+            .sort((a, b) => a.y - b.y)
+            .map((r) => r.t),
+        );
+        return seen;
+      })
+      .toEqual(items.slice(0, 6).map((o) => `${o.name}${o.count} ${o.count === 1 ? "incident" : "incidents"}`));
+  }
 });
 
 test("the sidebar stays in view while the cards scroll on a desktop", async ({ page }) => {

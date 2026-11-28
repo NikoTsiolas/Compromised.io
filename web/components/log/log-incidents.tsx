@@ -18,7 +18,7 @@ import { CalendarPanel } from "@/components/log/calendar-panel";
 import { IncidentLinks } from "@/components/log/globe-panel";
 import { IncidentCard } from "@/components/log/incident-card";
 import { KINDS, SiftRow, SiftSidebar, type Sifting } from "@/components/log/sift";
-import type { OrganisationFigure } from "@/components/widgets/types";
+import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
 import { dayLabel } from "@/components/bencho-pro/incident-calendar/incident-calendar";
 import type { FeedItem } from "@/lib/feed";
 import { FEED_PATH } from "@/lib/feed-url";
@@ -37,8 +37,8 @@ export function LogBody({
   limit,
   now,
 }: {
-  /** The companies named most in the last 30 days (GET /v1/widgets/most-reported). */
-  companies: OrganisationFigure[] | null;
+  /** The companies named most, per period (GET /v1/widgets/most-reported?days=). */
+  companies: CompaniesByPeriod;
   /** The sources' status list (components/ingestion-status.tsx). */
   sources: ReactNode;
   /** Every incident the page holds, newest first. */

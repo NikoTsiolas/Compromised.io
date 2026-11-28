@@ -13,7 +13,8 @@ import type { ReactNode } from "react";
 
 import { ExploitationChart } from "@/components/widgets/exploitation-chart";
 import { RecentlyExploited } from "@/components/widgets/recently-exploited";
-import type { ExploitedFlaw, MonthFigure, OrganisationFigure } from "@/components/widgets/types";
+import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
+import type { ExploitedFlaw, MonthFigure } from "@/components/widgets/types";
 import type { FeedItem } from "@/lib/feed";
 import type { Days, Places } from "@/lib/incident-log";
 
@@ -59,7 +60,8 @@ export function LogView({
   polling = true,
 }: {
   recentlyExploited: ExploitedFlaw[] | null;
-  mostReported: OrganisationFigure[] | null;
+  /** The companies named most, per period, for the sidebar. */
+  mostReported: CompaniesByPeriod;
   /** The sources' status list (components/ingestion-status.tsx), streamed on the real page. */
   sourceStatus: ReactNode;
   /** Every incident the page holds, newest first (a chosen day may reach further back). */

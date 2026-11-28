@@ -159,3 +159,24 @@ def test_most_reported_counts_reported_events_and_leaves_out_attacker_claims(con
 def test_most_reported_is_empty_with_no_events(conn, database_url):
     with client_at(database_url, FEED_FETCH) as client:
         assert client.get("/v1/widgets/most-reported").json() == {"window_days": 30, "items": []}
+
+
+def test_most_reported_takes_the_period_of_the_page_7_30_or_90_days(conn, database_url):
+    # The incident log's sidebar (#18) switches between the same periods as its globe.
+    ingest(
+        conn,
+        by_id("bleepingcomputer"),
+        synthetic_sample("most-reported.xml"),
+        fetched_at=FEED_FETCH,
+    )
+    later = datetime(2027, 1, 15, 12, 0, tzinfo=UTC)  # about seven weeks after the samples
+
+    with client_at(database_url, later) as client:
+        thirty = client.get("/v1/widgets/most-reported?days=30").json()
+        ninety = client.get("/v1/widgets/most-reported?days=90").json()
+        odd = client.get("/v1/widgets/most-reported?days=12")
+
+    assert thirty == {"window_days": 30, "items": []}
+    assert ninety["window_days"] == 90
+    assert [o["name"] for o in ninety["items"]][:1] == ["Contoso Pharmacy"]
+    assert odd.status_code == 422

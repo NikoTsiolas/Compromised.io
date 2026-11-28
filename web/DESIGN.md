@@ -257,7 +257,7 @@ Event tiles (the picture stand-in, and the ground of the lettermark avatar) take
 
 **The Honest Empty Rule.** A day with no data is the faintest empty cell, "None" a firmer grey, and a count a teal step: absence of data, a count of zero and a count never look alike, and the caption always says when tracking began. Only a day with incidents can be chosen.
 
-**The Teal Counts Rule.** The teal ramp is for counts (the calendar's days, the globe's places, the chart's spike months) and nothing else; it never marks a status.
+**The Teal Counts Rule.** The teal ramp is for counts (the calendar's days, the globe's places, the chart's spike months, the companies' bars) and nothing else; it never marks a status.
 
 ## Typography
 
@@ -354,7 +354,7 @@ Honest signals only: no likes, replies, reposts, followers or views. The outlet 
 
 ### Widget Cards
 Each instrument sits in a 16px hairline frame with 20px padding: a bold title, one plain sentence, the instrument, its key or caption.
-- **Companies hit most (sidebar):** buttons with the name and "n incidents", count in mono; pressed narrows the cards. On the Feed's rail it keeps its bar for each share.
+- **Companies hit most (sidebar, Race bars):** a 7 / 30 / 90 days outline-pill switch, then up to six ranked rows: the company's 26px round mark (the site's one company mark: logo, else lettermark on its tile ground), the name (14px ink-2, truncated) over a 4px bar, and the count in mono at the right. The bar's length is the number of distinct incidents that named the company in the period, against the highest count in any period; its colour is the calendar's teal step for that count (1, 2, 3, 4+), so more reads deeper; one line under the heading says so. Rows keep their place in the page and slide to their new rank when the period changes (320ms ease-out, none under reduced motion). A row is a button: pressed, it sifts the incidents to that company and holds the Surface tint.
 - **Sources:** each source's name in ink; its state in words beneath ("Checked 18:22", "Late, last checked …", "Not checked yet" in ink-3, "Failing" in red). No square.
 - **Globe:** a dotted world in ink, places as solid dots in the ramp's third step (Heat 3) whose area tracks the count; the top places as hairline rows beneath, the chosen one marked with a check, the unplaced count stated, "Open the map" for the larger dialog. Choosing a place turns the globe to it and circles its dot.
 - **Exploited-flaws chart:** grey columns, spike months in Heat 3; while a month is active the others mix toward the surface instead of fading.

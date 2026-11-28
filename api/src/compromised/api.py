@@ -27,6 +27,8 @@ from compromised.sources import REGISTRY, TIER_WEIGHT, Tier, by_id
 from compromised.storage import lookup as lookup_storage
 from compromised.storage import search as search_storage
 
+# The periods the most-reported widget takes (#18: the incident log's sidebar, like its globe).
+MOST_REPORTED_PERIODS = (7, 30, 90)
 # Query values accepted for ?tab=, one per feed tab.
 TabId = StrEnum("TabId", {tab_id: tab_id for tab_id in TABS})
 DEFAULT_TAB = TabId("all")
@@ -640,12 +642,19 @@ def create_app(
         )
 
     @app.get("/v1/widgets/most-reported", response_model=MostReportedOut)
-    def most_reported(request: Request, response: Response):
+    def most_reported(
+        request: Request,
+        response: Response,
+        # The incident log's periods (#18): its sidebar switches between them like the globe.
+        days: int = widgets.MOST_REPORTED_DAYS,
+    ):
+        if days not in MOST_REPORTED_PERIODS:
+            raise HTTPException(status_code=422, detail="days must be 7, 30 or 90")
         with request.app.state.pool.connection() as conn:
-            top = widgets.most_reported(conn, now=now())
+            top = widgets.most_reported(conn, now=now(), days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
         return MostReportedOut(
-            window_days=widgets.MOST_REPORTED_DAYS,
+            window_days=days,
             items=[OrganisationOut.model_validate(asdict(o)) for o in top],
         )
 

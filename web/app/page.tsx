@@ -16,7 +16,7 @@ import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { PERIODS } from "@/lib/incident-log";
 import { BRAND } from "@/lib/brand";
 import { withLogo } from "@/lib/logos";
-import { loadWidgetFigures } from "@/lib/widgets";
+import { loadCompaniesByPeriod, loadWidgetFigures } from "@/lib/widgets";
 
 // The brand's social image, for the first page only (app/brand-image/route.tsx).
 export const metadata: Metadata = {
@@ -66,6 +66,7 @@ async function IncidentLog() {
     orNull(getPlaces(Math.max(...PERIODS))),
     orNull(getDays(364)),
     loadWidgetFigures(),
+    loadCompaniesByPeriod(),
   ]);
   let page: EventPage;
   try {
@@ -77,7 +78,7 @@ async function IncidentLog() {
       </p>
     );
   }
-  const [places, days, widgets] = await figures;
+  const [places, days, widgets, companies] = await figures;
 
   return (
     <LogView
@@ -86,7 +87,7 @@ async function IncidentLog() {
       days={days}
       frequency={widgets.frequency}
       recentlyExploited={widgets.recentlyExploited}
-      mostReported={widgets.mostReported}
+      mostReported={companies}
       sourceStatus={
         <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
           <SourceStatus />

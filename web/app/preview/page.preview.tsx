@@ -16,7 +16,7 @@ import { SAMPLE_ITEMS, SAMPLE_NOW } from "./sample-events";
 import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES, SAMPLE_TABS_OF } from "./sample-log";
 import {
   SAMPLE_FREQUENCY,
-  SAMPLE_MOST_REPORTED,
+  SAMPLE_COMPANIES,
   SAMPLE_RECENTLY_EXPLOITED,
   SAMPLE_STATUS,
 } from "./sample-widgets";
@@ -44,7 +44,7 @@ export default function SamplePreview() {
           days={SAMPLE_DAYS}
           frequency={SAMPLE_FREQUENCY}
           recentlyExploited={SAMPLE_RECENTLY_EXPLOITED}
-          mostReported={SAMPLE_MOST_REPORTED}
+          mostReported={SAMPLE_COMPANIES}
           sourceStatus={<SourceList status={SAMPLE_STATUS} now={SAMPLE_NOW} />}
           now={SAMPLE_NOW}
           polling={false}

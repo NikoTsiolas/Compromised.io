@@ -7,10 +7,15 @@ import type {
   OrganisationFigure,
 } from "@/components/widgets/types";
 import {
+  type CompaniesByPeriod,
+  RACE_PERIODS,
+} from "@/components/bencho-pro/company-race/periods";
+import {
   type ExploitedByMonth,
   getExploitedByMonth,
   getMostReported,
   getRecentlyExploited,
+  type MostReported,
 } from "@/lib/api";
 import { resolveLogo } from "@/lib/logos";
 
@@ -40,6 +45,16 @@ export async function loadWidgetFigures(): Promise<WidgetFigures> {
         logo: resolveLogo(o.logo_key),
       })) ?? null,
   };
+}
+
+/** The companies named in the most incidents, for each of the incident log's periods (#18). */
+export async function loadCompaniesByPeriod(): Promise<CompaniesByPeriod> {
+  const [seven, thirty, ninety] = await Promise.all(
+    RACE_PERIODS.map((days) => orNull(getMostReported(days))),
+  );
+  const figures = (r: MostReported | null): OrganisationFigure[] | null =>
+    r?.items.map((o) => ({ name: o.name, count: o.count, logo: resolveLogo(o.logo_key) })) ?? null;
+  return { 7: figures(seven), 30: figures(thirty), 90: figures(ninety) };
 }
 
 /** The exploited-flaws chart's months, from GET /v1/widgets/exploited-by-month. */

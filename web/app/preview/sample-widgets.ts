@@ -1,6 +1,7 @@
 // SAMPLE DATA for the widgets on /preview. Invented figures that exist only to show the design
 // populated; spike flags follow the API's rule (41 and 37 are one deviation above the average). The organisations are fictional (Microsoft's sample company names) and CVE numbers
 // use the impossible year 0000. Imported only by app/preview/page.preview.tsx.
+import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
 import type { IngestionStatus } from "@/lib/api";
 import type {
   ExploitedFlaw,
@@ -53,6 +54,24 @@ export const SAMPLE_MOST_REPORTED: OrganisationFigure[] = [
   { name: "Tailspin Logistics", count: 3 },
   { name: "Adatum Messaging", count: 2 },
 ];
+
+/** The sidebar's periods (#18): the same sample, narrower and wider. */
+export const SAMPLE_COMPANIES: CompaniesByPeriod = {
+  7: [
+    { name: "Northwind Pharmacy", count: 3 },
+    { name: "Fabrikam", count: 2 },
+    { name: "Adatum Messaging", count: 1 },
+  ],
+  30: SAMPLE_MOST_REPORTED,
+  90: [
+    { name: "Fabrikam", count: 14 },
+    { name: "Woodgrove Hospital", count: 11 },
+    { name: "Northwind Pharmacy", count: 9 },
+    { name: "Contoso Bank", count: 7 },
+    { name: "Tailspin Logistics", count: 5 },
+    { name: "Adatum Messaging", count: 4 },
+  ],
+};
 
 const checked = (minutesAgo: number) =>
   new Date(Date.parse("2026-11-26T15:00:00Z") - minutesAgo * 60_000).toISOString();

@@ -8,9 +8,10 @@
 // Trending is a ranking), so they lead to the Feed, which has them. State reads from words,
 // weight and one ink highlight, never from a marker glyph.
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import type { OrganisationFigure } from "@/components/widgets/types";
+import { CompanyRace } from "@/components/bencho-pro/company-race/company-race";
+import type { CompaniesByPeriod, RacePeriod } from "@/components/bencho-pro/company-race/periods";
 import { feedHref } from "@/lib/feed-url";
 import { cn } from "@/lib/utils";
 
@@ -45,11 +46,13 @@ export function SiftSidebar({
 }: {
   sift: Sifting;
   onSift: (next: Sifting) => void;
-  companies: OrganisationFigure[] | null;
+  /** The companies named in the most incidents, for each period. */
+  companies: CompaniesByPeriod;
   /** The sources' status list (components/ingestion-status.tsx). */
   sources: ReactNode;
 }) {
   const kindOn = (id: string) => sift.kind === id && !sift.watching && !sift.company;
+  const [period, setPeriod] = useState<RacePeriod>(30);
   return (
     <nav aria-label="Sift incidents" className="flex flex-col gap-6">
       <ul className="flex flex-col gap-0.5 max-lg:hidden">
@@ -89,34 +92,16 @@ export function SiftSidebar({
         <h2 id="companies-title" className="text-[15px] leading-5 font-bold text-ink">
           Companies hit most
         </h2>
-        <p className="mt-0.5 text-[13px] leading-[18px] text-ink-3">Last 30 days. Choose one to see its incidents.</p>
-        {!companies || companies.length === 0 ? (
-          <p className="mt-3 text-[13px] leading-[18px] text-ink-3">No counts yet.</p>
-        ) : (
-          <ul className="mt-2 -mx-3.5 flex flex-col gap-0.5">
-            {companies.slice(0, 6).map((c) => {
-              const chosen = sift.company?.toLowerCase() === c.name.toLowerCase();
-              return (
-                <li key={c.name}>
-                  <button
-                    type="button"
-                    aria-pressed={chosen}
-                    onClick={() =>
-                      onSift({ kind: "all", watching: false, company: chosen ? null : c.name })
-                    }
-                    className={cn(row, chosen && on)}
-                  >
-                    <span className="truncate">{c.name}</span>
-                    <span className="flex-none text-[13px] text-ink-3">
-                      <span className="font-mono text-xs tabular">{c.count}</span>{" "}
-                      {c.count === 1 ? "incident" : "incidents"}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <p className="mt-0.5 mb-2.5 text-[13px] leading-[18px] text-ink-3">
+          A longer, deeper bar is more incidents. Choose one to see them.
+        </p>
+        <CompanyRace
+          companies={companies}
+          period={period}
+          onPeriod={setPeriod}
+          chosen={sift.company}
+          onChoose={(company) => onSift({ kind: "all", watching: false, company })}
+        />
       </section>
 
       <section aria-labelledby="sources-title" className="px-3.5">
