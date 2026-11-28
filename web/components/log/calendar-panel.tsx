@@ -80,17 +80,17 @@ export function CalendarPanel({ days }: { days: Days | null }) {
               ? `Tracking began ${longDay(days.first_tracked_day)}; outlined days come before that. Attacker claims nobody else has reported are not counted.`
               : "Tracking has not begun yet: no reports are stored."}
           </p>
-          <div
-            aria-live="polite"
-            className={cn("mt-auto border-t border-rule pt-3", !picked && "max-sm:hidden")}
-          >
+          <div aria-live="polite" className="mt-auto border-t border-rule pt-3">
             {day ? (
               <>
                 <h3 className="flex items-baseline justify-between gap-4 text-[14px] leading-5 font-bold text-ink">
                   <span>{dayLabel(day.date)}</span>
                   <span className="text-[13px] font-normal text-ink-2">{countLabel(day)}</span>
                 </h3>
-                <IncidentLinks items={day.incidents} />
+                {/* Phones: the outlined day is named here; its list waits for a tap. */}
+                <div className={cn(!picked && "max-sm:hidden")}>
+                  <IncidentLinks items={day.incidents} />
+                </div>
               </>
             ) : (
               <p className="text-[13px] leading-[18px] text-ink-3">

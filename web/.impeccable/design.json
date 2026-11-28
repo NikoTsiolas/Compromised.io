@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T00:00:00Z",
+  "generatedAt": "2026-11-28T18:00:00Z",
   "title": "Design System: Compromised",
   "extensions": {
     "colorMeta": {
@@ -53,7 +53,7 @@
           "#e4e2dd",
           "#f7f7f5"
         ],
-        "purpose": "Page, cards, canvases."
+        "purpose": "Page, every card and widget, canvases."
       },
       "bench-grey": {
         "role": "neutral",
@@ -70,7 +70,7 @@
           "#e4e2dd",
           "#f7f7f5"
         ],
-        "purpose": "The one surface step: loading frames, popovers, hover."
+        "purpose": "The one surface step: Watch pill, Details panel, loading frames, hover, popovers."
       },
       "ink": {
         "role": "neutral",
@@ -87,7 +87,7 @@
           "#e4e2dd",
           "#f7f7f5"
         ],
-        "purpose": "Headings, names, scores, inverted bars, focus."
+        "purpose": "Headings, names, scores, pressed filter pill, inverted bars, focus."
       },
       "ink-2": {
         "role": "neutral",
@@ -104,7 +104,7 @@
           "#e4e2dd",
           "#f7f7f5"
         ],
-        "purpose": "Instrument sentences, summaries, secondary links."
+        "purpose": "What-happened text, instrument sentences, unpressed pills, action-row controls."
       },
       "ink-3": {
         "role": "neutral",
@@ -121,7 +121,7 @@
           "#e4e2dd",
           "#f7f7f5"
         ],
-        "purpose": "Metadata, captions, unselected tabs."
+        "purpose": "Metadata and time lines, captions, outlet count, unselected tabs."
       },
       "hairline": {
         "role": "neutral",
@@ -138,7 +138,7 @@
           "#e4e2dd",
           "#f7f7f5"
         ],
-        "purpose": "Every rule and border."
+        "purpose": "Every border and rule, including card and widget frames."
       },
       "hairline-strong": {
         "role": "neutral",
@@ -288,19 +288,19 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "An incident's name on its card."
+        "purpose": "An incident's name in its card header (16px/21px); Feed headlines at 16px/22px."
       },
       "title-instrument": {
         "displayName": "Instrument title",
-        "purpose": "Each instrument's title; nav tabs at medium weight."
+        "purpose": "Each instrument's title; Feed organisation name; nav tabs at medium weight."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "The plain sentence under each instrument; card summaries."
+        "purpose": "The plain sentence under each instrument; place rows; pill labels."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Metadata, trust lines, captions, quiet links."
+        "purpose": "First reported / Updated lines, trust lines, captions, action row, Watch."
       },
       "figure": {
         "displayName": "Figure",
@@ -309,6 +309,10 @@
       "tagline": {
         "displayName": "Tagline",
         "purpose": "The wordmark's uppercase tagline; nowhere else."
+      },
+      "body-card": {
+        "displayName": "Body, card",
+        "purpose": "What happened in a card (four lines; five on Feed posts); empty-state sentences."
       }
     },
     "shadows": [
@@ -320,7 +324,7 @@
       {
         "name": "tile-hairline",
         "value": "inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent)",
-        "purpose": "The event tile's inner edge; a rule, not a shadow."
+        "purpose": "The event tile's and avatar's inner edge; a rule, not a shadow."
       }
     ],
     "motion": [
@@ -366,6 +370,14 @@
       {
         "name": "container",
         "value": "1240px"
+      },
+      {
+        "name": "log-column",
+        "value": "680px"
+      },
+      {
+        "name": "log-rail",
+        "value": "340px"
       }
     ],
     "eventTiles": {
@@ -383,17 +395,49 @@
         "#221f1a",
         "#231d1c"
       ],
-      "purpose": "Five near-white grounds for picture stand-ins, picked by organisation name."
+      "purpose": "Five near-white grounds for picture stand-ins and lettermark avatars, picked by organisation name."
     }
   },
   "components": [
     {
-      "name": "Outline Button",
+      "name": "Incident Card",
+      "kind": "card",
+      "refersTo": "incident-card",
+      "description": "The log unit: hairline frame at 16px, header row with avatar, name, time and Watch; 16:9 picture at 12px; what happened; trust line; action row.",
+      "html": "<article class=\"ds-card\"><header class=\"ds-head\"><span class=\"ds-av\">HX</span><div class=\"ds-hd\"><h3><a href=\"#\">Hex data breach</a></h3><p class=\"ds-when\">First reported <span class=\"ds-mono\">1 hour ago</span></p></div><button class=\"ds-watch\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Watch</button></header><div class=\"ds-media\"><span>HX</span></div><p class=\"ds-sum\">A vulnerability in hex.pm allowed attackers to run commands on its web servers. No evidence of data modification was found.</p><p class=\"ds-trust\"><span class=\"ds-tl\"><i class=\"ds-g\"></i>Reported by 1 news outlet</span><span class=\"ds-score\"><b>50</b>/100</span><span class=\"ds-src\">Sources: BleepingComputer</span></p><div class=\"ds-actions\"><span class=\"ds-count\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9h4\"/><path d=\"M18 14h-8M15 18h-5M10 6h8v4h-8z\"/></svg>1 outlet</span><button><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg>Details</button><button><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13\"/></svg>Share</button></div></article>",
+      "css": ".ds-card{max-width:680px;display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--c-bg,#fff);border:1px solid var(--c-rule,#e4e2dd);border-radius:16px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink,#111)}.ds-head{display:flex;align-items:flex-start;gap:12px}.ds-av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:9999px;background:#f5f0e7;box-shadow:inset 0 0 0 1px rgba(17,17,17,.08);font:700 15px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif}.ds-hd{flex:1;min-width:0}.ds-card h3{margin:0;font:700 16px/21px \"Helvetica Neue\",Helvetica,Arial,sans-serif;letter-spacing:-.01em}.ds-card h3 a{color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color 140ms cubic-bezier(.22,1,.36,1)}.ds-card h3 a:hover,.ds-card h3 a:focus-visible{text-decoration-color:currentColor}.ds-when{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-mono{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px;font-variant-numeric:tabular-nums}.ds-watch{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-top:-6px;padding:0 12px;border:0;border-radius:9999px;background:var(--c-surface,#f7f7f5);color:var(--c-ink-2,#3a3a38);font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:color 140ms cubic-bezier(.22,1,.36,1)}.ds-watch:hover,.ds-watch[aria-pressed=true]{color:var(--c-ink,#111)}.ds-watch:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}.ds-media{aspect-ratio:16/9;display:grid;place-items:center;background:#f5f0e7;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(17,17,17,.08);font-weight:700;font-size:48px}.ds-sum{margin:0;font-size:15px;line-height:22px;color:var(--c-ink-2,#3a3a38)}.ds-trust{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;margin:0;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-tl{font-weight:500;color:var(--c-ink,#111)}.ds-g{display:inline-block;width:8px;height:8px;margin-right:6px;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.ds-score{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-score b{font-size:15px;color:var(--c-ink,#111)}.ds-src{grid-column:1/-1}.ds-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;font-size:13px;line-height:18px}.ds-actions>*{display:inline-flex;align-items:center;gap:6px}.ds-count{color:var(--c-ink-3,#62605c)}.ds-actions button{min-height:30px;padding:0;border:0;background:none;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3a3a38);cursor:pointer;transition:color 140ms cubic-bezier(.22,1,.36,1)}.ds-actions button:hover{color:var(--c-ink,#111)}.ds-actions button:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Pills",
+      "kind": "chip",
+      "refersTo": "filter-pill",
+      "description": "All / Watching above the incident column, with the round search button at the right; pressed is ink-filled.",
+      "html": "<div class=\"ds-filters\"><div class=\"ds-pills\"><button aria-pressed=\"true\">All</button><button aria-pressed=\"false\">Watching</button></div><a class=\"ds-round\" href=\"#\" aria-label=\"Find incidents\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg></a></div>",
+      "css": ".ds-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:680px}.ds-pills{display:flex;gap:4px}.ds-pills button{height:36px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--c-ink-2,#3a3a38);font:500 14px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms cubic-bezier(.22,1,.36,1),color 140ms cubic-bezier(.22,1,.36,1)}.ds-pills button:hover{background:var(--c-surface,#f7f7f5);color:var(--c-ink,#111)}.ds-pills button[aria-pressed=true]{background:var(--c-ink,#111);color:var(--c-bg,#fff)}.ds-pills button:focus-visible,.ds-round:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}.ds-round{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--c-rule,#e4e2dd);border-radius:9999px;color:var(--c-ink-2,#3a3a38);transition:color 140ms cubic-bezier(.22,1,.36,1)}.ds-round:hover{color:var(--c-ink,#111)}"
+    },
+    {
+      "name": "Outline Pill Button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "The common button, e.g. Open the map.",
+      "description": "The common button, e.g. Open the map: hairline pill, Bench Grey on hover.",
       "html": "<button class=\"ds-btn-outline\">Open the map</button>",
-      "css": ".ds-btn-outline{height:28px;padding:0 10px;background:var(--c-bg,#fff);color:var(--c-ink,#111);border:1px solid var(--c-rule,#e4e2dd);border-radius:2px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms cubic-bezier(.22,1,.36,1)}.ds-btn-outline:hover{background:var(--c-surface,#f7f7f5)}.ds-btn-outline:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+      "css": ".ds-btn-outline{height:28px;padding:0 14px;background:var(--c-bg,#fff);color:var(--c-ink,#111);border:1px solid var(--c-rule,#e4e2dd);border-radius:9999px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms cubic-bezier(.22,1,.36,1)}.ds-btn-outline:hover{background:var(--c-surface,#f7f7f5)}.ds-btn-outline:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "Period Toggle",
+      "kind": "chip",
+      "refersTo": "toggle-period",
+      "description": "Outline pill toggles; pressed goes to ink border and text, no fill.",
+      "html": "<div class=\"ds-toggles\"><button aria-pressed=\"false\">7 days</button><button aria-pressed=\"true\">30 days</button></div>",
+      "css": ".ds-toggles{display:inline-flex;gap:4px}.ds-toggles button{height:28px;padding:0 12px;background:transparent;color:var(--c-ink-3,#62605c);border:1px solid var(--c-rule,#e4e2dd);border-radius:9999px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:color 140ms,border-color 140ms}.ds-toggles button:hover{color:var(--c-ink,#111)}.ds-toggles button[aria-pressed=true]{color:var(--c-ink,#111);border-color:var(--c-ink,#111)}.ds-toggles button:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
+    },
+    {
+      "name": "Widget Card",
+      "kind": "card",
+      "refersTo": "widget-card",
+      "description": "An instrument in the rail: hairline frame at 16px, bold title, one plain sentence, the instrument.",
+      "html": "<section class=\"ds-widget\"><h2>Incidents each day</h2><p>One square per day, darker on busier days. Choose a day to see what was recorded.</p><div class=\"ds-days\"><i></i><i></i><i style=\"background:var(--c-heat-1,#928e87)\"></i><i style=\"background:var(--c-heat-0,#efeee9)\"></i><i style=\"background:var(--c-heat-3,#3e3b37)\"></i><i style=\"background:var(--c-heat-4,#111)\"></i><i style=\"background:var(--c-heat-2,#68645d)\"></i></div></section>",
+      "css": ".ds-widget{max-width:340px;padding:20px;border:1px solid var(--c-rule,#e4e2dd);border-radius:16px;background:var(--c-bg,#fff);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif}.ds-widget h2{margin:0;font:700 15px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink,#111)}.ds-widget p{margin:4px 0 0;max-width:42ch;font-size:14px;line-height:20px;color:var(--c-ink-2,#3a3a38)}.ds-days{display:flex;gap:4px;margin-top:12px}.ds-days i{width:18px;height:18px;border:1px solid var(--c-heat-untracked,#c9c6bf)}.ds-days i[style]{border:0}"
     },
     {
       "name": "New Events Bar",
@@ -412,28 +456,12 @@
       "css": ".ds-nav{display:flex;gap:20px}.ds-nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;font:500 15px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-3,#62605c);text-decoration:none;transition:color 140ms cubic-bezier(.22,1,.36,1)}.ds-nav a::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--c-ink,#111);opacity:0;transition:opacity 220ms}.ds-nav a:hover{color:var(--c-ink,#111)}.ds-nav a[aria-current]{font-weight:700;color:var(--c-ink,#111)}.ds-nav a[aria-current]::after{opacity:1}.ds-nav a:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
     },
     {
-      "name": "Period Toggle",
-      "kind": "chip",
-      "refersTo": "toggle-period",
-      "description": "Outline toggles; pressed goes to ink border and text, no fill.",
-      "html": "<div class=\"ds-toggles\"><button aria-pressed=\"false\">7 days</button><button aria-pressed=\"true\">30 days</button></div>",
-      "css": ".ds-toggles{display:inline-flex}.ds-toggles button{height:28px;padding:0 10px;background:transparent;color:var(--c-ink-3,#62605c);border:1px solid var(--c-rule,#e4e2dd);border-radius:2px;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:color 140ms,border-color 140ms}.ds-toggles button+button{margin-left:-1px}.ds-toggles button:hover{color:var(--c-ink,#111)}.ds-toggles button[aria-pressed=true]{color:var(--c-ink,#111);border-color:var(--c-ink,#111);position:relative}.ds-toggles button:focus-visible{outline:2px solid var(--c-focus,#111);outline-offset:2px}"
-    },
-    {
       "name": "Trust Line",
       "kind": "custom",
       "refersTo": "trust-line",
-      "description": "Label with glyph, score never alone, sources; red only when claimed.",
+      "description": "Label with glyph, score never alone, sources; red only when claimed. Inline form; cards set the score at the right.",
       "html": "<p class=\"ds-trust\"><span class=\"ds-tl\"><span class=\"ds-glyph\"></span>Reported by 3 news outlets</span> &middot; <span class=\"ds-score\"><b>70</b>/100</span> &middot; Sources: <span class=\"ds-src\">SecurityWeek, The Record</span></p><p class=\"ds-trust\"><span class=\"ds-tl ds-claimed\"><span class=\"ds-glyph ds-half\"></span>Claimed by attackers, not confirmed</span> &middot; <span class=\"ds-score\"><b>20</b>/100</span> &middot; Sources: <span class=\"ds-src\">Ransomware.live</span></p>",
       "css": ".ds-trust{margin:0 0 8px;font:400 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-3,#62605c);border-top:1px solid var(--c-rule,#e4e2dd);padding-top:8px}.ds-tl{font-weight:500;color:var(--c-ink,#111)}.ds-claimed{color:var(--c-accent,#b0322b)}.ds-glyph{display:inline-block;width:8px;height:8px;border:1px solid currentColor;background:currentColor;margin-right:6px}.ds-half{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.ds-score{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px;white-space:nowrap}.ds-score b{font-size:15px;color:var(--c-ink,#111);font-variant-numeric:tabular-nums}.ds-src{color:var(--c-ink-2,#3a3a38)}"
-    },
-    {
-      "name": "Incident Card",
-      "kind": "card",
-      "refersTo": "incident-card",
-      "description": "Frameless: picture, name, metadata, summary, trust line, actions.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-media\"><span>HX</span></div><h3><a href=\"#\">Hex data breach</a></h3><p class=\"ds-meta\"><span class=\"ds-mono\">1</span> report from <span class=\"ds-mono\">1</span> source &middot; first reported <span class=\"ds-mono\">27 Nov 07:44</span></p><p class=\"ds-sum\">A vulnerability in hex.pm allowed hackers to run commands on web servers. No evidence of data modification was found.</p><div class=\"ds-actions\"><a href=\"#\">Read the report</a><a href=\"#\">Watch</a></div></article>",
-      "css": ".ds-card{max-width:340px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink,#111)}.ds-media{aspect-ratio:16/10;display:grid;place-items:center;background:#f5f0e7;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(17,17,17,.08);font-weight:700;font-size:48px}.ds-card h3{margin:12px 0 0;font:700 17px/22px inherit;font-family:inherit;letter-spacing:-.01em}.ds-card h3 a{color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color 140ms cubic-bezier(.22,1,.36,1)}.ds-card h3 a:hover,.ds-card h3 a:focus-visible{text-decoration-color:currentColor}.ds-meta{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-mono{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px;font-variant-numeric:tabular-nums}.ds-sum{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--c-ink-2,#3a3a38)}.ds-actions{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;line-height:18px}.ds-actions a{color:var(--c-ink-2,#3a3a38);text-decoration:none;text-underline-offset:4px}.ds-actions a:hover{color:var(--c-ink,#111);text-decoration:underline}"
     },
     {
       "name": "Place Row",
@@ -454,14 +482,14 @@
   ],
   "narrative": {
     "northStar": "The Instrument Log",
-    "overview": "Compromised reads like a well-kept ledger with gauges on top: near-black ink on a white ground, hairline rules where other sites draw boxes, and figures set in monospace so they line up and read as data. Pages lead with instruments that answer one plain question each (where, when, how often), then list incidents named for what happened. Nothing is set as a front page; no publisher headline leads.\n\nThe system is flat and quiet. Depth comes from rules and one grey surface step, never from shadow. Colour is almost absent: one ink ramp carries every count, and one muted red is kept for the three things that must stand apart (attacker claims, live state, spike months). Motion is short and functional, eased on one curve, and zeroed under reduced motion. The owner's standing rule governs everything that might decorate: \"no vibecoded signs and such please. no glowing dots.\"\n\nLight is the default for every visitor; dark sits behind the header toggle and flips every token, including the count ramp, whose anchor inverts so more is lighter.",
+    "overview": "Compromised reads like a well-kept log with gauges beside it: near-black ink on a white ground, figures set in monospace so they line up and read as data, and every incident in a white card with a hairline edge and soft 16px corners. The first page is one centre column of large, picture-first incident cards with three instrument cards (where, when, how often) in a rail beside it. Nothing is set as a front page; no publisher headline leads, and incidents are named for what happened.\n\nThe card family follows the owner's reference (a community feed of rounded image-first cards) with the site's own twist: white with a hairline instead of a dark slab, no shadow, and nothing about engagement. The cards carry only honest signals: how many outlets reported, Details, Share, Watch. Colour is almost absent: one ink ramp carries every count, and one muted red is kept for the three things that must stand apart (attacker claims, live state, spike months). Motion is short and functional, eased on one curve, and zeroed under reduced motion. The owner's standing rule governs everything that might decorate: \"no vibecoded signs and such please. no glowing dots.\"\n\nLight is the default for every visitor; dark sits behind the header toggle and flips every token, including the count ramp, whose anchor inverts so more is lighter.",
     "keyCharacteristics": [
-      "White ground, near-black ink, hairline rules instead of containers.",
+      "White ground, near-black ink, hairline borders; no fills, shadows or slabs to hold things apart.",
+      "Rounded hairline frames (16px) for cards and widgets, 12px inside them, pills for controls.",
       "Helvetica Neue through the system stack; no shipped font files.",
       "Monospace only for figures, times, dates, counts, scores and identifiers.",
       "One ink ramp for every quantity; one muted red for claims, live state and spikes.",
-      "Flat: no shadows, glows, blurs, gradients or pulsing.",
-      "Corners almost square (2px) everywhere."
+      "Flat: no shadows, glows, blurs, gradients or pulsing."
     ],
     "rules": [
       {
@@ -490,33 +518,40 @@
         "section": "typography"
       },
       {
-        "name": "The Rule-Not-Box Rule",
-        "body": "Regions are separated by 1px hairlines, not by cards, panels or backgrounds.",
+        "name": "The Hairline Frame Rule",
+        "body": "A card or widget is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.",
         "section": "layout"
       },
       {
         "name": "The Flat-Ledger Rule",
         "body": "No shadows, glows, blur halos, bloom or gradient washes, at rest or on hover. If something must stand forward, invert it to ink.",
         "section": "elevation"
+      },
+      {
+        "name": "The Three Radii Rule",
+        "body": "Frames 16px, what sits inside a frame 12px, controls round. A new corner value is a defect; a 2px corner inside a 16px frame is drift.",
+        "section": "shapes"
       }
     ],
     "dos": [
-      "Do separate regions with 1px Hairline rules and keep cards frameless.",
+      "Do hold cards and widgets in 1px Hairline frames with 16px corners on the page's own white.",
+      "Do keep to three radii: 16px frames, 12px for pictures and panels inside them, fully round for controls.",
       "Do give every instrument a bold title and one plain sentence saying what it shows.",
       "Do set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.",
       "Do encode quantity with the one ink ramp (or dot area), and always pair it with a key or a number in words.",
-      "Do draw unknowns honestly: untracked days outlined, unplaced incidents counted and named.",
-      "Do use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, all on the ease-out curve, and zero them under reduced motion.",
-      "Do keep every corner at 2px."
+      "Do draw unknowns honestly: untracked days outlined, unplaced incidents counted, unknown organisations as a dashed circle.",
+      "Do give every card a picture box of one size (16:9): the publisher's photo with credit, or the event tile.",
+      "Do use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, all on the ease-out curve, and zero them under reduced motion."
     ],
     "donts": [
       "Don't use Attacker Red for anything but attacker claims, live state and spike months.",
+      "Don't add engagement signals (likes, replies, reposts, followers, views) to any card.",
+      "Don't fill a card with a dark slab or a tinted ground, or lift it with a shadow.",
       "Don't add glow, bloom, blur halos, pulsing, radar pings, gradient washes, emoji or decorative sparkle (\"no vibecoded signs and such please. no glowing dots.\").",
       "Don't put a kicker or eyebrow label above a heading.",
       "Don't ship font files or introduce a second sans or a display face.",
-      "Don't add drop shadows; invert to ink when something must stand forward.",
       "Don't use neon, Matrix imagery, hooded figures, shields or threat maps in the site's own graphics; publishers' photos are shown as sent, with credit. Never plot attack origin.",
-      "Don't let a publisher's headline lead; name incidents for what happened."
+      "Don't let a publisher's headline lead an incident; name incidents for what happened."
     ]
   }
 }
