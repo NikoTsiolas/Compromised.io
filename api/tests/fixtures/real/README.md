@@ -60,3 +60,21 @@ neither). Both are real, unmodified responses from
 | `msrc-sug.json` | `cveNumber eq 'CVE-2026-112732' or cveNumber eq 'CVE-2026-69291' or cveNumber eq 'CVE-2026-72965'` | 2026-11-26, 17:07:10 UTC (`curl -A "feed-check/0.1"`, HTTP 200, 10,226 bytes) | The three entries in `msrc-update-guide.xml` whose product is on the "people use" list. Visio: `Critical`; both Windows flaws: `Important`; none exploited. |
 | `msrc-sug-CVE-2026-70197.json` | `cveNumber eq 'CVE-2026-70197'` | 2026-11-26, during the feed research (HTTP 200, 6.3 KB) | A .NET CVE not in the trimmed feed sample: `Important`, not exploited. |
 | `msrc-sug-window.json` | `releaseDate ge 2026-10-29T00:00:00Z` (no other options) | 2026-11-28, 17:42:33 UTC (the project's user agent, HTTP 200, 1,034,790 bytes, 500 rows) | Page 1 of everything Microsoft released in the 30 days: `@odata.count` 4,333 and an `@odata.nextLink` with `$skip=500`, both kept. Rows trimmed to 4 of the 500, each unmodified: a Mariner CVE (no severity, `isMariner` true; 395 of the 500 rows were Mariner), an Edge pickup of a Chromium CVE (no severity), Visio (`Critical`) and PowerPoint (`Important`). Rows are newest release first. |
+
+## Rebuilt for #21 (incident quality), 2026-11-28
+
+Real records the project's fetcher stored on 2026-11-28 in a local development database (its
+first real polls after #17), copied read-only into feed-shaped files. Every headline, link,
+excerpt, date, publisher tag and structured field value is unchanged; only the envelope (the
+RSS or JSON wrapper) was rebuilt, so these are not byte-for-byte captures. Nothing was fetched
+for them.
+
+| File | What it holds | Rebuilt from |
+|---|---|---|
+| `msrc-month-2026-11.xml` | All 59 Microsoft Update Guide entries stored (critical or exploited, products people use), one item per CVE: title `<CVE> <name>`, link, pubDate the newest revision seen (`revised_at`) | the stored headline (`Microsoft Update Guide: <name> (<CVE>)`), link and `revised_at` |
+| `msrc-month-2026-11-sug.json` | Microsoft's rating of those 59: `cveNumber`, `releaseDate`, `severity`, `exploited` ("Yes"/"No"), `tag`, `isMariner` | the stored `published_at` (Microsoft's release date) and metadata |
+| `cisa-kev-month-2026-11.json` | All 44 KEV entries stored (added in the 30 days to 28 Nov) with the fields the adapter reads; `count` is 44 | stored metadata, the headline minus the template's suffix as `vulnerabilityName`, the excerpt as `shortDescription` |
+| `bleepingcomputer-misnamed.xml` | "Q-Dir and DesktopOK Windows utilities compromised to push Python RAT" (28 Nov), named "Windows supply chain attack" | the stored record |
+| `securityaffairs-misnamed.xml` | "Air Force Cloud One Breach: Updates Blocked, Migration Paused, Scope Unknown" (27 Nov), named "Cloud One data breach" through the publisher's tag "Cloud One" | the stored record |
+| `securityweek-misnamed.xml` | "100,000 Potentially Impacted by Colorado Data Breach" and "In Other News: Tanker Cyberattacks, EU Quantum Act, New VirusTotal Capabilities" (27 Nov), named "Colorado data breach" and "In Other News data breach" | the stored records |
+| `thehackernews-hit-rule.xml` | Four stories the rules file under "other" or "supply chain": the Check Point server compromise, OpenAI and Cisco's tool announcement, WordPress blocking backdoored plugins, malicious NuGet packages | the stored records |
