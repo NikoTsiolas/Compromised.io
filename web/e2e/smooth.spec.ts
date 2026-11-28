@@ -71,7 +71,7 @@ test("a picture fades in over a box reserved before it arrives", async ({ page }
   });
   await page.goto("/");
 
-  const media = page.getByRole("article").filter({ hasText: "Adobe" }).locator("[data-slot=aspect-ratio]");
+  const media = page.getByRole("article").filter({ hasText: "Adobe" }).locator(".scard");
   // Pictures below the fold load lazily, when the reader gets near them.
   await media.scrollIntoViewIfNeeded();
   const box = await media.boundingBox();

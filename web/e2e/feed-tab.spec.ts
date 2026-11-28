@@ -2,6 +2,9 @@
 // and a browser-kept Watching list on the left, posts in the middle, widgets on the right; on
 // phones a bottom tab bar. Same seeded database as feed.spec.ts (real BleepingComputer, Security
 // Affairs and The Hacker News captures plus synthetic items).
+import { apiPort } from "./env";
+import type { Locator } from "@playwright/test";
+
 import { offline, expect, test, type Page } from "./test";
 
 offline();
@@ -30,6 +33,18 @@ const ALL_IN_ORDER = [
 ];
 
 const posts = (page: Page) => page.getByRole("region", { name: /posts$/ }).getByRole("article");
+/** The incident names the API gives a tab, newest first: a post's heading is its incident's name (#19). */
+const names = async (tab = "all"): Promise<string[]> =>
+  (
+    (await (await fetch(`http://127.0.0.1:${apiPort}/v1/events?tab=${tab}&limit=100`)).json()) as {
+      events: { name: string }[];
+    }
+  ).events.map((e) => e.name);
+/** The corner actions come out on hover (#19); Details is one of them. */
+const openDetails = async (story: Locator) => {
+  await story.locator(".scard").hover();
+  await story.getByRole("button", { name: "Details" }).click();
+};
 const post = (page: Page, headline: string) =>
   posts(page).filter({ has: page.getByRole("link", { name: headline, exact: true }) });
 const primaryNav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
@@ -46,8 +61,9 @@ test("the header reaches the incident log and the Feed, each with its own URL", 
     "aria-current",
     "page",
   );
-  // Every event, newest first, as posts; nothing is held back for a featured section.
-  await expect(posts(page).getByRole("heading")).toHaveText(ALL_IN_ORDER);
+  // Every event, newest first, as posts named for the incident; nothing is held back.
+  await expect(posts(page).getByRole("heading")).toHaveText(await names());
+  await expect(posts(page).getByRole("link", { name: ALL_IN_ORDER[0], exact: true })).toBeVisible();
 
   await primaryNav(page).getByRole("link", { name: "Incidents" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -65,33 +81,26 @@ test("the incident log carries no category tabs; the Feed does", async ({ page }
   ).toHaveText(["All", "Breaches", "Ransomware", "Under attack", "Update now", "Research", "Trending"]);
 });
 
-test("a post follows Option A: avatar, company line, headline, summary, picture, trust, actions", async ({
+test("a post is all picture: the incident on top, the showing report at the foot, its standing beneath", async ({
   page,
 }) => {
   await page.goto("/feed");
   const chrome = post(page, SYNTHETIC_CRITICAL);
 
-  // The affected company as avatar, the company over the local time; the category beneath the
-  // headline, never a label above it (#18).
+  // On the picture, top: the company's mark, the incident's name and its kind and date.
   await expect(chrome.locator("[data-avatar]")).toHaveAttribute("data-avatar", /logo|lettermark/);
-  await expect(chrome.locator("p").first()).toHaveText("Chrome");
-  const order = await chrome.evaluate((el) => {
-    const h = el.querySelector("h3")!;
-    const cat = [...el.querySelectorAll("p")].find((p) => p.textContent === "Vulnerability")!;
-    return h.compareDocumentPosition(cat) & Node.DOCUMENT_POSITION_FOLLOWING;
-  });
-  expect(order).toBeTruthy();
-  await expect(chrome.locator("time").filter({ visible: true })).toHaveCount(1);
-  // The original headline, linking to the publisher.
+  await expect(chrome.getByRole("heading")).toHaveText(/^Chrome /);
+  await expect(chrome.locator(".scard-names small")).toContainText("First reported");
+  // At the foot, the report's own headline, linking to the publisher.
   const link = chrome.getByRole("link", { name: SYNTHETIC_CRITICAL, exact: true });
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  // The labelled AI summary and the advice from the source.
+  // Beneath the picture: the labelled AI summary, the advice from the source and the trust line.
   await expect(chrome).toContainText(
     "AI summarySynthetic summary: a serious flaw in Chrome has been fixed in an update.",
   );
-  await expect(chrome).toContainText("Advice from sourceSynthetic action: install the latest Chrome update.");
-  await expect(chrome.locator("[data-slot=aspect-ratio]")).toHaveCount(1);
+  await expect(chrome).toContainText(/Advice from source ?Synthetic action: install the latest Chrome update\./);
+  await expect(chrome.locator(".scard [data-media]")).toHaveCount(1);
   await expect(chrome.getByLabel("Trust")).toContainText("/100");
 });
 
@@ -124,7 +133,7 @@ test("every post has a picture: the publisher's photo or a tile of exactly the s
   page,
 }) => {
   await page.goto("/feed");
-  const media = posts(page).locator("[data-slot=aspect-ratio]");
+  const media = posts(page).locator(".scard");
   await expect(media).toHaveCount(ALL_IN_ORDER.length);
   // Load every lazy picture, so each has settled into a photo or a tile.
   for (const box of await media.all()) await box.scrollIntoViewIfNeeded();
@@ -142,27 +151,33 @@ test("every post has a picture: the publisher's photo or a tile of exactly the s
   const adobe = post(page, SYNTHETIC_ADOBE);
   await expect(adobe.getByRole("img", { name: "Picture from SecurityWeek" })).toBeVisible();
   await expect(adobe.getByText("Image: SecurityWeek")).toBeVisible();
+  await post(page, SYNTHETIC_SLACK).scrollIntoViewIfNeeded();
   await expect(post(page, SYNTHETIC_SLACK).locator("[data-media]")).toHaveAttribute(
     "data-media",
-    "lettermark",
+    /lettermark|logo/,
   );
   // No post is text only.
   for (const p of await posts(page).all()) {
-    await expect(p.locator("[data-slot=aspect-ratio] img, [data-slot=aspect-ratio] [data-media]")).toHaveCount(1);
+    await expect(p.locator(".scard [data-media]")).toHaveCount(1);
   }
 });
 
-test("the action row is outlet count, Details and Share, Watch is in the header, nothing invented", async ({
+test("Watch and Share are on the post's face; Details and more come out of its corner; nothing invented", async ({
   page,
 }) => {
   await page.goto("/feed");
   const story = post(page, ONEPASSWORD);
-  const actions = story.getByRole("group", { name: "Actions" });
-  // Since #18 the post is in the incident log's card family: Watch sits in the header row at
-  // every width, and the count is plain text, not a control.
-  await expect(actions).toHaveText(/^3 outlets\s*Details\s*Share$/, { useInnerText: true });
-  await expect(actions.getByRole("button")).toHaveCount(2);
-  await expect(story.locator("header").getByRole("button", { name: "Watch 1Password" })).toBeVisible();
+  await expect(story.getByRole("button", { name: "Watch 1Password" })).toBeVisible();
+  await expect(story.getByRole("button", { name: "Share" })).toBeVisible();
+  // Folded away until the pointer is on the post (or focus is in it): out of the tab order.
+  const corner = story.getByRole("group", { name: /^More for / });
+  await expect(corner.getByRole("button", { name: "Details" })).toHaveAttribute("tabindex", "-1");
+  await story.locator(".scard").hover();
+  await expect(corner.getByRole("button", { name: "Details" })).toHaveAttribute("tabindex", "0");
+  await expect(corner.getByRole("link", { name: "More about 1Password" })).toHaveAttribute(
+    "href",
+    "/search?q=1Password",
+  );
   const page_ = (await page.locator("main").innerText()).toLowerCase();
   for (const word of ["like", "repl", "repost", "follower", "views", "retweet"]) {
     expect(page_).not.toContain(word);
@@ -174,14 +189,9 @@ test("Details opens the technical details in place, with a link to the event pag
 }) => {
   await page.goto("/feed");
   const story = post(page, ONEPASSWORD);
-  const details = story.getByRole("button", { name: "Details" });
-  await expect(details).toHaveAttribute("aria-expanded", "false");
   await expect(story.getByText("CVE identifiers")).toBeHidden();
-  await details.click();
-  await expect(story.getByRole("button", { name: "Hide details" })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await openDetails(story);
+  await expect(story.getByRole("button", { name: "Hide details" })).toHaveAttribute("aria-pressed", "true");
   await expect(story.getByText("CVE identifiers")).toBeVisible();
   await expect(
     story.getByRole("link", {
@@ -190,8 +200,7 @@ test("Details opens the technical details in place, with a link to the event pag
   ).toBeVisible();
   // Local time, not UTC: 21:33 UTC is 16:33 in New York.
   await expect(story.getByText("25 Nov 2026, 16:33 EST")).toBeVisible();
-  // The open panel also leads to the event's own page (#11); the headline keeps opening the
-  // publisher.
+  // The open panel also leads to the event's own page (#11).
   await expect(story.getByRole("link", { name: "Open the event page" })).toHaveAttribute(
     "href",
     /^\/events\/\d+$/,
@@ -203,7 +212,7 @@ test("Details opens the technical details in place, with a link to the event pag
 test("the open Details panel's link opens the event page", async ({ page }) => {
   await page.goto("/feed");
   const story = post(page, ONEPASSWORD);
-  await story.getByRole("button", { name: "Details" }).click();
+  await openDetails(story);
   await story.getByRole("link", { name: "Open the event page" }).click();
   await expect(page).toHaveURL(/\/events\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ONEPASSWORD);
@@ -220,22 +229,14 @@ test("categories filter the Feed, each with its own URL, Trending included", asy
   await category("Research").click();
   await expect(page).toHaveURL(/\/feed\?tab=research$/);
   await expect(category("Research")).toHaveAttribute("aria-current", "page");
-  await expect(posts(page).getByRole("heading")).toHaveText([
-    "SYS010 malware abuses browser management to spy on Gmail, Outlook",
-  ]);
+  await expect(posts(page).getByRole("heading")).toHaveText(await names("research"));
 
   await category("Under attack").click();
   await expect(page).toHaveURL(/\/feed\?tab=under-attack$/);
-  await expect(posts(page).getByRole("heading")).toHaveText([SYNTHETIC_ZERO_DAY]);
+  await expect(posts(page).getByRole("heading")).toHaveText(await names("under-attack"));
 
   await category("Breaches").click();
-  await expect(posts(page).getByRole("heading")).toHaveText([
-    FLIGHT_CENTRE,
-    ONEPASSWORD,
-    SYNTHETIC_MARKUP,
-    SYNTHETIC_ADOBE,
-    SYNTHETIC_SLACK,
-  ]);
+  await expect(posts(page).getByRole("heading")).toHaveText(await names("breaches"));
 
   // Trending (#10) is a real category now; its order depends on the clock (the last 72 hours),
   // so it lists ranked posts or says nothing is trending. The API seam checks the order.
@@ -272,7 +273,8 @@ test("Watch keeps a company in this browser, across a reload, and the Watching l
   await expect(watch).toHaveAttribute("aria-pressed", "false");
   await watch.click();
   await expect(watch).toHaveAttribute("aria-pressed", "true");
-  await expect(watch).toHaveText("Watching");
+  // Said in words beneath the picture, never that the reader is exposed.
+  await expect(post(page, ONEPASSWORD).locator("[data-slot=notes]")).toHaveText("On your watch list");
   await expect(watchingList(page).getByRole("listitem")).toHaveText([/^1Password1 post on this page/]);
 
   await page.reload();
@@ -283,7 +285,7 @@ test("Watch keeps a company in this browser, across a reload, and the Watching l
 
   await page.getByRole("link", { name: "Show only these" }).click();
   await expect(page).toHaveURL(/\/feed\?watching=1$/);
-  await expect(posts(page).getByRole("heading")).toHaveText([ONEPASSWORD]);
+  await expect(posts(page).getByRole("heading")).toHaveText(["1Password data breach"]);
 
   await page.getByRole("button", { name: "Stop watching 1Password" }).click();
   await expect(posts(page)).toHaveCount(0);
@@ -333,10 +335,9 @@ test("Share uses the browser's share sheet where there is one", async ({ page })
   await page.goto("/feed");
   await post(page, ONEPASSWORD).getByRole("button", { name: "Share" }).click();
   const shared = await page.evaluate(() => (window as unknown as { __shared?: ShareData }).__shared);
-  expect(shared).toEqual({
-    title: ONEPASSWORD,
-    url: "https://www.bleepingcomputer.com/news/security/1password-customer-data-stolen-after-employee-github-account-breach/",
-  });
+  // The incident's own page, the same on the log and the Feed (#19).
+  expect(shared?.title).toBe("1Password data breach");
+  expect(shared?.url).toMatch(/^http:\/\/[^/]+\/events\/\d+$/);
 });
 
 test("without a share sheet, Share copies the link and says so", async ({ page, context }) => {
@@ -346,22 +347,23 @@ test("without a share sheet, Share copies the link and says so", async ({ page, 
   });
   await page.goto("/feed");
   const story = post(page, ONEPASSWORD);
-  // Where the row sits on the page (not the viewport, which scrolls to the button).
+  // Where the post's top row sits on the page (not the viewport, which scrolls to the button).
   const row = () =>
     story
-      .getByRole("group", { name: "Actions" })
+      .locator(".scard-top")
       .evaluate((el) => {
         const r = el.getBoundingClientRect();
-        return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height };
+        return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height, sx: window.scrollX };
       });
   const before = await row();
   await story.getByRole("button", { name: "Share" }).click();
   await expect(story.getByRole("status")).toHaveText("Link copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "https://www.bleepingcomputer.com/news/security/1password-customer-data-stolen-after-employee-github-account-breach/",
-  );
-  // The confirmation floats above the button: the row does not move.
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/events\/\d+$/);
+  // The confirmation floats above the button: the row does not move, and nothing scrolls sideways.
   expect(await row()).toEqual(before);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
 });
 
 test("on desktop: categories left, posts in the middle, widgets right", async ({ page }) => {
@@ -407,7 +409,7 @@ test.describe("on a phone", () => {
     ).toBe(true);
     await page.getByRole("tab", { name: "Under attack" }).tap();
     await expect(page).toHaveURL(/\/feed\?tab=under-attack$/);
-    await expect(posts(page).getByRole("heading")).toHaveText([SYNTHETIC_ZERO_DAY]);
+    await expect(posts(page).getByRole("heading")).toHaveText(await names("under-attack"));
     await page.getByRole("tab", { name: "All" }).tap();
     await expect(posts(page)).toHaveCount(ALL_IN_ORDER.length);
 
@@ -430,34 +432,23 @@ test.describe("on a phone", () => {
     // The widgets wait behind Charts.
     await expect(page.getByRole("complementary", { name: "Widgets" })).toBeHidden();
 
-    // Scrolled to the end, the last post's actions sit above the tab bar.
+    // Scrolled to the end, the last post's standing sits above the tab bar.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const last = posts(page).last().getByRole("group", { name: "Actions" });
+    const last = posts(page).last().locator("[data-slot=trust]");
     const lastBox = (await last.boundingBox())!;
     const barBox = (await bar.locator(".tbb").boundingBox())!;
     expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(barBox.y);
 
-    const details = posts(page).first().getByRole("button", { name: "Details" });
-    expect((await details.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    // On phones Watch sits in the post's header (Option C) and the action row fits one line.
+    // On a phone the post's controls are round and big enough to press, and nothing hovers:
+    // the "more" disc opens the corner actions as a menu.
     const first = posts(page).first();
-    await expect(first.getByRole("button", { name: /^Watch / })).toHaveCount(1);
-    const watchBox = (await first.getByRole("button", { name: /^Watch / }).boundingBox())!;
-    const headlineBox = (await first.getByRole("heading").boundingBox())!;
-    expect(watchBox.y + watchBox.height).toBeLessThanOrEqual(headlineBox.y + 8);
-    const rowItems = await first
-      .getByRole("group", { name: "Actions" })
-      .locator(":scope > *")
-      .evaluateAll((els) =>
-        els
-          .filter((e) => e.getClientRects().length)
-          .map((e) => {
-            const r = e.getBoundingClientRect();
-            return r.y + r.height / 2;
-          }),
-      );
-    // Every item's middle on the same line (within a few pixels).
-    expect(Math.max(...rowItems) - Math.min(...rowItems)).toBeLessThan(6);
+    for (const name of [/^Watch /, /^Share$/, /^More for /]) {
+      const box = (await first.getByRole("button", { name }).first().boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    await first.getByRole("button", { name: /^More for / }).tap();
+    await first.getByRole("list", { name: /^More for / }).getByRole("button", { name: "Details" }).tap();
+    await expect(first.getByText("CVE identifiers")).toBeVisible();
 
     await bar.getByRole("link", { name: "Charts" }).tap();
     await expect(page).toHaveURL(/\/feed\?view=charts$/);

@@ -296,6 +296,9 @@
 }
 .arrival > * {
   min-height: 0;
+}
+/* clipped only while a new row opens, so a post's corner actions (#19) can come out of it */
+.arrival[data-fresh] > * {
   overflow: hidden;
 }
 .arrival[data-fresh] {

@@ -1,0 +1,298 @@
+/* ══ Cover player (lab/CoverPlayer.tsx, 2026-11-26) ══════════════
+   A square card that is all album art, edge to edge (the blurred frame
+   went 2026-11-26). The controls on it are frosted glass, white on it.
+   (Compromised, #19: a post as a large card at the column's width, 3:2 from 640px and 4:5 on
+   phones; the glass darker than the block's, so white text keeps WCAG AA over a white photo;
+   no drift, no pop, no shader.) */
+.scard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  background: #161618;
+  color: #fff;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (min-width: 640px) {
+  .scard { aspect-ratio: 3 / 2; }
+}
+
+.scard-art { position: absolute; inset: 0; overflow: hidden; }
+
+/* a skip is a short crossfade, not a bloom */
+.scard-img,
+.scard-tile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: scard-in var(--motion-base) var(--ease-out, ease-out) both;
+}
+
+/* the photo waits, unseen, until it has loaded, then fades in over the dark ground */
+.scard-img {
+  object-fit: cover;
+  -webkit-user-drag: none;
+  opacity: 0;
+  animation: none;
+  transition: opacity var(--motion-base) var(--ease-out, ease-out);
+}
+
+.scard-img[data-loaded] { opacity: 1; }
+
+/* no photo: the company's mark, large, on the dark ground (an attacker claim always) */
+/* the mark sits in the upper part, clear of the title at the foot */
+.scard-tile { display: grid; place-items: center; padding-bottom: 22%; background: #161618; }
+
+.scard-tile-logo { width: 22%; max-width: 132px; fill: #f5f5f4; opacity: 0.92; }
+
+.scard-tile-letter {
+  font-size: clamp(64px, 14vw, 140px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #f5f5f4;
+  opacity: 0.92;
+}
+
+/* the words need ground: a soft dark at the foot and a little at the top. Measured so that
+   where the foot's words begin (about 60% down) a white photo still leaves AA for white text */
+.scard-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0) 28%,
+    rgba(0, 0, 0, 0) 38%,
+    rgba(0, 0, 0, 0.6) 58%,
+    rgba(0, 0, 0, 0.86) 100%
+  );
+}
+
+/* frosted glass, white on the picture (Compromised: 58% near-black under the blur, not 16%
+   white: over a white photo that leaves #6b6b6b behind white text, 5.3:1) */
+.scard-who,
+.scard-credit,
+.scard-menu {
+  background: rgba(12, 12, 12, 0.58);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.scard-top {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scard-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  margin-right: auto;
+  padding: 6px 16px 6px 6px;
+  border-radius: 26px;
+}
+
+.scard-names { display: grid; min-width: 0; }
+
+.scard-name {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scard-name a { color: inherit; text-decoration: none; }
+
+.scard-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.scard-names small {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scard-round {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(12, 12, 12, 0.58);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  cursor: pointer;
+  transition: scale var(--motion-fast) var(--ease-out, ease-out), background-color var(--motion-fast) ease;
+}
+
+.scard-round:hover { background: rgba(12, 12, 12, 0.72); }
+
+.scard-round:active { scale: 0.94; }
+
+.scard-round:focus-visible,
+.scard-name a:focus-visible,
+.scard-menu-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* watching: the disc turns white and the eye ink, a state you can see without colour */
+.scard-round[data-on] { background: #fff; color: #111; }
+
+/* the "more" disc is the touch and narrow-screen way to the corner actions */
+@media (hover: hover) and (min-width: 1024px) {
+  .scard-more { display: none; }
+}
+
+.scard-menu {
+  position: absolute;
+  top: 68px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 18px;
+}
+
+.scard-menu-item {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 18px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.scard-menu-item:hover { background: rgba(255, 255, 255, 0.12); }
+
+.scard-credit {
+  position: absolute;
+  top: 70px;
+  right: 12px;
+  max-width: 60%;
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scard-foot {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.scard-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 44ch;
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  animation: scard-in var(--motion-base) var(--ease-out, ease-out) both;
+}
+
+@media (min-width: 1280px) {
+  .scard-title { font-size: 24px; line-height: 30px; }
+}
+
+.scard-title a { color: inherit; text-decoration: none; }
+
+.scard-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.scard-title a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 2px; }
+
+.scard-times {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* which report is showing: one segment each, the showing one white (a place, not a scrubber) */
+.scard-bar { display: flex; gap: 4px; margin-top: 10px; }
+
+.scard-bar i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.32);
+  transition: background-color var(--motion-base) ease;
+}
+
+.scard-bar i[data-on] { background: #fff; }
+
+.scard-transport {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.scard-transport:not([data-many]) { justify-content: flex-start; }
+
+.scard-open { width: 56px; height: 56px; background: #fff; color: #111; }
+
+.scard-open:hover { background: #e9e9e7; }
+
+/* one source: no transport, just the way to its report, said in words */
+.scard-open-wide {
+  display: inline-flex;
+  gap: 6px;
+  width: auto;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scard-img, .scard-tile, .scard-title { animation: none; }
+  .scard-round, .scard-bar i, .scard-img { transition: none; }
+}
+
+@keyframes scard-in { from { opacity: 0; } to { opacity: 1; } }

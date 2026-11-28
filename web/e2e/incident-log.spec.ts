@@ -89,16 +89,16 @@ test("cards are named for the incident and link to its page; headlines sit in it
     "href",
     `/events/${event.id}`,
   );
-  // Three outlets reported it; their headlines open behind Details in the action row.
+  // Three outlets reported it: the card steps through their reports, the earliest first, each
+  // headline linking to its publisher (#19).
   const headline = card.getByRole("link", { name: event.title });
-  await expect(headline).toBeHidden();
-  await card.getByRole("button", { name: "Details" }).click();
   await expect(headline).toBeVisible();
   await expect(headline).toHaveAttribute("target", "_blank");
   await expect(headline).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
-  // One count, in one place: the action row's outlets (#18 finish review).
-  await expect(card.getByRole("group", { name: "Actions" })).toContainText("3 outlets");
-  await expect(card).not.toContainText("3 reports");
+  await expect(card.getByText("1 of 3", { exact: true })).toBeVisible();
+  // The technical details, from the corner, lead to the event page too.
+  await card.locator(".scard").hover();
+  await card.getByRole("button", { name: "Details" }).click();
   await expect(card.getByRole("link", { name: "Open the event page" })).toHaveAttribute(
     "href",
     `/events/${event.id}`,
@@ -112,7 +112,7 @@ test("every card has a picture or a tile of exactly the same size", async ({ pag
 
   const boxes = await cards(page).evaluateAll((articles) =>
     articles.map((a) => {
-      const media = a.querySelector("[data-slot=aspect-ratio], [data-ratio]") ?? a.firstElementChild!;
+      const media = a.querySelector(".scard") ?? a.firstElementChild!;
       const r = media.getBoundingClientRect();
       return [r.width, r.height];
     }),

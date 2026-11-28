@@ -1,0 +1,198 @@
+// Browser seam: a post as a card that steps through its sources (#19), on the incident log and
+// the Feed. Same seeded database as feed.spec.ts: 1Password has three reports (BleepingComputer,
+// Security Affairs, The Hacker News); Flight Centre one (Security Affairs, whose own excerpt says
+// the company "is investigating a third-party breach"); the ransomware tab holds attacker claims.
+import type { Locator, Page } from "@playwright/test";
+
+import { offline, expect, test } from "./test";
+
+offline();
+
+test.use({ timezoneId: "Europe/London" });
+
+const card = (page: Page, name: string) =>
+  page
+    .locator("[data-slot=incident-card]")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) })
+    .first();
+const BLEEPING = "1Password customer data stolen after employee GitHub account breach";
+const AFFAIRS = "1Password Hacked: Customer Names and Emails Copied, Vaults Untouched";
+const HACKER_NEWS = "1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach";
+
+/** A sideways swipe with a finger, as the browser reports it. */
+async function swipe(target: Locator, dx: number) {
+  await target.evaluate((el, dx) => {
+    const r = el.getBoundingClientRect();
+    const y = r.top + r.height / 2;
+    const x = r.left + r.width / 2;
+    const at = (type: string, cx: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: cx, clientY: y, isPrimary: true }),
+      );
+    at("pointerdown", x);
+    at("pointerup", x + dx);
+  }, dx);
+}
+
+test("a post with several sources steps through them by pointer, keyboard and touch", async ({ page }) => {
+  await page.goto("/");
+  const post = card(page, "1Password data breach");
+  const title = (name: string) => post.getByRole("link", { name, exact: true });
+
+  // The earliest report first: its headline links to its publisher, and the post says which of
+  // how many it is.
+  await expect(title(BLEEPING)).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
+  await expect(post.getByText("1 of 3", { exact: true })).toBeVisible();
+  await expect(post.getByRole("link", { name: "Read this report at BleepingComputer" })).toBeVisible();
+
+  // Pointer.
+  await post.getByRole("button", { name: "Next report" }).click();
+  await expect(title(AFFAIRS)).toBeVisible();
+  await expect(post.getByText("2 of 3", { exact: true })).toBeVisible();
+  await expect(post.getByRole("link", { name: "Read this report at Security Affairs" })).toHaveAttribute(
+    "href",
+    /^https:\/\/securityaffairs\.com\//,
+  );
+
+  // Keyboard: arrows step while focus is in the post.
+  await post.getByRole("button", { name: "Next report" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(title(HACKER_NEWS)).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(title(BLEEPING)).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(title(HACKER_NEWS)).toBeVisible();
+
+  // Touch: a swipe left goes on, a swipe right goes back.
+  const picture = post.locator(".scard");
+  await swipe(picture, 120);
+  await expect(title(AFFAIRS)).toBeVisible();
+  await swipe(picture, -120);
+  await expect(title(HACKER_NEWS)).toBeVisible();
+  // A small or mostly vertical movement is a scroll, not a step.
+  await swipe(picture, 20);
+  await expect(title(HACKER_NEWS)).toBeVisible();
+
+  // Screen readers hear which report is showing.
+  await expect(post.locator("[aria-live=polite]")).toHaveText("Report 3 of 3: The Hacker News");
+});
+
+test("the incident's standing stays visible whichever report is showing, and nothing advances on its own", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const post = card(page, "1Password data breach");
+  const trust = post.locator("[data-slot=trust]");
+  for (let i = 0; i < 3; i++) {
+    await expect(trust).toContainText("Reported by 3 news outlets");
+    await expect(trust.getByLabel(/^Confidence score \d+ out of 100$/)).toBeVisible();
+    await expect(trust).toContainText("Sources: BleepingComputer, Security Affairs, The Hacker News");
+    await post.getByRole("button", { name: "Next report" }).click();
+  }
+  // Back on the first, it stays there while a reader reads.
+  await expect(post.getByText("1 of 3", { exact: true })).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(post.getByText("1 of 3", { exact: true })).toBeVisible();
+});
+
+test("a post with one source shows no stepping, just the way to its report", async ({ page }) => {
+  await page.goto("/");
+  const post = card(page, "Flight Centre data breach");
+  await expect(post.getByRole("button", { name: /report$/ })).toHaveCount(0);
+  await expect(post.locator(".scard-bar")).toHaveCount(0);
+  await expect(post.getByText(/^\d+ of \d+$/)).toHaveCount(0);
+  await expect(post.getByRole("link", { name: "Read this report at Security Affairs" })).toContainText(
+    "Read at Security Affairs",
+  );
+});
+
+test("'Under investigation' shows only when a source says so; a watched company is said neutrally", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // Security Affairs: Flight Centre "is investigating a third-party breach".
+  await expect(card(page, "Flight Centre data breach").locator("[data-slot=notes]")).toHaveText(
+    "Under investigation",
+  );
+  await expect(card(page, "1Password data breach").locator("[data-slot=notes]")).toHaveCount(0);
+
+  const post = card(page, "1Password data breach");
+  await post.getByRole("button", { name: "Watch 1Password" }).click();
+  await expect(post.getByRole("button", { name: "Watch 1Password" })).toHaveAttribute("aria-pressed", "true");
+  await expect(post.locator("[data-slot=notes]")).toHaveText("On your watch list");
+  // Never a claim that the reader is affected or that a breach is still going on.
+  const words = (await page.locator("main").innerText()).toLowerCase();
+  for (const phrase of ["you are exposed", "you're exposed", "you are compromised", "currently breached"]) {
+    expect(words).not.toContain(phrase);
+  }
+});
+
+test("corner actions come out on hover and on keyboard focus, and fold away again", async ({ page }) => {
+  await page.goto("/");
+  const post = card(page, "1Password data breach");
+  const corner = post.getByRole("group", { name: "More for 1Password data breach" });
+  const details = corner.getByRole("button", { name: "Details" });
+  await expect(details).toHaveAttribute("tabindex", "-1");
+
+  // Hover.
+  await post.locator(".scard").hover();
+  await expect(details).toHaveAttribute("tabindex", "0");
+  await expect.poll(async () => (await details.boundingBox())!.y).toBeLessThan(
+    (await post.locator(".scard").boundingBox())!.y + 20,
+  );
+  await page.mouse.move(0, 0);
+  await expect(details).toHaveAttribute("tabindex", "-1");
+
+  // Keyboard: focus inside the post opens them; Tab reaches them.
+  await post.getByRole("button", { name: "Share" }).focus();
+  await expect(details).toHaveAttribute("tabindex", "0");
+  await details.focus();
+  await page.keyboard.press("Enter");
+  await expect(post.getByText("CVE identifiers")).toBeVisible();
+  await expect(corner.getByRole("link", { name: "More about 1Password" })).toHaveAttribute(
+    "href",
+    "/search?q=1Password",
+  );
+});
+
+test.describe("on a touch phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the corner actions are a menu behind the post's 'more' disc", async ({ page }) => {
+    await page.goto("/");
+    const post = card(page, "1Password data breach");
+    await expect(post.getByRole("group", { name: /^More for / })).toBeHidden();
+    await post.getByRole("button", { name: "More for 1Password data breach" }).tap();
+    const menu = post.getByRole("list", { name: "More for 1Password data breach" });
+    await expect(menu.getByRole("link", { name: "More about 1Password" })).toBeVisible();
+    await menu.getByRole("button", { name: "Details" }).tap();
+    await expect(post.getByText("CVE identifiers")).toBeVisible();
+  });
+});
+
+test("an attacker claim never shows a photo, even one its source sent", async ({ page }) => {
+  // The seeded database holds no claims; the sample Feed has one whose source sent a picture.
+  await page.route("https://images.example.com/sample/claim-screenshot.png", (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgo=", "base64") }),
+  );
+  await page.goto("/preview/feed");
+  const post = page
+    .locator("[data-slot=incident-card]")
+    .filter({ has: page.locator('[data-slot=trust][data-status="claimed"]') })
+    .first();
+  await expect(post.locator("[data-slot=trust]")).toContainText("Claimed by attackers, not confirmed");
+  await expect(post.locator(".scard img")).toHaveCount(0);
+  await expect(post.locator(".scard [data-media]")).toHaveCount(1);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("stepping changes the report at once, with no fade", async ({ page }) => {
+    await page.goto("/");
+    const post = card(page, "1Password data breach");
+    await post.getByRole("button", { name: "Next report" }).click();
+    const title = post.locator(".scard-title");
+    expect(await title.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
+});

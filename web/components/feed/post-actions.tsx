@@ -96,7 +96,7 @@ export function PostActions({
   );
 }
 
-type Outcome = "shared" | "copied" | "failed" | null;
+export type Outcome = "shared" | "copied" | "failed" | null;
 
 function copyWithSelection(text: string): boolean {
   try {
@@ -115,7 +115,7 @@ function copyWithSelection(text: string): boolean {
   }
 }
 
-async function shareOrCopy(data: { title: string; url: string }): Promise<Outcome> {
+export async function shareOrCopy(data: { title: string; url: string }): Promise<Outcome> {
   const nav = navigator as Navigator & {
     share?: (d: ShareData) => Promise<void>;
     canShare?: (d: ShareData) => boolean;

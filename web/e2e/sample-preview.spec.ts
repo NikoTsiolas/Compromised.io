@@ -33,6 +33,7 @@ test("the preview is labelled as sample data and shows every populated field", a
   // The log's cards are named for the incident (#18); sample incidents have no page, so their
   // names are not links, and the made-up publishers' headlines sit in each card's details.
   await expect(rows.getByRole("heading").getByRole("link")).toHaveCount(0);
+  await rows.first().locator(".scard").hover();
   await rows.first().getByRole("button", { name: "Details" }).click();
   const reports = rows.first().locator("dd ol").getByRole("link");
   expect(await reports.count()).toBeGreaterThan(0);
@@ -100,9 +101,10 @@ test("the Feed preview carries the same banner and shows Option A posts with sam
   await expect(page.getByText("Advice from source").first()).toBeVisible();
   // Attacker claims never show a photo: the tile, whatever a source sent.
   const claim = posts.filter({ has: page.locator('[data-slot=trust][data-status="claimed"]') }).first();
-  await expect(claim.locator("[data-slot=aspect-ratio] img")).toHaveCount(0);
-  await expect(claim.locator("[data-slot=aspect-ratio] [data-media]")).toHaveCount(1);
-  for (const link of await posts.getByRole("heading").getByRole("link").all()) {
+  await expect(claim.locator(".scard img")).toHaveCount(0);
+  await expect(claim.locator(".scard [data-media]")).toHaveCount(1);
+  // Each report's headline links to its (made-up) publisher.
+  for (const link of await posts.locator(".scard-title a").all()) {
     expect(await link.getAttribute("href")).toMatch(/^https:\/\/example\.com\//);
   }
 });
@@ -116,6 +118,6 @@ test("on the incident log too, an attacker claim gets the tile even when a sourc
     .getByRole("article")
     .filter({ has: page.locator('[data-slot=trust][data-status="claimed"]') })
     .first();
-  await expect(claim.locator("[data-slot=aspect-ratio] img")).toHaveCount(0);
-  await expect(claim.locator("[data-slot=aspect-ratio] [data-media]")).toHaveCount(1);
+  await expect(claim.locator(".scard img")).toHaveCount(0);
+  await expect(claim.locator(".scard [data-media]")).toHaveCount(1);
 });

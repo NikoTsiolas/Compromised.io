@@ -13,6 +13,12 @@ export type FeedSource = {
   url: string;
   headline: string;
   publishedAt: string;
+  /** The publisher's own excerpt for this report (#19). */
+  excerpt?: string;
+  /** This source's own picture; attacker claims never carry one. */
+  image?: PublisherImage | null;
+  /** An attacker claim (from a claims tracker), not a news or official report. */
+  claim?: boolean;
 };
 
 export type FeedItem = {
@@ -51,6 +57,8 @@ export type FeedItem = {
   inFeed?: boolean;
   /** The feed tabs the event is in (the API's scope rules); the log's sidebar sifts by them. */
   tabs?: string[];
+  /** A press or official source says the incident is being investigated (#19). */
+  investigating?: boolean;
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
@@ -78,6 +86,9 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
       url: s.url,
       headline: s.headline,
       publishedAt: s.published_at,
+      excerpt: s.excerpt || undefined,
+      image: s.claim ? null : (s.image ?? null),
+      claim: s.claim ?? false,
     })),
     cves: event.cves,
     attackVector: event.attack_vector,
@@ -85,6 +96,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     actionLine: event.action_line,
     inFeed: event.tabs.length > 0,
     tabs: event.tabs,
+    investigating: event.investigating ?? false,
   };
 }
 

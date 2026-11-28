@@ -8,6 +8,10 @@ export type EventSource = {
   headline: string;
   excerpt: string;
   published_at: string;
+  /** This source's own feed image (#19); null when off, absent or an attacker claim. */
+  image?: PublisherImage | null;
+  /** An attacker claim (a claims tracker): never a photo. */
+  claim?: boolean;
 };
 
 /** The verification states in docs/wiki/trust-labels-and-score.md. */
@@ -61,6 +65,8 @@ export type FeedEvent = {
   trust: Trust | null;
   /** The publisher's own feed image, or null (none, or images switched off). */
   image?: PublisherImage | null;
+  /** A press or official source says, in its own words, it is being investigated (#19). */
+  investigating?: boolean;
   /** Every CVE identifier the sources name, sorted (#10). */
   cves?: string[];
   /** How the attack worked, when a source says; null when not identified (#10). */

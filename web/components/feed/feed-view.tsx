@@ -14,7 +14,7 @@ import { WidgetRail, type RailWidget } from "@/components/bencho-pro/arrange/wid
 import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { ArrivalItem, MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { FeedNav } from "@/components/feed/feed-nav";
-import { Post } from "@/components/feed/post";
+import { IncidentCard } from "@/components/log/incident-card";
 import { SectionTabs } from "@/components/feed/section-tabs";
 import { WatchGate, WatchingEmpty, WatchingList } from "@/components/feed/watching";
 import {
@@ -79,7 +79,7 @@ export function FeedView({
             </div>
           )}
           {polling && !comingSoon && (
-            <div className="px-4 sm:px-5">
+            <div className="px-4 sm:px-0">
             <NewEventsBar
               key={newest?.id ?? "none"}
               newestId={newest?.id ?? null}
@@ -100,11 +100,11 @@ export function FeedView({
                 <>
                   {/* No frame around a post (the owner, 2026-11-28: "im not a fan of the border
                       around each post look"): posts are set apart by space and the picture. */}
-                  <ol className="flex flex-col gap-12 px-4 pt-5 sm:px-6">
+                  <ol className="flex flex-col gap-12 px-4 pt-5 sm:px-0">
                     {items.map((item) => (
                       <WatchGate key={item.id} active={watching} organization={item.organization} vendor={item.vendor}>
                         <ArrivalItem id={item.id}>
-                          <Post item={item} now={now} />
+                          <IncidentCard item={item} now={now} />
                         </ArrivalItem>
                       </WatchGate>
                     ))}

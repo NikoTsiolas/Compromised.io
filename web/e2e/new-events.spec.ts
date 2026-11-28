@@ -110,7 +110,8 @@ test("on the Feed, the new-events control never covers a post and nothing moves 
     "true",
   );
   const posts = page.getByRole("region", { name: "All posts" }).getByRole("article");
-  const firstHeading = posts.first().getByRole("heading");
+  // A post's title is its showing report's headline (#19).
+  const firstHeading = posts.first().locator(".scard-title");
   const before = await firstHeading.textContent();
   const topBefore = (await posts.first().boundingBox())!.y;
 
