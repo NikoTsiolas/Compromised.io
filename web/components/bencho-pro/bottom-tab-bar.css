@@ -99,6 +99,29 @@
     translate 600ms var(--ease-out) 160ms,
     padding 600ms var(--ease-out);
 }
+/* Narrow phones (#14): six items and the open one's name fit down to 320 px. Same design,
+   tighter: smaller gutters, items 36 px wide (still 44 px tall) and a 13 px name. */
+@media (max-width: 374px) {
+  .tbb-dock {
+    padding-inline: 8px;
+  }
+  .tbb {
+    --tbb-pad: 4px;
+    gap: 0;
+  }
+  .tbb-tab {
+    padding: 0 9px;
+  }
+  .tbb-tab[data-on] {
+    padding: 0 12px 0 9px;
+  }
+  .tbb-name > span {
+    font-size: 13px;
+  }
+  .tbb-tab[data-on] .tbb-name > span {
+    padding-left: 6px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tbb-tab,
   .tbb-name,
