@@ -46,6 +46,14 @@ UtcTimestamp = Annotated[
 ]
 
 
+class ImageOut(BaseModel):
+    """The image a publisher put in its own feed. The browser loads it from the publisher with
+    no referrer and credits the publisher; our servers never fetch or store it."""
+
+    url: str
+    publisher: str
+
+
 class SourceOut(BaseModel):
     record_id: int
     publisher: str
@@ -53,6 +61,10 @@ class SourceOut(BaseModel):
     headline: str
     excerpt: str
     published_at: UtcTimestamp
+    # A post steps through its sources (#19): each source's own feed image (None when off,
+    # absent, or an attacker claim) and whether it is an attacker claim (then never a photo).
+    image: ImageOut | None
+    claim: bool
 
 
 class TrustOut(BaseModel):
@@ -63,14 +75,6 @@ class TrustOut(BaseModel):
     label: str
     score: int
     sources: list[str]
-
-
-class ImageOut(BaseModel):
-    """The image a publisher put in its own feed. The browser loads it from the publisher with
-    no referrer and credits the publisher; our servers never fetch or store it."""
-
-    url: str
-    publisher: str
 
 
 class EventOut(BaseModel):
@@ -98,6 +102,9 @@ class EventOut(BaseModel):
     sources: list[SourceOut]  # earliest first; the first one's headline is the title
     trust: TrustOut | None  # None for commentary (not an incident) or before first assessment
     image: ImageOut | None  # the earliest source's feed image; None when off or absent
+    # A press or official source says, in its own words, that the incident is being
+    # investigated (verifier.under_investigation); never for a disputed event (#19).
+    investigating: bool
     cves: list[str]  # every CVE identifier the sources name, sorted
     threat_actors: list[str]  # groups a source names or a claim source credits
     attack_vector: str | None  # how the attack worked, when a source says; None if not identified
@@ -320,18 +327,40 @@ LOOKUP_REFUSED = (
 
 def _image(event, settings: config.Settings) -> ImageOut | None:
     """The earliest source's image, skipping sources whose images are switched off."""
-    if not settings.publisher_images:
-        return None
     for source in event.sources:
-        if not source.image_url or source.source_id in settings.publisher_images_off_for:
-            continue
-        try:
-            if not by_id(source.source_id).publisher_images:
-                continue
-        except KeyError:
-            pass  # a source no longer in the registry keeps its stored image
-        return ImageOut(url=source.image_url, publisher=source.publisher)
+        if image := _source_image(source, settings):
+            return image
     return None
+
+
+def _source_image(source, settings: config.Settings) -> ImageOut | None:
+    """One source's own feed image, unless images are off for it or it is an attacker claim."""
+    if not settings.publisher_images or not source.image_url:
+        return None
+    if source.source_id in settings.publisher_images_off_for or _is_claim(source):
+        return None
+    try:
+        if not by_id(source.source_id).publisher_images:
+            return None
+    except KeyError:
+        pass  # a source no longer in the registry keeps its stored image
+    return ImageOut(url=source.image_url, publisher=source.publisher)
+
+
+def _is_claim(source) -> bool:
+    try:
+        return by_id(source.source_id).tier == Tier.ATTACKER_CLAIM
+    except KeyError:
+        return False
+
+
+def _investigating(event) -> bool:
+    if event.status == "disputed":
+        return False
+    return any(
+        not _is_claim(s) and verifier.under_investigation(f"{s.headline}\n{s.excerpt}")
+        for s in event.sources
+    )
 
 
 def create_app(
@@ -721,6 +750,15 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "source_count": len(event.sources),
         "trust": _trust(event),
         "image": _image(event, settings),
+        "investigating": _investigating(event),
+        "sources": [
+            {
+                **asdict(s),
+                "image": _source_image(s, settings),
+                "claim": _is_claim(s),
+            }
+            for s in event.sources
+        ],
         "organization_vendor": _vendor(event.organization_key),
     }
 

@@ -132,6 +132,40 @@ def assess(records: list[SourceRecord], registry: dict[str, RegisteredSource]) -
     )
 
 
+# --- the "under investigation" note (#19) ------------------------------------------------------
+# Set when a press or official source says, in its own headline or excerpt, that an incident is
+# being investigated. A note beside the trust label, never a status: it never says a breach is
+# ongoing or that a reader is affected. Kept narrow like the dispute guard: an investigation of an
+# incident, in plain words; the bare word, investigations of something else and findings of a
+# finished investigation never count.
+INVESTIGATION_PATTERNS = (
+    # "X is investigating a third-party breach", "is investigating the incident"
+    re.compile(
+        rf"\b(?:is|are|was|were|been|be|currently|now)\s+investigating\b(?:\W+\w+){{0,6}}?\W+{_INCIDENT}\b",
+        re.IGNORECASE,
+    ),
+    # "working with law enforcement to investigate a recent breach"
+    re.compile(rf"\bto investigate\b(?:\W+\w+){{0,4}}?\W+{_INCIDENT}\b", re.IGNORECASE),
+    # "launched an investigation into the security incident", "opened an investigation after ..."
+    re.compile(
+        rf"\b(?:launch(?:ed|es)?|open(?:ed|s)?|beg[au]n|start(?:ed|s)?)\s+an?\s+investigation\b"
+        rf"(?:\W+\w+){{0,5}}?\W+{_INCIDENT}\b",
+        re.IGNORECASE,
+    ),
+    # "an investigation into the breach is ongoing", "the investigation is still underway"
+    re.compile(
+        r"\binvestigation\b(?:\W+\w+){0,5}?\W+(?:is|remains)\s+(?:still\s+)?"
+        r"(?:ongoing|underway|continuing)\b",
+        re.IGNORECASE,
+    ),
+)
+
+
+def under_investigation(text: str) -> bool:
+    """Whether a source's own text says an incident is being investigated (see above)."""
+    return any(p.search(text) for p in INVESTIGATION_PATTERNS)
+
+
 def disputes(headline: str) -> bool:
     """Whether a headline explicitly retracts or denies the incident (see DISPUTE_PATTERNS)."""
     return any(p.search(headline) for p in DISPUTE_PATTERNS)

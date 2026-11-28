@@ -107,7 +107,8 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
     assert {
         k: event[k]
         for k in event
-        if k not in {"id", "sources", "source_count", "published_at", "trust", "image"}
+        if k
+        not in {"id", "sources", "source_count", "published_at", "trust", "image", "investigating"}
     } == {
         "name": "1Password data breach",
         "title": ONEPASSWORD_BC,
@@ -315,3 +316,33 @@ def test_an_event_about_a_product_names_its_vendor_so_watching_the_vendor_finds_
         "Microsoft",
     )
     assert onepassword["organization_vendor"] is None
+
+
+# --- a post's sources, one at a time (#19) ------------------------------------------------------
+
+
+def test_each_source_carries_its_own_feed_image_and_whether_it_is_an_attacker_claim(client):
+    fifa = _event(client, FIFA)
+    assert [(s["publisher"], s["image"], s["claim"]) for s in fifa["sources"]] == [
+        ("The Record", {"url": FIFA_IMAGE, "publisher": "The Record"}, False)
+    ]
+    # BleepingComputer's feed has no images, so that source has none either.
+    onepassword = _event(client, ONEPASSWORD_BC)
+    bleeping = next(s for s in onepassword["sources"] if s["publisher"] == "BleepingComputer")
+    assert bleeping["image"] is None and bleeping["claim"] is False
+
+
+def test_an_attacker_claim_source_is_marked_and_never_carries_an_image(client):
+    events = client.get("/v1/events", params={"tab": "ransomware", "limit": 100}).json()["events"]
+    claims = [s for e in events for s in e["sources"] if s["publisher"] == "Ransomware.live"]
+    assert claims and all(s["claim"] is True and s["image"] is None for s in claims)
+
+
+def test_an_event_is_under_investigation_only_when_a_source_says_so_in_its_own_words(client):
+    # Security Affairs: "Australia's Flight Centre is investigating a third-party breach ..."
+    assert _event(client, FLIGHT_CENTRE)["investigating"] is True
+    for title in (ONEPASSWORD_BC, DOTNET, WINDOWS_ZERO_DAY):
+        assert _event(client, title)["investigating"] is False
+    # Attacker claims never set it, whatever they say.
+    events = client.get("/v1/events", params={"tab": "ransomware", "limit": 100}).json()["events"]
+    assert all(e["investigating"] is False for e in events)
