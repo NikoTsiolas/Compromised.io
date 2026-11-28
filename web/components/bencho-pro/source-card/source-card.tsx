@@ -66,12 +66,16 @@ export function SourceCard({
   now,
   details,
   headingLevel = 3,
+  page: onPage = false,
 }: {
+  /** The event's own page (#19): the name is its h1 and not a link, and only the incident's
+   * standing sits under the picture; the page lays out the rest. */
+  page?: boolean;
   item: FeedItem;
   now?: Date;
   /** The technical details (CVEs, how, who a source names), opened from the corner actions. */
   details: ReactNode;
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
 }) {
   const sources = item.sources.length > 0 ? item.sources : [fallbackSource(item)];
   const many = sources.length > 1;
@@ -115,7 +119,7 @@ export function SourceCard({
   const name = incidentName(item);
   const page = hasEventPage(item.id) ? eventPath(item.id) : undefined;
   const headingId = `incident-${item.id}-name`;
-  const H = headingLevel === 2 ? "h2" : "h3";
+  const H = onPage ? "h1" : headingLevel === 1 ? "h1" : headingLevel === 2 ? "h2" : "h3";
   // An attacker claim never shows a photo, whatever a source sent (a tracker's images are
   // leak-site screenshots).
   const photo = !claimed && !source.claim && !failed[at] ? (source.image ?? null) : null;
@@ -128,13 +132,18 @@ export function SourceCard({
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
   const actions: CornerAction[] = [
-    {
-      id: "details",
-      label: open ? "Hide details" : "Details",
-      icon: "details",
-      pressed: open,
-      onSelect: () => setOpen((o) => !o),
-    },
+    // On its own page the details are laid out below, so the corner keeps only what is not.
+    ...(onPage
+      ? []
+      : [
+          {
+            id: "details",
+            label: open ? "Hide details" : "Details",
+            icon: "details" as const,
+            pressed: open,
+            onSelect: () => setOpen((o) => !o),
+          },
+        ]),
     ...(item.organization
       ? [
           {
@@ -236,7 +245,7 @@ export function SourceCard({
               <CompanyAvatar organization={item.organization} logo={item.logo} size="sm" />
               <span className="scard-names">
                 <H id={headingId} className="scard-name">
-                  {page ? <Link href={page}>{name}</Link> : name}
+                  {page && !onPage ? <Link href={page}>{name}</Link> : name}
                 </H>
                 <small>
                   {category ? `${category} · ` : ""}
@@ -260,6 +269,7 @@ export function SourceCard({
             )}
             <ShareRound title={name} url={page ?? item.url} />
             {/* the corner actions for touch and narrow screens, where nothing hovers */}
+            {actions.length > 0 && (
             <button
               type="button"
               className="scard-round scard-more"
@@ -270,6 +280,7 @@ export function SourceCard({
             >
               <Ellipsis aria-hidden size={18} strokeWidth={2} />
             </button>
+            )}
           </div>
           {menu && (
             <ul id={menuId} ref={menuRef} className="scard-menu" aria-label={`More for ${name}`}>
@@ -372,20 +383,22 @@ export function SourceCard({
           is showing, then that report's synopsis. */}
       <div className="mt-3 flex flex-col gap-2">
         <Trust trust={item.trust} layout="post" />
-        {(item.investigating || watched) && (
+        {(item.investigating || watched || item.inFeed === false) && (
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-[18px] text-ink-2" data-slot="notes">
             {item.investigating && <span>Under investigation</span>}
             {watched && <span>On your watch list</span>}
+            {/* search finds every event; this one is kept out of the log's lists */}
+            {item.inFeed === false && <span>Not shown in the incident log</span>}
           </p>
         )}
-        {synopsis && (
+        {!onPage && synopsis && (
           <p className="line-clamp-3 max-w-[68ch] text-[15px] leading-[22px] text-ink-2" data-slot="what-happened">
             {synopsis.ai && <AiLabel />}
             {synopsis.text}
           </p>
         )}
-        {at === 0 && item.actionLine && <ActionLine item={item} />}
-        {(Boolean(item.attackVector) || Boolean(item.threatActors?.length)) && (
+        {!onPage && at === 0 && item.actionLine && <ActionLine item={item} />}
+        {!onPage && (Boolean(item.attackVector) || Boolean(item.threatActors?.length)) && (
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[13px] leading-[18px]">
             {item.attackVector && (
               <>

@@ -52,7 +52,7 @@ export function HomeSkeleton() {
   );
 }
 
-/** Feed rows while they load: the same boxes as FeedRow. Also used by the search results. */
+/** Results while they load, on search and lookup. */
 export function FeedRowsSkeleton({ count = 3 }: { count?: number }) {
   return (
     <>

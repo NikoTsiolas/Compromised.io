@@ -73,7 +73,7 @@ test("several names at once come back grouped per name, with the disclaimer alwa
 
   // Each group uses the feed's rows: headline, trust line and picture.
   const onePassword = group(page, "1Password");
-  await expect(onePassword.getByRole("article").getByRole("heading")).toHaveText([ONEPASSWORD]);
+  await expect(onePassword.getByRole("article").locator(".scard-title")).toHaveText([ONEPASSWORD]);
   await expect(onePassword.getByRole("article").getByText(/Reported by|Confirmed by|outlet/).first()).toBeVisible();
   await expect(onePassword.getByRole("article").getByRole("img").first()).toBeVisible();
   await expect(onePassword.getByText("1 public report in the last 90 days")).toBeVisible();
@@ -185,7 +185,7 @@ test("the watchlist is the first page's Watching list: add from a lookup, keep i
   await addName(page, "windows 11");
   await page.getByRole("button", { name: "Check 1 name" }).click();
   // The catalog's name is kept, so the Feed's posts about it match.
-  await group(page, "windows 11").getByRole("button", { name: "Watch Windows" }).click();
+  await group(page, "windows 11").getByRole("button", { name: "Watch Windows" }).first().click();
   const list = page.getByRole("list", { name: "Watched companies" });
   await expect(list.getByRole("listitem")).toHaveText([/^Windows/]);
 
@@ -195,7 +195,7 @@ test("the watchlist is the first page's Watching list: add from a lookup, keep i
     .getByRole("list", { name: /incidents/i })
     .getByRole("article")
     .filter({ has: page.getByRole("link", { name: ONEPASSWORD, exact: true }) })
-    .getByRole("button", { name: "Watch 1Password" })
+    .getByRole("button", { name: "Watch 1Password" }).first()
     .click();
 
   await page.goto("/lookup");
@@ -232,7 +232,7 @@ test.describe("when the browser refuses local storage", () => {
     await addName(page, "1Password");
     await page.getByRole("button", { name: "Check 1 name" }).click();
     await expect(group(page, "1Password").getByRole("article")).toHaveCount(1);
-    await group(page, "1Password").getByRole("button", { name: "Watch 1Password" }).click();
+    await group(page, "1Password").getByRole("button", { name: "Watch 1Password" }).first().click();
     await expect(page.getByRole("list", { name: "Watched companies" }).getByRole("listitem")).toHaveCount(1);
 
     await page.reload();

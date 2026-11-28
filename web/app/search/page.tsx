@@ -1,6 +1,6 @@
 // Search results (#10): the header's search and the phone tab bar's Search (#16) land here. The
 // page only places shared parts: the masthead, the search form, then the results as the same
-// list Featured uses (FeedList, one FeedRow per event), so a change to how events are listed
+// list the first page's cards use (FeedList, one post card per event, #19), so a change to how events are listed
 // reaches search too; the tab bar below 1024px. Everything from the API is rendered as text.
 import type { Metadata } from "next";
 import { Suspense, ViewTransition } from "react";

@@ -73,7 +73,8 @@ test("an event emptied by regrouping redirects to the event its story joined", a
 
   expect(response?.request().redirectedFrom()?.url()).toMatch(new RegExp(`/events/${oldId}$`));
   await expect(page).toHaveURL(new RegExp(`/events/${newId}$`));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(KEPT);
+  // The page is named for the incident (#19); the kept story leads its reports.
+  await expect(page.locator(".scard-title")).toHaveText(KEPT);
   await expect(page.getByRole("list", { name: "Timeline" }).getByRole("link")).toHaveText([
     KEPT,
     MOVED,

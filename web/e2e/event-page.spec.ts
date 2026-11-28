@@ -36,7 +36,8 @@ async function openEvent(page: Page, title: string) {
     .getByRole("link", { name: NAMES[title], exact: true })
     .click();
   await expect(page).toHaveURL(/\/events\/\d+$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  // Named for the incident, as its card is (#19).
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAMES[title]);
 }
 
 test("a card's name opens the event page; the publisher's headline still opens the publisher", async ({
@@ -51,8 +52,8 @@ test("a card's name opens the event page; the publisher's headline still opens t
 
   await openEvent(page, ONEPASSWORD);
 
-  // The page's headline is the original one and opens the publisher too.
-  const headline = page.getByRole("heading", { level: 1 }).getByRole("link");
+  // On the page, the showing report's headline (the earliest first) opens the publisher too.
+  const headline = page.getByRole("main").getByRole("link", { name: ONEPASSWORD, exact: true }).first();
   await expect(headline).toHaveAttribute("href", ONEPASSWORD_URL);
   await expect(headline).toHaveAttribute("target", "_blank");
 });
@@ -65,7 +66,7 @@ test("an event's address is stable: opening it directly shows the same event", a
 
   await page.goto(address);
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ONEPASSWORD);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAMES[ONEPASSWORD]);
 });
 
 test("the page shows the organization, trust label with score and sources", async ({ page }) => {
@@ -73,9 +74,10 @@ test("the page shows the organization, trust label with score and sources", asyn
   const event = page.getByRole("main");
 
   await expect(event).toContainText("1Password");
-  await expect(event.getByLabel("Trust")).toHaveText(
-    "Reported by 3 news outlets · 70/100 · Sources: BleepingComputer, Security Affairs, The Hacker News",
-  );
+  const trust = event.getByLabel("Trust");
+  await expect(trust).toContainText("Reported by 3 news outlets");
+  await expect(trust).toContainText("70/100");
+  await expect(trust).toContainText("Sources: BleepingComputer, Security Affairs, The Hacker News");
 });
 
 test("the timeline lists every source in publication order at its original time, in local time", async ({
@@ -153,10 +155,10 @@ test("the page has a title and description for sharing, from stored text, with n
   const page = await context.newPage();
   await page.goto(visitor.url());
 
-  await expect(page).toHaveTitle(`${ADOBE} · Compromised`);
+  await expect(page).toHaveTitle(`${NAMES[ADOBE]} · Compromised`);
   const meta = (selector: string) => page.locator(`head meta[${selector}]`);
   await expect(meta('name="description"')).toHaveAttribute("content", /\S/);
-  await expect(meta('property="og:title"')).toHaveAttribute("content", ADOBE);
+  await expect(meta('property="og:title"')).toHaveAttribute("content", NAMES[ADOBE]);
   await expect(meta('property="og:description"')).toHaveAttribute("content", /\S/);
   await expect(meta('property="og:type"')).toHaveAttribute("content", "article");
   await expect(meta('property="og:image"')).toHaveCount(0);
@@ -210,3 +212,19 @@ for (const [name, path] of [
     expect(new Set(ids).size).toBe(ids.length);
   });
 }
+
+test("the event page is the card's family: stepping through reports at its head, then the record", async ({
+  page,
+}) => {
+  await openEvent(page, ONEPASSWORD);
+  const main = page.getByRole("main");
+  // The head steps through every report, as the posts do.
+  await expect(main.getByText("1 of 3", { exact: true })).toBeVisible();
+  await main.getByRole("button", { name: "Next report" }).click();
+  await expect(main.getByText("2 of 3", { exact: true })).toBeVisible();
+  // Then the record, in the order a reader needs it, technical details last.
+  const parts = await main.locator("h2").allTextContents();
+  expect(parts.slice(-2)).toEqual(["How it happened", "Technical details"]);
+  expect(parts).toContain("Timeline");
+  expect(parts.indexOf("Timeline")).toBeLessThan(parts.indexOf("Technical details"));
+});

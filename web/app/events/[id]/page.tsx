@@ -32,8 +32,9 @@ export async function generateMetadata({
   // Plain stored text only. No image: a publisher's photo is theirs to show beside their own
   // story, not ours to put on a share card.
   const description = describeEvent(event);
+  // Named for the incident, as its page's heading is (#19); the publishers' headlines are its reports.
   return {
-    title: `${event.title} · Compromised`,
+    title: `${event.name} · Compromised`,
     description,
     // Events outside every feed tab (commentary, out-of-scope advisories) keep their page but
     // stay out of search results, as they stay out of the feed.
@@ -41,11 +42,11 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       siteName: "Compromised",
-      title: event.title,
+      title: event.name,
       description,
       publishedTime: event.published_at,
     },
-    twitter: { card: "summary", title: event.title, description },
+    twitter: { card: "summary", title: event.name, description },
   };
 }
 

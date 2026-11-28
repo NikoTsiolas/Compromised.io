@@ -12,7 +12,8 @@ const FLIGHT_CENTRE =
   "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details";
 
 const results = (page: Page) => page.getByRole("region", { name: "Search results" });
-const headlines = (page: Page) => results(page).getByRole("article").getByRole("heading");
+// Each result is the incident log's card (#19); its title is the showing report's headline.
+const headlines = (page: Page) => results(page).getByRole("article").locator(".scard-title");
 
 test("the header search opens the results for the query", async ({ page }) => {
   await page.goto("/");
@@ -59,12 +60,12 @@ test("search covers incidents kept out of every tab, and says they are not in th
     .getByRole("article")
     .filter({ has: page.getByRole("link", { name: outOfFeed, exact: true }) });
   await expect(result).toHaveCount(1);
-  await expect(result).toContainText("Not shown in the feed");
+  await expect(result).toContainText("Not shown in the incident log");
 
   // An event that is in the feed carries no such note.
   await page.goto("/search?q=1Password");
   await expect(headlines(page)).toHaveText([ONEPASSWORD]);
-  await expect(results(page)).not.toContainText("Not shown in the feed");
+  await expect(results(page)).not.toContainText("Not shown in the incident log");
 });
 
 test("hostile text in the query is searched as text and shown as text", async ({ page }) => {

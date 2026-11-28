@@ -1,17 +1,15 @@
-// A list of events as feed rows, divided by hairlines, with an empty state and a link to the
-// next page. Shared by the homepage feed and the search results, so both show events the same
-// way and a change to how the feed lists events reaches both.
+// A list of events as the incident log's cards (#19: one card family for the first page, search
+// results, lookup results and the event page), with an empty state and a link to the next page.
 import Link from "next/link";
 
 import { ArrivalItem } from "@/components/bencho-pro/text-fade/arrival-fade";
-import { FeedRow } from "@/components/feed/feed-row";
+import { IncidentCard } from "@/components/log/incident-card";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Separator } from "@/components/ui/separator";
 import type { FeedItem } from "@/lib/feed";
 
 export function FeedList({
@@ -32,17 +30,16 @@ export function FeedList({
       {items.length === 0 ? (
         empty && <FeedEmpty {...empty} />
       ) : (
-        <ol>
-          {items.map((item, i) => (
+        <ol className="flex flex-col gap-12">
+          {items.map((item) => (
             <ArrivalItem key={item.id} id={item.id}>
-              {i > 0 && <Separator className="bg-rule" />}
-              <FeedRow item={item} now={now} />
+              <IncidentCard item={item} now={now} />
             </ArrivalItem>
           ))}
         </ol>
       )}
       {more && (
-        <div className="mt-2 border-t border-rule-strong pt-4">
+        <div className="mt-10 border-t border-rule pt-4">
           <Link
             href={more.href}
             className="text-sm font-medium text-ink underline decoration-1 underline-offset-4"
