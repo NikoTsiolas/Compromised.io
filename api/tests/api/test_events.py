@@ -117,6 +117,7 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         "commentary": False,
         "affected_organization": "1Password",
         "organization_key": "1password",
+        "organization_vendor": None,
         "logo_key": "1password",
         "tabs": ["all", "breaches"],
         # Ingested without an enricher (rules only, #8).
@@ -299,3 +300,18 @@ def test_publisher_images_can_be_switched_off_for_one_source(client, monkeypatch
     monkeypatch.setenv("PUBLISHER_IMAGES_OFF_FOR", "therecord")
     with TestClient(create_app(database_url=database_url)) as off:
         assert _event(off, FIFA)["image"] is None
+
+
+def test_an_event_about_a_product_names_its_vendor_so_watching_the_vendor_finds_it(client):
+    # The Feed's Watching filter matches a watched "Microsoft" against Windows posts too (#14),
+    # as the lookup does; the vendor comes from the alias catalog.
+    windows = _event(client, "[Synthetic test item] Windows zero-day exploited in attacks")
+    onepassword = _event(
+        client, "1Password customer data stolen after employee GitHub account breach"
+    )
+
+    assert (windows["affected_organization"], windows["organization_vendor"]) == (
+        "Windows",
+        "Microsoft",
+    )
+    assert onepassword["organization_vendor"] is None

@@ -1,0 +1,173 @@
+"""Per-client rate limiting for the API (#14), in process.
+
+Every client has a token bucket per budget: it holds a minute's worth of requests and refills
+steadily, so a client can burst up to its per-minute budget and then continues at that rate.
+The lookup (POST /v1/lookup) has its own, smaller budget. A refused request is answered 429
+with Retry-After before it reaches any route or the database. /healthz is never limited (the
+platform's health check calls it).
+
+Who the client is (``client_key``):
+- The web app's server calls the API for every page it renders, so on its own it would look like
+  one client. It proves itself with the shared secret WEB_SERVER_TOKEN in X-Compromised-Web and
+  may then name the reader it is acting for in X-Compromised-Client: that reader gets their own
+  budget. Without a named reader its requests share the larger web budget (page renders).
+  Without the right secret both headers are ignored.
+- Otherwise the client is the address the connection came from or, when TRUSTED_PROXY_HEADER
+  names a header that the platform's edge proxy sets (Railway: see the README), the address in
+  that header. The header is read only when configured: anywhere else a client could write it.
+- IPv6 clients are grouped by /64, the block one subscriber is usually given.
+
+The buckets live in this process's memory. That is correct for one API instance, which is how
+the API is deployed. Run several instances and each keeps its own buckets, so a client gets the
+budget once per instance; a shared store (Redis, or a Postgres table) would be needed then. A
+restart forgets every bucket. At most ``MAX_CLIENTS`` buckets are kept, the least recently used
+dropped first (a dropped client simply starts again with a full bucket).
+"""
+
+import hmac
+import ipaddress
+import json
+import logging
+from collections import OrderedDict
+from collections.abc import Callable
+from dataclasses import dataclass
+
+log = logging.getLogger("compromised.api")
+
+WEB_TOKEN_HEADER = "x-compromised-web"
+WEB_CLIENT_HEADER = "x-compromised-client"
+MAX_CLIENTS = 50_000
+UNLIMITED_PATHS = frozenset({"/healthz"})
+REFUSED = "Too many requests. Please wait a moment and try again."
+
+
+@dataclass(frozen=True)
+class Budgets:
+    """Requests per minute. ``web_per_minute`` is the web server's own budget for page renders
+    that name no reader."""
+
+    per_minute: int = 120
+    lookup_per_minute: int = 20
+    web_per_minute: int = 3000
+
+
+class TokenBuckets:
+    def __init__(self, monotonic: Callable[[], float], max_clients: int = MAX_CLIENTS):
+        self._now = monotonic
+        self._max = max_clients
+        self._buckets: OrderedDict[tuple[str, str], tuple[float, float]] = OrderedDict()
+
+    def take(self, key: tuple[str, str], per_minute: int) -> float:
+        """Take one request from ``key``'s bucket. Returns 0 if allowed, else the seconds until
+        one request is available again."""
+        now = self._now()
+        capacity = float(per_minute)
+        rate = per_minute / 60.0
+        tokens, last = self._buckets.pop(key, (capacity, now))
+        tokens = min(capacity, tokens + (now - last) * rate)
+        if tokens >= 1:
+            self._store(key, tokens - 1, now)
+            return 0.0
+        self._store(key, tokens, now)
+        return (1 - tokens) / rate
+
+    def _store(self, key, tokens, now):
+        self._buckets[key] = (tokens, now)
+        while len(self._buckets) > self._max:
+            self._buckets.popitem(last=False)
+
+
+def client_key(
+    headers: dict[str, str],
+    peer: str | None,
+    *,
+    proxy_header: str | None,
+    web_token: str | None,
+) -> tuple[str, str]:
+    """(kind, identity): kind is "reader" (a person's address) or "web" (the web server's own
+    page renders)."""
+    if web_token:
+        sent = headers.get(WEB_TOKEN_HEADER, "")
+        if sent and hmac.compare_digest(sent.encode(), web_token.encode()):
+            reader = _address(headers.get(WEB_CLIENT_HEADER, ""))
+            return ("reader", reader) if reader else ("web", "web")
+    if proxy_header:
+        forwarded = _forwarded(headers.get(proxy_header.lower(), ""))
+        if forwarded:
+            return "reader", forwarded
+    return "reader", _address(peer or "") or "unknown"
+
+
+def _forwarded(value: str) -> str | None:
+    """The address a proxy header carries. For a list (X-Forwarded-For) the last entry is the
+    one the nearest proxy, the trusted one, added; earlier entries are whatever the client
+    sent."""
+    if not value:
+        return None
+    return _address(value.split(",")[-1])
+
+
+def _address(value: str) -> str | None:
+    try:
+        ip = ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped is not None:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
+
+
+class RateLimit:
+    """ASGI middleware applying the budgets."""
+
+    def __init__(
+        self,
+        app,
+        *,
+        budgets: Budgets,
+        monotonic: Callable[[], float],
+        proxy_header: str | None,
+        web_token: str | None,
+    ):
+        self.app = app
+        self.budgets = budgets
+        self.buckets = TokenBuckets(monotonic)
+        self.proxy_header = proxy_header
+        self.web_token = web_token
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"] in UNLIMITED_PATHS:
+            return await self.app(scope, receive, send)
+        headers = {k.decode("latin-1"): v.decode("latin-1") for k, v in scope["headers"]}
+        peer = (scope.get("client") or (None,))[0]
+        kind, who = client_key(
+            headers, peer, proxy_header=self.proxy_header, web_token=self.web_token
+        )
+        is_lookup = scope["path"] == "/v1/lookup"
+        if kind == "web":
+            budget, per_minute = "web", self.budgets.web_per_minute
+        elif is_lookup:
+            budget, per_minute = "lookup", self.budgets.lookup_per_minute
+        else:
+            budget, per_minute = "api", self.budgets.per_minute
+        wait = self.buckets.take((budget, who), per_minute)
+        if wait <= 0:
+            return await self.app(scope, receive, send)
+        # The client's address is not logged: the budget and path are enough to see abuse.
+        log.warning("rate limited", extra={"budget": budget, "path": scope["path"]})
+        body = json.dumps({"detail": REFUSED}).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 429,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode()),
+                    (b"retry-after", str(max(1, int(wait + 0.999))).encode()),
+                    (b"cache-control", b"no-store"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})

@@ -186,7 +186,7 @@ def test_a_fixed_test_clock_is_honoured_only_in_the_test_environment(
     monkeypatch.setenv("ENVIRONMENT", "test")
     with TestClient(create_app(database_url=database_url)) as client:
         pinned = client.get("/v1/days", params={"days": 7}).json()["days"]
-    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("ENVIRONMENT", "development")
     with TestClient(create_app(database_url=database_url)) as client:
         ignored = client.get("/v1/days", params={"days": 7}).json()["days"]
 

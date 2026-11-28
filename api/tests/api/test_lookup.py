@@ -14,6 +14,7 @@ from psycopg import sql
 from compromised import storage
 from compromised.api import create_app
 from compromised.pipeline import ingest
+from compromised.ratelimit import Budgets
 from tests.samples import real_sample, sample_source, synthetic_sample
 
 FETCHED_AT = datetime(2026, 11, 26, 14, 54, 7, tzinfo=UTC)
@@ -51,7 +52,10 @@ def loaded(database_url):
 
 @pytest.fixture(scope="module")
 def client(loaded):
-    with TestClient(create_app(database_url=loaded, clock=lambda: NOW)) as test_client:
+    # This module asks about lookup behaviour, not its rate limit (tests/api/test_rate_limit.py).
+    unlimited = Budgets(per_minute=100_000, lookup_per_minute=100_000)
+    app = create_app(database_url=loaded, clock=lambda: NOW, budgets=unlimited)
+    with TestClient(app) as test_client:
         yield test_client
 
 
@@ -270,12 +274,14 @@ def _rows_containing(conn, needle: str) -> int:
 
 def test_the_browser_suites_fixed_clock_works_only_in_the_test_environment(loaded, monkeypatch):
     # 2027-03-01 puts the November 2026 events outside the window.
-    monkeypatch.setenv("TEST_LOOKUP_NOW", "2027-03-01T00:00:00+00:00")
+    monkeypatch.setenv("TEST_NOW", "2027-03-01T00:00:00+00:00")
     monkeypatch.setenv("ENVIRONMENT", "test")
     with TestClient(create_app(database_url=loaded)) as c:
         assert titles(lookup(c, "Windows")["results"][0]) == []
     # Anywhere else the variable is ignored: the window ends at the real time.
     monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("WEB_ORIGINS", "https://compromised.example")
+    monkeypatch.setenv("WEB_SERVER_TOKEN", "s3cret-for-tests")
     with TestClient(create_app(database_url=loaded)) as c:
         ignored = titles(lookup(c, "Windows")["results"][0])
     real = datetime.now(UTC)

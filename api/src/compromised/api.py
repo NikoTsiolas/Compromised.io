@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
+from time import monotonic as system_monotonic
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -16,9 +17,12 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictStr, ValidationError
 
 from compromised import catalog, config, health, incident_log, storage, widgets
+from compromised.http_guards import HttpGuards
+from compromised.logs import AccessLog
 from compromised.pipeline import verifier
 from compromised.pipeline.classifier import CATEGORIES
 from compromised.pipeline.scope import TABS
+from compromised.ratelimit import Budgets, RateLimit
 from compromised.sources import REGISTRY, TIER_WEIGHT, Tier, by_id
 from compromised.storage import lookup as lookup_storage
 from compromised.storage import search as search_storage
@@ -80,6 +84,9 @@ class EventOut(BaseModel):
     commentary: bool
     affected_organization: str  # "unknown" when no organization is known
     organization_key: str | None
+    # The vendor of the affected product (Microsoft for Windows), from the alias catalog; None
+    # when the organization is not a vendor's product. Watching a vendor matches its products.
+    organization_vendor: str | None
     logo_key: str | None
     tabs: list[str]
     summary: str | None  # plain-language summary written by the model; show as "AI summary"
@@ -326,18 +333,29 @@ def _image(event, settings: config.Settings) -> ImageOut | None:
 
 
 def create_app(
-    database_url: str | None = None, clock: Callable[[], datetime] | None = None
+    database_url: str | None = None,
+    clock: Callable[[], datetime] | None = None,
+    *,
+    budgets: Budgets | None = None,
+    monotonic: Callable[[], float] = system_monotonic,
 ) -> FastAPI:
     """The API. ``clock`` gives the current time (tests fix it); it ranks Trending and ends the
-    widgets' windows."""
+    widgets' windows. ``budgets`` overrides the configured rate limits and ``monotonic`` is the
+    rate limiter's clock (tests drive both)."""
     settings = config.load()
+    budgets = budgets or Budgets(
+        per_minute=settings.rate_limit_per_minute,
+        lookup_per_minute=settings.rate_limit_lookup_per_minute,
+        web_per_minute=settings.rate_limit_web_per_minute,
+    )
+    # The browser suite's seeded events are from November 2026; it fixes the API's clock with
+    # TEST_NOW so the lookup's window, Trending, the widgets and source health never depend on
+    # the day it runs. Honoured only in the test environment.
+    fixed = os.environ.get("TEST_NOW") if settings.environment == "test" else None
+    if clock is None and fixed:
+        fixed_at = datetime.fromisoformat(fixed)
+        clock = lambda: fixed_at
     now = clock or (lambda: datetime.now(UTC))
-    # The browser suite's seeded events are from November 2026; it fixes the lookup's clock so
-    # they stay inside the 90-day window. Honoured only in the test environment.
-    fixed = os.environ.get("TEST_LOOKUP_NOW") if settings.environment == "test" else None
-    lookup_now = (lambda: datetime.fromisoformat(fixed)) if fixed and clock is None else now
-    # The incident log's clock: fixed by TEST_NOW in the browser suite (config.test_now).
-    log_now = clock or ((lambda: settings.test_now) if settings.test_now else now)
     url = database_url or settings.database_url
 
     @asynccontextmanager
@@ -346,25 +364,46 @@ def create_app(
             app.state.pool = pool
             yield
 
-    app = FastAPI(title="Compromised API", version="1", lifespan=lifespan)
+    production = settings.environment == "production"
+    if production and not settings.web_server_token:
+        raise SystemExit(
+            "WEB_SERVER_TOKEN must be set in production (the web app's server sends it; see the"
+            " README), or every page render would share one client's rate limit"
+        )
+    # The interactive documentation is for development; production serves the JSON API only.
+    docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if production else {}
+    app = FastAPI(title="Compromised API", version="1", lifespan=lifespan, **docs)
     app.add_middleware(
         CORSMiddleware, allow_origins=list(settings.web_origins), allow_methods=["GET"]
     )
+    app.add_middleware(HttpGuards)
+    # Added last, so it runs first: a refused request never reaches a route or the database.
+    app.add_middleware(
+        RateLimit,
+        budgets=budgets,
+        monotonic=monotonic,
+        proxy_header=settings.trusted_proxy_header,
+        web_token=settings.web_server_token,
+    )
+    # Outermost: every request is logged once, refused ones included.
+    app.add_middleware(AccessLog, routes=app.router.routes)
 
     @app.get("/v1/events", response_model=EventPageOut)
     def list_events(
         request: Request,
+        response: Response,
         limit: Annotated[int, Query(ge=1, le=storage.MAX_PAGE_SIZE)] = 20,
         cursor: str | None = None,
         tab: TabId = DEFAULT_TAB,
     ):
         if tab == "trending":
-            return trending(request, limit=limit, cursor=cursor)
+            return trending(request, response, limit=limit, cursor=cursor)
         with request.app.state.pool.connection() as conn:
             try:
                 page = storage.list_events(conn, limit=limit, cursor=cursor, tab=tab.value)
             except storage.InvalidCursor:
                 raise HTTPException(status_code=400, detail="Invalid cursor") from None
+        response.headers["Cache-Control"] = "public, max-age=15"
         return _page_out(page, settings)
 
     @app.get("/v1/search", response_model=EventPageOut)
@@ -404,6 +443,7 @@ def create_app(
     @app.get("/v1/trending", response_model=EventPageOut)
     def trending(
         request: Request,
+        response: Response,
         limit: Annotated[int, Query(ge=1, le=storage.MAX_PAGE_SIZE)] = 20,
         cursor: str | None = None,
     ):
@@ -414,6 +454,7 @@ def create_app(
                 page = search_storage.trending(conn, now=now(), limit=limit, cursor=cursor)
             except storage.InvalidCursor:
                 raise HTTPException(status_code=400, detail="Invalid cursor") from None
+        response.headers["Cache-Control"] = "public, max-age=30"
         return _page_out(page, settings)
 
     @app.get("/v1/filters", response_model=FiltersOut)
@@ -433,7 +474,7 @@ def create_app(
         response_model=EventDetailOut,
         responses={404: {"description": "No such event"}, 308: {"description": "Regrouped"}},
     )
-    def get_event(request: Request, event_id: int):
+    def get_event(request: Request, response: Response, event_id: int):
         """One event by its id. Ids are stable: an event keeps its id as sources join it. An
         event deleted by regrouping answers with a permanent redirect to the event its record
         joined, so a shared link keeps working."""
@@ -443,7 +484,12 @@ def create_app(
                 target = storage.event_redirect(conn, event_id)
                 if target is None:
                     raise HTTPException(status_code=404, detail="Event not found")
-                return RedirectResponse(f"/v1/events/{target}", status_code=308)
+                return RedirectResponse(
+                    f"/v1/events/{target}",
+                    status_code=308,
+                    headers={"Cache-Control": "public, max-age=300"},
+                )
+        response.headers["Cache-Control"] = "public, max-age=60"
         return EventDetailOut.model_validate(_event_fields(event, settings))
 
     @app.post("/v1/lookup", response_model=LookupOut)
@@ -467,7 +513,7 @@ def create_app(
                 )
             if name.casefold() not in {n.casefold() for n in names}:
                 names.append(name)
-        since = lookup_now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
+        since = now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
         known = catalog.load()
         results = []
         with request.app.state.pool.connection() as conn:
@@ -537,14 +583,15 @@ def create_app(
         )
 
     @app.get("/v1/tabs", response_model=list[TabOut])
-    def list_tabs():
+    def list_tabs(response: Response):
+        response.headers["Cache-Control"] = "public, max-age=300"
         return [TabOut(id=tab_id, label=label) for tab_id, label in TABS.items()]
 
     @app.get("/v1/status", response_model=StatusOut)
     def status(request: Request, response: Response):
         """Overall ingestion status and each source's health. Error details stay server-side."""
         with request.app.state.pool.connection() as conn:
-            current = health.ingestion_status(conn, REGISTRY, now=datetime.now(UTC))
+            current = health.ingestion_status(conn, REGISTRY, now=now())
         response.headers["Cache-Control"] = "public, max-age=15"
         return StatusOut(
             status=current.status,
@@ -611,7 +658,7 @@ def create_app(
         days: Annotated[int, Query(ge=1, le=90)] = 30,
     ):
         with request.app.state.pool.connection() as conn:
-            found = incident_log.places(conn, now=log_now(), days=days)
+            found = incident_log.places(conn, now=now(), days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
         return PlacesOut(
             days=found.days,
@@ -630,7 +677,7 @@ def create_app(
         days: Annotated[int, Query(ge=7, le=366)] = 91,
     ):
         with request.app.state.pool.connection() as conn:
-            found = incident_log.per_day(conn, now=log_now(), days=days)
+            found = incident_log.per_day(conn, now=now(), days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
         return DaysOut(
             first_tracked_day=found.first_tracked_day,
@@ -665,7 +712,17 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "source_count": len(event.sources),
         "trust": _trust(event),
         "image": _image(event, settings),
+        "organization_vendor": _vendor(event.organization_key),
     }
+
+
+def _vendor(organization_key: str | None) -> str | None:
+    if not organization_key:
+        return None
+    known = catalog.load()
+    product = known.by_key(organization_key)
+    vendor = known.by_key(product.vendor) if product and product.vendor else None
+    return vendor.name if vendor and vendor.key != organization_key else None
 
 
 def _trust(event) -> dict | None:

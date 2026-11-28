@@ -53,7 +53,9 @@ export function FeedView({
 }) {
   const label = watching ? "Watched" : (tabs.find((t) => t.id === tab)?.label ?? "All");
   const comingSoon = !watching && COMING_SOON_TABS.has(tab);
-  const organizations = items.map((i) => i.organization).filter((o): o is string => Boolean(o));
+  const organizations = items
+    .filter((i) => i.organization)
+    .map((i) => ({ organization: i.organization, vendor: i.vendor }));
   const newest = items[0];
   const current: TabBarItem = view === "charts" ? "charts" : watching ? "watching" : "feed";
   const activeTab = watching ? null : tab;
@@ -98,7 +100,7 @@ export function FeedView({
                   {/* Rounded cards with a gap, the same family as the incident log's (#18). */}
                   <ol className="flex flex-col gap-3 px-3 pt-3 sm:px-4">
                     {items.map((item) => (
-                      <WatchGate key={item.id} active={watching} organization={item.organization}>
+                      <WatchGate key={item.id} active={watching} organization={item.organization} vendor={item.vendor}>
                         <ArrivalItem id={item.id}>
                           <div className="rounded-[16px] border border-rule">
                             <Post item={item} now={now} />

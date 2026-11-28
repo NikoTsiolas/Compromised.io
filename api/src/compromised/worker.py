@@ -14,16 +14,14 @@ Without the key the worker runs on the rule classifier alone.
 
 import argparse
 import asyncio
-import json
 import logging
-import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import httpx
 import psycopg
 
-from compromised import config, storage
+from compromised import config, logs, storage
 from compromised.pipeline import ParseError, ingest, msrc
 from compromised.pipeline.enricher import Enricher
 from compromised.pipeline.fetcher import FetchError, FetchPolicy, FetchResult, Validators, fetch
@@ -312,29 +310,12 @@ def _announced_enricher(settings: config.Settings) -> Enricher | None:
     return enricher
 
 
-class JsonFormatter(logging.Formatter):
-    _STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message"}
-
-    def format(self, record: logging.LogRecord) -> str:
-        payload = {
-            "time": datetime.fromtimestamp(record.created, UTC).isoformat(),
-            "level": record.levelname.lower(),
-            "logger": record.name,
-            "message": record.getMessage(),
-        }
-        payload.update({k: v for k, v in vars(record).items() if k not in self._STANDARD})
-        return json.dumps(payload, default=str)
-
-
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="compromised.worker")
     parser.add_argument("--once", action="store_true", help="one pass over every source")
     args = parser.parse_args(argv)
 
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(JsonFormatter())
-    logging.basicConfig(level=logging.INFO, handlers=[handler])
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logs.configure()
 
     settings = config.load()
     if args.once:
