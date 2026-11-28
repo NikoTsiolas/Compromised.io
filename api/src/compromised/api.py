@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictStr, V
 
 from compromised import catalog, config, health, storage, widgets
 from compromised.http_guards import HttpGuards
+from compromised.logs import AccessLog
 from compromised.pipeline import verifier
 from compromised.pipeline.classifier import CATEGORIES
 from compromised.pipeline.scope import TABS
@@ -333,6 +334,8 @@ def create_app(
         proxy_header=settings.trusted_proxy_header,
         web_token=settings.web_server_token,
     )
+    # Outermost: every request is logged once, refused ones included.
+    app.add_middleware(AccessLog, routes=app.router.routes)
 
     @app.get("/v1/events", response_model=EventPageOut)
     def list_events(
