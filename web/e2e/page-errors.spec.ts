@@ -7,7 +7,7 @@ import { offline, expect, test, type Page } from "./test";
 
 offline();
 
-const PAGES = ["/", "/feed", "/search?q=breach", "/lookup", "/how-we-score"];
+const PAGES = ["/", "/?tab=research", "/search?q=breach", "/lookup", "/how-we-score"];
 
 function watch(page: Page): string[] {
   const errors: string[] = [];

@@ -1,6 +1,8 @@
 // The first page is the incident log (#18): the globe, the calendar and the exploited-flaws
-// chart first, then the latest incidents as cards. The full feed, with its categories, is at
-// /feed. Everything from the API is rendered as React text, never as HTML.
+// chart first, then the latest incidents as cards. Since #19 it is the only feed: its sidebar
+// sifts by category (`?tab=`), shows Research and Trending in place and the reader's Watching
+// list (`?watching=1`); old /feed addresses redirect here with their query. Everything from the
+// API is rendered as React text, never as HTML.
 // Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -8,7 +10,7 @@ import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { IngestionIndicator, SourceStatus } from "@/components/ingestion-status";
-import { LogView, LOG_HOLD } from "@/components/log/log-view";
+import { LogView, LOG_HOLD, LOG_LENGTH } from "@/components/log/log-view";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getDays, getPlaces, listEvents, type EventPage } from "@/lib/api";
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/brand-image"] },
 };
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <SiteHeader
@@ -42,7 +44,7 @@ export default function Home() {
           }
         >
           <ViewTransition enter="auto" default="none">
-            <IncidentLog />
+            <IncidentLog searchParams={searchParams} />
           </ViewTransition>
         </Suspense>
       </main>
@@ -57,9 +59,10 @@ export default function Home() {
 
 const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 
-async function IncidentLog() {
+async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   // Always the latest incidents, read per request.
   await connection();
+  const { tab, watching } = await searchParams;
   // Started before the events are awaited, so they all load side by side; none of them throws.
   // The globe loads its longest period once and narrows it in the browser.
   const figures = Promise.all([
@@ -67,6 +70,9 @@ async function IncidentLog() {
     orNull(getDays(364)),
     loadWidgetFigures(),
     loadCompaniesByPeriod(),
+    // Research and Trending are lists of their own, shown in place when the sidebar asks.
+    orNull(listEvents("research", undefined, LOG_LENGTH)),
+    orNull(listEvents("trending", undefined, LOG_LENGTH)),
   ]);
   let page: EventPage;
   try {
@@ -78,7 +84,8 @@ async function IncidentLog() {
       </p>
     );
   }
-  const [places, days, widgets, companies] = await figures;
+  const [places, days, widgets, companies, research, trending] = await figures;
+  const asItems = (p: EventPage | null) => (p?.events ?? []).map(toFeedItem).map(withLogo);
 
   return (
     <LogView
@@ -88,6 +95,8 @@ async function IncidentLog() {
       frequency={widgets.frequency}
       recentlyExploited={widgets.recentlyExploited}
       mostReported={companies}
+      views={{ research: asItems(research), trending: asItems(trending) }}
+      initial={{ kind: typeof tab === "string" ? tab : "all", watching: watching === "1" }}
       sourceStatus={
         <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
           <SourceStatus />

@@ -7,7 +7,7 @@
 // lives in the footer (components/site/site-footer.tsx); the tagline is the first page's title.
 //
 // Phones: the brand with search and the theme switch on one row, the destinations on a second.
-// Pages with the bottom tab bar (`tabBar`: the Feed, search and lookup) leave that second row
+// Pages with the bottom tab bar (`tabBar`: search and lookup) leave that second row
 // out on phones and tablets, because the tab bar already carries the destinations there.
 import { ViewTransition } from "react";
 import { Search } from "lucide-react";

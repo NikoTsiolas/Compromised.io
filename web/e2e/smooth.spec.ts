@@ -37,22 +37,8 @@ test("the homepage barely shifts while it loads on desktop", async ({ page }, in
   expect(cls).toBeLessThan(0.02);
 });
 
-test("the Feed barely shifts while it loads on desktop", async ({ page }, info) => {
-  const cls = await cumulativeLayoutShift(page, "/feed");
-  info.annotations.push({ type: "CLS Feed desktop", description: cls.toFixed(4) });
-  console.log(`CLS Feed desktop: ${cls.toFixed(4)}`);
-  expect(cls).toBeLessThan(0.02);
-});
-
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-
-  test("the Feed barely shifts while it loads", async ({ page }, info) => {
-    const cls = await cumulativeLayoutShift(page, "/feed");
-    info.annotations.push({ type: "CLS Feed phone", description: cls.toFixed(4) });
-    console.log(`CLS Feed phone: ${cls.toFixed(4)}`);
-    expect(cls).toBeLessThan(0.02);
-  });
 
   test("the homepage barely shifts while it loads", async ({ page }, info) => {
     const cls = await cumulativeLayoutShift(page);

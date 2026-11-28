@@ -1,7 +1,7 @@
 // Browser seam: the AI summary, its label and the action line (#8). The seed replays synthetic
 // model replies for two synthetic items (api/tests/fixtures/synthetic/enrichment-replies.json);
-// the real 1Password event has none and stays on rules. Checked on the Feed, whose posts show
-// the action line (the log's cards on the first page leave it to the event page, #18).
+// the real 1Password event has none and stays on rules. Checked on the first page, whose posts
+// show the action line beneath the picture (#19).
 import { offline, expect, test, type Page } from "./test";
 
 offline();
@@ -14,7 +14,7 @@ const story = (page: Page, title: string) =>
 test("an enriched event shows its summary labelled as AI and the stated action line", async ({
   page,
 }) => {
-  await page.goto("/feed");
+  await page.goto("/");
   const card = story(page, "[Synthetic test item] Critical Chrome flaw fixed in security update");
 
   await expect(card).toContainText(
@@ -26,7 +26,7 @@ test("an enriched event shows its summary labelled as AI and the stated action l
 });
 
 test("an enriched event with no stated action shows no action line", async ({ page }) => {
-  await page.goto("/feed");
+  await page.goto("/");
   const card = story(page, "[Synthetic test item] Windows zero-day exploited in attacks");
 
   await expect(card).toContainText("AI summary");
@@ -34,7 +34,7 @@ test("an enriched event with no stated action shows no action line", async ({ pa
 });
 
 test("a rules-only event shows no AI label and no action line", async ({ page }) => {
-  await page.goto("/feed");
+  await page.goto("/");
   const lead = story(page, "1Password customer data stolen after employee GitHub account breach");
 
   await expect(lead).toBeVisible();

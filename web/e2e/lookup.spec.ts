@@ -1,7 +1,7 @@
 // Browser seam: the lookup page and the one browser-kept watchlist (#12). A reader types several
 // names, sees each one's public reports from the last 90 days grouped per name, with the fixed
 // disclaimer always in view. Names never leave the browser except in the lookup request's body,
-// and the list the reader keeps is the same list as the Feed's Watching list.
+// and the list the reader keeps is the same list as the first page's Watching list.
 import { offline, expect, test, type Page, type Request } from "./test";
 
 offline();
@@ -177,7 +177,7 @@ test("the lookup request carries names in its body, never in the URL, and is nev
   await expect(page).toHaveURL(/\/lookup$/);
 });
 
-test("the watchlist is the Feed's Watching list: add from a lookup, keep it across a reload, check it in one press", async ({
+test("the watchlist is the first page's Watching list: add from a lookup, keep it across a reload, check it in one press", async ({
   page,
 }) => {
   await page.goto("/lookup");
@@ -189,12 +189,10 @@ test("the watchlist is the Feed's Watching list: add from a lookup, keep it acro
   const list = page.getByRole("list", { name: "Watched companies" });
   await expect(list.getByRole("listitem")).toHaveText([/^Windows/]);
 
-  await page.goto("/feed");
-  await expect(
-    page.getByRole("list", { name: "Watched companies" }).filter({ visible: true }).getByRole("listitem"),
-  ).toHaveText([/^Windows/]);
+  // The first page's posts share the list (#19: the Feed is gone).
+  await page.goto("/");
   await page
-    .getByRole("region", { name: /posts$/ })
+    .getByRole("list", { name: /incidents/i })
     .getByRole("article")
     .filter({ has: page.getByRole("link", { name: ONEPASSWORD, exact: true }) })
     .getByRole("button", { name: "Watch 1Password" })
@@ -247,7 +245,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
   test("the tab bar reaches the lookup page, and results fit the screen", async ({ page }) => {
-    await page.goto("/feed");
+    await page.goto("/search");
     const bar = page.getByRole("navigation", { name: "Tab bar" });
     await bar.getByRole("link", { name: "Lookup" }).tap();
     await expect(page).toHaveURL(/\/lookup$/);

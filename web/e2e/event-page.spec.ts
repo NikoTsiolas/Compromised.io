@@ -42,7 +42,7 @@ async function openEvent(page: Page, title: string) {
 test("a card's name opens the event page; the publisher's headline still opens the publisher", async ({
   page,
 }) => {
-  await page.goto("/feed");
+  await page.goto("/");
   const row = story(page, ONEPASSWORD);
   await expect(row.getByRole("link", { name: ONEPASSWORD, exact: true })).toHaveAttribute(
     "href",
@@ -194,7 +194,6 @@ for (const address of ["/events/999999999", "/events/not-an-event"]) {
 // log's cards: by its name), whose id holds the event id.
 for (const [name, path] of [
   ["The incident log", "/"],
-  ["the Feed", "/feed"],
   ["search", "/search"],
 ] as const) {
   test(`${name} shows each event (and so each event's picture) once`, async ({ page }) => {

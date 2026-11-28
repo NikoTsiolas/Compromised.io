@@ -11,8 +11,7 @@
 // card and the browser narrows them. A chosen day lists the incidents of that day held on this
 // page as cards; any of that day's incidents not among them are linked by name.
 import { X } from "lucide-react";
-import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { CalendarPanel } from "@/components/log/calendar-panel";
 import { IncidentLinks } from "@/components/log/globe-panel";
@@ -21,9 +20,8 @@ import { KINDS, SiftRow, SiftSidebar, type Sifting } from "@/components/log/sift
 import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
 import { dayLabel } from "@/components/bencho-pro/incident-calendar/incident-calendar";
 import type { FeedItem } from "@/lib/feed";
-import { FEED_PATH } from "@/lib/feed-url";
 import type { Days } from "@/lib/incident-log";
-import { isWatched, useWatchlist } from "@/lib/watchlist";
+import { useWatchlist, watchesSubject } from "@/lib/watchlist";
 
 /** Cards before the rail on phones and tablets. */
 const BEFORE_RAIL = 3;
@@ -35,8 +33,14 @@ export function LogBody({
   companies,
   sources,
   limit,
+  views,
+  initial,
   now,
 }: {
+  /** Research and Trending, which are not in the log's own list: shown in place when chosen. */
+  views?: { research: FeedItem[]; trending: FeedItem[] };
+  /** Where the page opens, from its address (`?tab=`, `?watching=1`; old Feed links land here). */
+  initial?: { kind: string; watching: boolean };
   /** The companies named most, per period (GET /v1/widgets/most-reported?days=). */
   companies: CompaniesByPeriod;
   /** The sources' status list (components/ingestion-status.tsx). */
@@ -51,23 +55,44 @@ export function LogBody({
   now?: Date;
 }) {
   const [day, setDay] = useState<string | null>(null);
-  const [sift, setSift] = useState<Sifting>({ kind: "all", watching: false, company: null });
+  const [sift, setSift] = useState<Sifting>({
+    kind: initial && KINDS.some((k) => k.id === initial.kind) ? initial.kind : "all",
+    watching: initial?.watching ?? false,
+    company: null,
+  });
+  const [shownLimit, setShownLimit] = useState(limit);
+  // The address follows the sidebar, so a view can be shared and the back button keeps it.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    q.delete("tab");
+    q.delete("watching");
+    if (sift.kind !== "all") q.set("tab", sift.kind);
+    if (sift.watching) q.set("watching", "1");
+    const next = `${window.location.pathname}${q.size ? `?${q}` : ""}`;
+    if (next !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(window.history.state, "", next);
+    }
+  }, [sift.kind, sift.watching]);
+  const own = sift.kind === "research" || sift.kind === "trending";
+  const base = own ? (views?.[sift.kind as "research" | "trending"] ?? []) : items;
   const list = useWatchlist();
 
   const chosen = useMemo(() => days?.days.find((d) => d.date === day) ?? null, [days, day]);
-  const narrowed = Boolean(chosen || sift.company || sift.watching || sift.kind !== "all");
+  const narrowed = Boolean(chosen || sift.company || sift.watching || (sift.kind !== "all" && !own));
   const shown = useMemo(() => {
     const ids = chosen ? new Set(chosen.incidents.map((i) => String(i.id))) : null;
     const company = sift.company?.toLowerCase();
-    const kept = items.filter(
+    const kept = base.filter(
       (i) =>
         (!ids || ids.has(i.id)) &&
-        (sift.kind === "all" || (i.tabs ?? []).includes(sift.kind)) &&
+        (sift.kind === "all" || own || (i.tabs ?? []).includes(sift.kind)) &&
         (!company || i.organization?.toLowerCase() === company) &&
-        (!sift.watching || (i.organization && isWatched(list, i.organization))),
+        // A watched vendor includes its products ("Microsoft" keeps Windows), as the lookup does.
+        (!sift.watching || watchesSubject(list, { organization: i.organization, vendor: i.vendor })),
     );
-    return narrowed ? kept : kept.slice(0, limit);
-  }, [items, chosen, sift, list, limit, narrowed]);
+    return narrowed ? kept : kept.slice(0, shownLimit);
+  }, [base, own, chosen, sift, list, shownLimit, narrowed]);
+  const more = narrowed ? 0 : Math.max(0, base.length - shown.length);
   const elsewhere = chosen
     ? chosen.incidents.filter((i) => !items.some((item) => item.id === String(i.id)))
     : [];
@@ -97,6 +122,13 @@ export function LogBody({
         >
           {heading(sift, chosen?.date ?? null)}
         </h2>
+        {own && (
+          <p className="mt-1 text-[14px] leading-5 text-ink-2">
+            {sift.kind === "trending"
+              ? "Ranked by how many independent sources covered each event in the last 72 hours."
+              : "Security research and analysis: how attacks work, not incidents at a named organisation."}
+          </p>
+        )}
         <div className="mt-3 lg:hidden">
           <SiftRow sift={sift} onSift={setSift} />
         </div>
@@ -135,14 +167,15 @@ export function LogBody({
             <IncidentLinks items={elsewhere} />
           </div>
         )}
-        {items.length > 0 && (
-          <p className="mt-6 text-center">
-            <Link
-              href={FEED_PATH}
-              className="text-[14px] font-medium text-ink underline decoration-1 underline-offset-4"
+        {more > 0 && (
+          <p className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setShownLimit((n) => n + limit)}
+              className="inline-flex h-10 items-center rounded-full border border-rule px-5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:border-ink"
             >
-              Every incident, by category, in the Feed
-            </Link>
+              Show {Math.min(limit, more)} more
+            </button>
           </p>
         )}
       </section>

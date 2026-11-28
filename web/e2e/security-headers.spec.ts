@@ -14,7 +14,7 @@ function directives(csp: string): Map<string, string[]> {
   );
 }
 
-for (const path of ["/feed", "/lookup", "/search?q=windows", "/events/unknown", "/how-we-score"]) {
+for (const path of ["/", "/lookup", "/search?q=windows", "/events/unknown", "/how-we-score"]) {
   test(`${path} is served with the security headers`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
     const csp = directives(headers["content-security-policy"]);
@@ -65,7 +65,7 @@ async function watchViolations(page: Page): Promise<() => Promise<string[]>> {
 test("browsing and using the site breaks no rule of the policy", async ({ page }) => {
   const violations = await watchViolations(page);
 
-  await page.goto("/feed");
+  await page.goto("/");
   await expect(page.getByRole("article").first()).toBeVisible();
   await page.getByRole("button", { name: /theme|dark|light/i }).first().click();
   await page.goto("/lookup");
@@ -75,7 +75,7 @@ test("browsing and using the site breaks no rule of the policy", async ({ page }
   await expect(page.getByRole("region", { name: /^Results for / })).toHaveCount(1);
   await page.goto("/search?q=windows");
   await page.goto("/how-we-score");
-  await page.goto("/feed?view=charts");
+  await page.goto("/?tab=research");
   // An event page streams its metadata, and an unknown one is the not-found page.
   await page.goto("/");
   await page.locator('a[href^="/events/"]').first().click();

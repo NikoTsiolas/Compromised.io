@@ -88,27 +88,6 @@ test("the chart tooltip also appears on hover", async ({ page }) => {
   await expect(chart.getByRole("tooltip")).toContainText("Notable");
 });
 
-test("the Feed preview carries the same banner and shows Option A posts with sample values", async ({
-  page,
-}) => {
-  await serveClaimPicture(page);
-  await page.goto("/preview/feed");
-  await expect(page.getByRole("note", { name: "Sample data notice" })).toContainText(
-    "None of it is real.",
-  );
-  const posts = page.getByRole("region", { name: "All posts" }).getByRole("article");
-  await expect(posts.first()).toBeVisible();
-  await expect(page.getByText("Advice from source").first()).toBeVisible();
-  // Attacker claims never show a photo: the tile, whatever a source sent.
-  const claim = posts.filter({ has: page.locator('[data-slot=trust][data-status="claimed"]') }).first();
-  await expect(claim.locator(".scard img")).toHaveCount(0);
-  await expect(claim.locator(".scard [data-media]")).toHaveCount(1);
-  // Each report's headline links to its (made-up) publisher.
-  for (const link of await posts.locator(".scard-title a").all()) {
-    expect(await link.getAttribute("href")).toMatch(/^https:\/\/example\.com\//);
-  }
-});
-
 test("on the incident log too, an attacker claim gets the tile even when a source sent a picture", async ({
   page,
 }) => {

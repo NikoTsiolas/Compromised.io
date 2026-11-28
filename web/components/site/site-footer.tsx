@@ -26,7 +26,6 @@ export function SiteFooter({
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] leading-5 text-ink-2">
             {[
               ["How we score", "/how-we-score"],
-              ["Feed", "/feed"],
               ["Lookup", "/lookup"],
               ["Search", "/search"],
             ].map(([label, href]) => (

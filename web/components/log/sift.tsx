@@ -4,15 +4,13 @@
 // options to sift through similar to that higgsfield screenshot"). One way to do each thing: the
 // kinds of incident and Watching are a quiet vertical list in the left sidebar from 1024px, and a
 // horizontal row above the cards below that; choosing a company in "Hit most" narrows to that
-// company. Research and Trending are not in the log's incidents (research is not an incident,
-// Trending is a ranking), so they lead to the Feed, which has them. State reads from words,
+// company. Research and Trending show their own lists in place (#19: the Feed that had them is
+// gone). State reads from words,
 // weight and one ink highlight, never from a marker glyph.
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { CompanyRace } from "@/components/bencho-pro/company-race/company-race";
 import type { CompaniesByPeriod, RacePeriod } from "@/components/bencho-pro/company-race/periods";
-import { feedHref } from "@/lib/feed-url";
 import { cn } from "@/lib/utils";
 
 /** The kinds a reader can narrow the log to, by the API's tab ids. */
@@ -22,8 +20,8 @@ export const KINDS: { id: string; label: string }[] = [
   { id: "ransomware", label: "Ransomware" },
   { id: "under-attack", label: "Under attack" },
   { id: "update-now", label: "Update now" },
-];
-const IN_FEED: { id: string; label: string }[] = [
+  // Not incidents in the log's own list: the page loads them as views of their own (#19, the
+  // Feed that held them is gone). Research is not an incident; Trending is a ranking.
   { id: "research", label: "Research" },
   { id: "trending", label: "Trending" },
 ];
@@ -78,14 +76,6 @@ export function SiftSidebar({
             Watching
           </button>
         </li>
-        {IN_FEED.map((k) => (
-          <li key={k.id}>
-            <Link href={feedHref({ tab: k.id })} className={row}>
-              {k.label}
-              <span className="text-[13px] text-ink-3">in the Feed</span>
-            </Link>
-          </li>
-        ))}
       </ul>
 
       <section aria-labelledby="companies-title" className="px-3.5">

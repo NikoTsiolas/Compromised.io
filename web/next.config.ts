@@ -55,6 +55,15 @@ const permissionsPolicy = [
 ].join(", ");
 
 const nextConfig: NextConfig = {
+  // The Feed is gone (the owner, 2026-11-28: "get rid of the feed tab too. that seems irrelevant"):
+  // the first page is the feed. Old addresses land there, their query kept (`?tab=research`,
+  // `?watching=1`), which the first page reads.
+  async redirects() {
+    return [
+      { source: "/feed", destination: "/", permanent: false },
+      { source: "/preview/feed", destination: "/preview", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

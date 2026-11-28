@@ -186,17 +186,6 @@ test("a card says how it happened and how sure anyone is, never an invented valu
   await expect(page.getByText("Sample data")).toHaveCount(0);
 });
 
-test("the section tabs live in the Feed; the log points there for every incident", async ({
-  page,
-}) => {
-  // Category filtering is tested on the Feed (feed-tab.spec.ts), where the tabs moved in #16.
-  await page.goto("/");
-  await expect(page.getByRole("tab")).toHaveCount(0);
-  await page.getByRole("link", { name: "Every incident, by category, in the Feed" }).click();
-  await expect(page).toHaveURL(/\/feed$/);
-  await expect(page.getByRole("navigation", { name: "Categories" })).toBeVisible();
-});
-
 test("text from the API is rendered as text, never as markup", async ({ page }) => {
   await page.goto("/");
 
@@ -272,10 +261,9 @@ test.describe("at phone width", () => {
     await expect(page.getByRole("banner").getByRole("link", { name: "Search", exact: true })).toBeVisible();
     await expect(page.getByRole("switch", { name: "Dark theme" })).toBeVisible();
 
-    // Both destinations stay reachable at phone width; the sideways category row moved to the
-    // Feed (#16, feed-tab.spec.ts).
+    // The destinations stay reachable at phone width.
     await expect(
-      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Feed" }),
+      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lookup" }),
     ).toBeVisible();
 
     const next = card(page, "1Password data breach").getByRole("button", { name: "Next report" });

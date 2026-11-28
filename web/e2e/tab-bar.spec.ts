@@ -1,4 +1,4 @@
-// Browser seam: the phone tab bar fits narrow phones (#14). Six items, the chosen one showing
+// Browser seam: the phone tab bar fits narrow phones (#14). Four items, the chosen one showing
 // its name, must sit inside the screen with a margin down to 320 px, each item still at least
 // 36 px wide and 44 px tall to tap. The design (icons, the open chosen item, the sliding tile)
 // is unchanged.
@@ -6,13 +6,11 @@ import { offline, expect, test } from "./test";
 
 offline();
 
-// The first page (Featured) has no tab bar of its own; it is being redesigned in #18.
+// The bar shows on search and lookup (the first page has its own navigation; the Feed and its
+// Charts view went in #19). Watching leads to the first page's Watching view.
 const PAGES = [
-  ["Feed", "/feed"],
   ["Search", "/search"],
   ["Lookup", "/lookup"],
-  ["Watching", "/feed?watching=1"],
-  ["Charts", "/feed?view=charts"],
 ] as const;
 
 for (const width of [320, 360, 375]) {
@@ -46,3 +44,11 @@ for (const width of [320, 360, 375]) {
     }
   });
 }
+
+test("the tab bar's Watching leads to the first page's Watching view", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/search");
+  const bar = page.getByRole("navigation", { name: "Tab bar" });
+  await expect(bar.getByRole("link")).toHaveCount(4);
+  await expect(bar.getByRole("link", { name: "Watching" })).toHaveAttribute("href", "/?watching=1");
+});

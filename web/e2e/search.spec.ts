@@ -100,18 +100,15 @@ test.describe("on a phone", () => {
   });
 });
 
-test("the Trending tab lists ranked events or says nothing is trending", async ({ page }) => {
-  // The category tabs live in the Feed since #16.
-  await page.goto("/feed?tab=trending");
+test("Trending lists ranked events in place on the first page, or says nothing is trending", async ({ page }) => {
+  // The categories live in the first page's sidebar since the Feed went (#19).
+  await page.goto("/?tab=trending");
   await expect(
-    page
-      .getByRole("navigation", { name: "Categories" })
-      .getByRole("link", { name: "Trending", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  const region = page.getByRole("region", { name: "Trending posts" });
+    page.getByRole("navigation", { name: "Sift incidents" }).getByRole("button", { name: "Trending" }),
+  ).toHaveAttribute("aria-pressed", "true");
   // Trending depends on the clock (the last 72 hours), so either state is right here; the API
   // seam checks the order (api/tests/api/test_trending.py).
   await expect(
-    region.getByRole("article").first().or(region.getByText("Nothing is trending")),
+    page.getByRole("list", { name: /incidents/i }).getByRole("article").first().or(page.getByText("No incidents yet")),
   ).toBeVisible();
 });

@@ -167,33 +167,6 @@
   }
 }
 
-/* ══ Homepage grid ═══════════════════════════════════════════════════════════
-   Phones and tablets: featured stories, then the widgets, then the feed.
-   Desktop: the rail runs beside both, on the side the reader chose. The side is
-   set on <html> by the rail's pre-paint script (components/bencho-pro/arrange). */
-.home-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "featured" "rail" "feed";
-}
-.home-featured { grid-area: featured; }
-.home-rail { grid-area: rail; margin-top: 2rem; }
-.home-feed { grid-area: feed; }
-
-@media (min-width: 1024px) {
-  .home-grid {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "featured rail" "feed rail";
-    column-gap: 40px;
-  }
-  html[data-rail-side="left"] .home-grid {
-    grid-template-columns: 300px minmax(0, 1fr);
-    grid-template-areas: "rail featured" "rail feed";
-  }
-  .home-rail { margin-top: 1.5rem; align-self: start; }
-}
-
 /* ══ Event tile ══════════════════════════════════════════════════════════════
    Five restrained grounds, one per organisation (picked by name), each a small
    step off the page in light and dark, with a hairline inside the edge. */
@@ -339,49 +312,4 @@
   background: color-mix(in srgb, var(--c-ink) 6%, var(--c-bg));
 }
 
-/* Rail side switch: these three take part in the view transition only while it runs. */
-.rail-switching .home-rail { view-transition-name: rail-column; }
-.rail-switching .home-featured { view-transition-name: featured-column; }
-.rail-switching .home-feed { view-transition-name: feed-column; }
 
-/* ══ Feed tab (#16) ══════════════════════════════════════════════════════════
-   Option C's shell. Phones: posts only (categories in a row above, the rest
-   behind the tab bar). Tablet: navigation column and posts. Desktop: navigation,
-   posts and the widget rail. Below 1024px the tab bar's Charts (data-view=charts)
-   shows the widgets where the posts were, and the page keeps room for the bar. */
-.feed-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "main";
-}
-.feed-nav { grid-area: nav; }
-.feed-main { grid-area: main; }
-.feed-grid .home-rail { grid-area: main; display: none; margin-top: 1rem; }
-.feed-page[data-view="charts"] .feed-grid .home-rail { display: block; }
-.feed-page[data-view="charts"] .feed-main { display: none; }
-.feed-page {
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
-}
-@media (min-width: 768px) {
-  .feed-grid {
-    grid-template-columns: 200px minmax(0, 1fr);
-    grid-template-areas: "nav main";
-    column-gap: 24px;
-  }
-}
-@media (min-width: 1024px) {
-  .feed-page { padding-bottom: 0; }
-  /* The incident log's shell (#18, #19): a sidebar, the posts at the column's full width, the
-     widgets; no rules between them. */
-  .feed-grid {
-    grid-template-columns: 220px minmax(0, 1fr) 300px;
-    grid-template-areas: "nav main rail";
-    column-gap: 32px;
-  }
-  .feed-grid .home-rail,
-  .feed-page[data-view="charts"] .feed-grid .home-rail { grid-area: rail; display: block; margin-top: 1rem; align-self: start; }
-  .feed-page[data-view="charts"] .feed-main { display: block; }
-}
-@media (min-width: 1280px) {
-  .feed-grid { grid-template-columns: 240px minmax(0, 1fr) 340px; column-gap: 40px; }
-}

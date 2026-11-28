@@ -4,6 +4,7 @@
 // the company "is investigating a third-party breach"); the ransomware tab holds attacker claims.
 import type { Locator, Page } from "@playwright/test";
 
+import { apiPort } from "./env";
 import { offline, expect, test } from "./test";
 
 offline();
@@ -180,11 +181,11 @@ test.describe("on a touch phone", () => {
 });
 
 test("an attacker claim never shows a photo, even one its source sent", async ({ page }) => {
-  // The seeded database holds no claims; the sample Feed has one whose source sent a picture.
+  // The seeded database holds no claims; the sample log has one whose source sent a picture.
   await page.route("https://images.example.com/sample/claim-screenshot.png", (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgo=", "base64") }),
   );
-  await page.goto("/preview/feed");
+  await page.goto("/preview");
   const post = page
     .locator("[data-slot=incident-card]")
     .filter({ has: page.locator('[data-slot=trust][data-status="claimed"]') })
@@ -204,4 +205,116 @@ test.describe("with reduced motion", () => {
     const title = post.locator(".scard-title");
     expect(await title.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
+});
+
+test("Watch keeps a company in this browser across a reload, and Watching narrows the log to it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const watch = card(page, "1Password data breach").getByRole("button", { name: "Watch 1Password" });
+  await expect(watch).toHaveAttribute("aria-pressed", "false");
+  await watch.click();
+  await expect(watch).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(
+    card(page, "1Password data breach").getByRole("button", { name: "Watch 1Password" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("navigation", { name: "Sift incidents" }).getByRole("button", { name: "Watching" }).click();
+  await expect(page).toHaveURL(/\/\?watching=1$/);
+  await expect(
+    page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading"),
+  ).toHaveText(["1Password data breach"]);
+});
+
+test.describe("when the browser refuses local storage", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
+    });
+  });
+
+  test("Watch still works for as long as the page is open, and nothing breaks", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/");
+    const watch = card(page, "Flight Centre data breach").getByRole("button", { name: /^Watch / });
+    await watch.click();
+    await expect(watch).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(
+      card(page, "Flight Centre data breach").getByRole("button", { name: /^Watch / }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(errors).toEqual([]);
+  });
+});
+
+test("Share uses the browser's share sheet where there is one, with the incident's own page", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shared?: ShareData };
+    Object.defineProperty(navigator, "share", {
+      value: (data: ShareData) => {
+        w.__shared = data;
+        return Promise.resolve();
+      },
+    });
+  });
+  await page.goto("/");
+  await card(page, "1Password data breach").getByRole("button", { name: "Share" }).click();
+  const shared = await page.evaluate(() => (window as unknown as { __shared?: ShareData }).__shared);
+  expect(shared?.title).toBe("1Password data breach");
+  expect(shared?.url).toMatch(/^http:\/\/[^/]+\/events\/\d+$/);
+});
+
+test("without a share sheet, Share copies the link and says so, and nothing moves", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "share", { value: undefined });
+  });
+  await page.goto("/");
+  const post = card(page, "1Password data breach");
+  const row = () =>
+    post.locator(".scard-top").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height };
+    });
+  const before = await row();
+  await post.getByRole("button", { name: "Share" }).click();
+  await expect(post.getByRole("status")).toHaveText("Link copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/events\/\d+$/);
+  expect(await row()).toEqual(before);
+});
+
+test("the old Feed's addresses land on the first page with their view, and the address follows the sidebar", async ({
+  page,
+}) => {
+  await page.goto("/feed?tab=research");
+  await expect(page).toHaveURL(/\/\?tab=research$/);
+  const sift = page.getByRole("navigation", { name: "Sift incidents" });
+  await expect(sift.getByRole("button", { name: "Research" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Research", level: 2 })).toBeVisible();
+  // Research shows its own list in place: the research tab's events, not the log's incidents.
+  const research = (await (
+    await fetch(`http://127.0.0.1:${apiPort}/v1/events?tab=research`)
+  ).json()) as { events: { name: string }[] };
+  await expect(
+    page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading"),
+  ).toHaveText(research.events.map((e) => e.name));
+
+  await sift.getByRole("button", { name: "Trending" }).click();
+  await expect(page).toHaveURL(/\/\?tab=trending$/);
+  await expect(page.getByText("Ranked by how many independent sources covered each event")).toBeVisible();
+  await sift.getByRole("button", { name: "All incidents" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // The Feed is in no navigation any more.
+  await expect(page.getByRole("navigation", { name: "Primary" }).first().getByRole("link")).toHaveText([
+    "Incidents",
+    "Lookup",
+    "How we score",
+  ]);
 });

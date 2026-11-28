@@ -22,7 +22,6 @@ const NEWEST_REAL = "Flight Centre data breach";
 // 21:33 UTC) only within 24 hours of the newest story (lib/featured.ts), so an arrival dated
 // "now" takes the lead once the seeded stories are more than a day old.
 const FIRST_ARRIVAL = new Date("2026-11-26T12:00:00Z");
-const SECOND_ARRIVAL = new Date("2026-11-26T12:05:00Z");
 const SYNTHETIC_HEADLINE =
   "[Synthetic test item] Windows zero-day exploited in attacks while the page is open";
 
@@ -97,45 +96,3 @@ test("new events wait behind the bar until the reader asks for them", async ({
 });
 
 // A different company, so grouping does not fold it into the event the test above added.
-const SYNTHETIC_FEED_HEADLINE =
-  "[Synthetic test item] iPhone zero-day exploited in attacks while the Feed is open";
-
-test("on the Feed, the new-events control never covers a post and nothing moves until pressed", async ({
-  page,
-}, testInfo) => {
-  await page.clock.install();
-  await page.goto("/feed");
-  await expect(page.getByRole("complementary", { name: "Widgets" })).toHaveAttribute(
-    "data-ready",
-    "true",
-  );
-  const posts = page.getByRole("region", { name: "All posts" }).getByRole("article");
-  // A post's title is its showing report's headline (#19).
-  const firstHeading = posts.first().locator(".scard-title");
-  const before = await firstHeading.textContent();
-  const topBefore = (await posts.first().boundingBox())!.y;
-
-  const file = testInfo.outputPath("newer-feed-event.xml");
-  writeFileSync(file, syntheticFeed(`feed-${Date.now()}`, SECOND_ARRIVAL, SYNTHETIC_FEED_HEADLINE));
-  ingestSyntheticEvent(file);
-  await page.clock.runFor(60_000);
-
-  const bar = page.getByRole("button", { name: /^\d+ new events? Show$/ });
-  await expect(bar).toBeVisible();
-  // It has a slot of its own: it overlaps no post, and the posts have not moved.
-  const barBox = (await bar.boundingBox())!;
-  for (const box of await posts.evaluateAll((els) =>
-    els.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { y: r.y, bottom: r.bottom };
-    }),
-  )) {
-    expect(barBox.y + barBox.height <= box.y || barBox.y >= box.bottom).toBe(true);
-  }
-  expect((await posts.first().boundingBox())!.y).toBe(topBefore);
-  await expect(firstHeading).toHaveText(before!);
-
-  await bar.click();
-  await expect(firstHeading).toHaveText(SYNTHETIC_FEED_HEADLINE);
-  await expect(firstHeading.locator("[data-fade-word]").first()).toBeVisible();
-});

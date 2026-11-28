@@ -298,7 +298,7 @@ function WatchlistPanel({
           Your list
         </h2>
         <Link
-          href="/feed?watching=1"
+          href="/?watching=1"
           className="text-xs font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
         >
           Show in the Feed

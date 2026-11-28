@@ -43,7 +43,7 @@ function Widget({
   );
 }
 
-/** How many incidents the log shows as cards when no day is chosen; the Feed has the rest. */
+/** How many incidents the log shows as cards at first, and how many more each "Show more" adds. */
 export const LOG_LENGTH = 24;
 /** How many incidents the page holds, so a chosen day can show its incidents as cards. */
 export const LOG_HOLD = 100;
@@ -56,9 +56,15 @@ export function LogView({
   recentlyExploited,
   mostReported,
   sourceStatus,
+  views,
+  initial,
   now,
   polling = true,
 }: {
+  /** Research and Trending, shown in place when the sidebar chooses them. */
+  views?: { research: FeedItem[]; trending: FeedItem[] };
+  /** Where the page opens, from its address. */
+  initial?: { kind: string; watching: boolean };
   recentlyExploited: ExploitedFlaw[] | null;
   /** The companies named most, per period, for the sidebar. */
   mostReported: CompaniesByPeriod;
@@ -99,6 +105,8 @@ export function LogView({
         items={items}
         days={days}
         limit={LOG_LENGTH}
+        views={views}
+        initial={initial}
         now={now}
         rail={
           // The globe, the chart and the newest exploited flaws: the right column from 1024px,

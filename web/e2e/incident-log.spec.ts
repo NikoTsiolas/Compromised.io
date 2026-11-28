@@ -46,7 +46,8 @@ test("the first page is the incident log: three instruments, each said in one se
     "aria-current",
     "page",
   );
-  await expect(nav.getByRole("link", { name: "Feed" })).toBeVisible();
+  // The first page is the feed: there is no Feed destination (#19).
+  await expect(nav.getByRole("link", { name: "Feed" })).toHaveCount(0);
   for (const name of ["Where the organisations hit are based", "Incidents each day", "Flaws attackers are using"]) {
     const region = page.getByRole("region", { name });
     await expect(region).toBeVisible();
@@ -315,7 +316,7 @@ test("the calendar has no frame and spans the centre column, flush with the card
   }
 });
 
-test("posts have no frame on the incident log or the Feed: space and the picture set them apart", async ({
+test("posts have no frame, in the log or its Research view: space and the picture set them apart", async ({
   page,
 }) => {
   const framed = (article: import("@playwright/test").Locator) =>
@@ -329,10 +330,8 @@ test("posts have no frame on the incident log or the Feed: space and the picture
     });
   await page.goto("/");
   expect(await framed(cards(page).first())).toBe(false);
-  await page.goto("/feed");
-  const post = page.getByRole("region", { name: /posts$/ }).getByRole("article").first();
-  await expect(post).toBeVisible();
-  expect(await framed(post)).toBe(false);
+  await page.goto("/?tab=research");
+  expect(await framed(cards(page).first())).toBe(false);
 });
 
 test("nothing glows, blurs, pulses or loops on the page", async ({ page }) => {
@@ -451,8 +450,9 @@ test("the sidebar narrows the cards to one kind of incident, by the API's own ta
     await expect(shown.first()).toBeVisible();
     for (const h of await shown.allTextContents()) expect(names).toContain(h);
   }
-  // Research and Trending are not incidents in the log: they lead to the Feed, which has them.
-  await expect(sift.getByRole("link", { name: /Research/ })).toHaveAttribute("href", /\/feed/);
+  // Research and Trending are lists of their own, shown in place (the Feed went in #19).
+  await sift.getByRole("button", { name: "Research" }).click();
+  await expect(sift.getByRole("button", { name: "Research" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("choosing a company the sidebar lists narrows the cards to it, and its chip shows every company again", async ({
@@ -537,6 +537,8 @@ test("below 1024px the kinds are one row above the cards, and nothing scrolls si
     "Ransomware",
     "Under attack",
     "Update now",
+    "Research",
+    "Trending",
     "Watching",
   ]);
   const r = (await row.boundingBox())!;

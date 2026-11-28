@@ -1,7 +1,7 @@
 "use client";
 
-// The phone and tablet tab bar (Option C, after Bluesky's bottom bar on Mobbin): Featured, Feed,
-// Search, Lookup (#12), Watching and Charts. Adapted from the Bencho "Tab bar" block (tab-bar, Bencho Pro
+// The phone and tablet tab bar on search and lookup (Option C, after Bluesky's bottom bar on
+// Mobbin): Incidents, Search, Lookup (#12) and Watching (the Feed and its Charts view went in #19). Adapted from the Bencho "Tab bar" block (tab-bar, Bencho Pro
 // licence, see README.md). Kept from the block: icons until chosen, the chosen item opening to
 // show its name in a grid column that eases 0fr -> 1fr, and one light tile that chases the chosen
 // item's live box on a spring (bounce 50), snapping under reduced motion; softened-square bar and
@@ -9,21 +9,19 @@
 // with aria-current instead of a tablist, and every item keeps its name for screen readers;
 // colours mapped to our tokens; the bar floats above the page's safe area, and the page reserves
 // its height so it never covers the last post.
-import { BarChart3, Eye, House, Rss, ScanSearch, Search, type LucideIcon } from "lucide-react";
+import { Eye, House, ScanSearch, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 import "./bottom-tab-bar.css";
 
-export type TabBarItem = "featured" | "feed" | "search" | "lookup" | "watching" | "charts";
+export type TabBarItem = "featured" | "search" | "lookup" | "watching";
 
 const ITEMS: { id: TabBarItem; label: string; href: string; Icon: LucideIcon }[] = [
   { id: "featured", label: "Incidents", href: "/", Icon: House },
-  { id: "feed", label: "Feed", href: "/feed", Icon: Rss },
   { id: "search", label: "Search", href: "/search", Icon: Search },
   { id: "lookup", label: "Lookup", href: "/lookup", Icon: ScanSearch },
-  { id: "watching", label: "Watching", href: "/feed?watching=1", Icon: Eye },
-  { id: "charts", label: "Charts", href: "/feed?view=charts", Icon: BarChart3 },
+  { id: "watching", label: "Watching", href: "/?watching=1", Icon: Eye },
 ];
 
 const BOUNCE = 50;

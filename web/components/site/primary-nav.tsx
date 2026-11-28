@@ -1,5 +1,6 @@
 // The top-level destinations: the incident log, the first page (named "Incidents" since #18; its
-// id stays "featured"), the Feed (#16), Lookup (#12) and How we score, the page that explains the
+// id stays "featured"), Lookup (#12) and How we score (the Feed went in #19: the first page is
+// the feed), the page that explains the
 // trust score every incident carries. Plain links with aria-current, in a calm sans: the current
 // one underlined in ink (the owner, 2026-11-28: "instead of the pill around the selected page have
 // it underlined"), the others quiet until pointed at.
@@ -8,11 +9,10 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-export type Destination = "featured" | "feed" | "lookup" | "how";
+export type Destination = "featured" | "lookup" | "how";
 
 const DESTINATIONS: { id: Destination; label: string; href: string }[] = [
   { id: "featured", label: "Incidents", href: "/" },
-  { id: "feed", label: "Feed", href: "/feed" },
   { id: "lookup", label: "Lookup", href: "/lookup" },
   { id: "how", label: "How we score", href: "/how-we-score" },
 ];

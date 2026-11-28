@@ -18,7 +18,8 @@ offline();
 // copy of the breach.
 test.describe.configure({ mode: "serial" });
 
-const rail = (page: Page) => page.getByRole("complementary", { name: "Widgets" });
+// The first page's instruments (#18; the Feed's rail went with the Feed in #19).
+const rail = (page: Page) => page.locator("main");
 
 /** The 10th (or given day) of the month `monthsAgo` months before the suite's, "YYYY-MM-DD". */
 function dayIn(monthsAgo: number, day: number): string {
@@ -154,7 +155,7 @@ test("the chart shows twelve real months with the API's spike month and its nota
 test("recently exploited lists the newest flaws in products people use, by day", async ({
   page,
 }) => {
-  await page.goto("/feed");
+  await page.goto("/");
 
   const list = rail(page).getByRole("region", { name: "Recently exploited" }).getByRole("listitem");
   await expect(list).toHaveCount(4);
@@ -166,39 +167,17 @@ test("recently exploited lists the newest flaws in products people use, by day",
   await expect(list.nth(3)).toContainText("Chrome");
 });
 
-test("most reported organisations counts the events named in the last 30 days", async ({
-  page,
-}) => {
-  await page.goto("/feed");
+test("Companies hit most counts the incidents named in the last 30 days", async ({ page }) => {
+  await page.goto("/");
 
-  const widget = rail(page).getByRole("region", { name: "Most reported organisations" });
-  await expect(widget).not.toContainText("No figures yet");
-  await expect(widget.getByRole("listitem").filter({ hasText: "Contoso Pharmacy" })).toContainText(
-    "1 events",
-  );
+  const widget = page.getByRole("region", { name: "Companies hit most" });
+  await expect(widget).not.toContainText("No incidents in this period yet");
+  await expect(widget.getByRole("button", { name: /^Contoso Pharmacy / })).toContainText("1");
 });
 
-test("the Feed's widgets, and the phone's Charts view, show the same real figures", async ({
-  page,
-}) => {
-  // Desktop: the Feed's right-hand rail (#16) is filled from the same API as the first page's chart.
-  await page.goto("/feed");
-  const recent = rail(page)
-    .getByRole("region", { name: "Recently exploited" })
-    .getByRole("listitem");
-  await expect(recent).toHaveCount(4);
-  await expect(recent.first()).toContainText("CVE-0000-0201");
-  await expect(
-    rail(page)
-      .getByRole("region", { name: "Most reported organisations" })
-      .getByRole("listitem")
-      .filter({ hasText: "Contoso Pharmacy" }),
-  ).toContainText("1 events");
-
-  // Phone: the widgets wait behind the tab bar's Charts.
+test("on a phone the same real figures show inline, after the first incidents", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/feed?view=charts");
-  await expect(rail(page)).toBeVisible();
+  await page.goto("/");
   await expect(
     rail(page).getByRole("region", { name: "Recently exploited" }).getByRole("listitem").first(),
   ).toContainText("CVE-0000-0201");
