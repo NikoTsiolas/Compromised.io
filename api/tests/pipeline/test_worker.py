@@ -194,7 +194,7 @@ def sug_requests(fake):
     return [r for r in fake.requests if r.url.path.startswith("/sug/")]
 
 
-async def test_msrc_ratings_are_asked_only_for_listed_products_revised_since_the_last_check(conn):
+async def test_msrc_ratings_are_asked_for_the_window_then_only_for_revisions(conn):
     fake = FakeSources()
     async with fake.client() as client:
         await run_once(
@@ -212,18 +212,22 @@ async def test_msrc_ratings_are_asked_only_for_listed_products_revised_since_the
             sources=[by_id("msrc-update-guide")],
             now=T0 + timedelta(hours=1),
         )
+        [second] = sug_requests(fake)
 
     assert first.url.host == "api.msrc.microsoft.com"
     assert first.headers["user-agent"] == UA
+    # Everything Microsoft released in the 30 days, in one paged query.
     assert first.url.params["$filter"] == (
-        "cveNumber eq 'CVE-2026-112732' or cveNumber eq 'CVE-2026-69291'"
-        " or cveNumber eq 'CVE-2026-72965'"
+        "releaseDate ge 2026-10-27T15:00:00Z and isMariner eq false"
     )
-    # Nothing in the feed was revised since the first check: no lookup at all.
-    assert sug_requests(fake) == []
+    # Then only what was revised since the last lookup (less a day's overlap).
+    assert second.url.params["$filter"] == (
+        "releaseDate ge 2026-10-27T16:00:00Z and latestRevisionDate ge 2026-11-25T15:00:00Z"
+        " and isMariner eq false"
+    )
 
 
-async def test_a_failed_msrc_rating_lookup_fails_the_source_so_the_next_pass_retries(conn):
+async def test_a_failed_msrc_rating_lookup_does_not_fail_the_source(conn):
     fake = FakeSources()
     fake.overrides["msrc-sug"] = httpx.Response(503)
     async with fake.client() as client:
@@ -231,7 +235,10 @@ async def test_a_failed_msrc_rating_lookup_fails_the_source_so_the_next_pass_ret
             conn, client=client, policy=POLICY, sources=[by_id("msrc-update-guide")], now=T0
         )
 
-    assert outcomes["msrc-update-guide"].error == "HTTP 503"
+    assert (outcomes["msrc-update-guide"].error, outcomes["msrc-update-guide"].lookup_error) == (
+        None,
+        "HTTP 503",
+    )
     seen = health_by_id(conn)["msrc-update-guide"]
-    assert (seen.state, seen.last_success_at) == ("failing", None)
+    assert (seen.state, seen.last_success_at) == ("ok", T0)
     assert storage.list_events(conn, limit=100).events == []

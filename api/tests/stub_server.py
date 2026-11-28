@@ -7,6 +7,7 @@ import ssl
 import threading
 import time
 from collections import defaultdict, deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -38,6 +39,7 @@ class StubServer:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         cert.configure_cert(context)
         self._replies: dict[str, deque[Reply]] = defaultdict(deque)
+        self._routes: list[tuple[str, Callable[[str, dict[str, str]], Reply]]] = []
         self.requests: list[SeenRequest] = []
         stub = self
 
@@ -48,17 +50,18 @@ class StubServer:
                 pass
 
             def do_GET(self):
-                stub.requests.append(
-                    SeenRequest(
-                        self.path, {k.lower(): v for k, v in self.headers.items()}, time.monotonic()
-                    )
-                )
+                headers = {k.lower(): v for k, v in self.headers.items()}
+                stub.requests.append(SeenRequest(self.path, headers, time.monotonic()))
+                route = next((f for p, f in stub._routes if self.path.startswith(p)), None)
                 queue = stub._replies.get(self.path)
-                reply = (
-                    queue.popleft()
-                    if queue and len(queue) > 1
-                    else (queue[0] if queue else Reply(404))
-                )
+                if route is not None:
+                    reply = route(self.path, headers)
+                else:
+                    reply = (
+                        queue.popleft()
+                        if queue and len(queue) > 1
+                        else (queue[0] if queue else Reply(404))
+                    )
                 try:
                     self._send(reply)
                 except (BrokenPipeError, ConnectionResetError, ssl.SSLError, OSError):
@@ -99,6 +102,11 @@ class StubServer:
     def reply(self, path: str, *replies: Reply) -> None:
         """Queue replies for a path; the last one repeats for any further request."""
         self._replies[path].extend(replies)
+
+    def route(self, prefix: str, answer: Callable[[str, dict[str, str]], Reply]) -> None:
+        """Answer every request whose path (with its query) starts with ``prefix`` by calling
+        ``answer(path, headers)``: for endpoints whose reply depends on the request."""
+        self._routes.append((prefix, answer))
 
     def paths(self) -> list[str]:
         return [r.path for r in self.requests]

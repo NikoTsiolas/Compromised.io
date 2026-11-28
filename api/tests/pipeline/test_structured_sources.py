@@ -183,6 +183,12 @@ WEBCLIENT = (
 )
 
 
+SYNTHETIC_SERVICE = (
+    "Microsoft Update Guide: Windows Synthetic Test Service Elevation of Privilege"
+    " Vulnerability (CVE-2026-90002)"
+)
+
+
 def ingest_msrc(conn, ratings_body: bytes, fetched_at=FETCHED_AT):
     return ingest(
         conn,
@@ -222,16 +228,30 @@ def test_msrc_entries_are_kept_only_for_listed_products_rated_critical_or_exploi
 
 
 def test_an_exploited_msrc_entry_is_kept_even_when_not_critical(conn):
-    # Synthetic SUG answer: no real response marked a listed product as exploited.
-    ingest_msrc(conn, synthetic_sample("msrc-sug-exploited.json"))
+    # Synthetic feed and SUG answer: no real response marked a listed product exploited.
+    # CVE-2026-90002 is rated Important but exploited.
+    ingest(
+        conn,
+        by_id("msrc-update-guide"),
+        synthetic_sample("msrc-revisions.xml"),
+        fetched_at=FETCHED_AT,
+        ratings=msrc.parse_ratings(synthetic_sample("msrc-sug-revisions.json")),
+    )
 
-    events = events_by_title(conn)
-
-    assert sorted(events) == sorted([VISIO, WEBCLIENT])
-    assert (events[WEBCLIENT].affected_organization, events[WEBCLIENT].tabs) == (
+    [event] = storage.list_events(conn).events
+    assert event.title == SYNTHETIC_SERVICE
+    assert (event.affected_organization, event.tabs) == (
         "Windows",
         ("all", "under-attack", "update-now"),
     )
+
+
+def test_an_msrc_entry_microsoft_released_before_the_window_is_not_imported(conn):
+    # Real: the feed sample's only WebClient revision is 23 Nov, but Microsoft released it on
+    # 8 Sep. Synthetic: the answer reports it exploited; its age alone keeps it out.
+    ingest_msrc(conn, synthetic_sample("msrc-sug-exploited.json"))
+
+    assert list(events_by_title(conn)) == [VISIO]
 
 
 def test_a_stored_msrc_entry_whose_rating_changes_is_rescoped(conn):
@@ -282,23 +302,14 @@ def test_a_re_rating_is_appended_and_the_original_record_never_changes(conn):
         conn.execute("delete from source_record_revisions")
 
 
-def test_only_msrc_entries_for_listed_products_are_sent_for_rating():
-    items = msrc.parse(real_sample("msrc-update-guide.xml"))
-
-    window = datetime(2026, 10, 27, tzinfo=UTC)
-    assert msrc.cves_to_rate(items, since=window, released_after=window) == [
-        "CVE-2026-112732",
-        "CVE-2026-69291",
-        "CVE-2026-72965",
-    ]
-    # Entries last revised before ``since`` were rated when they first appeared.
-    since = datetime(2026, 11, 24, tzinfo=UTC)
-    assert msrc.cves_to_rate(items, since=since, released_after=window) == ["CVE-2026-112732"]
-
-
 def test_ratings_are_read_from_a_real_single_cve_sug_answer():
     assert msrc.parse_ratings(real_sample("msrc-sug-CVE-2026-70197.json")) == {
-        "CVE-2026-70197": msrc.Rating(severity="Important", exploited=False, product=".NET")
+        "CVE-2026-70197": msrc.Rating(
+            severity="Important",
+            exploited=False,
+            product=".NET",
+            released=datetime(2026, 10, 13, 14, 0, tzinfo=UTC),
+        )
     }
 
 
@@ -385,12 +396,9 @@ def test_a_malformed_sug_answer_is_refused():
 def test_an_msrc_cve_first_published_over_30_days_ago_is_not_imported_however_recently_revised(
     conn,
 ):
-    # Synthetic: two Windows CVEs, both revised on 23 Nov and both rated Critical. One was first
-    # published on 13 Oct (44 days before the fetch), the other on 10 Nov.
+    # Synthetic: two Windows CVEs, both revised on 23 Nov and both exploited. Microsoft released
+    # one on 13 Oct (44 days before the fetch), the other on 10 Nov.
     body = synthetic_sample("msrc-revisions.xml")
-    items = msrc.parse(body)
-    since = FETCHED_AT - timedelta(days=30)
-    assert msrc.cves_to_rate(items, since=since, released_after=since) == ["CVE-2026-90002"]
 
     ingest(
         conn,
@@ -401,10 +409,7 @@ def test_an_msrc_cve_first_published_over_30_days_ago_is_not_imported_however_re
     )
 
     [event] = storage.list_events(conn).events
-    assert event.title == (
-        "Microsoft Update Guide: Windows Synthetic Test Service Elevation of Privilege"
-        " Vulnerability (CVE-2026-90002)"
-    )
-    # Dated by its first publication; the newest revision is kept as metadata.
+    assert event.title == SYNTHETIC_SERVICE
+    # Dated by Microsoft's release; the newest revision is kept as metadata.
     assert event.published_at == datetime(2026, 11, 10, 16, 0, tzinfo=UTC)
     assert metadata_by_title(conn)[event.title]["revised_at"] == "2026-11-23T16:00:00+00:00"
