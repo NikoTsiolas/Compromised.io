@@ -1,0 +1,163 @@
+"""HTTP API seam for the incident log's globe and calendar (#18).
+
+Fixtures: tests/fixtures/synthetic/incident-log.xml (press items about 1Password and Shopify,
+which the catalog places in Canada; Adobe, in the United States; Fabrikam Freight, outside the
+catalog with no country anywhere; a commentary piece; and Revolut, the earliest report, on 19
+October), plus the real Ransomware.live capture and the synthetic press item that joins its
+Exceptional Healthcare claim (Ransomware.live gives that victim's country as US). The other two
+claims are reported by nobody else. Expected values were worked out by hand from those items.
+"""
+
+from datetime import UTC, datetime
+
+import pytest
+from fastapi.testclient import TestClient
+
+from compromised.api import create_app
+from compromised.pipeline import ingest
+from compromised.sources import by_id
+from tests.samples import real_sample, synthetic_sample
+
+NOW = datetime(2026, 11, 28, 12, 0, tzinfo=UTC)
+
+
+def client_at(database_url, now: datetime = NOW) -> TestClient:
+    return TestClient(create_app(database_url=database_url, clock=lambda: now))
+
+
+@pytest.fixture
+def log(conn):
+    fetched = datetime(2026, 11, 26, 16, 5, tzinfo=UTC)
+    ingest(conn, by_id("securityweek"), synthetic_sample("incident-log.xml"), fetched_at=fetched)
+    ingest(conn, by_id("ransomware-live"), real_sample("ransomware-live.xml"), fetched_at=fetched)
+    ingest(
+        conn,
+        by_id("securityweek"),
+        synthetic_sample("press-on-a-ransomware-claim.xml"),
+        fetched_at=fetched,
+    )
+
+
+def names(incidents) -> list[str]:
+    return [i["name"] for i in incidents]
+
+
+def test_places_put_each_incident_where_its_organisation_is_based(log, database_url):
+    with client_at(database_url) as client:
+        response = client.get("/v1/places")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "public, max-age=60"
+    body = response.json()
+    assert body["days"] == 30
+    assert body["total"] == 5
+    # Fabrikam Freight has no country in the catalog or in any source: counted, never guessed.
+    assert body["unplaced"] == 1
+    assert names(body["unplaced_incidents"]) == ["Fabrikam Freight data breach"]
+    assert [(p["country"], p["name"], p["count"]) for p in body["places"]] == [
+        ("CA", "Canada", 2),
+        ("US", "United States", 2),
+    ]
+    canada, united_states = body["places"]
+    assert (canada["lat"], canada["lon"]) == (56.1, -106.3)
+    # Newest first within a place.
+    assert names(canada["incidents"]) == ["Shopify data breach", "1Password data breach"]
+    # Adobe from the catalog; Exceptional Healthcare from Ransomware.live's own country field.
+    assert names(united_states["incidents"]) == [
+        "Exceptional Healthcare Inc. ransomware attack",
+        "Adobe data breach",
+    ]
+    assert set(united_states["incidents"][0]) == {"id", "name", "published_at"}
+
+
+def test_places_period_is_bounded_and_older_incidents_fall_outside_it(log, database_url):
+    with client_at(database_url) as client:
+        week = client.get("/v1/places", params={"days": 7}).json()
+        quarter = client.get("/v1/places", params={"days": 90}).json()
+        too_long = client.get("/v1/places", params={"days": 91})
+        too_short = client.get("/v1/places", params={"days": 0})
+
+    # 21 Nov 12:00 onward: Shopify, Fabrikam Freight and Exceptional Healthcare.
+    assert week["total"] == 3
+    assert [(p["country"], p["count"]) for p in week["places"]] == [("CA", 1), ("US", 1)]
+    # Revolut (19 October, the catalog places it in the United Kingdom) joins.
+    assert quarter["total"] == 6
+    assert ("GB", 1) in [(p["country"], p["count"]) for p in quarter["places"]]
+    assert too_long.status_code == 422
+    assert too_short.status_code == 422
+
+
+def test_places_before_anything_is_stored_are_empty(conn, database_url):
+    with client_at(database_url) as client:
+        body = client.get("/v1/places").json()
+
+    assert (body["total"], body["places"], body["unplaced"]) == (0, [], 0)
+
+
+def test_days_count_incidents_by_the_day_they_first_became_public(log, database_url):
+    with client_at(database_url) as client:
+        response = client.get("/v1/days", params={"days": 45})
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "public, max-age=60"
+    body = response.json()
+    # The earliest report held is Revolut's, on 19 October.
+    assert body["first_tracked_day"] == "2026-10-19"
+    days = {d["date"]: d for d in body["days"]}
+    assert len(body["days"]) == 45
+    assert body["days"][0]["date"] == "2026-10-15"
+    assert body["days"][-1]["date"] == "2026-11-28"
+    counted = {d["date"]: d["count"] for d in body["days"] if d["count"]}
+    # Commentary on 21 November and the two unreported claims on 26 November never count.
+    assert counted == {"2026-10-19": 1, "2026-11-20": 2, "2026-11-22": 2, "2026-11-26": 1}
+    assert names(days["2026-11-20"]["incidents"]) == [
+        "Adobe data breach",
+        "1Password data breach",
+    ]
+
+
+def test_days_before_tracking_began_are_not_tracked_rather_than_empty(log, database_url):
+    with client_at(database_url) as client:
+        days = client.get("/v1/days", params={"days": 45}).json()["days"]
+
+    by_date = {d["date"]: d for d in days}
+    assert by_date["2026-10-18"]["tracked"] is False
+    assert by_date["2026-10-18"]["count"] == 0
+    assert by_date["2026-10-19"]["tracked"] is True
+    # Nothing recorded, but tracked.
+    assert (by_date["2026-11-21"]["tracked"], by_date["2026-11-21"]["count"]) == (True, 0)
+    assert sum(not d["tracked"] for d in days) == 4
+
+
+def test_days_before_anything_is_stored_say_tracking_has_not_begun(conn, database_url):
+    with client_at(database_url) as client:
+        body = client.get("/v1/days").json()
+
+    assert body["first_tracked_day"] is None
+    assert len(body["days"]) == 91
+    assert not any(d["tracked"] for d in body["days"])
+
+
+def test_days_window_is_bounded(log, database_url):
+    with client_at(database_url) as client:
+        assert client.get("/v1/days", params={"days": 6}).status_code == 422
+        assert client.get("/v1/days", params={"days": 367}).status_code == 422
+
+
+def test_every_event_carries_its_incident_name(log, database_url):
+    with client_at(database_url) as client:
+        events = client.get("/v1/events", params={"limit": 100}).json()["events"]
+        claims = client.get("/v1/events", params={"tab": "ransomware"}).json()["events"]
+        one = client.get(f"/v1/events/{events[0]['id']}").json()
+
+    by_title = {e["title"]: e["name"] for e in events}
+    assert by_title["[Synthetic test item] Adobe data breach leaks account records"] == (
+        "Adobe data breach"
+    )
+    # The headline stays as published; the name is the template.
+    assert one["name"] == events[0]["name"]
+    assert one["title"] != one["name"]
+    claim_names = {e["name"] for e in claims}
+    # A claim nobody else reported says it is a claim.
+    assert any(n.endswith("ransomware claim") for n in claim_names)
+    assert "Exceptional Healthcare Inc. ransomware attack" in claim_names

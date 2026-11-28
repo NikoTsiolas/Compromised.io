@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC TEST DATA, hand-written for the incident log's places and per-day counts (#18). Not a real capture, not a real incident. -->
+<rss version="2.0">
+<channel>
+  <title>Synthetic test feed</title>
+  <link>https://example.com/</link>
+  <description>Synthetic test data</description>
+  <item>
+    <title>[Synthetic test item] 1Password data breach exposes customer email addresses</title>
+    <link>https://example.com/synthetic-log-1password</link>
+    <guid>https://example.com/synthetic-log-1password</guid>
+    <pubDate>Fri, 20 Nov 2026 09:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: a breach at an organisation the catalog places in Canada.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] Adobe data breach leaks account records</title>
+    <link>https://example.com/synthetic-log-adobe</link>
+    <guid>https://example.com/synthetic-log-adobe</guid>
+    <pubDate>Fri, 20 Nov 2026 15:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: a breach at an organisation the catalog places in the United States.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] Why strong passwords still matter</title>
+    <link>https://example.com/synthetic-log-commentary</link>
+    <guid>https://example.com/synthetic-log-commentary</guid>
+    <pubDate>Sat, 21 Nov 2026 10:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: commentary, not an incident; never counted.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] Shopify data breach exposes merchant details</title>
+    <link>https://example.com/synthetic-log-shopify</link>
+    <guid>https://example.com/synthetic-log-shopify</guid>
+    <pubDate>Sun, 22 Nov 2026 10:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: a second breach in Canada.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] Fabrikam Freight data breach exposes shipping records</title>
+    <link>https://example.com/synthetic-log-fabrikam</link>
+    <guid>https://example.com/synthetic-log-fabrikam</guid>
+    <category>Fabrikam Freight</category>
+    <pubDate>Sun, 22 Nov 2026 11:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: a named organisation outside the catalog, with no country anywhere: not placed.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] Revolut data breach exposes customer names</title>
+    <link>https://example.com/synthetic-log-revolut</link>
+    <guid>https://example.com/synthetic-log-revolut</guid>
+    <pubDate>Mon, 19 Oct 2026 08:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: the earliest report held, more than 30 days before the test clock.</description>
+  </item>
+</channel>
+</rss>

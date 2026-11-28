@@ -1,7 +1,8 @@
 """The curated alias dictionary (data/catalog.json): vendors, products and services.
 
 Each organization entry carries its aliases, its vendor, whether it is a product people use
-(the flag that gates vulnerabilities into the feed) and a logo key for the web app. The file
+(the flag that gates vulnerabilities into the feed), a logo key for the web app and the country
+it is headquartered in (#18; empty when not known with confidence). The file
 also lists threat actors, reporters and agencies, and every country by its common names; none of
 them is ever the affected organization. A national body with a name of its own ("FinCEN", "US
 Treasury") is not a bare country name and stays an organization.
@@ -22,6 +23,9 @@ class Organization:
     vendor: str | None
     people_use: bool
     logo: str
+    # ISO 3166-1 alpha-2 code of where the organisation is headquartered (a product: its
+    # vendor's); "" when not known with confidence. Used only to place it on the globe (#18).
+    country: str = ""
 
 
 @dataclass(frozen=True)
@@ -78,6 +82,7 @@ def load() -> Catalog:
                 vendor=o["vendor"],
                 people_use=o["people_use"],
                 logo=o["logo"],
+                country=o.get("country", ""),
             )
             for o in raw["organizations"]
         ),

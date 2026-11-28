@@ -17,7 +17,16 @@ def test_every_entry_has_a_logo_key_a_people_use_flag_and_at_least_one_alias():
 
     assert len(entries) >= 300
     for entry in entries:
-        assert set(entry) == {"key", "name", "aliases", "vendor", "people_use", "logo"}, entry
+        assert set(entry) == {
+            "key",
+            "name",
+            "aliases",
+            "vendor",
+            "people_use",
+            "logo",
+            "country",
+        }, entry
+        assert isinstance(entry["country"], str), entry["key"]
         assert isinstance(entry["people_use"], bool), entry["key"]
         assert isinstance(entry["logo"], str) and entry["logo"], entry["key"]
         assert entry["aliases"], entry["key"]
@@ -68,3 +77,19 @@ def test_the_country_list_covers_every_un_member_state():
     assert not {c.casefold() for c in countries} & {
         n.casefold() for n in raw_catalog()["not_organizations"]
     }
+
+
+def test_every_country_the_catalog_names_has_a_point_on_the_globe():
+    # #18: a country code with no representative point would silently count as not placed.
+    from compromised import incident_log
+
+    codes = {o.country for o in catalog.load().organizations if o.country}
+    assert codes
+    assert codes <= set(incident_log.countries())
+    assert all(len(c) == 2 and c.isupper() for c in codes)
+
+
+def test_a_product_is_placed_where_its_vendor_is_based():
+    windows = catalog.load().by_key("windows")
+    microsoft = catalog.load().by_key("microsoft")
+    assert windows.country == microsoft.country == "US"

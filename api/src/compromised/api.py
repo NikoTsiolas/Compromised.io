@@ -13,7 +13,7 @@ from fastapi.responses import RedirectResponse
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, PlainSerializer
 
-from compromised import config, health, storage, widgets
+from compromised import config, health, incident_log, storage, widgets
 from compromised.pipeline import verifier
 from compromised.pipeline.classifier import CATEGORIES
 from compromised.pipeline.scope import TABS
@@ -66,7 +66,10 @@ class ImageOut(BaseModel):
 
 class EventOut(BaseModel):
     id: int
-    title: str
+    # The incident's name from a fixed template, organisation plus plain category ("1Password
+    # data breach"), computed here so every page agrees (#18, incident_log.incident_name).
+    name: str
+    title: str  # the earliest source's headline, as published
     published_at: UtcTimestamp
     first_seen_at: UtcTimestamp
     category: str
@@ -206,6 +209,48 @@ class OrganisationOut(BaseModel):
     key: str | None
     logo_key: str | None
     count: int  # distinct reported events naming it in the window
+
+
+class IncidentRefOut(BaseModel):
+    id: int
+    name: str
+    published_at: UtcTimestamp
+
+
+class PlaceOut(BaseModel):
+    country: str  # ISO 3166-1 alpha-2
+    name: str
+    lat: float  # the country's representative point (data/places.json), not a city
+    lon: float
+    count: int
+    incidents: list[IncidentRefOut]  # newest first
+
+
+class PlacesOut(BaseModel):
+    """Where the log's incidents in a period are placed: by where the affected organisation is
+    based, from structured data only. Never where an attack came from."""
+
+    days: int
+    since: UtcTimestamp
+    until: UtcTimestamp
+    total: int  # every incident in the period, placed or not
+    places: list[PlaceOut]  # most incidents first
+    unplaced: int  # incidents with no known location: counted, never guessed
+    unplaced_incidents: list[IncidentRefOut]
+
+
+class DayOut(BaseModel):
+    date: date  # a UTC calendar day
+    tracked: bool  # False before the earliest report we hold
+    count: int
+    incidents: list[IncidentRefOut]  # newest first
+
+
+class DaysOut(BaseModel):
+    """The log's incidents per UTC day, by the day their earliest source published them."""
+
+    first_tracked_day: date | None  # the day of the earliest report we hold
+    days: list[DayOut]  # oldest first, ending today
 
 
 class MostReportedOut(BaseModel):
@@ -430,6 +475,41 @@ def create_app(
             items=[OrganisationOut.model_validate(asdict(o)) for o in top],
         )
 
+    # The incident log's globe and calendar (#18).
+
+    @app.get("/v1/places", response_model=PlacesOut)
+    def places(
+        request: Request,
+        response: Response,
+        days: Annotated[int, Query(ge=1, le=90)] = 30,
+    ):
+        with request.app.state.pool.connection() as conn:
+            found = incident_log.places(conn, now=now(), days=days)
+        response.headers["Cache-Control"] = "public, max-age=60"
+        return PlacesOut(
+            days=found.days,
+            since=found.since,
+            until=found.until,
+            total=found.total,
+            places=[PlaceOut.model_validate(asdict(p)) for p in found.places],
+            unplaced=len(found.unplaced),
+            unplaced_incidents=[IncidentRefOut.model_validate(asdict(i)) for i in found.unplaced],
+        )
+
+    @app.get("/v1/days", response_model=DaysOut)
+    def days_(
+        request: Request,
+        response: Response,
+        days: Annotated[int, Query(ge=7, le=366)] = 91,
+    ):
+        with request.app.state.pool.connection() as conn:
+            found = incident_log.per_day(conn, now=now(), days=days)
+        response.headers["Cache-Control"] = "public, max-age=60"
+        return DaysOut(
+            first_tracked_day=found.first_tracked_day,
+            days=[DayOut.model_validate(asdict(d)) for d in found.days],
+        )
+
     @app.get("/healthz")
     def healthz():
         return {"ok": True}
@@ -451,6 +531,9 @@ def _page_out(page, settings: config.Settings) -> EventPageOut:
 def _event_fields(event, settings: config.Settings) -> dict:
     return {
         **asdict(event),
+        "name": incident_log.incident_name(
+            event.affected_organization, event.category, event.status
+        ),
         "category_label": CATEGORIES[event.category],
         "source_count": len(event.sources),
         "trust": _trust(event),

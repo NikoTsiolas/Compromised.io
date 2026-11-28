@@ -773,3 +773,32 @@ def events_per_organisation(
             " order by count(*) desc, max(published_at) desc, 1 limit %s",
             (since, until, limit),
         ).fetchall()
+
+
+def log_incidents(conn: psycopg.Connection, *, since: datetime, until: datetime) -> list[dict]:
+    """The incident log's incidents published in [since, until), newest first (#18).
+
+    The log is the All tab: incidents with a named organisation, without commentary, research,
+    flaws outside the "people use" list or attacker claims nobody else reported. Each row carries
+    the country a source states for the victim in a structured field (Ransomware.live), if any.
+    """
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select e.id, e.title, e.published_at, e.category, e.organization,"
+            " e.organization_key, e.status,"
+            " (select nullif(r.metadata->>'country', '') from source_records r"
+            "   where r.event_id = e.id and r.metadata ? 'country'"
+            "   and nullif(r.metadata->>'country', '') is not null"
+            "   order by r.published_at, r.id limit 1) as source_country"
+            " from events e"
+            " where e.tabs @> array['all']::text[] and not e.commentary"
+            " and e.published_at >= %s and e.published_at < %s"
+            " order by e.published_at desc, e.id desc",
+            (since, until),
+        ).fetchall()
+
+
+def first_report_at(conn: psycopg.Connection) -> datetime | None:
+    """When the earliest report we hold was published: where the log's record begins."""
+    row = conn.execute("select min(published_at) from source_records").fetchone()
+    return row[0] if row else None

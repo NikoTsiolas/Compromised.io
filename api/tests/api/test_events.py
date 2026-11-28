@@ -109,6 +109,7 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         for k in event
         if k not in {"id", "sources", "source_count", "published_at", "trust", "image"}
     } == {
+        "name": "1Password data breach",
         "title": ONEPASSWORD_BC,
         "first_seen_at": "2026-11-26T14:54:07Z",
         "category": "data_breach",
