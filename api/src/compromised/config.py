@@ -48,9 +48,28 @@ class Settings:
     publisher_images: bool = True
     # Source ids whose images are never shown, whatever the registry says.
     publisher_images_off_for: frozenset[str] = frozenset()
+    # Rate limiting (#14, compromised.ratelimit): requests per minute per client.
+    rate_limit_per_minute: int = 120
+    rate_limit_lookup_per_minute: int = 20
+    rate_limit_web_per_minute: int = 3000
+    # A header the platform's edge proxy sets to the client's address (Railway: X-Real-IP).
+    # Read only when set here; never trusted otherwise.
+    trusted_proxy_header: str | None = None
+    # Shared secret proving a request comes from the web app's server, which may then name the
+    # reader it acts for. Empty: no request is treated as the web server's.
+    web_server_token: str | None = None
 
 
 def load() -> Settings:
+    settings = _from_env()
+    if settings.environment == "production" and (
+        "*" in settings.web_origins or not settings.web_origins
+    ):
+        raise SystemExit("WEB_ORIGINS must list the site's own origins in production, not '*'")
+    return settings
+
+
+def _from_env() -> Settings:
     return Settings(
         database_url=os.environ.get("DATABASE_URL", "postgresql:///compromised"),
         web_origins=tuple(
@@ -73,6 +92,11 @@ def load() -> Settings:
             for s in os.environ.get("PUBLISHER_IMAGES_OFF_FOR", "").split(",")
             if s.strip()
         ),
+        rate_limit_per_minute=_int("RATE_LIMIT_PER_MINUTE", 120),
+        rate_limit_lookup_per_minute=_int("RATE_LIMIT_LOOKUP_PER_MINUTE", 20),
+        rate_limit_web_per_minute=_int("RATE_LIMIT_WEB_PER_MINUTE", 3000),
+        trusted_proxy_header=os.environ.get("TRUSTED_PROXY_HEADER", "").strip() or None,
+        web_server_token=os.environ.get("WEB_SERVER_TOKEN", "").strip() or None,
     )
 
 
