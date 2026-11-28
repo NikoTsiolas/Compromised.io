@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T20:07:57.171418+00:00",
+  "generatedAt": "2026-11-28T21:57:06.313813+00:00",
   "title": "Design System: Compromised",
   "extensions": {
     "colorMeta": {
-      "brand-red": {
+      "claim-red": {
         "role": "primary",
-        "displayName": "Brand Red",
+        "displayName": "Claim Red",
         "canonical": "#d92727",
         "tonalRamp": [
           "#4a0d0d",
@@ -18,226 +18,124 @@
           "#fbd3d1",
           "#fef5f4"
         ],
-        "purpose": "Attacker claims, live and failing state, spike months. Text on white only.",
+        "purpose": "Attacker claims, the 'Live' word and a source's 'Failing'; nothing else. 4.92:1 on white.",
         "dark": "#ef5a55"
       },
-      "brand-red-soft": {
+      "claim-red-soft": {
         "role": "primary",
-        "displayName": "Brand Red Soft",
+        "displayName": "Claim Red Soft",
         "canonical": "#fef5f4",
-        "tonalRamp": [
-          "#4a0d0d",
-          "#7a1414",
-          "#a81c1c",
-          "#d92727",
-          "#ef5a55",
-          "#f59b97",
-          "#fbd3d1",
-          "#fef5f4"
-        ],
-        "purpose": "Sample-data banner and attacker-name chips.",
+        "purpose": "The red's ground: sample-data banner and attacker-name chips only.",
         "dark": "#2a1312"
       },
-      "brand-red-night": {
+      "claim-red-night": {
         "role": "primary",
-        "displayName": "Brand Red, night",
+        "displayName": "Claim Red, night",
         "canonical": "#ef5a55",
-        "tonalRamp": [
-          "#4a0d0d",
-          "#7a1414",
-          "#a81c1c",
-          "#d92727",
-          "#ef5a55",
-          "#f59b97",
-          "#fbd3d1",
-          "#fef5f4"
-        ],
-        "purpose": "The red in the dark theme (5.93:1 on #09090B)."
+        "purpose": "Claim Red on the dark ground (5.93:1)."
       },
       "paper-white": {
         "role": "neutral",
         "displayName": "Paper White",
         "canonical": "#ffffff",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Page, cards, widgets, calendar strip.",
+        "purpose": "The page, every widget; text and the open disc on a post card.",
         "dark": "#09090b"
       },
-      "ivory": {
+      "surface": {
         "role": "neutral",
-        "displayName": "Ivory",
-        "canonical": "#f2f0eb",
+        "displayName": "Surface",
+        "canonical": "#f4f4f3",
         "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
+          "#111111",
+          "#3b3b3a",
+          "#61615f",
+          "#9c9c98",
+          "#cfcfcb",
+          "#e5e5e2",
+          "#f4f4f3",
           "#ffffff"
         ],
-        "purpose": "The owner's surface tint: current nav pill, Search and Watch pills, Details panel, loading picture, hover.",
-        "dark": "#17171a"
+        "purpose": "The one tint for anything held or pressed: current nav pill, Search pill, chosen sidebar and company rows, Details panel, pressed corner action, hover, popovers.",
+        "dark": "#18181b"
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#171717",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Headings, names, scores, pressed pill, switch disc, new-events bar, focus.",
-        "dark": "#f2f0eb"
+        "canonical": "#111111",
+        "purpose": "The owner's monochrome terminal-C mark's near-black: headings, names, scores, pressed pills, corner-action discs, new-events bar, focus.",
+        "dark": "#f5f5f4"
       },
       "ink-2": {
         "role": "neutral",
         "displayName": "Ink 2",
-        "canonical": "#3a3a38",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "What happened, instrument sentences, unpressed pills, action row, footer.",
-        "dark": "#c4c1ba"
+        "canonical": "#3b3b3a",
+        "purpose": "What-happened text, instrument sentences, unpressed pills, company names, footer.",
+        "dark": "#c7c7c4"
       },
       "ink-3": {
         "role": "neutral",
         "displayName": "Ink 3",
-        "canonical": "#62605c",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Metadata, captions, quiet nav links, empty states.",
-        "dark": "#9a9790"
+        "canonical": "#61615f",
+        "purpose": "Metadata, captions, quiet nav links, the trust line's sources, empty states.",
+        "dark": "#9c9c98"
       },
       "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#e4e2dd",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Every border and rule.",
+        "canonical": "#e5e5e2",
+        "purpose": "Every border and rule: widget frames, outline pills, place rows, footer rule.",
         "dark": "#2a2a2d"
       },
       "hairline-strong": {
         "role": "neutral",
         "displayName": "Hairline Strong",
-        "canonical": "#171717",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "A full-ink stop rule; pressed outline toggle.",
-        "dark": "#f2f0eb"
+        "canonical": "#111111",
+        "purpose": "A full-ink rule; the pressed outline toggle's border.",
+        "dark": "#f5f5f4"
       },
       "focus": {
         "role": "neutral",
         "displayName": "Focus",
-        "canonical": "#171717",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "2px focus outline, 2px offset.",
-        "dark": "#f2f0eb"
+        "canonical": "#111111",
+        "purpose": "2px focus ring, 2px offset (white on the post card).",
+        "dark": "#f5f5f4"
       },
       "night-ground": {
         "role": "neutral",
         "displayName": "Night Ground",
         "canonical": "#09090b",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Dark theme page."
+        "purpose": "The dark theme's page."
       },
       "night-surface": {
         "role": "neutral",
         "displayName": "Night Surface",
-        "canonical": "#17171a",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Dark theme tint."
+        "canonical": "#18181b",
+        "purpose": "The dark theme's tint."
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#f5f5f4",
+        "purpose": "The dark theme's ink (the mark's white, softened)."
+      },
+      "card-ground": {
+        "role": "neutral",
+        "displayName": "Card Ground",
+        "canonical": "#161618",
+        "purpose": "Behind a post card's picture while it loads, and the ground for the company's mark when there is no photo. Both themes."
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Glass",
+        "canonical": "rgba(12, 12, 12, 0.58)",
+        "purpose": "Frosted glass (14px blur) for the post card's pill, round buttons, credit and menu: every word on it is solid white and keeps AA over a white photo (about #727272 behind, 4.8:1 or better). Hover 72%."
       },
       "heat-0": {
-        "role": "neutral",
+        "role": "tertiary",
         "displayName": "None",
-        "canonical": "#efeee9",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Calendar: a day with no incidents; outside the ramp.",
-        "dark": "#222225"
+        "canonical": "#e5e5e2",
+        "purpose": "Calendar: a tracked day with nothing recorded. Outside the ramp.",
+        "dark": "#27272b"
       },
       "heat-1": {
         "role": "tertiary",
@@ -253,7 +151,7 @@
           "#d4f1ed",
           "#eef9f7"
         ],
-        "purpose": "Calendar: 1 incident.",
+        "purpose": "Count 1: calendar days and company bars (2.27:1).",
         "dark": "#2a5a55"
       },
       "heat-2": {
@@ -270,7 +168,7 @@
           "#d4f1ed",
           "#eef9f7"
         ],
-        "purpose": "Calendar: 2 incidents.",
+        "purpose": "Count 2: calendar days and company bars (3.67:1).",
         "dark": "#3c8a82"
       },
       "heat-3": {
@@ -287,7 +185,7 @@
           "#d4f1ed",
           "#eef9f7"
         ],
-        "purpose": "Calendar: 3 incidents.",
+        "purpose": "Count 3; also globe place dots and the chart's spike months (6.13:1).",
         "dark": "#62b8ae"
       },
       "heat-4": {
@@ -304,35 +202,25 @@
           "#d4f1ed",
           "#eef9f7"
         ],
-        "purpose": "Calendar: 4 or more.",
+        "purpose": "Count 4 or more (10.49:1).",
         "dark": "#a9e3dc"
       },
       "heat-untracked": {
-        "role": "neutral",
-        "displayName": "Not tracked",
-        "canonical": "#c9c6bf",
-        "tonalRamp": [
-          "#171717",
-          "#3a3a38",
-          "#62605c",
-          "#9a9790",
-          "#c9c6bf",
-          "#e4e2dd",
-          "#f2f0eb",
-          "#ffffff"
-        ],
-        "purpose": "Outline only, days before tracking.",
-        "dark": "#4a4946"
+        "role": "tertiary",
+        "displayName": "No Data",
+        "canonical": "#f3f3f1",
+        "purpose": "Calendar: before tracking began or still to come; the faintest empty cell.",
+        "dark": "#141417"
       }
     },
     "typographyMeta": {
-      "wordmark": {
-        "displayName": "Wordmark",
-        "purpose": "Compromised beside the 32px mark, masthead and footer."
-      },
       "page-title": {
         "displayName": "Page title",
         "purpose": "The tagline as the first page's h1 (26/30 on phones, 30/34 from 640px)."
+      },
+      "post-title": {
+        "displayName": "Post title",
+        "purpose": "The showing report's headline at a post card's foot, white, 20/25 (24/30 from 1280px), two lines (three on phones), 44ch."
       },
       "headline": {
         "displayName": "Headline",
@@ -340,11 +228,11 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Incident names; the calendar strip's title; Feed headlines at 16/22."
+        "purpose": "The calendar's 'Incidents each day'."
       },
       "title-instrument": {
-        "displayName": "Instrument title",
-        "purpose": "Each widget's title; Feed organisation name."
+        "displayName": "Title, instrument",
+        "purpose": "Widget titles; the incident's name in the post card's pill (one line, two on phones)."
       },
       "nav": {
         "displayName": "Nav",
@@ -364,7 +252,7 @@
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Calendar key and tracking caption; footer status line."
+        "purpose": "Calendar key and tracking caption, footer status, the card pill's second line (solid white)."
       },
       "figure": {
         "displayName": "Figure",
@@ -375,12 +263,22 @@
       {
         "name": "none",
         "value": "none",
-        "purpose": "The system is flat; depth comes from hairlines, the Ivory step and ink inversion."
+        "purpose": "The page is flat; depth comes from hairlines, the Surface step and ink inversion. Corner-action discs carry no shadow."
       },
       {
         "name": "tile-hairline",
         "value": "inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent)",
         "purpose": "The event tile's and avatar's inner edge; a rule, not a shadow."
+      },
+      {
+        "name": "pressed-corner-action",
+        "value": "inset 0 0 0 1px var(--c-ink)",
+        "purpose": "A pressed corner action's ink edge; a rule, not a shadow."
+      },
+      {
+        "name": "post-shade",
+        "value": "linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 38%, rgba(0,0,0,.6) 58%, rgba(0,0,0,.86) 100%)",
+        "purpose": "Legibility shade on a post card's photo only; none over the dark ground of a card without a photo. Never on the page."
       }
     ],
     "motion": [
@@ -392,12 +290,12 @@
       {
         "name": "motion-base",
         "value": "220ms",
-        "purpose": "State changes: tabs, expands, picture fade-in."
+        "purpose": "State changes: expands, picture fade-in, the post card's crossfade between reports."
       },
       {
         "name": "motion-slow",
         "value": "320ms",
-        "purpose": "Arrivals: new events, rail side, view transitions."
+        "purpose": "Arrivals: new events, view transitions, company rows sliding to rank, corner actions riding out."
       },
       {
         "name": "ease-out",
@@ -423,9 +321,27 @@
         "name": "no-loops",
         "value": "none",
         "purpose": "Nothing loops: skeleton bars hold still; arrivals are the only motion."
+      },
+      {
+        "name": "corner-beat",
+        "value": "60ms",
+        "purpose": "The stagger between corner-action discs, out and back in reverse."
+      },
+      {
+        "name": "no-auto-advance",
+        "value": "none",
+        "purpose": "A post card steps only when asked: no drift, pop, bloom or shader."
       }
     ],
     "breakpoints": [
+      {
+        "name": "lockup",
+        "value": "360px"
+      },
+      {
+        "name": "calendar-year",
+        "value": "480px"
+      },
       {
         "name": "sm",
         "value": "640px"
@@ -444,24 +360,28 @@
       },
       {
         "name": "container",
-        "value": "1240px"
+        "value": "1600px"
       },
       {
-        "name": "log-left",
-        "value": "240px (260px from 1280px)"
+        "name": "shell-left",
+        "value": "220px (240px from 1280px)"
       },
       {
-        "name": "log-right",
-        "value": "300px (320px from 1280px)"
+        "name": "shell-right",
+        "value": "300px (340px from 1280px)"
       },
       {
-        "name": "log-column-gap",
-        "value": "32px"
+        "name": "shell-column-gap",
+        "value": "32px (40px from 1280px)"
+      },
+      {
+        "name": "feed-tablet-nav",
+        "value": "200px, 24px gap (768-1023px)"
       }
     ],
     "eventTiles": {
       "light": [
-        "#f2f0eb",
+        "#f1f1ef",
         "#edf0eb",
         "#eceef2",
         "#f5f0e7",
@@ -477,14 +397,18 @@
       "purpose": "Five near-white grounds for picture stand-ins and lettermark avatars, picked by organisation name."
     },
     "brand": {
-      "markLight": "/brand/mark-on-light.svg",
-      "markDark": "/brand/mark-on-dark.svg",
-      "markSize": "32px",
-      "gap": "8px",
+      "logoLight": "/brand/logo-light.svg",
+      "logoDark": "/brand/logo-dark.svg",
+      "markLight": "/brand/mark-light.svg",
+      "markDark": "/brand/mark-dark.svg",
+      "lockupHeight": "26px",
+      "box": "32px",
+      "markAloneBelow": "360px",
       "favicon": "app/icon.svg",
       "touchIcon": "app/apple-icon.png",
+      "manifestIcons": "public/brand/icon-192.png, icon-512.png",
       "source": "lib/brand.ts",
-      "purpose": "The owner's mark as supplied, beside the Helvetica wordmark."
+      "purpose": "The owner's monochrome terminal-C lockup as he drew it (the word outlined), light and dark files; his mark alone below 360px. Replace the files, never redraw."
     }
   },
   "components": [
@@ -492,33 +416,49 @@
       "name": "Masthead",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Brand left, destinations centred with the current in an ivory pill, Search pill and theme switch right; no rule.",
-      "html": "<header class=\"ds-mast\"><a class=\"ds-brand\" href=\"#\"><span class=\"ds-mark\"></span>Compromised</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Incidents</a><a href=\"#\">Feed</a><a href=\"#\">Lookup</a><a href=\"#\">How we score</a></nav><div class=\"ds-act\"><button class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg>Search</button><button class=\"ds-switch\" role=\"switch\" aria-checked=\"false\"><span></span></button></div></header>",
-      "css": ".ds-mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:20px 0;background:var(--c-bg,#fff);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-brand{display:inline-flex;align-items:center;gap:8px;height:32px;color:var(--c-ink,#171717);font-size:21px;line-height:28px;font-weight:700;letter-spacing:-0.025em;text-decoration:none}.ds-mark{width:32px;height:32px;border:4px solid var(--c-ink,#171717);border-right-color:transparent;border-radius:4px}.ds-nav{display:flex;gap:2px}.ds-nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:9999px;color:var(--c-ink-3,#62605c);font-size:15px;line-height:20px;text-decoration:none;transition:color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-nav a:hover{color:var(--c-ink,#171717)}.ds-nav a[aria-current]{background:var(--c-surface,#f2f0eb);color:var(--c-ink,#171717);font-weight:500}.ds-nav a:focus-visible,.ds-search:focus-visible,.ds-switch:focus-visible{outline:2px solid var(--c-focus,#171717);outline-offset:2px}.ds-act{display:flex;gap:8px;justify-self:end}.ds-search{display:inline-flex;align-items:center;gap:8px;height:40px;width:104px;padding-left:14px;border:0;border-radius:9999px;background:var(--c-surface,#f2f0eb);color:var(--c-ink,#171717);font:500 14px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer}.ds-search svg{color:var(--c-ink-2,#3a3a38)}.ds-switch{position:relative;width:72px;height:40px;border:1px solid var(--c-rule,#e4e2dd);border-radius:9999px;background:var(--c-bg,#fff);cursor:pointer}.ds-switch span{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:9999px;background:var(--c-ink,#171717);transition:translate 420ms cubic-bezier(0.24,1.34,0.38,1)}.ds-switch[aria-checked=true] span{translate:32px 0}"
+      "description": "The owner's lockup left, destinations centred with the current in a Surface pill, Search pill and theme switch right; no rule.",
+      "html": "<header class=\"ds-mast\"><a class=\"ds-brand\" href=\"#\" aria-label=\"Compromised, home\"><img src=\"/brand/logo-light.svg\" alt=\"\" height=\"26\"></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Incidents</a><a href=\"#\">Feed</a><a href=\"#\">Lookup</a><a href=\"#\">How we score</a></nav><div class=\"ds-act\"><button class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg>Search</button><button class=\"ds-switch\" role=\"switch\" aria-checked=\"false\"><span></span></button></div></header>",
+      "css": ".ds-mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:20px 0;background:var(--c-bg,#fff);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-brand{display:inline-flex;align-items:center;height:32px}.ds-brand img{height:26px;width:auto}.ds-nav{display:flex;gap:2px}.ds-nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:9999px;color:var(--c-ink-3,#61615f);font-size:15px;line-height:20px;text-decoration:none;transition:color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-nav a:hover{color:var(--c-ink,#111111)}.ds-nav a[aria-current]{background:var(--c-surface,#f4f4f3);color:var(--c-ink,#111111);font-weight:500}.ds-nav a:focus-visible,.ds-search:focus-visible,.ds-switch:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}.ds-act{display:flex;gap:8px;justify-self:end}.ds-search{display:inline-flex;align-items:center;gap:8px;height:40px;width:104px;padding-left:14px;border:0;border-radius:9999px;background:var(--c-surface,#f4f4f3);color:var(--c-ink,#111111);font:500 14px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer}.ds-search svg{color:var(--c-ink-2,#3b3b3a)}.ds-switch{position:relative;width:72px;height:40px;border:1px solid var(--c-rule,#e5e5e2);border-radius:9999px;background:var(--c-bg,#fff);cursor:pointer}.ds-switch span{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:9999px;background:var(--c-ink,#111111);transition:translate 420ms cubic-bezier(0.24,1.34,0.38,1)}.ds-switch[aria-checked=true] span{translate:32px 0}"
     },
     {
-      "name": "Incident Card",
+      "name": "Post Card",
       "kind": "card",
-      "refersTo": "incident-card",
-      "description": "Hairline frame at 16px; avatar, name, time and Watch; 16:9 picture at 12px; what happened; trust line in words; action row.",
-      "html": "<article class=\"ds-card\"><header class=\"ds-head\"><span class=\"ds-av\">C</span><div class=\"ds-hd\"><h3><a href=\"#\">College Board data breach</a></h3><p class=\"ds-when\">First reported <span class=\"ds-mono\">2 hours ago</span></p></div><button class=\"ds-watch\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Watch</button></header><div class=\"ds-media\"></div><p class=\"ds-sum\">College Board has confirmed it suffered a data breach after students reported unexpected password changes.</p><p class=\"ds-trust\"><span class=\"ds-tl\">Reported by 1 news outlet</span><span class=\"ds-score\"><b>50</b>/100</span><span class=\"ds-src\">Sources: BleepingComputer</span></p><div class=\"ds-actions\"><span>1 outlet</span><button>Details</button><button>Share</button></div></article>",
-      "css": ".ds-card{max-width:560px;display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--c-bg,#fff);border:1px solid var(--c-rule,#e4e2dd);border-radius:16px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink,#171717)}.ds-head{display:flex;align-items:flex-start;gap:12px}.ds-av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:9999px;background:#f2f0eb;box-shadow:inset 0 0 0 1px rgba(23,23,23,.08);font-weight:700;font-size:15px}.ds-hd{flex:1;min-width:0}.ds-hd h3{margin:0;font-size:16px;line-height:21px;font-weight:700;letter-spacing:-0.01em}.ds-hd a{color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color 140ms}.ds-hd a:hover,.ds-hd a:focus-visible{text-decoration-color:currentColor}.ds-when{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-mono{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-watch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:9999px;background:var(--c-surface,#f2f0eb);color:var(--c-ink-2,#3a3a38);font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer}.ds-watch:hover{color:var(--c-ink,#171717)}.ds-media{aspect-ratio:16/9;border-radius:12px;background:var(--c-surface,#f2f0eb)}.ds-sum{margin:0;font-size:15px;line-height:22px;color:var(--c-ink-2,#3a3a38)}.ds-trust{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-tl{color:var(--c-ink,#171717);font-weight:500}.ds-score{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-score b{font-size:15px;color:var(--c-ink,#171717)}.ds-src{grid-column:span 2}.ds-actions{display:flex;gap:24px;font-size:13px;color:var(--c-ink-3,#62605c)}.ds-actions button{border:0;background:none;padding:0;font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3a3a38);cursor:pointer}.ds-actions button:hover{color:var(--c-ink,#171717)}.ds-actions button:focus-visible,.ds-watch:focus-visible{outline:2px solid var(--c-focus,#171717);outline-offset:2px}"
+      "refersTo": "post-card",
+      "description": "Every incident: an all-picture card (3:2 from 640px, 4:5 on phones, 20px corners, no frame), 58% dark glass pill and Watch/Share discs on top, headline, publisher/date, 'n of m', segmented indicator and back/open/next at the foot; the standing beneath in the page's ink. Crossfade only.",
+      "html": "<article class=\"ds-post\"><div class=\"ds-pc\"><div class=\"ds-pc-shade\"></div><div class=\"ds-pc-top\"><div class=\"ds-pc-who glass\"><span class=\"ds-av\">S</span><span><b>SAP data breach</b><small>Data breach · First reported <code>27 Nov 07:36</code></small></span></div><button class=\"ds-rd glass\" aria-label=\"Watch SAP\">&#9673;</button><button class=\"ds-rd glass\" aria-label=\"Share\">&#8599;</button></div><div class=\"ds-pc-foot\"><p class=\"ds-pc-t\"><a href=\"#\">SAP Confirms Cyberattack, Source Code Reportedly Compromised</a></p><p class=\"ds-pc-m\"><span>SecurityWeek · <code>27 Nov 07:36</code></span><code>1 of 4</code></p><div class=\"ds-pc-bar\"><i data-on></i><i></i><i></i><i></i></div><div class=\"ds-pc-tr\"><button class=\"ds-rd glass\" aria-label=\"Previous report\">&lsaquo;</button><a class=\"ds-rd ds-open\" href=\"#\" aria-label=\"Read this report at SecurityWeek\">&#8599;</a><button class=\"ds-rd glass\" aria-label=\"Next report\">&rsaquo;</button></div></div></div><div class=\"ds-under\"><p class=\"ds-tr\"><span class=\"ds-lb\">Reported by 4 news outlets</span><span class=\"ds-sc\"><b>80</b>/100</span><span class=\"ds-so\">Sources: SecurityWeek, BleepingComputer</span></p><p class=\"ds-syn\">SAP has detected suspicious activity on GitHub, where hackers reportedly used stolen employee tokens.</p></div></article>",
+      "css": ".ds-post{max-width:700px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif}.ds-pc{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:20px;background:#161618;color:#fff}@media(min-width:640px){.ds-pc{aspect-ratio:3/2}}.ds-pc-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 38%,rgba(0,0,0,.6) 58%,rgba(0,0,0,.86) 100%)}.ds-pc[data-media=tile] .ds-pc-shade{display:none}.glass{background:rgba(12,12,12,.58);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}.ds-pc-top{position:absolute;inset:12px 12px auto;display:flex;gap:8px;align-items:center}.ds-pc-who{display:flex;gap:10px;align-items:center;min-height:48px;margin-right:auto;padding:6px 16px 6px 6px;border-radius:26px}.ds-av{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#fff;color:#111;font-weight:700;font-size:12px}.ds-pc-who b{display:block;font-size:15px;line-height:20px;letter-spacing:-.01em}.ds-pc-who small{display:block;font-size:12px;line-height:16px;color:#fff}.ds-pc code{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:11px}.ds-rd{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:999px;color:#fff;font-size:18px;cursor:pointer;text-decoration:none}.ds-rd:hover{background:rgba(12,12,12,.72)}.ds-rd:focus-visible,.ds-pc a:focus-visible{outline:2px solid #fff;outline-offset:2px}.ds-pc-foot{position:absolute;left:20px;right:20px;bottom:16px}.ds-pc-t{margin:0;max-width:44ch;font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.015em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media(min-width:640px){.ds-pc-t{-webkit-line-clamp:2}}.ds-pc-t a{color:inherit;text-decoration:none}.ds-pc-m{display:flex;justify-content:space-between;margin:8px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.9)}.ds-pc-bar{display:flex;gap:4px;margin-top:10px}.ds-pc-bar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.32)}.ds-pc-bar i[data-on]{background:#fff}.ds-pc-tr{display:flex;justify-content:center;gap:16px;margin-top:12px}.ds-open{width:56px;height:56px;background:#fff;color:#111}.ds-under{display:flex;flex-direction:column;gap:8px;margin-top:12px}.ds-tr{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-size:13px;line-height:18px;color:var(--c-ink-3,#61615f)}.ds-lb{font-weight:500;color:var(--c-ink,#111111)}.ds-sc{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-sc b{font-size:15px;color:var(--c-ink,#111111)}.ds-so{grid-column:span 2}.ds-syn{margin:0;max-width:68ch;font-size:15px;line-height:22px;color:var(--c-ink-2,#3b3b3a)}"
+    },
+    {
+      "name": "Corner Actions",
+      "kind": "button",
+      "refersTo": "corner-action",
+      "description": "Details and 'More about <company>' as two 32px ink discs riding out of the post's top-right corner on hover or focus, from 1024px with a hovering pointer; a glass menu behind the card's 'more' disc otherwise.",
+      "html": "<div class=\"ds-ca\"><div class=\"ds-ca-card\"></div><button class=\"ds-ca-d\" style=\"translate:-6px -28px\" aria-label=\"Details\">&#8801;</button><button class=\"ds-ca-d\" style=\"translate:28px 6px\" aria-label=\"More about SAP\">&#9906;</button></div>",
+      "css": ".ds-ca{position:relative;width:320px;height:200px;margin:40px}.ds-ca-card{position:absolute;inset:0;border-radius:20px;background:#161618}.ds-ca-d{position:absolute;top:0;right:0;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:var(--c-ink,#111111);color:var(--c-bg,#fff);font-size:15px;cursor:pointer;transition:translate 320ms cubic-bezier(0.22,1,0.36,1)}.ds-ca-d[aria-pressed=true]{background:var(--c-surface,#f4f4f3);color:var(--c-ink,#111111);box-shadow:inset 0 0 0 1px var(--c-ink,#111111)}.ds-ca-d:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-ca-d{transition:none}}"
     },
     {
       "name": "Calendar Strip",
       "kind": "custom",
       "refersTo": "calendar-strip",
-      "description": "Lead instrument above the cards: title, view toggle, sentence, teal day grid, key in words, tracking caption.",
-      "html": "<section class=\"ds-cal\"><h2>Incidents each day</h2><p>Darker is busier. Choose a day to see only its incidents.</p><div class=\"ds-grid\"><i class=\"u\"></i><i class=\"u\"></i><i class=\"z\"></i><i class=\"h1\"></i><i class=\"z\"></i><i class=\"h4\"></i><i class=\"h2\"></i><i class=\"u\"></i><i class=\"z\"></i><i class=\"h3\"></i><i class=\"z\"></i><i class=\"h1\"></i><i class=\"h4\"></i><i class=\"z\"></i></div><ul class=\"ds-key\"><li><i class=\"u\"></i>Not tracked</li><li><i class=\"z\"></i>None</li><li><i class=\"h1\"></i><span>1</span></li><li><i class=\"h2\"></i><span>2</span></li><li><i class=\"h3\"></i><span>3</span></li><li><i class=\"h4\"></i><span>4+</span></li></ul></section>",
-      "css": ".ds-cal{max-width:520px;padding:20px;border:1px solid var(--c-rule,#e4e2dd);border-radius:16px;background:var(--c-bg,#fff);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-cal h2{margin:0;font-size:16px;line-height:21px;font-weight:700;color:var(--c-ink,#171717)}.ds-cal p{margin:2px 0 12px;font-size:14px;line-height:20px;color:var(--c-ink-2,#3a3a38)}.ds-grid{display:grid;grid-template-columns:repeat(7,14px);gap:3px}.ds-cal i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c-heat-0,#efeee9)}.ds-cal i.u{background:var(--c-heat-untracked,#c9c6bf);box-shadow:inset 0 0 0 4px var(--c-bg,#fff)}.ds-cal i.h1{background:var(--c-heat-1,#6fb9b0)}.ds-cal i.h2{background:var(--c-heat-2,#3a9389)}.ds-cal i.h3{background:var(--c-heat-3,#1d6d65)}.ds-cal i.h4{background:var(--c-heat-4,#0e4743)}.ds-key{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;padding:0;list-style:none;font-size:12px;line-height:16px;color:var(--c-ink-3,#62605c)}.ds-key li{display:flex;align-items:center;gap:6px}.ds-key i{width:12px;height:12px}.ds-key span{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:11px}"
+      "description": "Lead instrument above the posts, unframed: title, flat/standing toggle, sentence, a calendar year of teal day cells across the centre column (empty cells for no data), key in words, tracking caption.",
+      "html": "<section class=\"ds-cal\"><h2>Incidents each day</h2><p>Darker is busier. Choose a day to see only its incidents.</p><div class=\"ds-grid\"><i class=\"u\"></i><i class=\"u\"></i><i class=\"z\"></i><i class=\"h1\"></i><i class=\"z\"></i><i class=\"h4\"></i><i class=\"h2\"></i><i class=\"u\"></i><i class=\"z\"></i><i class=\"h3\"></i><i class=\"z\"></i><i class=\"h1\"></i><i class=\"h4\"></i><i class=\"z\"></i></div><ul class=\"ds-key\"><li><i class=\"u\"></i>No data</li><li><i class=\"z\"></i>None</li><li><i class=\"h1\"></i><span>1</span></li><li><i class=\"h2\"></i><span>2</span></li><li><i class=\"h3\"></i><span>3</span></li><li><i class=\"h4\"></i><span>4+</span></li></ul></section>",
+      "css": ".ds-cal{max-width:520px;background:transparent;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-cal h2{margin:0;font-size:16px;line-height:21px;font-weight:700;color:var(--c-ink,#111111)}.ds-cal p{margin:2px 0 12px;font-size:14px;line-height:20px;color:var(--c-ink-2,#3b3b3a)}.ds-grid{display:grid;grid-template-columns:repeat(7,14px);gap:3px}.ds-cal i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c-heat-0,#e5e5e2)}.ds-cal i.u{background:var(--c-heat-untracked,#f3f3f1)}.ds-cal i.h1{background:var(--c-heat-1,#6fb9b0)}.ds-cal i.h2{background:var(--c-heat-2,#3a9389)}.ds-cal i.h3{background:var(--c-heat-3,#1d6d65)}.ds-cal i.h4{background:var(--c-heat-4,#0e4743)}.ds-key{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;padding:0;list-style:none;font-size:12px;line-height:16px;color:var(--c-ink-3,#61615f)}.ds-key li{display:flex;align-items:center;gap:6px}.ds-key i{width:12px;height:12px}.ds-key span{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:11px}"
+    },
+    {
+      "name": "Companies Hit Most",
+      "kind": "list",
+      "refersTo": "company-race-row",
+      "description": "Sidebar Race bars: 7/30/90 days outline pills, up to six ranked 36px round rows (26px mark, name over a 4px teal-step bar, mono count); rows slide to rank; pressed holds Surface.",
+      "html": "<section class=\"ds-cr\"><div class=\"ds-crp\"><button>7 days</button><button aria-pressed=\"true\">30 days</button><button>90 days</button></div><button class=\"ds-crr\" aria-pressed=\"true\"><span class=\"ds-cra\">W</span><span class=\"ds-crm\"><span>WordPress</span><i style=\"width:60%;background:var(--c-heat-2,#3a9389)\"></i></span><code>2</code></button><button class=\"ds-crr\"><span class=\"ds-cra\">C</span><span class=\"ds-crm\"><span>College Board</span><i style=\"width:30%;background:var(--c-heat-1,#6fb9b0)\"></i></span><code>1</code></button></section>",
+      "css": ".ds-cr{max-width:240px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif}.ds-crp{display:flex;gap:4px;margin-bottom:10px}.ds-crp button{height:28px;padding:0 10px;border:1px solid var(--c-rule,#e5e5e2);border-radius:999px;background:transparent;font-size:12px;color:var(--c-ink-3,#61615f)}.ds-crp button[aria-pressed=true]{border-color:var(--c-ink,#111111);color:var(--c-ink,#111111)}.ds-crr{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 14px 0 8px;border:0;border-radius:999px;background:transparent;text-align:left;cursor:pointer}.ds-crr:hover,.ds-crr[aria-pressed=true]{background:var(--c-surface,#f4f4f3)}.ds-cra{display:grid;place-items:center;width:26px;height:26px;border-radius:999px;background:#f1f1ef;font-size:11px;font-weight:700}.ds-crm{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;font-size:14px;line-height:16px;color:var(--c-ink-2,#3b3b3a)}.ds-crr[aria-pressed=true] .ds-crm{font-weight:500;color:var(--c-ink,#111111)}.ds-crm i{height:4px;border-radius:2px}.ds-crr code{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}"
     },
     {
       "name": "Filter Pills and Day Chip",
       "kind": "chip",
       "refersTo": "filter-pill",
-      "description": "All / Watching: 36px pills, ivory hover, ink when pressed; the chosen day as an ink-bordered chip.",
+      "description": "All / Watching: 36px pills, Surface hover, ink when pressed; the chosen day as an ink-bordered chip.",
       "html": "<div class=\"ds-pills\"><button aria-pressed=\"true\">All</button><button aria-pressed=\"false\">Watching</button><button class=\"ds-day\">27 Nov ×</button></div>",
-      "css": ".ds-pills{display:flex;gap:8px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-pills button{height:36px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--c-ink-2,#3a3a38);font:500 14px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms,color 140ms}.ds-pills button:hover{background:var(--c-surface,#f2f0eb);color:var(--c-ink,#171717)}.ds-pills button[aria-pressed=true]{background:var(--c-ink,#171717);color:var(--c-bg,#fff)}.ds-pills .ds-day{padding:0 14px;border:1px solid var(--c-ink,#171717);color:var(--c-ink,#171717)}.ds-pills button:focus-visible{outline:2px solid var(--c-focus,#171717);outline-offset:2px}"
+      "css": ".ds-pills{display:flex;gap:8px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-pills button{height:36px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--c-ink-2,#3b3b3a);font:500 14px/20px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms,color 140ms}.ds-pills button:hover{background:var(--c-surface,#f4f4f3);color:var(--c-ink,#111111)}.ds-pills button[aria-pressed=true]{background:var(--c-ink,#111111);color:var(--c-bg,#fff)}.ds-pills .ds-day{padding:0 14px;border:1px solid var(--c-ink,#111111);color:var(--c-ink,#111111)}.ds-pills button:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}"
     },
     {
       "name": "Outline Pill Button",
@@ -526,15 +466,15 @@
       "refersTo": "button-outline",
       "description": "Open the map, period and view toggles: hairline pill; pressed is an ink border, no fill.",
       "html": "<button class=\"ds-out\">Open the map</button>",
-      "css": ".ds-out{height:28px;padding:0 14px;border:1px solid var(--c-rule,#e4e2dd);border-radius:9999px;background:var(--c-bg,#fff);color:var(--c-ink,#171717);font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms}.ds-out:hover{background:var(--c-surface,#f2f0eb)}.ds-out[aria-pressed=true]{border-color:var(--c-ink,#171717)}.ds-out:focus-visible{outline:2px solid var(--c-focus,#171717);outline-offset:2px}"
+      "css": ".ds-out{height:28px;padding:0 14px;border:1px solid var(--c-rule,#e5e5e2);border-radius:9999px;background:var(--c-bg,#fff);color:var(--c-ink,#111111);font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms}.ds-out:hover{background:var(--c-surface,#f4f4f3)}.ds-out[aria-pressed=true]{border-color:var(--c-ink,#111111)}.ds-out:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}"
     },
     {
       "name": "Widget Card",
       "kind": "card",
       "refersTo": "widget-card",
-      "description": "Each instrument: 16px hairline frame, bold title, one plain sentence, the instrument; source states in words.",
-      "html": "<section class=\"ds-w\"><h2>Source status</h2><p>When each source was last checked.</p><ul><li><span>The Record</span><span>Delayed · <code>18:22</code></span></li><li><span>Google Threat Intelligence</span><span><code>18:22</code></span></li><li><span>CISA</span><span class=\"ds-red\">Failing</span></li></ul></section>",
-      "css": ".ds-w{max-width:300px;padding:20px;border:1px solid var(--c-rule,#e4e2dd);border-radius:16px;background:var(--c-bg,#fff);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-w h2{margin:0;font-size:15px;line-height:20px;font-weight:700;color:var(--c-ink,#171717)}.ds-w p{margin:4px 0 16px;font-size:14px;line-height:20px;color:var(--c-ink-2,#3a3a38)}.ds-w ul{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}.ds-w li{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--c-ink,#171717)}.ds-w li span+span{color:var(--c-ink-3,#62605c)}.ds-w code{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-w .ds-red{color:var(--c-accent,#d92727)}"
+      "description": "Each instrument: 16px hairline frame, 20px padding, bold title, one plain sentence, the instrument; source states in words.",
+      "html": "<section class=\"ds-w\"><h2>Source status</h2><p>When each source was last checked.</p><ul><li><span>The Record</span><span>Late, last checked <code>18:22</code></span></li><li><span>Google Threat Intelligence</span><span>Checked <code>18:22</code></span></li><li><span>CISA</span><span class=\"ds-red\">Failing</span></li></ul></section>",
+      "css": ".ds-w{max-width:300px;padding:20px;border:1px solid var(--c-rule,#e5e5e2);border-radius:16px;background:var(--c-bg,#fff);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-w h2{margin:0;font-size:15px;line-height:20px;font-weight:700;color:var(--c-ink,#111111)}.ds-w p{margin:4px 0 16px;font-size:14px;line-height:20px;color:var(--c-ink-2,#3b3b3a)}.ds-w ul{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}.ds-w li{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--c-ink,#111111)}.ds-w li span+span{color:var(--c-ink-3,#61615f)}.ds-w code{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-w .ds-red{color:var(--c-accent,#d92727)}"
     },
     {
       "name": "Trust Line",
@@ -542,7 +482,7 @@
       "refersTo": "trust-line",
       "description": "Label, score and sources together, statuses in words; red only for claims.",
       "html": "<p class=\"ds-tr\"><span class=\"ds-lb\">Claimed by attackers, not confirmed</span><span class=\"ds-sc\"><b>20</b>/100</span><span class=\"ds-so\">Sources: Ransomware.live</span></p>",
-      "css": ".ds-tr{max-width:480px;margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:var(--c-ink-3,#62605c)}.ds-lb{font-weight:500;color:var(--c-accent,#d92727)}.ds-sc{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-sc b{font-size:15px;color:var(--c-ink,#171717)}.ds-so{grid-column:span 2}"
+      "css": ".ds-tr{max-width:480px;margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:var(--c-ink-3,#61615f)}.ds-lb{font-weight:500;color:var(--c-accent,#d92727)}.ds-sc{font-family:ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12px}.ds-sc b{font-size:15px;color:var(--c-ink,#111111)}.ds-so{grid-column:span 2}"
     },
     {
       "name": "New Events Bar",
@@ -550,33 +490,33 @@
       "refersTo": "new-events-bar",
       "description": "The one full-width filled button: ink ground, white type, 2px corners.",
       "html": "<button class=\"ds-new\">3 new events · <u>Show</u></button>",
-      "css": ".ds-new{width:100%;max-width:560px;height:36px;border:0;border-radius:2px;background:var(--c-ink,#171717);color:var(--c-bg,#fff);font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms}.ds-new:hover{background:var(--c-ink-2,#3a3a38)}.ds-new:focus-visible{outline:2px solid var(--c-focus,#171717);outline-offset:2px}"
+      "css": ".ds-new{width:100%;max-width:560px;height:36px;border:0;border-radius:2px;background:var(--c-ink,#111111);color:var(--c-bg,#fff);font:500 13px/18px \"Helvetica Neue\",Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 140ms}.ds-new:hover{background:var(--c-ink-2,#3b3b3a)}.ds-new:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}"
     },
     {
       "name": "Site Footer",
       "kind": "nav",
       "refersTo": "site-footer",
       "description": "Hairline above; brand, tagline and sources' status left; quiet links right.",
-      "html": "<footer class=\"ds-foot\"><div><strong>Compromised</strong><p>The internet’s incident log.</p><p class=\"ds-st\"><span>Live</span> Sources checked <code>18:22</code></p></div><nav><a href=\"#\">How we score</a><a href=\"#\">Feed</a><a href=\"#\">Lookup</a><a href=\"#\">Search</a></nav></footer>",
-      "css": ".ds-foot{display:flex;justify-content:space-between;gap:24px;padding:32px 0 48px;border-top:1px solid var(--c-rule,#e4e2dd);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-foot strong{font-size:21px;line-height:28px;letter-spacing:-0.025em;color:var(--c-ink,#171717)}.ds-foot p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--c-ink-2,#3a3a38)}.ds-foot .ds-st{margin-top:8px;font-size:12px;line-height:16px;color:var(--c-ink-3,#62605c)}.ds-st span{font-weight:500;color:var(--c-accent,#d92727)}.ds-st code{font-family:ui-monospace,\"SF Mono\",Menlo,monospace}.ds-foot nav{display:flex;gap:24px;font-size:14px;line-height:20px}.ds-foot a{color:var(--c-ink-2,#3a3a38);text-decoration:none;text-underline-offset:4px}.ds-foot a:hover{color:var(--c-ink,#171717);text-decoration:underline}"
+      "html": "<footer class=\"ds-foot\"><div><img src=\"/brand/logo-light.svg\" alt=\"Compromised\" height=\"26\"><p>The internet’s incident log.</p><p class=\"ds-st\"><span>Live</span> Sources checked <code>18:22</code></p></div><nav><a href=\"#\">How we score</a><a href=\"#\">Feed</a><a href=\"#\">Lookup</a><a href=\"#\">Search</a></nav></footer>",
+      "css": ".ds-foot{display:flex;justify-content:space-between;gap:24px;padding:32px 0 48px;border-top:1px solid var(--c-rule,#e5e5e2);font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;}.ds-foot img{height:26px;width:auto}.ds-foot p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--c-ink-2,#3b3b3a)}.ds-foot .ds-st{margin-top:8px;font-size:12px;line-height:16px;color:var(--c-ink-3,#61615f)}.ds-st span{font-weight:500;color:var(--c-accent,#d92727)}.ds-st code{font-family:ui-monospace,\"SF Mono\",Menlo,monospace}.ds-foot nav{display:flex;gap:24px;font-size:14px;line-height:20px}.ds-foot a{color:var(--c-ink-2,#3b3b3a);text-decoration:none;text-underline-offset:4px}.ds-foot a:hover{color:var(--c-ink,#111111);text-decoration:underline}"
     }
   ],
   "narrative": {
     "northStar": "The Instrument Log",
-    "overview": "**Creative North Star: \"The Instrument Log\"**\n\nCompromised reads like a well-kept log with gauges beside it. The owner's ink (#171717) sits on a white page, his ivory (#F2F0EB) is the one tint for anything held or pressed, and every incident and every instrument lives in a white card with a hairline edge and soft 16px corners. The first page is three columns on a desktop: the organisations most reported and the sources' status on the left, a thin calendar strip above large picture-first incident cards in the centre, and the globe, the exploited-flaws chart and the newest exploited flaws on the right. Nothing is set as a front page; no publisher headline leads, and incidents are named for what happened.\n\nThe masthead is calm: the owner's logo mark beside the Helvetica wordmark at the left, the destinations centred with the current one held in an ivory pill, and only what a visitor acts on at the right (a tinted Search pill and the theme switch). It carries no rule, no status and no tagline. The tagline is the first page's title; the sources' status lives in the footer. Colour is almost absent: one teal ramp carries the calendar's counts, and one red is kept for the things that must stand apart (attacker claims, live and failing state, spike months). Statuses are told apart in words, never by small coloured squares, and no label is set in monospace capitals. Motion is short, eased on one curve, never loops, and is zeroed under reduced motion. The owner's standing rule governs everything that might decorate: \"no vibecoded signs and such please. no glowing dots.\"\n\nLight is the default for every visitor; dark sits behind the masthead's switch, on the brand's near-black #09090B with ivory ink, and flips every token, including the count ramp, whose anchor inverts so more is lighter.",
+    "overview": "Compromised reads like a well-kept log with gauges beside it. The owner's mark is monochrome, so its near-black (#111111) is the ink on a white page; one grey surface (#F4F4F3) is the tint for anything held or pressed, teal carries every count and red only attacker claims. Each incident is a post: a large card that is all picture, edge to edge, with its words in dark frosted glass on it, stepping through the reports that covered it; beneath the picture, in the page's own ink, where the incident stands. Posts and the calendar stand on the page unboxed; the instruments sit in hairline frames with soft 16px corners. The first page and the Feed share one shell on a desktop: a sticky sidebar that sifts on the left, the posts at the centre column's full width, and the widgets on the right. Nothing is set as a front page; no publisher headline names an incident, and incidents are named for what happened.\n\nThe masthead is calm: the owner's terminal-C lockup at the left, the destinations centred with the current one held in a surface pill, and only what a visitor acts on at the right (a tinted Search pill and the theme switch). It carries no rule, no status and no tagline. The tagline is the first page's title; the sources' status lives in the footer. Colour does work, never decoration: one teal ramp carries every count (the calendar's days, the globe's places, the chart's spike months, the companies' bars), and one red is kept for the things that must stand apart (attacker claims, live state, failing sources). Statuses are told apart in words, never by small coloured squares, and no label is set in monospace capitals. Motion is short, eased on one curve, never loops, and is zeroed under reduced motion. The owner's standing rule governs everything that might decorate: \"no vibecoded signs and such please. no glowing dots.\"\n\nLight is the default for every visitor; dark sits behind the masthead's switch, on near-black #09090B with near-white ink, and flips every token, including the count ramp, whose anchor inverts so more is lighter. The post card is dark in both themes: its ground is the picture.",
     "keyCharacteristics": [
-      "White page, #171717 ink, ivory #F2F0EB as the single tint; hairline borders, no shadows or slabs.",
-      "The owner's mark (light and dark variants, as supplied) beside a Helvetica wordmark.",
-      "Rounded hairline frames (16px) for cards, widgets and the calendar strip; 12px inside them; pills for controls.",
+      "White page, #111111 ink, Surface #F4F4F3 as the single tint; teal for counts, red for claims; no shadows or slabs on the page.",
+      "The owner's lockup as he drew it (light and dark files, the word outlined in his file); his mark alone below 360px.",
+      "Posts are all-picture cards (3:2 from 640px, 4:5 on phones) with no frame around them; the calendar has no frame; widgets keep 16px hairline frames; 12px for panels; pills and discs for controls.",
       "Helvetica Neue through the system stack; no shipped font files.",
       "Monospace only for figures, times, dates, counts, scores and identifiers, in lower case and title case as written.",
-      "One teal ramp for daily counts; one red for claims, live and failing state, and spike months.",
-      "Flat and still: no shadows, glows, gradients, pulsing or looping loaders."
+      "One teal ramp for counts; one red for claims, live and failing state.",
+      "Flat and still on the page: no shadows, glows or looping loaders. The only blur and gradient are the post card's frosted glass and legibility shade, on the picture."
     ],
     "rules": [
       {
         "name": "The One Red Rule",
-        "body": "Brand Red marks attacker claims, live or failing state and spike months, and nothing else. If a red element is not one of those, it is wrong. (The red square inside the owner's mark is his drawing, not a use of the token.)",
+        "body": "Claim Red marks attacker claims, live state and failing sources, and nothing else; never a count, a spike or a decoration. If a red element is not one of those, it is wrong.",
         "section": "colors"
       },
       {
@@ -585,13 +525,13 @@
         "section": "colors"
       },
       {
-        "name": "The Hollow Unknown Rule",
-        "body": "Days before tracking are drawn as outlines, never filled, and \"None\" is a grey fill outside the teal ramp. Absence of data, a count of zero and a count must never look alike.",
+        "name": "The Honest Empty Rule",
+        "body": "A day with no data is the faintest empty cell, \"None\" a firmer grey, and a count a teal step: absence of data, a count of zero and a count never look alike, and the caption always says when tracking began. Only a day with incidents can be chosen.",
         "section": "colors"
       },
       {
         "name": "The Teal Counts Rule",
-        "body": "The teal ramp is for daily counts on the calendar and nowhere else; it never marks a status.",
+        "body": "The teal ramp is for counts (the calendar's days, the globe's places, the chart's spike months, the companies' bars) and nothing else; it never marks a status.",
         "section": "colors"
       },
       {
@@ -605,18 +545,18 @@
         "section": "typography"
       },
       {
-        "name": "The Hairline Frame Rule",
-        "body": "A card, widget or the calendar strip is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.",
+        "name": "The No-Box Rule",
+        "body": "A post or the calendar is never boxed (the owner: \"im not a fan of the border around each post look\", \"get rid of the box around the incidents each day section\"); the picture, space and the heading do the separating. Widgets keep a 1px Hairline frame, never a fill, a tinted panel or a shadow.",
         "section": "layout"
       },
       {
         "name": "The Flat-Ledger Rule",
-        "body": "No shadows, glows, blur halos, bloom or gradient washes, at rest or on hover. If something must stand forward, invert it to ink or hold it in ivory.",
+        "body": "No shadows, glows, blur halos, bloom or gradient washes on the page, at rest or on hover. If something must stand forward, invert it to ink or hold it in surface. Blur and a gradient exist only on a post card's picture, and only to keep its words legible.",
         "section": "elevation"
       },
       {
         "name": "The Three Radii Rule",
-        "body": "Frames 16px, what sits inside a frame 12px, controls round. A new corner value is a defect.",
+        "body": "Frames 16px, what sits inside a frame 12px, controls round. A new corner value is a defect; the post card's 20px is the one recorded exception.",
         "section": "shapes"
       },
       {
@@ -626,31 +566,32 @@
       }
     ],
     "dos": [
-      "Do use the owner's palette tokens: white page, #171717 ink, ivory #F2F0EB for every held or pressed tint, #09090B as the dark ground.",
-      "Do hold cards, widgets and the calendar strip in 1px Hairline frames with 16px corners on the page's own white.",
-      "Do keep to three radii: 16px frames, 12px for pictures and panels inside them, fully round for controls.",
-      "Do keep the masthead to the brand, the centred destinations and the actions a visitor takes (Search, theme); put status in the footer.",
-      "Do give every instrument a bold title and one plain sentence saying what it shows.",
-      "Do set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.",
-      "Do encode daily counts with the teal ramp and always pair it with a key that names each step.",
-      "Do draw unknowns honestly: untracked days as small faint squares, unplaced incidents counted, unknown organisations as a dashed circle.",
-      "Do give every card a picture box of one size (16:9): the publisher's photo with credit, or the event tile.",
-      "Do use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, on the ease-out curve, and zero them under reduced motion."
+      "use the palette tokens: white page, the mark's #111111 as ink, Surface #F4F4F3 for every held or pressed tint, #09090B as the dark ground.",
+      "show every incident as the Post Card: all picture, 3:2 (4:5 on phones), its words in 58% dark glass, its standing beneath the picture in the page's ink.",
+      "let posts and the calendar stand on the page unboxed; hold only widgets in 1px Hairline frames with 16px corners.",
+      "keep to the radii: 16px frames, 12px for panels inside them, fully round for controls; the post card's 20px stays the card's own.",
+      "keep the masthead to the brand, the centred destinations and the actions a visitor takes (Search, theme); put status in the footer.",
+      "give every instrument a bold title and one plain sentence saying what it shows.",
+      "set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.",
+      "encode counts with the teal ramp and always pair it with a key or a line that names what the steps mean.",
+      "draw unknowns honestly: days with no data as the faintest empty cell, unplaced incidents counted, a missing photo as the company's mark on the card ground.",
+      "use the motion tokens: 140ms for hover and focus colour, 220ms for state changes and crossfades, 320ms for arrivals and the corner actions, on the ease-out curve, and zero them under reduced motion."
     ],
     "donts": [
-      "Don't use Brand Red for anything but attacker claims, live or failing state and spike months, and don't set red text on ivory.",
-      "Don't mark a status with a small square or dot; say it in words.",
-      "Don't set labels in monospace or in uppercase.",
-      "Don't let a loader loop: skeletons hold still and the content's arrival is the only motion.",
-      "Don't put a rule, status line or tagline in the masthead.",
-      "Don't add engagement signals (likes, replies, reposts, followers, views) to any card.",
-      "Don't fill a card with a dark slab or a tinted ground, or lift it with a shadow.",
-      "Don't add glow, bloom, blur halos, pulsing, radar pings, gradient washes, emoji or decorative sparkle (\"no vibecoded signs and such please. no glowing dots.\").",
-      "Don't put a kicker or eyebrow label above a heading.",
-      "Don't ship font files or introduce a second sans or a display face.",
-      "Don't redraw, recolour or crop the owner's mark.",
-      "Don't use neon, Matrix imagery, hooded figures, shields or threat maps in the site's own graphics; publishers' photos are shown as sent, with credit. Never plot attack origin.",
-      "Don't let a publisher's headline lead an incident; name incidents for what happened."
+      "use Claim Red for anything but attacker claims, live state and failing sources.",
+      "show a photo for an attacker claim; a tracker's images are leak-site screenshots.",
+      "mark a status with a small square or dot; say it in words.",
+      "set labels in monospace or in uppercase.",
+      "let anything loop or advance on its own: skeletons hold still, a post steps only when asked, and the content's arrival is the only motion.",
+      "put a rule, status line or tagline in the masthead.",
+      "add engagement signals (likes, replies, reposts, followers, views, outlet tallies as controls) to any post.",
+      "frame a post, fill one with a tinted ground, or lift anything on the page with a shadow.",
+      "add glow, bloom, blur halos, pulsing, radar pings, drift, pops, shaders, gradient washes, emoji or decorative sparkle (\"no vibecoded signs and such please. no glowing dots.\"); the card's glass and shade are for legibility only.",
+      "put a kicker or eyebrow label above a heading.",
+      "ship font files or introduce a second sans or a display face.",
+      "redraw, recolour or crop the owner's mark.",
+      "use neon, Matrix imagery, hooded figures, shields or threat maps in the site's own graphics; publishers' photos are shown as sent, with credit. Never plot attack origin.",
+      "let a publisher's headline name an incident; the incident's name is what happened, and a headline is only the showing report's title."
     ]
   }
 }

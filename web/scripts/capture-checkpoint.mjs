@@ -129,24 +129,8 @@ for (const look of looks) {
       });
       await page.waitForTimeout(300);
     }
-    // Open one story's details (the log: the first card with several reports) so the expand is
-    // part of the record.
-    if (!p.screen) {
-      const logCards = await page.getByRole("list", { name: "Incidents" }).getByRole("article").all();
-      for (const card of logCards) {
-        const line = (await card.getByRole("group", { name: "Actions" }).textContent()) ?? "";
-        if (/^[2-9] outlets/.test(line.trim())) {
-          await card.getByRole("button", { name: "Details" }).click();
-          await card.getByRole("button", { name: "Hide details" }).waitFor();
-          break;
-        }
-      }
-    }
-    const toggle = page
-      .getByRole("region", { name: /(events|posts)$/ })
-      .getByRole("button", { name: /^(Technical details|Details)$/ })
-      .first();
-    if ((await toggle.count()) && (await toggle.isVisible())) await toggle.click();
+    // Posts are captured as a reader first sees them (#19): each on its first report, the
+    // corner actions folded away.
     // Let lazy pictures below the fold load before the full-page capture.
     await page.evaluate(async () => {
       for (const img of document.querySelectorAll("img")) img.loading = "eager";
