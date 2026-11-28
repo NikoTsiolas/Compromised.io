@@ -28,17 +28,26 @@ from compromised.pipeline import ParseError, ingest, msrc
 from compromised.pipeline.enricher import Enricher
 from compromised.pipeline.fetcher import FetchError, FetchPolicy, FetchResult, Validators, fetch
 from compromised.pipeline.previews import fill_previews
-from compromised.sources import REGISTRY, Source, allowed_hosts
+from compromised.sources import MSRC_SUG, REGISTRY, Source, allowed_hosts
 
 log = logging.getLogger("compromised.worker")
 
 TICK_SECONDS = 15
+# A later lookup asks for CVEs revised since the last good one, less this overlap, so a revision
+# Microsoft published while the feed lagged behind is not missed.
+REVISION_OVERLAP = timedelta(days=1)
+LOOKUP_BACKOFF_CAP = timedelta(hours=24)
 
 
 @dataclass(frozen=True)
 class Fetched:
     result: FetchResult
-    ratings: dict[str, msrc.Rating] | None = None  # MSRC only: Microsoft's ratings (SUG API)
+    lookup: msrc.Lookup | None = None  # MSRC only: Microsoft's ratings (SUG API)
+    lookup_skipped: bool = False  # MSRC only: a failed lookup is still backing off
+
+    @property
+    def ratings(self) -> dict[str, msrc.Rating] | None:
+        return self.lookup.ratings if self.lookup else None
 
 
 @dataclass(frozen=True)
@@ -48,6 +57,7 @@ class PollOutcome:
     items: int | None = None  # None when nothing was parsed
     new_events: int = 0
     grouped: int = 0  # records that joined an event already stored
+    lookup_error: str | None = None  # MSRC only: the SUG lookup failed; retried on a later poll
 
 
 def due(conn: psycopg.Connection, sources: tuple[Source, ...], *, now: datetime) -> list[Source]:
@@ -69,28 +79,23 @@ async def run_once(
     sources: tuple[Source, ...] | list[Source] = REGISTRY,
     now: datetime | None = None,
     enricher: Enricher | None = None,
+    sug: Source = MSRC_SUG,
 ) -> dict[str, PollOutcome]:
-    """Fetch and store each source once, recording its health; then enrich what still waits."""
+    """Fetch and store each source once, recording its health; then enrich what still waits.
+    ``sug`` is where MSRC ratings are looked up (its own row in ``sources`` holds the lookup's
+    state; it is not a registry source and is never shown as one)."""
     now = now or datetime.now(UTC)
     validators = {}
     for source in sources:
         storage.upsert_source(conn, source)
         validators[source.id] = Validators(*storage.stored_validators(conn, source.id))
-    rows = storage.source_rows(conn, [s.id for s in sources])
+    storage.upsert_source(conn, sug)
+    plan = _lookup_plan(storage.source_rows(conn, [sug.id]).get(sug.id, {}), sug, now)
     fetched = await asyncio.gather(
-        *(
-            _fetch(
-                client,
-                s,
-                policy,
-                validators[s.id],
-                _rate_window(s, rows.get(s.id, {}).get("last_success_at"), now),
-            )
-            for s in sources
-        )
+        *(_fetch(client, s, policy, validators[s.id], plan, sug, now) for s in sources)
     )
     outcomes = {
-        source.id: _store(conn, source, result, now, enricher)
+        source.id: _store(conn, source, result, now, enricher, sug)
         for source, result in zip(sources, fetched, strict=True)
     }
     if enricher is not None:
@@ -119,35 +124,51 @@ async def _previews(conn, client, policy, source: Source) -> None:
 
 
 @dataclass(frozen=True)
-class RateWindow:
-    """MSRC entries first published since ``released_after`` (the backfill window) and revised
-    since ``since`` (the last successful check, or the window on a first run) are looked up."""
+class LookupPlan:
+    """When to ask the SUG API, and for what. ``revised_since`` is None on a first lookup (or one
+    whose last success is older than the window): then the whole window is asked for."""
 
-    since: datetime
-    released_after: datetime
+    due: bool
+    revised_since: datetime | None
 
 
-def _rate_window(source: Source, last_success: datetime | None, now: datetime) -> RateWindow:
-    oldest = now - timedelta(days=source.backfill_days or 30)
-    return RateWindow(
-        since=max(last_success, oldest) if last_success else oldest, released_after=oldest
+def _lookup_plan(row: dict, sug: Source, now: datetime) -> LookupPlan:
+    failures = row.get("consecutive_failures") or 0
+    last_attempt = row.get("last_attempt_at")
+    due = (
+        failures == 0 or last_attempt is None or now - last_attempt >= lookup_backoff(failures, sug)
+    )
+    last_success = row.get("last_success_at")
+    return LookupPlan(due, last_success - REVISION_OVERLAP if last_success else None)
+
+
+def lookup_backoff(failures: int, sug: Source = MSRC_SUG) -> timedelta:
+    """Wait after ``failures`` failed lookups in a row: the lookup's interval, doubling, at most a
+    day (with the hourly MSRC feed: the next poll, then 2 h, 4 h, ...)."""
+    return min(
+        timedelta(seconds=sug.interval_seconds) * 2 ** max(failures - 1, 0), LOOKUP_BACKOFF_CAP
     )
 
 
-async def _fetch(client, source, policy, validators, window: RateWindow) -> Fetched | FetchError:
+async def _fetch(
+    client, source, policy, validators, plan: LookupPlan, sug: Source, now: datetime
+) -> Fetched | FetchError:
     try:
         result = await fetch(client, source, policy, validators)
-        if source.format != "msrc" or result.not_modified:
-            return Fetched(result)
-        try:
-            cves = msrc.cves_to_rate(
-                msrc.parse(result.body), since=window.since, released_after=window.released_after
-            )
-        except ParseError:
-            return Fetched(result)  # ingest reports the parse error
-        return Fetched(result, await msrc.lookup(client, policy, cves))
     except FetchError as exc:
         return exc
+    if source.format != "msrc" or result.not_modified:
+        return Fetched(result)
+    if not plan.due:
+        return Fetched(result, lookup_skipped=True)
+    released_after = now - timedelta(days=source.backfill_days or 30)
+    revised_since = plan.revised_since
+    if revised_since is not None and revised_since <= released_after:
+        revised_since = None  # the window already covers it
+    lookup = await msrc.lookup(
+        client, policy, released_after=released_after, revised_since=revised_since, sug=sug
+    )
+    return Fetched(result, lookup)
 
 
 def _store(
@@ -156,6 +177,7 @@ def _store(
     fetched: Fetched | FetchError,
     now: datetime,
     enricher: Enricher | None = None,
+    sug: Source = MSRC_SUG,
 ) -> PollOutcome:
     if isinstance(fetched, FetchError):
         return _failed(conn, source, now, str(fetched))
@@ -184,12 +206,19 @@ def _store(
     except Exception as exc:  # one source's bad data must not stop the others
         log.exception("ingest failed", extra={"source": source.id})
         return _failed(conn, source, now, f"ingest failed: {type(exc).__name__}")
+    validators = result.validators
+    lookup_error = None
+    if source.format == "msrc":
+        lookup_error = _record_lookup(conn, source, fetched, sug, now)
+        if lookup_error is not None:
+            # Not stored: the next poll fetches the feed in full and so can ask again.
+            validators = Validators(None, None)
     storage.record_success(
         conn,
         source.id,
         now,
-        etag=result.validators.etag,
-        last_modified=result.validators.last_modified,
+        etag=validators.etag,
+        last_modified=validators.last_modified,
     )
     log.info(
         "ingested",
@@ -201,8 +230,39 @@ def _store(
         },
     )
     return PollOutcome(
-        items=ingested.items, new_events=ingested.new_events, grouped=ingested.grouped
+        items=ingested.items,
+        new_events=ingested.new_events,
+        grouped=ingested.grouped,
+        lookup_error=lookup_error,
     )
+
+
+def _record_lookup(
+    conn: psycopg.Connection, source: Source, fetched: Fetched, sug: Source, now: datetime
+) -> str | None:
+    """Record how the SUG lookup went; the error if the feed's ratings are still incomplete."""
+    lookup = fetched.lookup
+    if fetched.lookup_skipped or lookup is None:
+        log.info("msrc lookup backing off", extra={"source": source.id})
+        return "lookup backing off after failures"
+    if lookup.error is not None:
+        storage.record_failure(conn, sug.id, now, lookup.error)
+        log.warning(
+            "msrc lookup failed",
+            extra={"source": source.id, "error": lookup.error, "requests": lookup.requests},
+        )
+        return lookup.error
+    storage.record_success(conn, sug.id, now, etag=None, last_modified=None)
+    log.info(
+        "msrc lookup",
+        extra={
+            "source": source.id,
+            "requests": lookup.requests,
+            "rated": len(lookup.ratings),
+            "truncated": lookup.truncated,
+        },
+    )
+    return None
 
 
 def _failed(conn: psycopg.Connection, source: Source, now: datetime, error: str) -> PollOutcome:

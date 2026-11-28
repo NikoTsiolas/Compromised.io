@@ -230,7 +230,7 @@ MSRC_SUG = Source(
     format="msrc-sug",
     tier=Tier.OFFICIAL,
     interval_seconds=60 * MIN,
-    max_bytes=2 * MB,  # about 3.4 KB per CVE; at most msrc.BATCH CVEs per request
+    max_bytes=4 * MB,  # a page of 500 rows was 1.0 MB on 2026-11-28
 )
 LOOKUPS: tuple[Source, ...] = (MSRC_SUG,)
 
