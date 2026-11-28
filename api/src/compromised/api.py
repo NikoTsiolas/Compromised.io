@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictStr, V
 from compromised import catalog, config, health, storage, widgets
 from compromised.http_guards import HttpGuards
 from compromised.logs import AccessLog
-from compromised.pipeline import verifier
+from compromised.pipeline import scope, verifier
 from compromised.pipeline.classifier import CATEGORIES
 from compromised.pipeline.scope import TABS
 from compromised.ratelimit import Budgets, RateLimit
@@ -71,8 +71,18 @@ class ImageOut(BaseModel):
     publisher: str
 
 
+class ReleaseOut(BaseModel):
+    """A vendor's patch release or a same-day batch of exploited flaws holding two or more flaws
+    (#21, pipeline.batches); each flaw is one of the event's sources and its CVE is in ``cves``."""
+
+    kind: str  # "patch_release" (Microsoft) or "exploited_list" (CISA KEV)
+    summary: str  # one line from counts, e.g. "33 flaws rated critical by Microsoft, ..."
+
+
 class EventOut(BaseModel):
     id: int
+    # The earliest source's headline; for a release, a fixed title from counts (#21): "Microsoft's
+    # security updates for Windows, 10 November 2026: 33 critical flaws".
     title: str
     published_at: UtcTimestamp
     first_seen_at: UtcTimestamp
@@ -96,6 +106,14 @@ class EventOut(BaseModel):
     cves: list[str]  # every CVE identifier the sources name, sorted
     threat_actors: list[str]  # groups a source names or a claim source credits
     attack_vector: str | None  # how the attack worked, when a source says; None if not identified
+    # Incident quality (#21). "strong": the organisation is the one hit; "weak": named only
+    # incidentally (a platform, a region, a tag inside another name, the model's guess), so name
+    # the incident by its title (the publisher's headline), not "<organisation> <category>".
+    # None when no organisation is known.
+    organization_confidence: str | None
+    # Counted by "Companies hit most", the globe and the calendar (scope.HIT_RULE).
+    organization_hit: bool
+    release: ReleaseOut | None
 
 
 class EventDetailOut(EventOut):
@@ -221,6 +239,8 @@ class OrganisationOut(BaseModel):
 class MostReportedOut(BaseModel):
     window_days: int
     items: list[OrganisationOut]
+    # What is counted, in one sentence for the widget's explanation (#21, scope.HIT_RULE).
+    rule: str
 
 
 MAX_LOOKUP_NAMES = 20
@@ -602,6 +622,7 @@ def create_app(
         return MostReportedOut(
             window_days=widgets.MOST_REPORTED_DAYS,
             items=[OrganisationOut.model_validate(asdict(o)) for o in top],
+            rule=scope.HIT_RULE,
         )
 
     @app.get("/healthz")
@@ -630,6 +651,11 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "trust": _trust(event),
         "image": _image(event, settings),
         "organization_vendor": _vendor(event.organization_key),
+        "release": (
+            {"kind": event.release_kind, "summary": event.release_summary}
+            if event.release_kind
+            else None
+        ),
     }
 
 

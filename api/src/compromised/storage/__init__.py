@@ -830,11 +830,13 @@ def kev_entries(
 def events_per_organisation(
     conn: psycopg.Connection, *, since: datetime, until: datetime, limit: int
 ) -> list[dict]:
-    """Distinct All-tab events per organisation published in [since, until], most first.
+    """Distinct events per organisation published in [since, until], most first, counting only
+    events in which the organisation was actually hit (``organization_hit``, set by
+    pipeline.scope.organisation_hit, #21): never a flaw in its product, never a weak match.
 
     Grouped by catalog key, else by the name case-folded; the name shown is the one on the most
-    recent event. All-tab events exclude commentary, research and claim-only events by the
-    scope rules (pipeline.scope.tabs_for); ``not claim_only`` restates the claims rule here.
+    recent event. Hit events are All-tab events, which exclude commentary, research and
+    claim-only events (pipeline.scope.tabs_for); the other conditions restate those rules here.
     """
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute(
@@ -843,7 +845,8 @@ def events_per_organisation(
             " (array_agg(logo_key order by published_at desc, id desc))[1] as logo_key,"
             " count(*)::int as count"
             " from events"
-            " where tabs @> array['all']::text[] and not commentary and not claim_only"
+            " where organization_hit and tabs @> array['all']::text[] and not commentary"
+            " and not claim_only"
             " and organization is not null and published_at >= %s and published_at <= %s"
             " group by coalesce(organization_key, lower(organization))"
             " order by count(*) desc, max(published_at) desc, 1 limit %s",
