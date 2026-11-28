@@ -1,5 +1,6 @@
-// One event as a Feed post, Option A's anatomy (Figma "Post", node 6:88): the affected company's
-// logo or lettermark as avatar; company, category and local time on one line; the original
+// One event as a Feed post, Option A's anatomy (Figma "Post", node 6:88), since #18 in the card
+// family of the incident log: a header row with the affected company's logo or lettermark,
+// company and category over the local time, and Watch; then, across the card, the original
 // headline linking to the publisher; the labelled AI summary; "Advice from source" when there is
 // one; the picture; the trust label with score and source names; the quiet action row.
 //
@@ -40,36 +41,38 @@ export function Post({ item, now }: { item: FeedItem; now?: Date }) {
     <article
       aria-labelledby={headingId}
       data-organization={item.organization ?? undefined}
-      className="flex gap-3 px-4 pt-4 pb-3 sm:px-5"
+      className="flex flex-col gap-2.5 p-4 sm:p-5"
     >
-      <CompanyAvatar organization={item.organization} logo={item.logo} />
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <p className="flex min-w-0 items-baseline gap-1.5 leading-5 whitespace-nowrap">
-          {item.organization ? (
-            <span className="truncate text-[15px] font-bold text-ink">{item.organization}</span>
-          ) : (
-            <span className="truncate text-[15px] text-ink-3">Organisation unknown</span>
-          )}
-          {item.live && (
-            <span className="text-[13px] leading-[18px] font-medium text-red-ink">Live</span>
-          )}
-          {category && (
-            <span className="min-w-0 flex-1 truncate text-[13px] leading-[18px] text-ink-3">
-              <span aria-hidden>· </span>
-              {category}
-            </span>
-          )}
-          {/* Phones show the clock time only; wider screens add how long ago. */}
-          <span className="ml-auto flex-none font-mono text-xs leading-4 text-ink-3 sm:hidden">
-            <LocalTime iso={item.publishedAt} style="short" now={now} />
-          </span>
-          <span className="ml-auto hidden flex-none font-mono text-xs leading-4 text-ink-3 sm:inline">
+      {/* The card family the incident log shares (#18, the owner's Higgsfield reference): a
+          header row with the avatar, the organisation and category over the time, and Watch
+          at the right at every width; then everything spans the card. */}
+      <header className="flex items-start gap-3">
+        <CompanyAvatar organization={item.organization} logo={item.logo} />
+        <div className="min-w-0 flex-1">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 leading-5">
+            {item.organization ? (
+              <span className="text-[15px] font-bold text-ink">{item.organization}</span>
+            ) : (
+              <span className="text-[15px] text-ink-3">Organisation unknown</span>
+            )}
+            {item.live && (
+              <span className="text-[13px] leading-[18px] font-medium text-red-ink">Live</span>
+            )}
+            {category && (
+              <span className="text-[13px] leading-[18px] text-ink-3">
+                <span aria-hidden>· </span>
+                {category}
+              </span>
+            )}
+          </p>
+          <p className="mt-0.5 font-mono text-xs leading-4 text-ink-3">
             <LocalTime iso={item.publishedAt} style="short-relative" now={now} />
-          </span>
-          {item.organization && (
-            <WatchButton company={item.organization} variant="pill" className="ml-1 sm:hidden" />
-          )}
-        </p>
+          </p>
+        </div>
+        {item.organization && (
+          <WatchButton company={item.organization} variant="pill" className="flex-none" />
+        )}
+      </header>
 
         <h3
           id={headingId}
@@ -131,8 +134,8 @@ export function Post({ item, now }: { item: FeedItem; now?: Date }) {
           share={{ title: item.headline, url: item.url }}
           eventHref={hasEventPage(item.id) ? eventPath(item.id) : undefined}
           details={<TechnicalFacts item={item} />}
+          watch={false}
         />
-      </div>
     </article>
   );
 }

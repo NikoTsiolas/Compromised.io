@@ -558,10 +558,10 @@ export function IncidentCalendar({
         className="icl-seg"
       >
         {/* the two views as their own pictures: the flat book, the bars */}
-        <ToggleGroupItem value="flat" variant="outline" className="text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink" aria-label="Flat calendar" title="Flat calendar">
+        <ToggleGroupItem value="flat" variant="outline" className="rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink" aria-label="Flat calendar" title="Flat calendar">
           <Grip aria-hidden className="size-3.5" strokeWidth={2} />
         </ToggleGroupItem>
-        <ToggleGroupItem value="standing" variant="outline" className="text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink" aria-label="Stand the days up as bars" title="Stand the days up as bars">
+        <ToggleGroupItem value="standing" variant="outline" className="rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink" aria-label="Stand the days up as bars" title="Stand the days up as bars">
           <ChartNoAxesColumn aria-hidden className="size-3.5" strokeWidth={2} />
         </ToggleGroupItem>
       </ToggleGroup>

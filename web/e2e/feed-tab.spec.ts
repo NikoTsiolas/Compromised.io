@@ -145,14 +145,17 @@ test("every post has a picture: the publisher's photo or a tile of exactly the s
   }
 });
 
-test("the action row is outlet count, Details, Share and Watch, and nothing invented", async ({
+test("the action row is outlet count, Details and Share, Watch is in the header, nothing invented", async ({
   page,
 }) => {
   await page.goto("/feed");
   const story = post(page, ONEPASSWORD);
   const actions = story.getByRole("group", { name: "Actions" });
-  await expect(actions).toHaveText(/^3 outlets\s*Details\s*Share\s*Watch$/, { useInnerText: true });
-  await expect(actions.getByRole("button")).toHaveCount(3);
+  // Since #18 the post is in the incident log's card family: Watch sits in the header row at
+  // every width, and the count is plain text, not a control.
+  await expect(actions).toHaveText(/^3 outlets\s*Details\s*Share$/, { useInnerText: true });
+  await expect(actions.getByRole("button")).toHaveCount(2);
+  await expect(story.locator("header").getByRole("button", { name: "Watch 1Password" })).toBeVisible();
   const page_ = (await page.locator("main").innerText()).toLowerCase();
   for (const word of ["like", "repl", "repost", "follower", "views", "retweet"]) {
     expect(page_).not.toContain(word);

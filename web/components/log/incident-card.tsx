@@ -33,7 +33,6 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
   const name = incidentName(item);
   const summary = summaryText(item);
   const changed = lastChanged(item);
-  const reports = Math.max(1, item.sources.length);
   const onlyClaims = item.trust?.status === "claimed" && item.trust.sources.length === 1;
   const page = hasEventPage(item.id) ? eventPath(item.id) : undefined;
 
@@ -44,7 +43,7 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
       data-organization={item.organization ?? undefined}
       className="flex w-full min-w-0 flex-col gap-3 rounded-[16px] border border-rule bg-background p-4 sm:p-5"
     >
-      <header className="flex items-center gap-3">
+      <header className="flex items-start gap-3">
         <CompanyAvatar organization={item.organization} logo={item.logo} />
         <div className="min-w-0 flex-1">
           <h3
@@ -60,15 +59,22 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
             )}
           </h3>
           <p className="mt-0.5 text-[13px] leading-[18px] text-ink-3" data-slot="changed">
-            {changed === item.publishedAt ? "First reported " : "Updated "}
+            <span className="whitespace-nowrap">
+              {changed === item.publishedAt ? "First reported " : "Updated "}
+            </span>
             <LocalTime iso={changed} style="short-relative" now={now} className="font-mono text-xs whitespace-nowrap" />
-            <span aria-hidden> · </span>
-            <span className="font-mono text-xs tabular">{reports}</span>{" "}
-            {reports === 1 ? "report" : "reports"}
           </p>
+          {/* Phones: Watch under the name, so the name keeps the card's width. */}
+          {item.organization && (
+            <WatchButton company={item.organization} variant="pill" className="mt-2 sm:hidden" />
+          )}
         </div>
         {item.organization && (
-          <WatchButton company={item.organization} variant="pill" className="flex-none" />
+          <WatchButton
+            company={item.organization}
+            variant="pill"
+            className="hidden flex-none sm:inline-flex"
+          />
         )}
       </header>
 

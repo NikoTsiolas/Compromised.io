@@ -68,11 +68,19 @@ export function GlobePanel({ places }: { places: Places | null }) {
             className="group/globe mt-3 self-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
             aria-label={`Open the map: ${incidents(view.total)} in the last ${period} days, ${view.places.length} ${view.places.length === 1 ? "country" : "countries"}`}
           >
-            <IncidentGlobe places={view.places} size={220} interactive={false} />
+            {/* Drawn at 220 and shown at 180 on phones (in CSS, so nothing moves on load), so
+                the first incident is not two screens down. */}
+            <IncidentGlobe
+              places={view.places}
+              size={220}
+              interactive={false}
+              className="max-sm:!size-[180px]"
+            />
           </button>
           <ol className="mt-3 flex flex-col" aria-label="Most incidents">
-            {view.places.slice(0, 3).map((p) => (
-              <li key={p.country}>
+            {view.places.slice(0, 3).map((p, i) => (
+              // Phones list only the busiest place; the map lists them all.
+              <li key={p.country} className={i > 0 ? "max-sm:hidden" : undefined}>
                 <button
                   type="button"
                   onClick={() => openAt(p.country)}
@@ -95,7 +103,7 @@ export function GlobePanel({ places }: { places: Places | null }) {
                   ? "No incidents in this period yet."
                   : "Every incident in this period is placed."}
             </p>
-            <Button variant="outline" size="sm" onClick={() => openAt(null)}>
+            <Button variant="outline" size="sm" className="rounded-full px-3.5" onClick={() => openAt(null)}>
               Open the map
             </Button>
           </div>
@@ -175,7 +183,7 @@ function MapView({
           className="self-start"
         >
           {PERIODS.map((p) => (
-            <ToggleGroupItem key={p} value={String(p)} variant="outline" className="text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink">
+            <ToggleGroupItem key={p} value={String(p)} variant="outline" className="rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink">
               {p} days
             </ToggleGroupItem>
           ))}

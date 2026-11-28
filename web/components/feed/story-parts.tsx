@@ -213,13 +213,13 @@ export function TechnicalFacts({
         )}
       </dd>
 
-      <dt className={term}>Attack vector</dt>
+      <dt className={term}>How</dt>
       <dd className={item.attackVector ? "text-ink" : "text-ink-3"}>
         {item.attackVector ??
           (item.attackVector === null ? "Not identified" : "Not identified yet")}
       </dd>
 
-      <dt className={term}>Threat actor</dt>
+      <dt className={term}>Named by a source</dt>
       <dd className={item.threatActors?.length ? "text-ink" : "text-ink-3"}>
         {item.threatActors?.length ? item.threatActors.join(", ") : "None named"}
       </dd>
@@ -227,10 +227,7 @@ export function TechnicalFacts({
       <dt className={term}>Category</dt>
       <dd className={category ? "text-ink" : "text-ink-3"}>
         {category ? (
-          <>
-            {category}{" "}
-            <span className="font-mono text-xs text-ink-3">{item.category}</span>
-          </>
+          category
         ) : (
           "Not classified yet"
         )}

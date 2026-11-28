@@ -79,7 +79,6 @@ test("an incident covered by several outlets names them all, and lists every rep
   ).toBeVisible();
 
   // A single-source incident has one report.
-  await expect(card(page, "Flight Centre data breach")).toContainText("1 report");
   await expect(card(page, "Flight Centre data breach")).toContainText("1 outlet");
 });
 

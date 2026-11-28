@@ -59,6 +59,14 @@ export function LogView({
       )}
       <MarkSeen ids={items.map((i) => i.id)} />
 
+      {/* The instruments come first in reading order; on a desktop they sit to the right, so
+          keyboard readers can skip straight to the cards. */}
+      <a
+        href="#incidents-title"
+        className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded-full focus:border focus:border-ink focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-ink"
+      >
+        Skip to the incidents
+      </a>
       <div className="mt-2 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,680px)_340px] lg:justify-center">
         {/* The instruments come first in reading order. Phones and tablets show them first, as
             a band; from 1024px they are the right-hand rail beside the cards, so the first
@@ -91,7 +99,7 @@ export function LogView({
           aria-labelledby="incidents-title"
           className="min-w-0 lg:col-start-1 lg:row-start-1"
         >
-          <h2 id="incidents-title" className="text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink">
+          <h2 id="incidents-title" tabIndex={-1} className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink">
             Latest incidents
           </h2>
           {shown.length === 0 ? (

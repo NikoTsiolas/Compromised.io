@@ -54,7 +54,7 @@ export function PostActions({
       >
         <div className="min-h-0 overflow-hidden">
           <CollapsibleContent>
-            <div className="mb-2 rounded-[2px] bg-surface px-4 pt-1 pb-3">
+            <div className="mb-2 rounded-[12px] bg-surface px-4 pt-1 pb-3">
               {details}
               {eventHref && (
                 <Link
@@ -74,7 +74,8 @@ export function PostActions({
         aria-label="Actions"
         className="flex flex-wrap items-center gap-x-6 gap-y-1 sm:gap-x-7"
       >
-        <span className={cn(action, "cursor-default hover:text-ink-2")}>
+        {/* A count, not a control: plain text (#18 finish review). */}
+        <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-3">
           <Newspaper aria-hidden className="size-4" strokeWidth={1.75} />
           {outlets} {outlets === 1 ? outletWord : `${outletWord}s`}
         </span>

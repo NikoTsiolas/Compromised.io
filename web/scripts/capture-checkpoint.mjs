@@ -117,19 +117,28 @@ for (const look of looks) {
     }
     if (p.act === "standing") {
       const stand = page.getByRole("button", { name: "Stand the days up as bars" });
-      await stand.scrollIntoViewIfNeeded();
       await stand.click();
       await page.waitForTimeout(600);
+      // The whole calendar in frame, from its title to the chosen day's list.
+      await page.evaluate(() => {
+        const title = document.getElementById("calendar-title").closest("section");
+        window.scrollTo(0, title.getBoundingClientRect().top + window.scrollY - 24);
+      });
+      await page.waitForTimeout(300);
     }
     // Open one story's details (the log: the first card with several reports) so the expand is
     // part of the record.
-    const reports = page
-      .getByRole("list", { name: "Incidents" })
-      .getByRole("article")
-      .filter({ hasText: /\b[2-9] reports\b/ })
-      .first()
-      .getByRole("button", { name: "Details" });
-    if (!p.screen && (await reports.count()) && (await reports.isVisible())) await reports.click();
+    if (!p.screen) {
+      const logCards = await page.getByRole("list", { name: "Incidents" }).getByRole("article").all();
+      for (const card of logCards) {
+        const line = (await card.getByRole("group", { name: "Actions" }).textContent()) ?? "";
+        if (/^[2-9] outlets/.test(line.trim())) {
+          await card.getByRole("button", { name: "Details" }).click();
+          await card.getByRole("button", { name: "Hide details" }).waitFor();
+          break;
+        }
+      }
+    }
     const toggle = page
       .getByRole("region", { name: /(events|posts)$/ })
       .getByRole("button", { name: /^(Technical details|Details)$/ })

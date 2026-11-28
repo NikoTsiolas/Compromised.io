@@ -28,6 +28,8 @@ export function CalendarPanel({ days }: { days: Days | null }) {
     [days],
   );
   const [chosen, setChosen] = useState<string | null>(latest);
+  // Phones show a day's list only once the reader chooses a day (the page is long enough there).
+  const [picked, setPicked] = useState(false);
   const day = days?.days.find((d) => d.date === chosen) ?? null;
   const total = days?.days.reduce((n, d) => n + d.count, 0) ?? 0;
   // The calendar takes its column's whole width, so its grid lines up with the text above it.
@@ -65,7 +67,10 @@ export function CalendarPanel({ days }: { days: Days | null }) {
               height={Math.min(260, Math.round(width / 1.55))}
               days={days.days}
               selected={chosen}
-              onSelect={setChosen}
+              onSelect={(d) => {
+                setChosen(d);
+                setPicked(true);
+              }}
               label={`Incidents recorded each day for the last ${days.days.length} days, ${incidents(total)} in all`}
             />
           </div>
@@ -75,7 +80,10 @@ export function CalendarPanel({ days }: { days: Days | null }) {
               ? `Tracking began ${longDay(days.first_tracked_day)}; outlined days come before that. Attacker claims nobody else has reported are not counted.`
               : "Tracking has not begun yet: no reports are stored."}
           </p>
-          <div aria-live="polite" className="mt-auto border-t border-rule pt-3">
+          <div
+            aria-live="polite"
+            className={cn("mt-auto border-t border-rule pt-3", !picked && "max-sm:hidden")}
+          >
             {day ? (
               <>
                 <h3 className="flex items-baseline justify-between gap-4 text-[14px] leading-5 font-bold text-ink">

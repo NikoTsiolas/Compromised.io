@@ -93,8 +93,9 @@ test("cards are named for the incident and link to its page; headlines sit in it
   await expect(headline).toBeVisible();
   await expect(headline).toHaveAttribute("target", "_blank");
   await expect(headline).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
-  await expect(card).toContainText("3 reports");
-  await expect(card).toContainText("3 outlets");
+  // One count, in one place: the action row's outlets (#18 finish review).
+  await expect(card.getByRole("group", { name: "Actions" })).toContainText("3 outlets");
+  await expect(card).not.toContainText("3 reports");
   await expect(card.getByRole("link", { name: "Open the event page" })).toHaveAttribute(
     "href",
     `/events/${event.id}`,
