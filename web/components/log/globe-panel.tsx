@@ -299,7 +299,7 @@ function MapView({
               <h4 className="text-[14px] leading-5 font-bold text-ink">
                 {listTitle}
               </h4>
-              <IncidentLinks items={list} />
+              <GroupedIncidents key={chosen ?? ""} items={list} />
             </>
           ) : (
             <p className="text-[13px] leading-[18px] text-ink-3">
@@ -347,24 +347,68 @@ function PlaceRow({
   );
 }
 
-export function IncidentLinks({ items }: { items: IncidentRef[] }) {
-  if (items.length === 0) return null;
+/** How many groups a place lists before "Show all". */
+const FIRST_GROUPS = 6;
+
+/**
+ * A place's incidents, grouped by name (#19, the owner: a place with many incidents read as a
+ * long run of "Windows security flaw" rows): one row per name with how many there are, the most
+ * recent first, the first few shown and the rest behind "Show all", scrolling inside the panel
+ * instead of growing the dialog. Each row links to the newest incident of its name.
+ */
+export function GroupedIncidents({ items }: { items: IncidentRef[] }) {
+  const [all, setAll] = useState(false);
+  const groups = useMemo(() => {
+    const by = new Map<string, { name: string; count: number; newest: IncidentRef }>();
+    for (const i of items) {
+      const g = by.get(i.name);
+      if (!g) by.set(i.name, { name: i.name, count: 1, newest: i });
+      else {
+        g.count += 1;
+        if (Date.parse(i.published_at) > Date.parse(g.newest.published_at)) g.newest = i;
+      }
+    }
+    return [...by.values()].sort(
+      (a, b) => Date.parse(b.newest.published_at) - Date.parse(a.newest.published_at),
+    );
+  }, [items]);
+  if (groups.length === 0) return null;
+  const shown = all ? groups : groups.slice(0, FIRST_GROUPS);
   return (
-    <ul className="mt-2 flex flex-col gap-1.5">
-      {items.map((i) => (
-        <li key={i.id} className="text-[14px] leading-5">
-          {hasEventPage(String(i.id)) ? (
-            <Link
-              href={eventPath(i.id)}
-              className="text-ink underline decoration-rule decoration-1 underline-offset-[3px] hover:decoration-ink"
-            >
-              {i.name}
-            </Link>
-          ) : (
-            <span className="text-ink">{i.name}</span>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div className="mt-2">
+      <ul
+        aria-label="Incidents, grouped by name"
+        className="flex max-h-[min(40dvh,320px)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
+      >
+        {shown.map((g) => (
+          <li key={g.name} className="flex items-baseline justify-between gap-3 text-[14px] leading-5">
+            {hasEventPage(String(g.newest.id)) ? (
+              <Link
+                href={eventPath(g.newest.id)}
+                className="min-w-0 text-ink underline decoration-rule decoration-1 underline-offset-[3px] hover:decoration-ink"
+              >
+                {g.name}
+              </Link>
+            ) : (
+              <span className="min-w-0 text-ink">{g.name}</span>
+            )}
+            {g.count > 1 && (
+              <span className="flex-none text-[13px] text-ink-3">
+                <span className="font-mono text-xs tabular">{g.count}</span> of them
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {groups.length > FIRST_GROUPS && (
+        <button
+          type="button"
+          onClick={() => setAll((a) => !a)}
+          className="mt-2 text-[13px] font-medium text-ink underline underline-offset-4"
+        >
+          {all ? "Show fewer" : `Show all ${groups.length}`}
+        </button>
+      )}
+    </div>
   );
 }

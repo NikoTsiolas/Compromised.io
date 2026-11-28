@@ -197,8 +197,11 @@ test("the globe opens into a map; choosing a place by keyboard lists its inciden
     );
   }
 
-  // The incidents nobody can place are listed too, under their own name.
+  // The incidents nobody can place are listed too, under their own name (all of them, once
+  // "Show all" opens a long list).
   await placeList.getByRole("button", { name: /Not placed/ }).click();
+  const showAll = map(page).getByRole("button", { name: /^Show all/ });
+  if (await showAll.count()) await showAll.click();
   for (const incident of places.unplaced_incidents) {
     await expect(map(page).getByRole("link", { name: incident.name })).toBeVisible();
   }
@@ -255,6 +258,27 @@ test("a dot on the compact globe can be caught while it turns: the turn waits un
   await expect(
     page.getByRole("heading", { name: `Incidents at organisations based in ${places.places[0].name}`, level: 2 }),
   ).toBeVisible();
+});
+
+test("a place with many incidents lists them grouped by name with a count, the first few, then Show all", async ({
+  page,
+}) => {
+  await page.goto("/preview");
+  await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
+  await map(page).getByRole("list", { name: "Places" }).getByRole("button", { name: /United States/ }).click();
+  const grouped = map(page).getByRole("list", { name: "Incidents, grouped by name" });
+  const rows = grouped.getByRole("listitem");
+  // In the last 30 days: eight distinct names, four and three of them two products' flaws; six
+  // shown, one row per name.
+  await expect(rows).toHaveCount(6);
+  await expect(rows.filter({ hasText: "Fabrikam Office security flaw" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Fabrikam Office security flaw" })).toContainText("4 of them");
+  await map(page).getByRole("button", { name: "Show all 8" }).click();
+  await expect(rows).toHaveCount(8);
+  await expect(rows.filter({ hasText: "Fabrikam OS security flaw" })).toContainText("3 of them");
+  // It scrolls inside the panel rather than growing the dialog past the screen.
+  const box = (await map(page).boundingBox())!;
+  expect(box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 });
 
 test("pressing a place's dot on the map's globe chooses that place", async ({ page }) => {

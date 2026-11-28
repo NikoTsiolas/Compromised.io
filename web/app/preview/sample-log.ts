@@ -39,6 +39,15 @@ export const SAMPLE_PLACES: Places = {
       ref("Alpine Ski House password leak", 11),
       ref("Coho Winery data breach", 19),
       ref("Wingtip Toys security flaw", 40),
+      // A vendor's monthly patches, one incident each (the shape that made a place's list a long
+      // run of near-identical rows before it was grouped, #19).
+      ref("Fabrikam Office security flaw", 2),
+      ref("Fabrikam Office security flaw", 8),
+      ref("Fabrikam Office security flaw", 15),
+      ref("Fabrikam Office security flaw", 22),
+      ref("Fabrikam OS security flaw", 4),
+      ref("Fabrikam OS security flaw", 12),
+      ref("Fabrikam OS security flaw", 26),
     ]),
     place("GB", "United Kingdom", 53.0, -1.8, [
       { id: "sample-5", name: "Adatum Messaging data breach", published_at: "2026-11-26T09:02:00Z" },

@@ -14,7 +14,7 @@ import { X } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { CalendarPanel } from "@/components/log/calendar-panel";
-import { IncidentLinks } from "@/components/log/globe-panel";
+import { GroupedIncidents } from "@/components/log/globe-panel";
 import { IncidentCard } from "@/components/log/incident-card";
 import { PlaceChoice, type ChosenPlace } from "@/components/log/place-choice";
 import {
@@ -232,7 +232,7 @@ export function LogBody({
               <p className="text-ink-3">
                 Also recorded that day, further back in the log:
               </p>
-              <IncidentLinks items={elsewhere} />
+              <GroupedIncidents items={elsewhere} />
             </div>
           )}
           {more > 0 && (
