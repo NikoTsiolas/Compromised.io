@@ -1,15 +1,16 @@
-# Design checkpoint: the incident log (ticket #18), fourth round
+# Design checkpoint: the incident log (ticket #18), fifth round
 
 Screenshots taken on 2026-11-28 from a production build (`SAMPLE_PREVIEW=1`) of branch
 `claude/ticket-18-incident-log-0afe47`, as a reader in London sees them, with reduced motion and a
-seeded Watching list (Windows, 1Password). After the owner's later notes: on desktop the left
-column is a sidebar that sifts and stays in view (All incidents, Breaches, Ransomware, Under
-attack, Update now, Watching; Research and Trending link into the Feed; then Companies hit most,
-which narrows the cards to a company, and Sources, each state in words beneath its name). It
-replaces the All / Watching pills; below 1024px the kinds are one pill row under the heading. The
-page grows with the window up to 1600px; the calendar strip fills its width (up to a year of
-weeks, the days before tracking as small faint squares). Organisation and kind now sit beneath
-the headline on the event page and Feed rows, never above it.
+seeded Watching list (Windows, 1Password). This round: the owner's terminal-C lockup in the
+masthead (the first logo pack was the wrong one); a palette re-decided for that monochrome logo
+(the mark's #111111 on white, one grey surface, teal for every count, red only for attacker
+claims, live state and failing sources); "Incidents each day" with no box, a whole calendar year
+across the centre column with empty days like a code host's graph; posts without a border; and
+"Companies hit most" as ranked rows with each company's mark, a bar in the count ramp and the
+count, for 7, 30 or 90 days ([companies-hit-most.png](companies-hit-most.png): light and dark, 30
+and 90 days). Earlier in the day: the sticky sidebar that sifts, the 1600px container, no square
+status glyphs, no monospace capitals, no looping loaders.
 
 The real pages are the database filled on 2026-11-28 by one fetch of every feed (CISA advisories
 403 and MSRC 400, both known). The globe places 11 of the 19 incidents of the last 30 days and
@@ -26,7 +27,7 @@ says 8 are not placed; the calendar says tracking began 29 October 2026.
 | Feed, sample (`/preview/feed`) | [sample-feed-wide-light](sample-feed-wide-light.png) | [sample-feed-wide-dark](sample-feed-wide-dark.png) | [sample-feed-light](sample-feed-light.png) | [sample-feed-dark](sample-feed-dark.png) | [sample-feed-phone-light](sample-feed-phone-light.png) | [sample-feed-phone-dark](sample-feed-phone-dark.png) | [sample-feed-tablet-light](sample-feed-tablet-light.png) | [sample-feed-tablet-dark](sample-feed-tablet-dark.png) |
 | Incident log, sample (`/preview`) | [sample-log-wide-light](sample-log-wide-light.png) | [sample-log-wide-dark](sample-log-wide-dark.png) | [sample-log-light](sample-log-light.png) | [sample-log-dark](sample-log-dark.png) | [sample-log-phone-light](sample-log-phone-light.png) | [sample-log-phone-dark](sample-log-phone-dark.png) | [sample-log-tablet-light](sample-log-tablet-light.png) | [sample-log-tablet-dark](sample-log-tablet-dark.png) |
 
-Before and after (before: the checkpoint at `8e519ae`, before the owner's review):
+Before and after (before: the checkpoint at `8e519ae`, before the owner's review; the sources' "before" is the Feed's old Source status panel, since the log had none then):
 [the first screen](compare-first-screen.png), [one card's trust line](compare-trust-card.png)
 (the half-filled square before "Reported by" and the newspaper icon are gone) and
 [the sources' status](compare-source-status.png) (squares replaced by words beneath each name;
