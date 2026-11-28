@@ -39,9 +39,17 @@ const pressed =
 const WEEK_PX = 15;
 const GRID_PX = 7 * WEEK_PX + 20;
 /** Below this width (a phone, or the centre column at 1024px) a year's squares would be too small
- * to choose, so the recent weeks that fit at no smaller than PHONE_WEEK_PX each. */
+ * to choose, so the recent weeks that fit at a fixed height. */
 const PHONE = 480;
-const PHONE_WEEK_PX = 17;
+const PHONE_H = 156;
+/** The calendar's height before and after it is drawn, in CSS, so it never shifts the page:
+ * PHONE_H below 480px, else GRID_PX × (width − 2) / (53 × WEEK_PX − 3) + 14. */
+const RESERVE = "h-[156px] @min-[480px]:h-[calc(15.7828cqw+13.68px)]";
+const phoneWeeks = (width: number) =>
+  Math.max(
+    8,
+    Math.floor((width - 2 + 3) / (WEEK_PX * ((PHONE_H - 14) / GRID_PX))),
+  );
 
 export function CalendarPanel({
   days,
@@ -54,7 +62,9 @@ export function CalendarPanel({
   onChoose: (day: string | null) => void;
 }) {
   // The calendar takes the room it is given.
-  const [width, setWidth] = useState(560);
+  // Unknown until measured: the box below reserves the calendar's height in CSS (a container
+  // query on the column), so drawing it once measured moves nothing on the page.
+  const [width, setWidth] = useState<number | null>(null);
   const column = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = column.current;
@@ -69,7 +79,16 @@ export function CalendarPanel({
   // The calendar year on a desktop, the recent weeks on a phone; then the height that makes the
   // grid exactly as wide as the column.
   const [standing, setStanding] = useState(false);
-  const flat = useMemo(() => (days ? (width < PHONE ? recent(days, width) : year(days)) : []), [days, width]);
+  const narrow = width !== null && width < PHONE;
+  const flat = useMemo(
+    () =>
+      !days || width === null
+        ? []
+        : narrow
+          ? recent(days, phoneWeeks(width))
+          : year(days),
+    [days, width, narrow],
+  );
   // Standing, a year's 53 weeks of bars would shrink into a sliver in a strip this thin, so the
   // bars stand for the weeks we track only (from the first tracked week to today); the strip
   // keeps the flat year's height, so nothing below it moves.
@@ -78,29 +97,52 @@ export function CalendarPanel({
     [standing, days, flat],
   );
   const weeks = Math.ceil(
-    (flat.length + (flat.length ? (new Date(`${flat[0].date}T00:00:00Z`).getUTCDay() + 6) % 7 : 0)) / 7,
+    (flat.length +
+      (flat.length
+        ? (new Date(`${flat[0].date}T00:00:00Z`).getUTCDay() + 6) % 7
+        : 0)) /
+      7,
   );
-  const scale = (width - 2) / Math.max(1, weeks * WEEK_PX - 3);
-  const height = Math.round(GRID_PX * scale + 14);
+  // The height the reserved box holds (see RESERVE): fixed on a narrow column, and on a wide one
+  // the height that makes the year's 53 weeks exactly as wide as the column.
+  const height = narrow
+    ? PHONE_H
+    : Math.floor(
+        (GRID_PX * ((width ?? 0) - 2)) / Math.max(1, weeks * WEEK_PX - 3) + 14,
+      );
   const total = shown.reduce((n, d) => n + d.count, 0);
-  const span = shown.length && shown[0].date.endsWith("-01-01") ? "this year" : `the last ${shown.length} days`;
+  const span =
+    shown.length && shown[0].date.endsWith("-01-01")
+      ? "this year"
+      : `the last ${shown.length} days`;
 
   const day = shown.find((d) => d.date === chosen) ?? null;
 
   return (
     <section aria-labelledby="calendar-title" className="flex min-w-0 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h2 id="calendar-title" className="text-[16px] leading-[21px] font-bold text-ink">
+        <h2
+          id="calendar-title"
+          className="text-[16px] leading-[21px] font-bold text-ink"
+        >
           Incidents each day
         </h2>
         {days && (
           <ToggleGroup
             aria-label="Calendar view"
             value={[standing ? "standing" : "flat"]}
-            onValueChange={(v: string[]) => v[0] && setStanding(v[0] === "standing")}
+            onValueChange={(v: string[]) =>
+              v[0] && setStanding(v[0] === "standing")
+            }
             size="sm"
           >
-            <ToggleGroupItem value="flat" variant="outline" className={pressed} aria-label="Flat calendar" title="Flat calendar">
+            <ToggleGroupItem
+              value="flat"
+              variant="outline"
+              className={pressed}
+              aria-label="Flat calendar"
+              title="Flat calendar"
+            >
               <Grip aria-hidden className="size-3.5" strokeWidth={2} />
             </ToggleGroupItem>
             <ToggleGroupItem
@@ -110,7 +152,11 @@ export function CalendarPanel({
               aria-label="Stand the days up as bars"
               title="Stand the days up as bars"
             >
-              <ChartNoAxesColumn aria-hidden className="size-3.5" strokeWidth={2} />
+              <ChartNoAxesColumn
+                aria-hidden
+                className="size-3.5"
+                strokeWidth={2}
+              />
             </ToggleGroupItem>
           </ToggleGroup>
         )}
@@ -119,21 +165,25 @@ export function CalendarPanel({
         Darker is busier. Choose a day to see only its incidents.
       </p>
 
-      <div ref={column} className="mt-3 min-w-0">
+      <div ref={column} className="@container mt-3 min-w-0">
         {!days ? (
           <p className="text-[13px] leading-[18px] text-ink-3">
             The calendar could not be loaded. Please try again in a minute.
           </p>
         ) : (
-          <IncidentCalendar
-            days={shown}
-            selected={chosen}
-            onSelect={(d) => onChoose(d === chosen ? null : d)}
-            standing={standing}
-            width={width}
-            height={height}
-            label={`Incidents recorded each day, ${span}, ${incidents(total)} in all`}
-          />
+          <div className={RESERVE}>
+            {width !== null && (
+              <IncidentCalendar
+                days={shown}
+                selected={chosen}
+                onSelect={(d) => onChoose(d === chosen ? null : d)}
+                standing={standing}
+                width={width}
+                height={height}
+                label={`Incidents recorded each day, ${span}, ${incidents(total)} in all`}
+              />
+            )}
+          </div>
         )}
         <p aria-live="polite" className="sr-only">
           {day ? `Showing ${dayLabel(day.date)}: ${countLabel(day)}` : ""}
@@ -171,8 +221,14 @@ function Key() {
       </li>
       {[1, 2, 3, 4].map((n) => (
         <li key={n} className="flex items-center gap-1.5">
-          <span aria-hidden className={swatch} style={{ background: `var(--c-heat-${n})` }} />
-          <span className="font-mono text-[11px] tabular">{n === 4 ? "4+" : n}</span>
+          <span
+            aria-hidden
+            className={swatch}
+            style={{ background: `var(--c-heat-${n})` }}
+          />
+          <span className="font-mono text-[11px] tabular">
+            {n === 4 ? "4+" : n}
+          </span>
         </li>
       ))}
     </ul>
@@ -201,10 +257,9 @@ function year(days: Days): CalendarDay[] {
   return out;
 }
 
-/** The whole weeks that fit at a choosable size, ending with today's week (phones). */
-function recent(days: Days, width: number): CalendarDay[] {
+/** The last `weeks` whole weeks, ending with today's week (narrow columns). */
+function recent(days: Days, weeks: number): CalendarDay[] {
   const all = days.days;
-  const weeks = Math.max(8, Math.floor((width + 3) / PHONE_WEEK_PX));
   const last = new Date(`${all[all.length - 1].date}T00:00:00Z`);
   const lead = (last.getUTCDay() + 6) % 7;
   return all
@@ -216,7 +271,7 @@ function recent(days: Days, width: number): CalendarDay[] {
 function tracked(days: Days): CalendarDay[] {
   const all = days.days;
   const first = all.findIndex((d) => d.tracked);
-  if (first < 0) return recent(days, 8 * PHONE_WEEK_PX);
+  if (first < 0) return recent(days, 8);
   const lead = (new Date(`${all[first].date}T00:00:00Z`).getUTCDay() + 6) % 7;
   return all
     .slice(Math.max(0, first - lead))
