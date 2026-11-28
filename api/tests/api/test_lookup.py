@@ -266,3 +266,18 @@ def _rows_containing(conn, needle: str) -> int:
             (f"%{needle}%",),
         ).fetchone()[0]
     return total
+
+
+def test_the_browser_suites_fixed_clock_works_only_in_the_test_environment(loaded, monkeypatch):
+    # 2027-03-01 puts the November 2026 events outside the window.
+    monkeypatch.setenv("TEST_LOOKUP_NOW", "2027-03-01T00:00:00+00:00")
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    with TestClient(create_app(database_url=loaded)) as c:
+        assert titles(lookup(c, "Windows")["results"][0]) == []
+    # Anywhere else the variable is ignored: the window ends at the real time.
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    with TestClient(create_app(database_url=loaded)) as c:
+        ignored = titles(lookup(c, "Windows")["results"][0])
+    real = datetime.now(UTC)
+    with TestClient(create_app(database_url=loaded, clock=lambda: real)) as c:
+        assert ignored == titles(lookup(c, "Windows")["results"][0])
