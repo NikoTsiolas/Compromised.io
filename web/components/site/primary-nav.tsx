@@ -1,7 +1,8 @@
 // The top-level destinations: the incident log, the first page (named "Incidents" since #18; its
 // id stays "featured"), the Feed (#16), Lookup (#12) and How we score, the page that explains the
 // trust score every incident carries. Plain links with aria-current, in a calm sans: the current
-// one held in a soft pill, the others quiet until pointed at (#18, the owner's header reference).
+// one underlined in ink (the owner, 2026-11-28: "instead of the pill around the selected page have
+// it underlined"), the others quiet until pointed at.
 // Centred in the masthead from 768px; on a row of their own under the brand below that.
 import Link from "next/link";
 
@@ -34,8 +35,9 @@ export function PrimaryNav({
                 href={d.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-10 items-center rounded-full px-3 text-[15px] leading-5 whitespace-nowrap text-ink-3 transition-colors duration-(--motion-fast) hover:text-ink",
-                  on && "bg-surface font-medium text-ink",
+                  "relative inline-flex min-h-10 items-center px-3 text-[15px] leading-5 whitespace-nowrap text-ink-3 transition-colors duration-(--motion-fast) hover:text-ink",
+                  "after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-ink after:opacity-0",
+                  on && "font-medium text-ink after:opacity-100",
                 )}
               >
                 {d.label}
