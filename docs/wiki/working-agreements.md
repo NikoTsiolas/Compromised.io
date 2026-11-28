@@ -8,7 +8,7 @@
 - 2026-11-26: Research notes and captured feed samples for subagents live outside the repo in a `research/` folder in the project's Claude data directory on Niko's machine (not in the repository).
 
 ## Open questions on 2026-11-26
-- What the "Impeccable" library is.
+- What the "Impeccable" library is. (Answered 2026-11-28: the Impeccable design skill, installed in the project.)
 - Whether monospace for timestamps and identifiers matches what Niko said.
 - Whether the MSRC feed carries severity. (Answered 2026-11-26: it does not; see Feed scope and sources.)
 - Whether Niko holds a Bencho Pro licence.
