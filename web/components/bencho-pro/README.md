@@ -34,3 +34,10 @@ in `app/globals.css` that this table names.
 
 MIT-licensed Bencho blocks (for example Stacked bars, used by the exploitation chart) stay with
 the code that uses them and carry their copyright notice there.
+
+Added for the incident log (#18):
+
+| File | Bencho block | What was kept / changed |
+|---|---|---|
+| `incident-globe/incident-globe.tsx`, `incident-globe/incident-globe.css`, `incident-globe/globe-land.ts` | Orders globe (`orders-globe`, OrdersGlobe, with its inlined Globe block) | Kept, with the block's comments: the dotted world and its even field of dots, the drag that coasts back to a slow turn, a press on a place turning the globe to it, the tag over the place under the pointer, the loop only while on screen. Changed: countries where the affected organisations are based instead of cities with orders; real counts from `GET /v1/places`; every dot in ink, solid and still (no hues for the top three, no ring-out, no pop); a chosen place holds at the centre with a plain outline; no turning on its own under reduced motion; the card, period pill, total and share bars replaced by the page's own list and a shadcn Dialog. The land bits were regenerated from the source the block names (Natural Earth 110m via world-atlas 2.0.2) because a hand copy of the block's string did not decode; same layout. |
+| `incident-calendar/incident-calendar.tsx`, `incident-calendar/incident-calendar.css` | Standing calendar (`standing-calendar`, StandingCalendar) | Kept, with the block's comments: a column per week and a square per day, the sprung morph that stands the days up into bars with a wave across the weeks, faces painted back to front, pointing at a day flat or standing, drag to turn while standing, month names along the near edge, the two-icon view switch (now a shadcn ToggleGroup). Changed: real per-day counts from `GET /v1/days`; one ink ramp (`--c-heat-*`) instead of blues and violet; days before tracking began drawn as outlines; choosing a day (click or Enter) lists its incidents; arrow keys, Home and End move between days with a live region; the stats tiles and commit wording removed. |

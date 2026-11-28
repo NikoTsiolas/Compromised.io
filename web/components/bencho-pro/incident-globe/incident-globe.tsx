@@ -252,7 +252,7 @@ export function IncidentGlobe({
         if (v.z <= 0) continue;
         const d = p.land ? 1.6 * (0.6 + 0.4 * v.z) : 1.1;
         ctx.globalAlpha = p.land
-          ? (0.16 + 0.34 * v.z) * (onLight ? 1 : 1.25)
+          ? 0.3 + 0.6 * v.z
           : (0.025 + 0.05 * v.z) * (onLight ? 1.5 : 2.6);
         ctx.fillRect(cx + v.x * R - d / 2, cy - v.y * R - d / 2, d, d);
       }

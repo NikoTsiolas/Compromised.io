@@ -6,8 +6,8 @@
 // EVENT_PATH adds one event's page (#11) as "event"; SEARCH_PATH (default "/search") sets the
 // search page's query (#10); ONLY and LOOKS keep just the named pages and looks.
 // Needs a running web app built with SAMPLE_PREVIEW=1 (for /preview and /preview/feed) and an
-// API with real ingested events. Full-page images of Featured, the Feed and search, real and
-// sample, each at
+// API with real ingested events. Full-page images of the incident log, the Feed and search, real
+// and sample, each at
 // desktop, phone and tablet width in light and dark. OUT_DIR writes them elsewhere (to review
 // before committing). Times are shown as a reader in London would see them.
 import { mkdirSync } from "node:fs";
@@ -24,14 +24,18 @@ mkdirSync(out, { recursive: true });
 
 const only = (list, names) =>
   names ? list.filter((x) => names.split(",").includes(x.name)) : list;
-// Featured and the Feed (#16), on the real feed and on the sample-data preview; search (#10) and
-// one event page (#11) on the real feed.
+// The incident log (#18; Featured before it) and the Feed (#16), on the real feed and on the
+// sample-data preview; search (#10) and one event page (#11) on the real feed. "log-map" and
+// "log-standing" are the log with its map open on the busiest place and with its calendar
+// standing, captured at the size of the screen rather than the whole page.
 const pages = only(
   [
-    { name: "featured", path: "/" },
+    { name: "log", path: "/" },
+    { name: "log-map", path: "/", act: "map", screen: true },
+    { name: "log-standing", path: "/", act: "standing", screen: true },
     { name: "feed", path: "/feed" },
     { name: "search", path: process.env.SEARCH_PATH ?? "/search" },
-    { name: "sample-featured", path: "/preview" },
+    { name: "sample-log", path: "/preview" },
     { name: "sample-feed", path: "/preview/feed" },
     ...(process.env.EVENT_PATH ? [{ name: "event", path: process.env.EVENT_PATH }] : []),
   ],
@@ -85,7 +89,24 @@ for (const look of looks) {
       null,
       { timeout: 30_000 },
     );
-    // Open one story's technical details so the expand is part of the record.
+    if (p.act === "map") {
+      await page.getByRole("button", { name: "Open the map", exact: true }).click();
+      await page.getByRole("list", { name: "Places" }).getByRole("button").first().click();
+      await page.waitForTimeout(600);
+    }
+    if (p.act === "standing") {
+      const stand = page.getByRole("button", { name: "Stand the days up as bars" });
+      await stand.scrollIntoViewIfNeeded();
+      await stand.click();
+      await page.waitForTimeout(600);
+    }
+    // Open one story's technical details (the log: one card's reports) so the expand is part of
+    // the record.
+    const reports = page
+      .getByRole("list", { name: "Incidents" })
+      .getByRole("button", { name: /^Read the \d+ reports$/ })
+      .first();
+    if (!p.screen && (await reports.count()) && (await reports.isVisible())) await reports.click();
     const toggle = page
       .getByRole("region", { name: /(events|posts)$/ })
       .getByRole("button", { name: /^(Technical details|Details)$/ })
@@ -102,6 +123,12 @@ for (const look of looks) {
     });
     await page.waitForTimeout(400);
     const file = path.join(out, `${p.name}-${name}.png`);
+    if (p.screen) {
+      await page.screenshot({ path: file });
+      console.log(path.relative(process.cwd(), file));
+      await page.close();
+      continue;
+    }
     // Grow the viewport to the whole page instead of a scrolling full-page capture, so sticky
     // bars stay at the top where a reader sees them.
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
