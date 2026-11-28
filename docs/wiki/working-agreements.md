@@ -19,3 +19,5 @@
 - Niko confirmed he holds Bencho Pro and has the Bencho connector attached; Pro blocks may be used. This answers the open question above.
 - Mistake recorded: Claude committed an agent worktree folder as an embedded repository (`9ef7e61`) and removed it in the next commit (`c7f92ed`), adding `.claude/` to `.gitignore`.
 - 2026-11-26: Niko chose the MIT licence. A LICENSE file was added on `mvp` with the copyright line "2026 Niko Tsiolas", a name taken from his GitHub handle and not confirmed by him. Repository visibility was still private.
+- 2026-11-28: Niko approved changing the tagline to "The internet's incident log" (it replaced "Know what's been compromised"). The change was passed to the session building issue #18.
+- 2026-11-28: CI on `mvp` turned red at `4b69802` although that commit changed only wiki text. Cause, confirmed from the CI log: a browser test (`new-events.spec.ts`) compared a fixture story dated 26 November with the real current time and stopped passing two days later. The lookup-page branch fixed the test at `002c4fe`. Lesson recorded: tests must not depend on the wall clock.
