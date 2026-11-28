@@ -9,6 +9,7 @@
 // Mobbin references: Vercel's CDN overview (a dotted world beside a plain list of locations
 // with figures), Squarespace's visits by country (a sorted location table under the map) and
 // sweetgreen's location finder (choosing from the list moves the map).
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -274,15 +275,9 @@ function PlaceRow({
           on && "font-bold text-ink",
         )}
       >
-        <span className="flex items-baseline gap-2">
-          <span
-            aria-hidden
-            className={cn(
-              "inline-block size-2 flex-none translate-y-[-1px] border border-current",
-              on && "bg-current",
-            )}
-          />
+        <span className="flex items-center gap-2">
           {label}
+          {on && <Check aria-hidden className="size-4" strokeWidth={2} />}
         </span>
         <span className="font-mono text-xs tabular">{count}</span>
       </button>

@@ -4,7 +4,8 @@
 // on the calendar and by the pills (All, or only the organisations this reader watches). Search
 // is the masthead's. The globe and the chart (`rail`) sit beside the cards from 1024px; on
 // smaller screens they come after the first three cards, so a phone reaches an incident within
-// about a screen and still meets the instruments early.
+// about a screen and still meets the instruments early. The organisations most reported and the
+// sources' status sit in a left column from 1024px.
 //
 // The Watching list lives in this browser only (lib/watchlist.ts), so the server renders every
 // card and the browser narrows them. A chosen day lists the incidents of that day held on this
@@ -33,13 +34,17 @@ export function LogBody({
   items,
   days,
   rail,
+  left,
   limit,
   now,
 }: {
+  /** The organisations most reported and the sources' status: the left column from 1024px,
+   * after the cards below that. */
+  left: ReactNode;
   /** Every incident the page holds, newest first. */
   items: FeedItem[];
   days: Days | null;
-  /** The globe and the chart. */
+  /** The globe, the chart and the newest exploited flaws: the right column from 1024px. */
   rail: ReactNode;
   /** How many cards show when no day is chosen. */
   limit: number;
@@ -66,14 +71,21 @@ export function LogBody({
   const rest = shown.slice(BEFORE_RAIL);
 
   return (
-    <div className="grid grid-cols-1 gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="rounded-[16px] border border-rule p-5 lg:col-span-2" data-slot="calendar-band">
+    // Three columns from 1024px (the owner, 2026-11-28: "the incidents each day should be above
+    // the main feed, thin but not too thin. And also the companies hacked and the sources should
+    // still be on the left"); below that one column: the calendar, the first incidents, the
+    // globe and the chart, the rest of the incidents, then the left column's widgets.
+    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[240px_minmax(0,1fr)_300px] xl:grid-cols-[260px_minmax(0,1fr)_320px]">
+      <div
+        className="rounded-[16px] border border-rule p-4 sm:p-5 lg:col-start-2 lg:row-start-1"
+        data-slot="calendar-band"
+      >
         <CalendarPanel days={days} chosen={day} onChoose={setDay} />
       </div>
 
       <section
         aria-labelledby="incidents-title"
-        className="min-w-0 pt-4 lg:col-start-1 lg:row-start-2"
+        className="min-w-0 pt-4 lg:col-start-2 lg:row-start-2"
       >
         <h2
           id="incidents-title"
@@ -114,9 +126,9 @@ export function LogBody({
         {shown.length === 0 && <Nothing watching={watching} day={chosen?.date ?? null} known={list.length} />}
       </section>
 
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:pt-4">{rail}</div>
+      <div className="min-w-0 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:self-start">{rail}</div>
 
-      <section aria-label="More incidents" className="min-w-0 lg:col-start-1 lg:row-start-3">
+      <section aria-label="More incidents" className="min-w-0 lg:col-start-2 lg:row-start-3">
         {rest.length > 0 && <Cards items={rest} now={now} label="More incidents" />}
         {elsewhere.length > 0 && (
           <div className="mt-4 rounded-[16px] border border-rule px-5 py-4">
@@ -137,6 +149,10 @@ export function LogBody({
           </p>
         )}
       </section>
+
+      <div className="min-w-0 pt-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start lg:pt-0">
+        {left}
+      </div>
     </div>
   );
 }

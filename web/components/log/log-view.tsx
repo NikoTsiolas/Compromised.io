@@ -9,13 +9,39 @@ import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { GlobePanel } from "@/components/log/globe-panel";
 import { LogBody } from "@/components/log/log-incidents";
+import type { ReactNode } from "react";
+
 import { ExploitationChart } from "@/components/widgets/exploitation-chart";
-import type { MonthFigure } from "@/components/widgets/types";
+import { MostReported } from "@/components/widgets/most-reported";
+import { RecentlyExploited } from "@/components/widgets/recently-exploited";
+import type { ExploitedFlaw, MonthFigure, OrganisationFigure } from "@/components/widgets/types";
 import type { FeedItem } from "@/lib/feed";
 import type { Days, Places } from "@/lib/incident-log";
 
 /** Each instrument as a rounded widget card, after the reference's rail (white, hairline). */
 const widget = "flex min-w-0 rounded-[16px] border border-rule p-5";
+
+function Widget({
+  id,
+  title,
+  sentence,
+  children,
+}: {
+  id: string;
+  title: string;
+  sentence: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`${id}-title`} className={`${widget} flex-col`}>
+      <h2 id={`${id}-title`} className="text-[15px] leading-5 font-bold text-ink">
+        {title}
+      </h2>
+      <p className="mt-1 text-[14px] leading-5 text-ink-2">{sentence}</p>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
 
 /** How many incidents the log shows as cards when no day is chosen; the Feed has the rest. */
 export const LOG_LENGTH = 24;
@@ -27,9 +53,16 @@ export function LogView({
   places,
   days,
   frequency,
+  recentlyExploited,
+  mostReported,
+  sourceStatus,
   now,
   polling = true,
 }: {
+  recentlyExploited: ExploitedFlaw[] | null;
+  mostReported: OrganisationFigure[] | null;
+  /** The sources' status list (components/ingestion-status.tsx), streamed on the real page. */
+  sourceStatus: ReactNode;
   /** Every incident the page holds, newest first (a chosen day may reach further back). */
   items: FeedItem[];
   /** null: the figures could not be loaded; each instrument then says so. */
@@ -67,27 +100,29 @@ export function LogView({
         limit={LOG_LENGTH}
         now={now}
         rail={
-          // The globe and the chart: a rail beside the cards from 1024px, two cards side by
-          // side on tablets, one under the other on phones (after the first three incidents).
-          <div
-            data-slot="instruments"
-            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:flex-col"
-          >
+          // The globe, the chart and the newest exploited flaws: the right column from 1024px,
+          // two by two on tablets, one under another on phones (after the first incidents).
+          <div data-slot="instruments" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:flex-col">
             <div className={widget}>
               <GlobePanel places={places} />
             </div>
-            <section aria-labelledby="chart-title" className={`${widget} flex-col`}>
-              <h2 id="chart-title" className="text-[15px] leading-5 font-bold text-ink">
-                Flaws attackers are using
-              </h2>
-              <p className="mt-1 max-w-[42ch] text-[14px] leading-5 text-ink-2">
-                Security flaws newly confirmed as used in attacks, each month, from the US
-                government&apos;s list. Months in red were unusually busy.
-              </p>
-              <div className="mt-4">
-                <ExploitationChart frequency={frequency} />
-              </div>
-            </section>
+            <Widget id="chart" title="Flaws attackers are using" sentence="Security flaws newly confirmed as used in attacks, each month, from the US government’s list. Months in red were unusually busy.">
+              <ExploitationChart frequency={frequency} />
+            </Widget>
+            <Widget id="recent" title="Recently exploited" sentence="The newest flaws known to be used in attacks, in products people use.">
+              <RecentlyExploited items={recentlyExploited} />
+            </Widget>
+          </div>
+        }
+        left={
+          // The organisations named most and how the sources are doing: the left column.
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:flex-col">
+            <Widget id="most" title="Most reported organisations" sentence="Named in the most incidents in the last 30 days.">
+              <MostReported items={mostReported} />
+            </Widget>
+            <Widget id="sources" title="Source status" sentence="When each source was last checked.">
+              {sourceStatus}
+            </Widget>
           </div>
         }
       />

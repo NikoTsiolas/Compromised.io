@@ -5,7 +5,6 @@ import {
   getStatus,
   type IngestionState,
   type IngestionStatus,
-  type SourceState,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -47,14 +46,6 @@ export function IngestionBadge({
       className="flex items-center gap-2 text-xs leading-4 text-ink-3"
     >
       <span
-        aria-hidden
-        className={cn(
-          "size-2 flex-none",
-          // A still square: nothing on the site pulses or glows (owner, 2026-11-28; #18).
-          live ? "bg-red-ink" : "border border-ink-3",
-        )}
-      />
-      <span
         className={cn(
           // Words in the sans; monospace is for the time only (#18).
           live ? "font-medium text-red-ink" : "text-ink-2",
@@ -84,25 +75,19 @@ export async function SourceStatus() {
   return <SourceList status={current} />;
 }
 
-const DOT: Record<SourceState, string> = {
-  ok: "bg-ink",
-  stale: "bg-ink-3",
-  failing: "bg-red-ink",
-  pending: "border border-ink-3",
-};
-
 export function SourceList({ status, now }: { status: IngestionStatus; now?: Date }) {
   return (
     <ul aria-label="Sources" className="flex flex-col gap-1.5">
       {status.sources.map((source) => (
+        // Each source's state in words, not a coloured square (#18): nothing for a source that
+        // is fine, "Delayed", "Failing" or "Not checked yet"; times in monospace.
         <li
           key={source.id}
           data-state={source.state}
-          className="grid grid-cols-[8px_minmax(0,1fr)_auto] items-center gap-x-2 text-[13px] leading-[18px]"
+          className="flex items-baseline justify-between gap-x-3 text-[13px] leading-[18px]"
         >
-          <span aria-hidden className={cn("size-1.5", DOT[source.state])} />
-          <span className="truncate text-ink">{source.name}</span>
-          <span className="font-mono text-[11px] text-ink-3">
+          <span className="min-w-0 truncate text-ink">{source.name}</span>
+          <span className="flex-none text-ink-3">
             {source.state === "failing" && !source.last_success_at ? (
               <span className="text-red-ink">Failing</span>
             ) : source.state === "pending" || !source.last_success_at ? (
@@ -112,7 +97,12 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
                 {source.state === "failing" && <span className="text-red-ink">Failing · </span>}
                 {source.state === "stale" && "Delayed · "}
                 <span className="sr-only">Last checked </span>
-                <LocalTime iso={source.last_success_at} style="short" now={now} />
+                <LocalTime
+                  iso={source.last_success_at}
+                  style="short"
+                  now={now}
+                  className="font-mono text-xs"
+                />
               </>
             )}
           </span>

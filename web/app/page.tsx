@@ -7,16 +7,16 @@ import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
-import { IngestionIndicator } from "@/components/ingestion-status";
+import { IngestionIndicator, SourceStatus } from "@/components/ingestion-status";
 import { LogView, LOG_HOLD } from "@/components/log/log-view";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { getDays, getExploitedByMonth, getPlaces, listEvents, type EventPage } from "@/lib/api";
+import { getDays, getPlaces, listEvents, type EventPage } from "@/lib/api";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { PERIODS } from "@/lib/incident-log";
 import { BRAND } from "@/lib/brand";
 import { withLogo } from "@/lib/logos";
-import { monthFigures } from "@/lib/widgets";
+import { loadWidgetFigures } from "@/lib/widgets";
 
 // The brand's social image, for the first page only (app/brand-image/route.tsx).
 export const metadata: Metadata = {
@@ -65,7 +65,7 @@ async function IncidentLog() {
   const figures = Promise.all([
     orNull(getPlaces(Math.max(...PERIODS))),
     orNull(getDays(182)),
-    orNull(getExploitedByMonth()),
+    loadWidgetFigures(),
   ]);
   let page: EventPage;
   try {
@@ -77,14 +77,21 @@ async function IncidentLog() {
       </p>
     );
   }
-  const [places, days, history] = await figures;
+  const [places, days, widgets] = await figures;
 
   return (
     <LogView
       items={page.events.map(toFeedItem).map(withLogo)}
       places={places}
       days={days}
-      frequency={monthFigures(history)}
+      frequency={widgets.frequency}
+      recentlyExploited={widgets.recentlyExploited}
+      mostReported={widgets.mostReported}
+      sourceStatus={
+        <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
+          <SourceStatus />
+        </Suspense>
+      }
     />
   );
 }

@@ -2,7 +2,8 @@
 // never appear alone (docs/wiki/trust-labels-and-score.md). The wording is the API's `trust.label`,
 // shown as sent: the page never derives a label from the status, because who confirmed an event
 // (the company, a government agency, security researchers) is known only to the API. Statuses
-// differ by glyph and wording, not by hue; the muted red is reserved for attacker claims.
+// differ by their wording (since #18 without the small square glyphs the owner found corny);
+// the red is reserved for attacker claims.
 import { Badge } from "@/components/ui/badge";
 import type { Trust as TrustValue } from "@/lib/feed";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,6 @@ export function Trust({
           status === "disputed" && "text-ink-2 line-through decoration-1",
         )}
       >
-        <span aria-hidden className="trust-glyph mr-1.5 align-[0px]" data-status={status} />
         {label}
       </Badge>
       <Separator hidden={post} />

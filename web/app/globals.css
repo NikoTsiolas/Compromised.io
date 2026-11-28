@@ -11,16 +11,19 @@
    measured and listed in docs/design/checkpoint/README.md.
    shadcn's own variables are mapped onto these, so every primitive follows. */
 :root {
+  /* Since #18 the owner's brand palette (compromised-brand-assets, README): ivory #F2F0EB as
+     the surface tint, #171717 ink and his light-ground red #D92727 (4.92:1 on white; red text
+     stays on white, as on ivory it is 4.32:1). */
   --c-bg: #ffffff;
-  --c-surface: #f7f7f5;
-  --c-ink: #111111;
+  --c-surface: #f2f0eb;
+  --c-ink: #171717;
   --c-ink-2: #3a3a38;
   --c-ink-3: #62605c;
   --c-rule: #e4e2dd;
-  --c-rule-strong: #111111;
-  --c-accent: #b0322b;
-  --c-accent-soft: #fbeeec;
-  --c-focus: #111111;
+  --c-rule-strong: #171717;
+  --c-accent: #d92727;
+  --c-accent-soft: #fef5f4;
+  --c-focus: #171717;
 
   /* The incident log's day ramp (#18): one teal hue, light to dark, for 1, 2, 3 and 4 or more
      incidents (dataviz ordinal check passed: one hue, monotone lightness, light end clears the
@@ -63,19 +66,22 @@
 }
 
 .dark {
-  --c-bg: #111111;
-  --c-surface: #1a1a19;
-  --c-ink: #edebe6;
+  /* The brand's near-black #09090B and ivory #F2F0EB; its red lifted to #ef5a55 for text
+     (5.93:1 on the ground, 5.34:1 on the surface; the brand's #E62E2B is 4.04:1 there). */
+  --c-bg: #09090b;
+  --c-surface: #17171a;
+  --c-ink: #f2f0eb;
   --c-ink-2: #c4c1ba;
   --c-ink-3: #9a9790;
-  --c-rule: #2e2d2b;
-  --c-rule-strong: #edebe6;
-  --c-accent: #d9706a;
-  --c-accent-soft: #2b1b1a;
-  --c-focus: #edebe6;
+  --c-rule: #2a2a2d;
+  --c-rule-strong: #f2f0eb;
+  --c-accent: #ef5a55;
+  --c-accent-soft: #2a1312;
+  --c-focus: #f2f0eb;
 
-  /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1. */
-  --c-heat-0: #262624;
+  /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
+     #111; on the brand's #09090B each is a touch higher). */
+  --c-heat-0: #222225;
   --c-heat-1: #2a5a55;
   --c-heat-2: #3c8a82;
   --c-heat-3: #62b8ae;
@@ -148,24 +154,6 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
-}
-
-/* The trust glyphs: 8px CSS squares, told apart by fill, not by colour. */
-.trust-glyph {
-  display: inline-block;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border: 1px solid currentColor;
-}
-.trust-glyph[data-status="confirmed"] {
-  background: currentColor;
-}
-.trust-glyph[data-status="reported"] {
-  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
-}
-.trust-glyph[data-status="investigating"] {
-  border-style: dashed;
 }
 
 @media (prefers-reduced-motion: reduce) {

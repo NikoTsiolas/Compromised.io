@@ -125,7 +125,11 @@ export function IncidentCalendar({
   width = 328,
   height = 168,
   label,
+  standing: standingProp,
 }: {
+  /** Flat (false) or standing (true), when the caller draws the switch (it then is not drawn
+   * here). Left out, the calendar keeps the state and draws the block's own switch. */
+  standing?: boolean;
   /** Oldest first, ending today. */
   days: CalendarDay[];
   selected: string | null;
@@ -137,7 +141,8 @@ export function IncidentCalendar({
 }) {
   const W = width;
   const H = height;
-  const [standing, setStanding] = useState(false);
+  const [ownStanding, setStanding] = useState(false);
+  const standing = standingProp ?? ownStanding;
   const [tip, setTip] = useState<{ x: number; y: number; i: number } | null>(null);
   const [cursor, setCursor] = useState<number>(() => Math.max(0, days.length - 1));
   const [focused, setFocused] = useState(false);
@@ -558,6 +563,7 @@ export function IncidentCalendar({
 
   return (
     <div className="icl" data-standing={standing || undefined}>
+      {standingProp === undefined && (
       <ToggleGroup
         value={[standing ? "standing" : "flat"]}
         onValueChange={(v) => v[0] && setStanding(v[0] === "standing")}
@@ -573,6 +579,7 @@ export function IncidentCalendar({
           <ChartNoAxesColumn aria-hidden className="size-3.5" strokeWidth={2} />
         </ToggleGroupItem>
       </ToggleGroup>
+      )}
       <div className="icl-stage">
         <canvas
           ref={cv}

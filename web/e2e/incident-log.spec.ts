@@ -51,16 +51,20 @@ test("the first page is the incident log: three instruments, each said in one se
     const region = page.getByRole("region", { name });
     await expect(region).toBeVisible();
     // One plain sentence (or two) under the title, before the instrument.
-    await expect(region.locator("h2 + p")).toHaveText(/\w.+\./);
+    await expect(region.locator("p").first()).toHaveText(/\w.+\./);
   }
-  // The calendar runs across the top, above the cards; the globe and the chart are the rail to
-  // the right of the cards on a desktop. The first card is in the first screen.
-  const cal = (await calendar(page).boundingBox())!;
+  // Three columns on a desktop: the organisations most reported and the sources on the left,
+  // the calendar strip above the cards in the middle, the globe and the chart on the right.
+  // The first card is in the first screen.
+  const cal = (await page.locator("[data-slot=calendar-band]").boundingBox())!;
   const rail = (await globe(page).boundingBox())!;
   const first = (await cards(page).first().boundingBox())!;
+  const left = (await page.getByRole("region", { name: "Most reported organisations" }).boundingBox())!;
+  await expect(page.getByRole("region", { name: "Source status" })).toBeVisible();
   expect(cal.y + cal.height).toBeLessThan(first.y);
-  expect(cal.width).toBeGreaterThan(first.width);
+  expect(Math.abs(cal.x - first.x)).toBeLessThan(2);
   expect(rail.x).toBeGreaterThan(first.x + first.width);
+  expect(left.x + left.width).toBeLessThan(first.x);
   expect(first.y).toBeLessThan(900);
   // No publisher headline leads anywhere on the page.
   await expect(page.getByRole("heading", { name: /1Password customer data stolen/ })).toHaveCount(0);

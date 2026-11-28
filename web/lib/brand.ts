@@ -1,20 +1,18 @@
-// The brand, in one place (#18). The owner is drawing the logo; until it exists the brand is the
-// typographic wordmark. When it is ready, set `mark` to the file under web/public (an SVG mark
-// or a whole lockup) and its size: the header (components/site/brand.tsx), the favicon
-// (app/icon.tsx) and the social image (app/opengraph-image.tsx) all read it from here, so
-// nothing else changes. Do not design or generate a logo here.
-export type BrandMark = {
-  /** Path under web/public, e.g. "/brand/mark.svg". */
-  src: string;
-  /** Its intrinsic size in pixels; the header draws it 28px tall. */
-  width: number;
-  height: number;
-  /** "mark": a symbol shown beside the wordmark; "lockup": the whole logo, wordmark included. */
-  kind: "mark" | "lockup";
-};
-
-export const BRAND: { name: string; tagline: string; mark: BrandMark | null } = {
+// The brand, in one place (#18). The owner's logo (compromised-brand-assets, added 2026-11-28):
+// a squared letter C around a globe grid with one red square, kept as he supplied it in
+// web/public/brand/ (a variant for light grounds and one for dark), beside the wordmark set in
+// the site's own Helvetica stack, as his horizontal lockup does. The header
+// (components/site/brand.tsx) and the first page's social image (app/brand-image/route.tsx)
+// read the mark from here; the favicon and touch icon are his files (app/icon.svg,
+// app/apple-icon.png). To change the logo, replace those files.
+export const BRAND = {
   name: "Compromised",
   tagline: "The internet’s incident log",
-  mark: null,
-};
+  mark: {
+    light: "/brand/mark-on-light.svg",
+    dark: "/brand/mark-on-dark.svg",
+    // The mark's drawing sits in a 512 x 512 box.
+    width: 512,
+    height: 512,
+  },
+} as const;

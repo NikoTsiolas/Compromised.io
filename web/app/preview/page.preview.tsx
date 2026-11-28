@@ -5,7 +5,7 @@
 // production.
 import type { Metadata } from "next";
 
-import { IngestionBadge } from "@/components/ingestion-status";
+import { IngestionBadge, SourceList } from "@/components/ingestion-status";
 import { LogView } from "@/components/log/log-view";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -14,7 +14,12 @@ import { withLogo } from "@/lib/logos";
 import { SampleBanner } from "./sample-banner";
 import { SAMPLE_ITEMS, SAMPLE_NOW } from "./sample-events";
 import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES } from "./sample-log";
-import { SAMPLE_FREQUENCY, SAMPLE_STATUS } from "./sample-widgets";
+import {
+  SAMPLE_FREQUENCY,
+  SAMPLE_MOST_REPORTED,
+  SAMPLE_RECENTLY_EXPLOITED,
+  SAMPLE_STATUS,
+} from "./sample-widgets";
 
 export const metadata: Metadata = {
   title: "Sample data preview · Compromised",
@@ -34,6 +39,9 @@ export default function SamplePreview() {
           places={SAMPLE_PLACES}
           days={SAMPLE_DAYS}
           frequency={SAMPLE_FREQUENCY}
+          recentlyExploited={SAMPLE_RECENTLY_EXPLOITED}
+          mostReported={SAMPLE_MOST_REPORTED}
+          sourceStatus={<SourceList status={SAMPLE_STATUS} now={SAMPLE_NOW} />}
           now={SAMPLE_NOW}
           polling={false}
         />

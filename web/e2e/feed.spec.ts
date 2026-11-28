@@ -232,7 +232,8 @@ test("the theme switch moves between light and dark and is remembered", async ({
   await toggle.click();
   await expect(html).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-checked", "true");
-  expect(await background()).toBe("rgb(17, 17, 17)");
+  // The brand's near-black (#18).
+  expect(await background()).toBe("rgb(9, 9, 11)");
 
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
