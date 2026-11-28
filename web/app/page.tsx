@@ -10,7 +10,8 @@ import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { IngestionIndicator, SourceStatus } from "@/components/ingestion-status";
-import { LogView, LOG_HOLD, LOG_LENGTH } from "@/components/log/log-view";
+import { LogView, LOG_HOLD } from "@/components/log/log-view";
+import { SIFT_TABS } from "@/components/log/sift-tabs";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getDays, getPlaces, listEvents, type EventPage } from "@/lib/api";
@@ -70,9 +71,9 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
     orNull(getDays(364)),
     loadWidgetFigures(),
     loadCompaniesByPeriod(),
-    // Research and Trending are lists of their own, shown in place when the sidebar asks.
-    orNull(listEvents("research", undefined, LOG_LENGTH)),
-    orNull(listEvents("trending", undefined, LOG_LENGTH)),
+    // Every kind is the API's own list (#19: an attacker claim nobody else reported is in
+    // Ransomware but never in All, so the kinds cannot be cut from All), shown in place.
+    Promise.all(SIFT_TABS.map((tab) => orNull(listEvents(tab, undefined, LOG_HOLD)))),
   ]);
   let page: EventPage;
   try {
@@ -84,8 +85,9 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
       </p>
     );
   }
-  const [places, days, widgets, companies, research, trending] = await figures;
+  const [places, days, widgets, companies, lists] = await figures;
   const asItems = (p: EventPage | null) => (p?.events ?? []).map(toFeedItem).map(withLogo);
+  const views = Object.fromEntries(SIFT_TABS.map((tab, i) => [tab, asItems(lists[i])]));
 
   return (
     <LogView
@@ -95,7 +97,7 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
       frequency={widgets.frequency}
       recentlyExploited={widgets.recentlyExploited}
       mostReported={companies}
-      views={{ research: asItems(research), trending: asItems(trending) }}
+      views={views}
       initial={{ kind: typeof tab === "string" ? tab : "all", watching: watching === "1" }}
       sourceStatus={
         <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>

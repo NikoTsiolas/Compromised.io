@@ -61,8 +61,8 @@ export function LogView({
   now,
   polling = true,
 }: {
-  /** Research and Trending, shown in place when the sidebar chooses them. */
-  views?: { research: FeedItem[]; trending: FeedItem[] };
+  /** Each kind's own list from the API, shown in place when the sidebar chooses it. */
+  views?: Record<string, FeedItem[]>;
   /** Where the page opens, from its address. */
   initial?: { kind: string; watching: boolean };
   recentlyExploited: ExploitedFlaw[] | null;

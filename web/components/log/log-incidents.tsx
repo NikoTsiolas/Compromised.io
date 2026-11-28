@@ -46,8 +46,8 @@ export function LogBody({
 }: {
   /** The page's title and its one line of fact, at the head of the centre column. */
   lead?: ReactNode;
-  /** Research and Trending, which are not in the log's own list: shown in place when chosen. */
-  views?: { research: FeedItem[]; trending: FeedItem[] };
+  /** Each kind's own list from the API (by tab id), shown in place when chosen. */
+  views?: Record<string, FeedItem[]>;
   /** Where the page opens, from its address (`?tab=`, `?watching=1`; old Feed links land here). */
   initial?: { kind: string; watching: boolean };
   /** The companies named most, per period (GET /v1/widgets/most-reported?days=). */
@@ -88,10 +88,9 @@ export function LogBody({
       window.history.replaceState(window.history.state, "", next);
     }
   }, [sift.kind, sift.watching]);
-  const own = sift.kind === "research" || sift.kind === "trending";
-  const base = own
-    ? (views?.[sift.kind as "research" | "trending"] ?? [])
-    : items;
+  // A kind is the API's own list for it (the sample preview, which has none, cuts its list).
+  const own = sift.kind !== "all" && Boolean(views?.[sift.kind]);
+  const base = own ? views![sift.kind] : items;
   const list = useWatchlist();
 
   const chosen = useMemo(
@@ -165,7 +164,7 @@ export function LogBody({
               ? `Incidents at organisations based in ${place.name}`
               : heading(sift, chosen?.date ?? null)}
           </h2>
-          {own && (
+          {own && (sift.kind === "research" || sift.kind === "trending") && (
             <p className="mt-1 text-[14px] leading-5 text-ink-2">
               {sift.kind === "trending"
                 ? "Ranked by how many independent sources covered each event in the last 72 hours."
