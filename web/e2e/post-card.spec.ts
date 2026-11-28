@@ -165,6 +165,15 @@ test.describe("on a touch phone", () => {
     await post.getByRole("button", { name: "More for 1Password data breach" }).tap();
     const menu = post.getByRole("list", { name: "More for 1Password data breach" });
     await expect(menu.getByRole("link", { name: "More about 1Password" })).toBeVisible();
+    // Focus moves into it, and Escape closes it.
+    await expect(menu.getByRole("button", { name: "Details" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    // So does a press anywhere else.
+    await post.getByRole("button", { name: "More for 1Password data breach" }).tap();
+    await page.locator("h1").tap();
+    await expect(menu).toBeHidden();
+    await post.getByRole("button", { name: "More for 1Password data breach" }).tap();
     await menu.getByRole("button", { name: "Details" }).tap();
     await expect(post.getByText("CVE identifiers")).toBeVisible();
   });

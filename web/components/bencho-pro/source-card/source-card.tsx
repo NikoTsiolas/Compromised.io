@@ -89,6 +89,24 @@ export function SourceCard({
   }, []);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const menuId = `incident-${item.id}-more`;
+  const menuRef = useRef<HTMLUListElement>(null);
+  // The touch menu: focus moves into it; Escape or a press anywhere else closes it.
+  useEffect(() => {
+    if (!menu) return;
+    menuRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    const away = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menuRef.current?.contains(t) && !(t as Element).closest?.(".scard-more")) setMenu(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [menu]);
   const list = useWatchlist();
   const watched = item.organization ? isWatched(list, item.organization) : false;
 
@@ -222,7 +240,7 @@ export function SourceCard({
                 </H>
                 <small>
                   {category ? `${category} · ` : ""}
-                  {"First reported "}
+                  <span className="max-sm:hidden">First reported </span>
                   <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[11px]" />
                 </small>
               </span>
@@ -246,6 +264,7 @@ export function SourceCard({
               type="button"
               className="scard-round scard-more"
               aria-expanded={menu}
+              aria-controls={menuId}
               aria-label={`More for ${name}`}
               onClick={() => setMenu((m) => !m)}
             >
@@ -253,7 +272,7 @@ export function SourceCard({
             </button>
           </div>
           {menu && (
-            <ul className="scard-menu" aria-label={`More for ${name}`}>
+            <ul id={menuId} ref={menuRef} className="scard-menu" aria-label={`More for ${name}`}>
               {actions.map((a) => (
                 <li key={a.id}>
                   {a.href ? (

@@ -203,6 +203,6 @@ test("the Feed's widgets, and the phone's Charts view, show the same real figure
     rail(page).getByRole("region", { name: "Recently exploited" }).getByRole("listitem").first(),
   ).toContainText("CVE-0000-0201");
   await expect(
-    rail(page).getByRole("region", { name: "Exploited flaws by month" }),
+    rail(page).getByRole("region", { name: "Flaws attackers are using" }),
   ).not.toContainText("No figures yet");
 });

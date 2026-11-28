@@ -15,7 +15,7 @@ const feed = (page: Page) => page.getByRole("region", { name: "All posts" });
 const railReady = (page: Page) => expect(rail(page)).toHaveAttribute("data-ready", "true");
 
 const DEFAULT_ORDER = [
-  "Exploited flaws by month",
+  "Flaws attackers are using",
   "Recently exploited",
   "Most reported organisations",
   "Source status",
@@ -36,7 +36,7 @@ test("the chart and recently exploited stay quietly empty before the KEV catalog
   await page.goto("/feed");
 
   // The seed loads no KEV catalog, so there is no history yet and no invented figure.
-  const chart = rail(page).getByRole("region", { name: "Exploited flaws by month" });
+  const chart = rail(page).getByRole("region", { name: "Flaws attackers are using" });
   await expect(chart).toContainText("No figures yet");
   await expect(chart.locator("[data-month]")).toHaveCount(0);
   await expect(
@@ -66,7 +66,7 @@ test("a widget moves by keyboard and stays there after a reload", async ({ page 
   await grip.focus();
   await page.keyboard.press("ArrowUp");
   await expect(widgetTitles(page)).toHaveText([
-    "Exploited flaws by month",
+    "Flaws attackers are using",
     "Recently exploited",
     "Source status",
     "Most reported organisations",
@@ -80,7 +80,7 @@ test("a widget moves by keyboard and stays there after a reload", async ({ page 
   await page.reload();
   await expect(widgetTitles(page)).toHaveText([
     "Source status",
-    "Exploited flaws by month",
+    "Flaws attackers are using",
     "Recently exploited",
     "Most reported organisations",
   ]);
@@ -91,7 +91,7 @@ test("a widget can be dragged to a new place by its handle", async ({ page }) =>
   await railReady(page);
 
   const grip = rail(page).getByRole("button", { name: "Move Most reported organisations" });
-  const target = rail(page).getByRole("region", { name: "Exploited flaws by month" });
+  const target = rail(page).getByRole("region", { name: "Flaws attackers are using" });
   const card = (await rail(page).getByRole("region", { name: "Most reported organisations" }).boundingBox())!;
   const from = (await grip.boundingBox())!;
   const to = (await target.boundingBox())!;

@@ -75,8 +75,13 @@
   );
 }
 
+/* a photo needs the shade; the dark tile does not, and shading it would draw a gradient over
+   the company's mark */
+.scard:has(.scard-tile) .scard-shade { display: none; }
+
 /* frosted glass, white on the picture (Compromised: 58% near-black under the blur, not 16%
-   white: over a white photo that leaves #6b6b6b behind white text, 5.3:1) */
+   white: over a white photo that leaves about #727272 behind it, so every word on the glass is
+   solid white, 4.8:1 or better) */
 .scard-who,
 .scard-credit,
 .scard-menu {
@@ -126,7 +131,7 @@
   overflow: hidden;
   font-size: 12px;
   line-height: 16px;
-  color: rgba(255, 255, 255, 0.86);
+  color: #fff;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -207,6 +212,18 @@
   line-height: 16px;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* phones: the incident's name may take two lines, and the headline three, so neither is cut short */
+@media (max-width: 639px) {
+  .scard-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  .scard .scard-title { -webkit-line-clamp: 3; }
+  .scard-names small { white-space: normal; }
 }
 
 .scard-foot {

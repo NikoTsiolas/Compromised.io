@@ -23,14 +23,16 @@ export function railWidgets({
   return [
     {
       id: "exploitation",
-      title: "Exploited flaws by month",
-      description: "Security flaws confirmed as used in attacks, added each month",
+      // One title and sentence on both pages (#19 finish review), from the incident log.
+      title: "Flaws attackers are using",
+      description:
+        "Security flaws newly confirmed as used in attacks, each month, from the US government’s list. Months in teal were unusually busy.",
       body: <ExploitationChart frequency={frequency} />,
     },
     {
       id: "recently-exploited",
       title: "Recently exploited",
-      description: "Newest flaws known to be used in attacks",
+      description: "The newest flaws known to be used in attacks, in products people use.",
       body: <RecentlyExploited items={recentlyExploited} />,
     },
     {
