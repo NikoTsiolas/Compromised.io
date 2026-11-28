@@ -377,7 +377,10 @@ export function IncidentCalendar({
       for (const f of faces) {
         const q = f.pts.map(([x, y]) => [dx + x * s, dy + y * s] as [number, number]);
         ctx.beginPath();
-        if (f.top && round > 0.2) rounded(ctx, q, round);
+        // The small not-tracked square keeps a square's corner (the full cell's radius would
+        // round it into a dot).
+        const small = f.top && !(g.cells[f.i]?.tracked ?? true);
+        if (f.top && round > 0.2) rounded(ctx, q, small ? round * 0.25 : round);
         else q.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
         ctx.closePath();
         if (f.fill) {

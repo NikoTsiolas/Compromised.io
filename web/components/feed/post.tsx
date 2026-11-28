@@ -58,12 +58,6 @@ export function Post({ item, now }: { item: FeedItem; now?: Date }) {
             {item.live && (
               <span className="text-[13px] leading-[18px] font-medium text-red-ink">Live</span>
             )}
-            {category && (
-              <span className="text-[13px] leading-[18px] text-ink-3">
-                <span aria-hidden>· </span>
-                {category}
-              </span>
-            )}
           </p>
           <p className="mt-0.5 font-mono text-xs leading-4 text-ink-3">
             <LocalTime iso={item.publishedAt} style="short-relative" now={now} />
@@ -91,6 +85,8 @@ export function Post({ item, now }: { item: FeedItem; now?: Date }) {
             />
           </a>
         </h3>
+        {/* The kind of incident beneath the headline, never a label above it (#18). */}
+        {category && <p className="-mt-1 text-[13px] leading-[18px] text-ink-3">{category}</p>}
 
         {summary && (
           <p className="line-clamp-5 text-[15px] leading-[22px] text-ink-2">

@@ -25,7 +25,7 @@ export function PrimaryNav({
 }) {
   return (
     <nav aria-label="Primary" className={className}>
-      <ul className="-mx-3 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] md:mx-0">
+      <ul className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
         {DESTINATIONS.map((d) => {
           const on = d.id === current;
           return (

@@ -71,9 +71,16 @@ test("a post follows Option A: avatar, company line, headline, summary, picture,
   await page.goto("/feed");
   const chrome = post(page, SYNTHETIC_CRITICAL);
 
-  // The affected company as avatar, then company · category · local time on one line.
+  // The affected company as avatar, the company over the local time; the category beneath the
+  // headline, never a label above it (#18).
   await expect(chrome.locator("[data-avatar]")).toHaveAttribute("data-avatar", /logo|lettermark/);
-  await expect(chrome.locator("p").first()).toContainText(/^Chrome· Vulnerability/);
+  await expect(chrome.locator("p").first()).toHaveText("Chrome");
+  const order = await chrome.evaluate((el) => {
+    const h = el.querySelector("h3")!;
+    const cat = [...el.querySelectorAll("p")].find((p) => p.textContent === "Vulnerability")!;
+    return h.compareDocumentPosition(cat) & Node.DOCUMENT_POSITION_FOLLOWING;
+  });
+  expect(order).toBeTruthy();
   await expect(chrome.locator("time").filter({ visible: true })).toHaveCount(1);
   // The original headline, linking to the publisher.
   const link = chrome.getByRole("link", { name: SYNTHETIC_CRITICAL, exact: true });

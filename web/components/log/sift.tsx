@@ -139,7 +139,7 @@ export function SiftRow({ sift, onSift }: { sift: Sifting; onSift: (next: Siftin
     <div
       role="group"
       aria-label="Sift incidents"
-      className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6"
+      className="flex flex-wrap gap-1"
     >
       {KINDS.map((k) => {
         const active = sift.kind === k.id && !sift.watching && !sift.company;
