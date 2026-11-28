@@ -121,12 +121,14 @@ for (const look of looks) {
       await stand.click();
       await page.waitForTimeout(600);
     }
-    // Open one story's technical details (the log: one card's reports) so the expand is part of
-    // the record.
+    // Open one story's details (the log: the first card with several reports) so the expand is
+    // part of the record.
     const reports = page
       .getByRole("list", { name: "Incidents" })
-      .getByRole("button", { name: /^Read the \d+ reports$/ })
-      .first();
+      .getByRole("article")
+      .filter({ hasText: /\b[2-9] reports\b/ })
+      .first()
+      .getByRole("button", { name: "Details" });
     if (!p.screen && (await reports.count()) && (await reports.isVisible())) await reports.click();
     const toggle = page
       .getByRole("region", { name: /(events|posts)$/ })

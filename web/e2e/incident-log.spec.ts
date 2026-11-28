@@ -52,10 +52,19 @@ test("the first page is the incident log: three instruments, each said in one se
     // One plain sentence (or two) under the title, before the instrument.
     await expect(region.locator("h2 + p")).toHaveText(/\w.+\./);
   }
-  // Features first, then the incidents.
-  const band = await globe(page).boundingBox();
-  const list = await page.getByRole("heading", { name: "Latest incidents" }).boundingBox();
-  expect(band!.y).toBeLessThan(list!.y);
+  // The instruments come first in reading order; on a desktop they are the rail to the right
+  // of the incident cards, both in the first screen (the owner's Higgsfield reference).
+  const order = await page.evaluate(() => {
+    const g = document.getElementById("globe-title")!;
+    const i = document.getElementById("incidents-title")!;
+    return g.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING;
+  });
+  expect(order).toBeTruthy();
+  const rail = (await globe(page).boundingBox())!;
+  const first = (await cards(page).first().boundingBox())!;
+  expect(rail.x).toBeGreaterThan(first.x + first.width);
+  expect(rail.y).toBeLessThan(900);
+  expect(first.y).toBeLessThan(900);
   // No publisher headline leads anywhere on the page.
   await expect(page.getByRole("heading", { name: /1Password customer data stolen/ })).toHaveCount(0);
 });
@@ -77,14 +86,19 @@ test("cards are named for the incident and link to its page; headlines sit in it
     "href",
     `/events/${event.id}`,
   );
-  // Three outlets reported it; their headlines open behind "Read the 3 reports".
+  // Three outlets reported it; their headlines open behind Details in the action row.
   const headline = card.getByRole("link", { name: event.title });
   await expect(headline).toBeHidden();
-  await card.getByRole("button", { name: "Read the 3 reports" }).click();
+  await card.getByRole("button", { name: "Details" }).click();
   await expect(headline).toBeVisible();
   await expect(headline).toHaveAttribute("target", "_blank");
   await expect(headline).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
-  await expect(card).toContainText("3 reports from 3 sources");
+  await expect(card).toContainText("3 reports");
+  await expect(card).toContainText("3 outlets");
+  await expect(card.getByRole("link", { name: "Open the event page" })).toHaveAttribute(
+    "href",
+    `/events/${event.id}`,
+  );
   await expect(card.getByRole("button", { name: "Watch 1Password" })).toBeVisible();
 });
 
@@ -267,6 +281,9 @@ test("the calendar's key tells not-tracked days from days with nothing recorded,
 test("nothing glows, blurs, pulses or loops on the page", async ({ page }) => {
   await page.goto("/");
   await expect(cards(page).first()).toBeVisible();
+  // Bring every lazy picture in, so each has settled into a photo or a tile (a picture still on
+  // its way shows the loading shimmer, which stops when it arrives).
+  for (const card of await cards(page).all()) await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
 
   const offenders = await page.evaluate(() => {
@@ -313,9 +330,9 @@ test("with reduced motion the globe stands still and nothing animates", async ({
 
 for (const [device, width, height, columns] of [
   ["phone", 390, 844, 1],
-  ["tablet", 820, 1180, 2],
+  ["tablet", 820, 1180, 1],
 ] as const) {
-  test(`on a ${device} the instruments stack and the cards fit, with no sideways scroll`, async ({
+  test(`on a ${device} the instruments come first and the cards fit, with no sideways scroll`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -332,6 +349,9 @@ for (const [device, width, height, columns] of [
     const g = (await globe(page).boundingBox())!;
     const c = (await calendar(page).boundingBox())!;
     if (device === "phone") expect(c.y).toBeGreaterThan(g.y + g.height - 1);
+    // The instruments sit above the incidents on phones and tablets.
+    const firstCard = (await cards(page).first().boundingBox())!;
+    expect(firstCard.y).toBeGreaterThan(c.y + c.height - 1);
     // The map opens and fits the screen.
     await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
     const m = (await map(page).boundingBox())!;
@@ -339,6 +359,24 @@ for (const [device, width, height, columns] of [
     expect(m.x + m.width).toBeLessThanOrEqual(width);
   });
 }
+
+test("the pill filter shows only incidents about the organisations this reader watches", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const show = page.getByRole("group", { name: "Show" });
+  await show.getByRole("button", { name: "Watching" }).click();
+  await expect(cards(page)).toHaveCount(0);
+  await expect(page.getByText("You are not watching any organisation yet")).toBeVisible();
+
+  await show.getByRole("button", { name: "All" }).click();
+  await cards(page)
+    .filter({ hasText: "1Password data breach" })
+    .getByRole("button", { name: "Watch 1Password" })
+    .click();
+  await show.getByRole("button", { name: "Watching" }).click();
+  await expect(cards(page).getByRole("heading")).toHaveText(["1Password data breach"]);
+});
 
 test("the sample preview shows the same log with its banner", async ({ page }) => {
   await page.goto("/preview");

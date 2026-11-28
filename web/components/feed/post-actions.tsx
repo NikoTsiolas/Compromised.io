@@ -32,7 +32,10 @@ export function PostActions({
   share,
   eventHref,
   details,
+  watch = true,
 }: {
+  /** False where Watch already sits in the card's header (the incident log, #18). */
+  watch?: boolean;
   outlets: number;
   /** "outlet" for news and official sources, "source" when only a claims tracker reported it. */
   outletWord: "outlet" | "source";
@@ -85,7 +88,9 @@ export function PostActions({
         </CollapsibleTrigger>
         <ShareButton {...share} />
         {/* On phones Watch sits in the post's header instead (Option C), so the row fits. */}
-        {organization && <WatchButton company={organization} className="hidden sm:inline-flex" />}
+        {watch && organization && (
+          <WatchButton company={organization} className="hidden sm:inline-flex" />
+        )}
       </div>
     </Collapsible>
   );
@@ -138,7 +143,8 @@ function ShareButton({ title, url }: { title: string; url: string }) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const press = async () => {
-    const result = await shareOrCopy({ title, url });
+    // A page of our own may be given as a path (the incident log's cards, #18).
+    const result = await shareOrCopy({ title, url: new URL(url, window.location.href).href });
     if (result === "shared" || result === null) return;
     setOutcome(result);
     window.clearTimeout(timer.current);

@@ -95,11 +95,12 @@ export function FeedView({
                 <Quiet {...emptyFor(tab, label)} />
               ) : (
                 <>
-                  <ol className="flex flex-col">
+                  {/* Rounded cards with a gap, the same family as the incident log's (#18). */}
+                  <ol className="flex flex-col gap-3 px-3 pt-3 sm:px-4">
                     {items.map((item) => (
                       <WatchGate key={item.id} active={watching} organization={item.organization}>
                         <ArrivalItem id={item.id}>
-                          <div className="border-b border-rule">
+                          <div className="rounded-[16px] border border-rule">
                             <Post item={item} now={now} />
                           </div>
                         </ArrivalItem>

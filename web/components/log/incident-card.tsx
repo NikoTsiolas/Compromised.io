@@ -1,26 +1,29 @@
-// One incident in the log's grid (#18): the picture or a tile of the same size on top, then the
-// incident's name, what happened, the trust line, how it happened when known, how many sources
-// and when it last changed, and Watch. An incident is one record that several reports feed, so
-// it is named for the incident (the API's template, "1Password data breach"); publishers'
-// headlines appear only in its reports, each linking to the publisher. The name links to the
-// incident's own page. Every string from the API is rendered as React text.
-//
-// Mobbin references: Etsy's and Fabric's grids (picture on top, a short title and one line of
-// facts beneath, every card the same width).
+// One incident in the log (#18), in the card family the owner pointed to on 2026-11-28 (Mobbin:
+// Higgsfield's community feed, "this screenshot is a really good concept ... with our own
+// twist"): a rounded card with a header line, a big picture filling its width and a quiet
+// action row. Our twist: white with a hairline instead of a dark slab, and nothing about
+// engagement. The header carries the organisation's logo or lettermark, the incident's name
+// (the API's template, "1Password data breach", linking to its page) and when it last changed,
+// with Watch where the reference has "Following". Then the picture or a tile of the same size,
+// what happened, how it happened when known, the trust line, and the action row: how many
+// outlets, Details (every report's headline, linking to its publisher, and the event page) and
+// Share. Publishers' headlines never lead. Every string from the API is rendered as React text.
 import Link from "next/link";
 
+import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { EventMedia } from "@/components/feed/event-media";
 import { LocalTime } from "@/components/feed/local-time";
-import { WatchButton } from "@/components/feed/post-actions";
+import { PostActions, WatchButton } from "@/components/feed/post-actions";
 import {
   AiLabel,
   categoryName,
   MediaMorph,
+  outletCount,
   storyImage,
   summaryText,
+  TechnicalFacts,
 } from "@/components/feed/story-parts";
 import { Trust } from "@/components/feed/trust";
-import { ReportsToggle } from "@/components/log/reports";
 import { eventPath, hasEventPage } from "@/lib/event";
 import type { FeedItem } from "@/lib/feed";
 import { incidentName, lastChanged } from "@/lib/incident-log";
@@ -29,58 +32,67 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
   const headingId = `incident-${item.id}-name`;
   const name = incidentName(item);
   const summary = summaryText(item);
-  const outlets = new Set(item.sources.map((s) => s.publisher)).size || 1;
-  const reports = Math.max(1, item.sources.length);
   const changed = lastChanged(item);
+  const reports = Math.max(1, item.sources.length);
+  const onlyClaims = item.trust?.status === "claimed" && item.trust.sources.length === 1;
+  const page = hasEventPage(item.id) ? eventPath(item.id) : undefined;
 
   return (
-    <article aria-labelledby={headingId} data-slot="incident-card" className="flex min-w-0 flex-col">
+    <article
+      aria-labelledby={headingId}
+      data-slot="incident-card"
+      data-organization={item.organization ?? undefined}
+      className="flex w-full min-w-0 flex-col gap-3 rounded-[16px] border border-rule bg-background p-4 sm:p-5"
+    >
+      <header className="flex items-center gap-3">
+        <CompanyAvatar organization={item.organization} logo={item.logo} />
+        <div className="min-w-0 flex-1">
+          <h3
+            id={headingId}
+            className="text-[16px] leading-[21px] font-bold tracking-[-0.01em] text-pretty text-ink"
+          >
+            {page ? (
+              <Link href={page} className="story-link decoration-1 underline-offset-[3px]">
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
+          </h3>
+          <p className="mt-0.5 text-[13px] leading-[18px] text-ink-3" data-slot="changed">
+            {changed === item.publishedAt ? "First reported " : "Updated "}
+            <LocalTime iso={changed} style="short-relative" now={now} className="font-mono text-xs" />
+            <span aria-hidden> · </span>
+            <span className="font-mono text-xs tabular">{reports}</span>{" "}
+            {reports === 1 ? "report" : "reports"}
+          </p>
+        </div>
+        {item.organization && (
+          <WatchButton company={item.organization} variant="pill" className="flex-none" />
+        )}
+      </header>
+
       <MediaMorph id={item.id}>
         <EventMedia
           image={storyImage(item)}
           logo={item.logo}
           organization={item.organization}
           fallbackLabel={categoryName(item) ?? "Security incident"}
-          size="card"
-          ratio={16 / 10}
+          size="post"
+          ratio={16 / 9}
+          className="rounded-[12px]"
         />
       </MediaMorph>
 
-      <h3
-        id={headingId}
-        className="mt-3 text-[17px] leading-[22px] font-bold tracking-[-0.01em] text-pretty text-ink"
-      >
-        {hasEventPage(item.id) ? (
-          <Link
-            href={eventPath(item.id)}
-            className="story-link decoration-1 underline-offset-[3px]"
-          >
-            {name}
-          </Link>
-        ) : (
-          name
-        )}
-      </h3>
-
-      <p className="mt-1 text-[13px] leading-[18px] text-ink-3">
-        <span className="font-mono text-xs tabular">{reports}</span>{" "}
-        {reports === 1 ? "report" : "reports"} from{" "}
-        <span className="font-mono text-xs tabular">{outlets}</span>{" "}
-        {outlets === 1 ? "source" : "sources"}
-        <span aria-hidden> · </span>
-        {changed === item.publishedAt ? "first reported " : "updated "}
-        <LocalTime iso={changed} style="short" now={now} className="font-mono text-xs" />
-      </p>
-
       {summary && (
-        <p className="mt-2 line-clamp-4 text-[14px] leading-5 text-ink-2" data-slot="what-happened">
+        <p className="line-clamp-4 text-[15px] leading-[22px] text-ink-2" data-slot="what-happened">
           {summary.ai && <AiLabel />}
           {summary.text}
         </p>
       )}
 
       {(Boolean(item.attackVector) || Boolean(item.threatActors?.length)) && (
-        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[13px] leading-[18px]">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[13px] leading-[18px]">
           {item.attackVector && (
             <>
               <dt className="text-ink-3">How</dt>
@@ -97,12 +109,17 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
         </dl>
       )}
 
-      <Trust trust={item.trust} className="mt-3 border-t border-rule pt-2" />
+      <Trust trust={item.trust} layout="post" />
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 pt-2">
-        <ReportsToggle sources={item.sources} />
-        {item.organization && <WatchButton company={item.organization} />}
-      </div>
+      <PostActions
+        outlets={outletCount(item)}
+        outletWord={onlyClaims ? "source" : "outlet"}
+        organization={item.organization}
+        share={{ title: name, url: page ?? item.url }}
+        eventHref={page}
+        details={<TechnicalFacts item={item} />}
+        watch={false}
+      />
     </article>
   );
 }

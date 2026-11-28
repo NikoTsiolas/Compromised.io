@@ -31,10 +31,10 @@ test("the preview is labelled as sample data and shows every populated field", a
     page.getByText("Confirmed by the company").filter({ visible: true }).first(),
   ).toBeVisible();
   // The log's cards are named for the incident (#18); sample incidents have no page, so their
-  // names are not links, and the made-up publishers' headlines sit in each card's reports.
+  // names are not links, and the made-up publishers' headlines sit in each card's details.
   await expect(rows.getByRole("heading").getByRole("link")).toHaveCount(0);
-  await rows.first().getByRole("button", { name: /^Read the/ }).click();
-  const reports = rows.first().getByRole("list", { name: "Reports, earliest first" }).getByRole("link");
+  await rows.first().getByRole("button", { name: "Details" }).click();
+  const reports = rows.first().locator("dd ol").getByRole("link");
   expect(await reports.count()).toBeGreaterThan(0);
   for (const link of await reports.all()) {
     expect(await link.getAttribute("href")).toMatch(/^https:\/\/example\.com\//);

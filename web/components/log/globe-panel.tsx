@@ -47,7 +47,7 @@ export function GlobePanel({ places }: { places: Places | null }) {
   };
 
   return (
-    <section aria-labelledby="globe-title" className="flex min-w-0 flex-col">
+    <section aria-labelledby="globe-title" className="flex w-full min-w-0 flex-col">
       <h2 id="globe-title" className="text-[15px] leading-5 font-bold text-ink">
         Where the organisations hit are based
       </h2>

@@ -26,12 +26,12 @@ const LOG_NAMES = [
 ];
 
 // The first page is the incident log (#18): each incident is a card named for the incident;
-// publishers' headlines sit in its reports, behind "Read the N reports".
+// publishers' headlines sit in its details, behind "Details" in the card's action row.
 const cards = (page: Page) => page.getByRole("list", { name: "Incidents" }).getByRole("article");
 const card = (page: Page, name: string) =>
   cards(page).filter({ has: page.getByRole("heading", { name, exact: true }) });
 const reports = (page: Page, name: string) =>
-  card(page, name).getByRole("button", { name: /^Read the/ });
+  card(page, name).getByRole("button", { name: /^(Details|Hide details)$/ });
 
 test("the log lists in-scope incidents newest first, each named for the incident", async ({
   page,
@@ -79,7 +79,8 @@ test("an incident covered by several outlets names them all, and lists every rep
   ).toBeVisible();
 
   // A single-source incident has one report.
-  await expect(card(page, "Flight Centre data breach")).toContainText("1 report from 1 source");
+  await expect(card(page, "Flight Centre data breach")).toContainText("1 report");
+  await expect(card(page, "Flight Centre data breach")).toContainText("1 outlet");
 });
 
 test("times are shown in the reader's own time zone without hydration errors", async ({
@@ -93,14 +94,10 @@ test("times are shown in the reader's own time zone without hydration errors", a
   await page.goto("/");
 
   await reports(page, "1Password data breach").click();
-  const time = card(page, "1Password data breach")
-    .getByRole("list", { name: "Reports, earliest first" })
-    .locator("time")
-    .first();
+  const time = card(page, "1Password data breach").locator("dd time").first();
   await expect(time).toHaveAttribute("datetime", "2026-11-25T21:33:33Z");
   // 21:33 UTC is 16:33 in New York.
-  await expect(time).toContainText("16:33");
-  await expect(time).not.toContainText("UTC");
+  await expect(time).toHaveText("25 Nov 2026, 16:33 EST");
   expect(problems.filter((p) => /hydrat/i.test(p))).toEqual([]);
 });
 
@@ -132,6 +129,8 @@ test("an incident whose image is broken or missing gets a designed tile instead"
 
   // Broken image URL: the lettermark tile replaces it and the credit goes with it.
   const slack = card(page, "Slack data breach");
+  // Pictures below the fold load lazily, when the reader gets near them.
+  await slack.scrollIntoViewIfNeeded();
   const tile = slack.locator("[data-media]");
   await expect(tile).toHaveAttribute("data-media", "lettermark");
   await expect(tile).toHaveText("S");
@@ -195,6 +194,7 @@ test("text from the API is rendered as text, never as markup", async ({ page }) 
   await page.goto("/");
 
   await reports(page, "AT&T data breach").click();
+  // The publisher's headline, as text, is in the details.
   await expect(page.getByRole("link", { name: SYNTHETIC_MARKUP, exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => (window as { __injected?: number }).__injected),
@@ -278,7 +278,7 @@ test.describe("at phone width", () => {
     expect(await top("Incidents each day")).toBeLessThan(await top("Flaws attackers are using"));
     expect(await top("Flaws attackers are using")).toBeLessThan(await top("Latest incidents"));
 
-    await expect(page.getByRole("link", { name: "Search" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
     await expect(page.getByRole("switch", { name: "Dark theme" })).toBeVisible();
 
     // Both destinations stay reachable at phone width; the sideways category row moved to the

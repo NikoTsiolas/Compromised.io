@@ -44,7 +44,7 @@ export function CalendarPanel({ days }: { days: Days | null }) {
   }, []);
 
   return (
-    <section aria-labelledby="calendar-title" className="flex min-w-0 flex-col">
+    <section aria-labelledby="calendar-title" className="flex w-full min-w-0 flex-col">
       <h2 id="calendar-title" className="text-[15px] leading-5 font-bold text-ink">
         Incidents each day
       </h2>
