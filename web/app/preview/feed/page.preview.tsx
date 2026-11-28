@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 
 import { FeedView } from "@/components/feed/feed-view";
 import { IngestionBadge, SourceList } from "@/components/ingestion-status";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { railWidgets } from "@/components/widgets/rail-widgets";
 import { withLogo } from "@/lib/logos";
@@ -29,13 +30,6 @@ export default function SampleFeedPreview() {
       <SampleBanner />
       <SiteHeader
         current="feed"
-        status={
-          <IngestionBadge
-            status={SAMPLE_STATUS.status}
-            lastSuccessAt={SAMPLE_STATUS.last_success_at}
-            now={SAMPLE_NOW}
-          />
-        }
       />
       <main className="mx-auto max-w-[1240px] px-0 sm:px-6 lg:px-10">
         <FeedView
@@ -52,6 +46,13 @@ export default function SampleFeedPreview() {
           polling={false}
         />
       </main>
+      <SiteFooter status={
+        <IngestionBadge
+            status={SAMPLE_STATUS.status}
+            lastSuccessAt={SAMPLE_STATUS.last_success_at}
+            now={SAMPLE_NOW}
+          />
+      } />
     </>
   );
 }

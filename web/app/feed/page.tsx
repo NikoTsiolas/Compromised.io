@@ -8,6 +8,7 @@ import { Suspense, ViewTransition } from "react";
 import { FeedSkeleton } from "@/components/bencho-pro/feed-skeleton";
 import { FeedView } from "@/components/feed/feed-view";
 import { IngestionIndicator, SourceStatus } from "@/components/ingestion-status";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { railWidgets } from "@/components/widgets/rail-widgets";
 import { listEvents, listTabs, MAX_PAGE_SIZE, type EventPage, type Tab } from "@/lib/api";
@@ -23,14 +24,7 @@ export const metadata: Metadata = {
 export default function FeedPage({ searchParams }: PageProps<"/feed">) {
   return (
     <>
-      <SiteHeader
-        current="feed"
-        status={
-          <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-        }
-      />
+      <SiteHeader current="feed" tabBar />
       <main className="mx-auto max-w-[1240px] px-0 sm:px-6 lg:px-10">
         <Suspense
           fallback={
@@ -44,6 +38,11 @@ export default function FeedPage({ searchParams }: PageProps<"/feed">) {
           </ViewTransition>
         </Suspense>
       </main>
+      <SiteFooter status={
+        <Suspense fallback={null}>
+            <IngestionIndicator />
+          </Suspense>
+      } />
     </>
   );
 }

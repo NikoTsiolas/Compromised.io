@@ -24,7 +24,7 @@ async function loadStatus(): Promise<IngestionStatus | null> {
   }
 }
 
-/** Live status indicator for the page header. */
+/** Live status indicator for the site footer (it left the header in #18). */
 export async function IngestionIndicator() {
   const current = await loadStatus();
   return <IngestionBadge status={current?.status ?? null} lastSuccessAt={current?.last_success_at ?? null} />;
@@ -56,16 +56,15 @@ export function IngestionBadge({
       />
       <span
         className={cn(
-          live
-            ? "font-mono text-[11px] font-bold tracking-[0.06em] text-red-ink uppercase"
-            : "text-ink-2",
+          // Words in the sans; monospace is for the time only (#18).
+          live ? "font-medium text-red-ink" : "text-ink-2",
         )}
       >
         {status ? STATUS_LABEL[status] : "Status unavailable"}
       </span>
       {lastSuccessAt && (
-        <span className="hidden sm:inline">
-          checked <LocalTime iso={lastSuccessAt} style="short" now={now} className="font-mono" />
+        <span>
+          Sources checked <LocalTime iso={lastSuccessAt} style="short" now={now} className="font-mono" />
         </span>
       )}
     </p>

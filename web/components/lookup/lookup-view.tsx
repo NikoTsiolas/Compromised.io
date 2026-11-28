@@ -33,7 +33,7 @@ type State =
   | { kind: "failed"; message: string };
 
 const LABEL =
-  "font-mono text-[11px] leading-4 font-medium tracking-[0.06em] text-ink-3 uppercase";
+  "text-[13px] leading-4 font-medium text-ink-3";
 
 export function LookupView() {
   const fieldId = useId();

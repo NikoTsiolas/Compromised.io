@@ -267,8 +267,13 @@ test.describe("on a phone", () => {
 
     // Scrolled to the end, the last group sits above the tab bar.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const lastBox = (await group(page, "Netflix").boundingBox())!;
-    const barBox = (await bar.locator(".tbb").boundingBox())!;
-    expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(barBox.y);
+    // The scroll may be smooth; wait for it to land before measuring.
+    await expect
+      .poll(async () => {
+        const lastBox = (await group(page, "Netflix").boundingBox())!;
+        const barBox = (await bar.locator(".tbb").boundingBox())!;
+        return lastBox.y + lastBox.height <= barBox.y;
+      })
+      .toBe(true);
   });
 });

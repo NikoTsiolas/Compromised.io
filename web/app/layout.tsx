@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 
+import { BRAND } from "@/lib/brand";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Compromised",
-  description:
-    "A plain-language feed of publicly reported security incidents.",
+  // The tagline lives in the title now that it has left the masthead (#18).
+  title: `${BRAND.name}: ${BRAND.tagline}`,
+  description: "A plain-language log of publicly reported security incidents.",
 };
 
 export const viewport: Viewport = {

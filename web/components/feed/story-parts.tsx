@@ -22,7 +22,7 @@ export function Kicker({ item, className }: { item: FeedItem; className?: string
     parts.push(
       <span
         key="live"
-        className="font-mono text-[11px] font-bold tracking-[0.06em] text-red-ink uppercase"
+        className="text-[13px] font-bold text-red-ink"
       >
         Live
       </span>,
@@ -46,7 +46,7 @@ export function Kicker({ item, className }: { item: FeedItem; className?: string
     parts.push(
       <span
         key="cat"
-        className="text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase"
+        className="text-[13px] font-medium text-ink-3"
       >
         {category}
       </span>,
@@ -86,7 +86,7 @@ export function summaryText(item: FeedItem): { text: string; ai: boolean } | nul
 
 export function AiLabel() {
   return (
-    <span className="mr-1.5 font-mono text-[11px] tracking-[0.06em] text-ink-3 uppercase">
+    <span className="mr-1.5 text-[13px] text-ink-3">
       AI summary
     </span>
   );
@@ -96,7 +96,7 @@ export function ActionLine({ item }: { item: FeedItem }) {
   if (!item.actionLine) return null;
   return (
     <p className="mt-2 text-[13px] leading-[18px] font-bold text-ink">
-      <span className="font-mono text-[11px] font-normal tracking-[0.06em] text-ink-3 uppercase">
+      <span className="text-[13px] font-normal text-ink-3">
         Advice from source{" "}
       </span>
       {item.actionLine}
@@ -193,7 +193,7 @@ export function TechnicalFacts({
   className?: string;
 }) {
   const term =
-    "text-[11px] leading-[18px] font-medium tracking-[0.06em] text-ink-3 uppercase";
+    "text-[13px] leading-[18px] font-medium text-ink-3";
   const category = categoryName(item);
   return (
     <dl

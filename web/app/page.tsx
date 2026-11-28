@@ -2,29 +2,35 @@
 // chart first, then the latest incidents as cards. The full feed, with its categories, is at
 // /feed. Everything from the API is rendered as React text, never as HTML.
 // Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { LogView, LOG_LENGTH } from "@/components/log/log-view";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getDays, getExploitedByMonth, getPlaces, listEvents, type EventPage } from "@/lib/api";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { PERIODS } from "@/lib/incident-log";
+import { BRAND } from "@/lib/brand";
 import { withLogo } from "@/lib/logos";
 import { monthFigures } from "@/lib/widgets";
+
+// The brand's social image, for the first page only (app/brand-image/route.tsx).
+export const metadata: Metadata = {
+  openGraph: {
+    images: [{ url: "/brand-image", width: 1200, height: 630, alt: `${BRAND.name}: ${BRAND.tagline}` }],
+  },
+  twitter: { card: "summary_large_image", images: ["/brand-image"] },
+};
 
 export default function Home() {
   return (
     <>
       <SiteHeader
         current="featured"
-        status={
-          <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-        }
       />
       <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6 lg:px-10">
         {/* The skeleton fades out as the content fades in (a Suspense reveal). */}
@@ -40,6 +46,11 @@ export default function Home() {
           </ViewTransition>
         </Suspense>
       </main>
+      <SiteFooter status={
+        <Suspense fallback={null}>
+            <IngestionIndicator />
+          </Suspense>
+      } />
     </>
   );
 }

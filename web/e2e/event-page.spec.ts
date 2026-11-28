@@ -143,9 +143,15 @@ test("the publisher's picture is shown with its credit; without one, the logo ti
 });
 
 test("the page has a title and description for sharing, from stored text, with no publisher photo", async ({
-  page,
+  page: visitor,
+  browser,
 }) => {
-  await openEvent(page, ADOBE);
+  await openEvent(visitor, ADOBE);
+  // As a link preview reads it: the address loaded on its own by a preview bot, which gets the
+  // metadata in the head (a visit from the first page can keep that page's share image).
+  const context = await browser.newContext({ userAgent: "Twitterbot/1.0" });
+  const page = await context.newPage();
+  await page.goto(visitor.url());
 
   await expect(page).toHaveTitle(`${ADOBE} · Compromised`);
   const meta = (selector: string) => page.locator(`head meta[${selector}]`);
@@ -155,6 +161,7 @@ test("the page has a title and description for sharing, from stored text, with n
   await expect(meta('property="og:type"')).toHaveAttribute("content", "article");
   await expect(meta('property="og:image"')).toHaveCount(0);
   await expect(meta('name="twitter:image"')).toHaveCount(0);
+  await context.close();
 });
 
 test("the description is the AI summary when there is one", async ({ page }) => {

@@ -101,7 +101,7 @@ export function Post({ item, now }: { item: FeedItem; now?: Date }) {
 
         {item.actionLine && (
           <p className="rounded-[2px] bg-surface px-3 py-2.5 text-[13px] leading-[18px] font-bold text-ink">
-            <span className="mr-1.5 font-mono text-[11px] font-normal tracking-[0.06em] text-ink-3 uppercase">
+            <span className="mr-1.5 text-[13px] font-normal text-ink-3">
               Advice from source
             </span>
             {item.actionLine}

@@ -42,7 +42,7 @@ test("no row shows a score without its label and sources", async ({ page }) => {
 
 test("'How we score' states the formula's numbers", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "How we score" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "How we score" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How we score");
   const rules = page.getByRole("list", { name: "Formula" });

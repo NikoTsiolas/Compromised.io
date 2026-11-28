@@ -10,6 +10,7 @@ import { FeedRowsSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { FeedList } from "@/components/feed/feed-list";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { SearchForm } from "@/components/site/search-form";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import {
   getFilters,
@@ -27,20 +28,14 @@ export const metadata: Metadata = { title: "Search · Compromised" };
 
 // Featured's section heading ("Latest").
 const H2 =
-  "mt-8 border-b border-rule-strong pb-2 font-mono text-[11px] leading-4 font-medium tracking-[0.06em] text-ink-3 uppercase";
+  "mt-8 border-b border-rule-strong pb-2 text-[13px] leading-4 font-medium text-ink-3";
 
 type Params = Awaited<PageProps<"/search">["searchParams"]>;
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <>
-      <SiteHeader
-        status={
-          <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-        }
-      />
+      <SiteHeader tabBar />
       {/* Below 1024px the page keeps room for the tab bar, so it never covers a result. */}
       <main className="mx-auto max-w-[1240px] px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-10 lg:pb-16">
         <h1 className="sr-only">Search</h1>
@@ -65,6 +60,11 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
         </section>
       </main>
       <BottomTabBar current="search" />
+      <SiteFooter status={
+        <Suspense fallback={null}>
+            <IngestionIndicator />
+          </Suspense>
+      } />
     </>
   );
 }

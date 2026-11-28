@@ -82,7 +82,7 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Search" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Search" }).click();
     await expect(page).toHaveURL(/\/search$/);
 
     const field = page.getByRole("searchbox", { name: "Search events" });

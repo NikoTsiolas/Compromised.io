@@ -39,7 +39,8 @@ test("the first page is the incident log: three instruments, each said in one se
 }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Incident log" })).toBeAttached();
+  // The tagline is the page's title (it left the masthead, #18).
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The internet’s incident log");
   const nav = page.getByRole("navigation", { name: "Primary" }).first();
   await expect(nav.getByRole("link", { name: "Incidents" })).toHaveAttribute(
     "aria-current",
@@ -52,18 +53,14 @@ test("the first page is the incident log: three instruments, each said in one se
     // One plain sentence (or two) under the title, before the instrument.
     await expect(region.locator("h2 + p")).toHaveText(/\w.+\./);
   }
-  // The instruments come first in reading order; on a desktop they are the rail to the right
-  // of the incident cards, both in the first screen (the owner's Higgsfield reference).
-  const order = await page.evaluate(() => {
-    const g = document.getElementById("globe-title")!;
-    const i = document.getElementById("incidents-title")!;
-    return g.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING;
-  });
-  expect(order).toBeTruthy();
+  // The calendar runs across the top, above the cards; the globe and the chart are the rail to
+  // the right of the cards on a desktop. The first card is in the first screen.
+  const cal = (await calendar(page).boundingBox())!;
   const rail = (await globe(page).boundingBox())!;
   const first = (await cards(page).first().boundingBox())!;
+  expect(cal.y + cal.height).toBeLessThan(first.y);
+  expect(cal.width).toBeGreaterThan(first.width);
   expect(rail.x).toBeGreaterThan(first.x + first.width);
-  expect(rail.y).toBeLessThan(900);
   expect(first.y).toBeLessThan(900);
   // No publisher headline leads anywhere on the page.
   await expect(page.getByRole("heading", { name: /1Password customer data stolen/ })).toHaveCount(0);
@@ -222,10 +219,10 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
   );
 });
 
-test("the calendar counts stored incidents per day and opens a day's incidents", async ({
+test("the calendar counts stored incidents per day; choosing a day filters the cards", async ({
   page,
 }) => {
-  const { days, first_tracked_day } = await api<DaysBody>("/v1/days");
+  const { days, first_tracked_day } = await api<DaysBody>("/v1/days?days=182");
   await page.goto("/");
 
   // 30 days before the first check at LOG_NOW.
@@ -233,36 +230,36 @@ test("the calendar counts stored incidents per day and opens a day's incidents",
   await expect(calendar(page).locator("[data-slot=tracking]")).toContainText(
     "Tracking began 29 Oct 2026",
   );
-  // It opens on the latest day anything was recorded.
-  const latest = [...days].reverse().find((d) => d.count > 0)!;
-  for (const incident of latest.incidents) {
-    await expect(calendar(page).getByRole("link", { name: incident.name })).toBeVisible();
-  }
+  // Every day to start with.
+  await expect(page.getByRole("heading", { name: "Latest incidents" })).toBeVisible();
 
-  // Keyboard: one tab stop; Home is the first day shown, ArrowDown the next day.
+  // Keyboard: one tab stop; End is today, ArrowUp the day before, Home the first day shown.
   const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day/ });
   await grid.focus();
   await page.keyboard.press("Home");
   const status = calendar(page).locator("[aria-live=polite]").first();
   await expect(status).toHaveText(/: Not tracked yet$/);
 
-  const quiet = days.findIndex((d) => d.tracked && d.count === 0);
-  const busy = days.findIndex((d) => d.count > 0);
-  expect(quiet).toBeGreaterThan(0);
-  for (let i = 0; i < quiet; i++) await page.keyboard.press("ArrowDown");
+  const last = days.length - 1;
+  const quiet = [...days.keys()].reverse().find((i) => days[i].tracked && days[i].count === 0)!;
+  const busy = [...days.keys()].reverse().find((i) => days[i].count > 0)!;
+  await page.keyboard.press("End");
+  for (let i = 0; i < last - quiet; i++) await page.keyboard.press("ArrowUp");
   await expect(status).toHaveText(/: No incidents recorded$/);
 
-  await page.keyboard.press("Home");
-  for (let i = 0; i < busy; i++) await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("End");
+  for (let i = 0; i < last - busy; i++) await page.keyboard.press("ArrowUp");
   const n = days[busy].count;
   await expect(status).toHaveText(new RegExp(`: ${n} ${n === 1 ? "incident" : "incidents"}$`));
   await page.keyboard.press("Enter");
-  for (const incident of days[busy].incidents) {
-    await expect(calendar(page).getByRole("link", { name: incident.name })).toHaveAttribute(
-      "href",
-      `/events/${incident.id}`,
-    );
-  }
+
+  // The cards below are that day's incidents, under a heading that says so, with a way back.
+  await expect(page.getByRole("heading", { name: /^Incidents on / })).toBeVisible();
+  await expect(cards(page).getByRole("heading")).toHaveText(days[busy].incidents.map((i) => i.name));
+  const back = page.getByRole("button", { name: /show every day/ });
+  await back.click();
+  await expect(page.getByRole("heading", { name: "Latest incidents" })).toBeVisible();
+  expect(await cards(page).count()).toBeGreaterThan(n);
 });
 
 test("the calendar's key tells not-tracked days from days with nothing recorded, and it stands up", async ({
@@ -333,7 +330,7 @@ for (const [device, width, height, columns] of [
   ["phone", 390, 844, 1],
   ["tablet", 820, 1180, 1],
 ] as const) {
-  test(`on a ${device} the instruments come first and the cards fit, with no sideways scroll`, async ({
+  test(`on a ${device} the calendar comes first, then incidents, and nothing scrolls sideways`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -346,13 +343,14 @@ for (const [device, width, height, columns] of [
       a.slice(0, 4).map((el) => Math.round(el.getBoundingClientRect().left)),
     );
     expect(new Set(lefts).size).toBe(columns);
-    // The globe comes before the calendar, one above the other on a phone.
+    // The calendar first, then the first incidents, then the globe and the chart.
     const g = (await globe(page).boundingBox())!;
     const c = (await calendar(page).boundingBox())!;
-    if (device === "phone") expect(c.y).toBeGreaterThan(g.y + g.height - 1);
-    // The instruments sit above the incidents on phones and tablets.
     const firstCard = (await cards(page).first().boundingBox())!;
     expect(firstCard.y).toBeGreaterThan(c.y + c.height - 1);
+    expect(g.y).toBeGreaterThan(firstCard.y + firstCard.height - 1);
+    // A phone reaches the first incident within about a screen.
+    if (device === "phone") expect(firstCard.y).toBeLessThan(height * 1.15);
     // The map opens and fits the screen.
     await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
     const m = (await map(page).boundingBox())!;

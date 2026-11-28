@@ -74,7 +74,7 @@ export function EventTile({
         <div
           data-media="category"
           aria-hidden
-          className="px-3 text-center font-mono text-[11px] tracking-[0.08em] text-ink-2 uppercase"
+          className="px-3 text-center text-[13px] text-ink-2"
         >
           {fallbackLabel}
         </div>

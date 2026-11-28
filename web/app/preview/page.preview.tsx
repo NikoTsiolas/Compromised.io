@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 
 import { IngestionBadge } from "@/components/ingestion-status";
 import { LogView } from "@/components/log/log-view";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { withLogo } from "@/lib/logos";
 
@@ -26,13 +27,6 @@ export default function SamplePreview() {
       <SampleBanner />
       <SiteHeader
         current="featured"
-        status={
-          <IngestionBadge
-            status={SAMPLE_STATUS.status}
-            lastSuccessAt={SAMPLE_STATUS.last_success_at}
-            now={SAMPLE_NOW}
-          />
-        }
       />
       <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6 lg:px-10">
         <LogView
@@ -44,6 +38,13 @@ export default function SamplePreview() {
           polling={false}
         />
       </main>
+      <SiteFooter status={
+        <IngestionBadge
+            status={SAMPLE_STATUS.status}
+            lastSuccessAt={SAMPLE_STATUS.last_success_at}
+            now={SAMPLE_NOW}
+          />
+      } />
     </>
   );
 }

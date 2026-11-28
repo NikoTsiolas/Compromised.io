@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { BottomTabBar } from "@/components/bencho-pro/bottom-tab-bar";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { LookupView } from "@/components/lookup/lookup-view";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
 export const metadata: Metadata = {
@@ -19,14 +20,7 @@ export const metadata: Metadata = {
 export default function LookupPage() {
   return (
     <>
-      <SiteHeader
-        current="lookup"
-        status={
-          <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-        }
-      />
+      <SiteHeader current="lookup" tabBar />
       {/* Below 1024px the page keeps room for the tab bar, so it never covers a result. */}
       <main className="mx-auto max-w-[1240px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 lg:px-10 lg:pb-16">
         <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-ink sm:text-[34px] sm:leading-10">
@@ -39,6 +33,11 @@ export default function LookupPage() {
         <LookupView />
       </main>
       <BottomTabBar current="lookup" />
+      <SiteFooter status={
+        <Suspense fallback={null}>
+            <IngestionIndicator />
+          </Suspense>
+      } />
     </>
   );
 }

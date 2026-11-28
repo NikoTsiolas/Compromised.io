@@ -109,7 +109,7 @@ export function NewEventsBar({
             initial={false}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            className="flex h-full items-center font-mono text-[11px] leading-4 tracking-[0.06em] text-ink-3 uppercase"
+            className="flex h-full items-center text-[13px] leading-4 text-ink-3"
           >
             {pending ? "Loading new events…" : "Up to date · checks every minute"}
           </motion.p>

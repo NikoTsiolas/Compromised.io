@@ -17,7 +17,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { FilterOption, SearchFilters, SearchQuery } from "@/lib/api";
 
 const LABEL =
-  "font-mono text-[11px] leading-4 font-medium tracking-[0.06em] text-ink-3 uppercase";
+  "text-[13px] leading-4 font-medium text-ink-3";
 const CONTROL =
   "h-9 w-full rounded-[2px] border-rule bg-background text-[13px] dark:bg-background";
 

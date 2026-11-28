@@ -5,12 +5,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { IngestionIndicator } from "@/components/ingestion-status";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getScoring, type Scoring } from "@/lib/api";
 
 // The homepage's section heading ("Latest") and body text.
 const H2 =
-  "mt-10 border-b border-rule-strong pb-2 font-mono text-[11px] leading-4 font-medium tracking-[0.06em] text-ink-3 uppercase";
+  "mt-10 border-b border-rule-strong pb-2 text-[13px] leading-4 font-medium text-ink-3";
 const P = "mt-4 max-w-[68ch] text-[15px] leading-[22px] text-ink-2";
 const LIST =
   "mt-4 flex max-w-[68ch] list-disc flex-col gap-2 pl-5 text-[15px] leading-[22px] text-ink marker:text-ink-3";
@@ -26,13 +27,7 @@ const TIER_NAMES: Record<Scoring["sources"][number]["tier"], string> = {
 export default function HowWeScore() {
   return (
     <>
-      <SiteHeader
-        status={
-          <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-        }
-      />
+      <SiteHeader current="how" />
       <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-10">
         <h1 className="text-[26px] leading-[30px] font-bold tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[36px]">
           How we score
@@ -92,7 +87,7 @@ async function Rules() {
       </p>
       <table className="mt-4 w-full max-w-[68ch] text-left text-[13px] leading-[18px]">
         <thead>
-          <tr className="border-b border-rule-strong font-mono text-[11px] tracking-[0.06em] text-ink-3 uppercase">
+          <tr className="border-b border-rule-strong text-[13px] text-ink-3">
             <th scope="col" className="py-2 pr-4 font-medium">Source</th>
             <th scope="col" className="py-2 pr-4 font-medium">Kind</th>
             <th scope="col" className="py-2 text-right font-medium">Weight</th>
@@ -131,6 +126,11 @@ async function Rules() {
         report on it. Attackers&apos; own claims add nothing. Nothing else counts: Compromised
         does not track views, clicks or shares.
       </p>
+      <SiteFooter status={
+        <Suspense fallback={null}>
+            <IngestionIndicator />
+          </Suspense>
+      } />
     </>
   );
 }

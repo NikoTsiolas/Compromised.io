@@ -130,10 +130,12 @@ test("the page works when the browser refuses local storage", async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test("the header shows that ingestion is live", async ({ page }) => {
+test("the footer shows that ingestion is live", async ({ page }) => {
   await page.goto("/");
 
-  const indicator = page.getByRole("banner").getByRole("status");
+  // Since #18 the sources' status is in the footer, not the masthead.
+  await expect(page.getByRole("banner").getByRole("status")).toHaveCount(0);
+  const indicator = page.getByRole("contentinfo").getByRole("status");
   await expect(indicator).toContainText("Live");
   await expect(indicator).toHaveAttribute("data-status", "live");
 });

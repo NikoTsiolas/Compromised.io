@@ -26,7 +26,7 @@ export function WatchingList({
       <div className="flex items-baseline justify-between gap-2 px-3">
         <h2
           id={titleId}
-          className="font-mono text-[11px] leading-4 font-medium tracking-[0.06em] text-ink-3 uppercase"
+          className="text-[13px] leading-4 font-medium text-ink-3"
         >
           Watching
         </h2>

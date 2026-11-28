@@ -391,7 +391,8 @@ test.describe("on a phone", () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       ),
     ).toBe(0);
-    await expect(primaryNav(page).getByRole("link", { name: "Feed" })).toBeVisible();
+    // On phones the tab bar carries the destinations; the masthead leaves out its own row (#18).
+    await expect(primaryNav(page).filter({ visible: true })).toHaveCount(0);
 
     const row = page.getByRole("tablist", { name: "Sections" });
     expect(

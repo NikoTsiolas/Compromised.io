@@ -31,21 +31,21 @@ export function ThemeSwitch() {
       aria-checked={dark}
       aria-label="Dark theme"
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className="group/thm relative block h-8 w-16 shrink-0 cursor-pointer rounded-full border border-rule bg-background p-0 [-webkit-tap-highlight-color:transparent]"
+      className="group/thm relative block h-10 w-[72px] shrink-0 cursor-pointer rounded-full border border-rule bg-background p-0 [-webkit-tap-highlight-color:transparent]"
     >
       <span
         aria-hidden
-        className="absolute top-[3px] left-[3px] size-6 rounded-full bg-ink transition-[translate,scale] duration-[420ms] ease-[cubic-bezier(0.24,1.34,0.38,1)] group-active/thm:scale-90 dark:translate-x-8"
+        className="absolute top-[3px] left-[3px] size-8 rounded-full bg-ink transition-[translate,scale] duration-[420ms] ease-[cubic-bezier(0.24,1.34,0.38,1)] group-active/thm:scale-90 dark:translate-x-8"
       />
       <span
         aria-hidden
-        className="absolute top-[3px] left-[3px] grid size-6 place-items-center text-background transition-colors duration-[420ms] dark:text-ink-3"
+        className="absolute top-[3px] left-[3px] grid size-8 place-items-center text-background transition-colors duration-[420ms] dark:text-ink-3"
       >
         <Sun className="size-3.5" strokeWidth={2} />
       </span>
       <span
         aria-hidden
-        className="absolute top-[3px] right-[3px] grid size-6 place-items-center text-ink-3 transition-colors duration-[420ms] dark:text-background"
+        className="absolute top-[3px] right-[3px] grid size-8 place-items-center text-ink-3 transition-colors duration-[420ms] dark:text-background"
       >
         <Moon className="size-3.5" strokeWidth={2} />
       </span>

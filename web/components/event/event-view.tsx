@@ -22,7 +22,7 @@ import type { FeedItem } from "@/lib/feed";
 
 // Featured's section heading ("Latest").
 const H2 =
-  "mt-10 border-b border-rule-strong pb-2 font-mono text-[11px] leading-4 font-medium tracking-[0.06em] text-ink-3 uppercase";
+  "mt-10 border-b border-rule-strong pb-2 text-[13px] leading-4 font-medium text-ink-3";
 
 export function EventView({ item }: { item: FeedItem }) {
   const summary = summaryText(item);

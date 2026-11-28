@@ -27,11 +27,11 @@ export function SearchField() {
         if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
       }}
       data-open={open || undefined}
-      className="group/sek relative h-8 w-8 overflow-hidden rounded-[2px] border border-rule bg-background transition-[width] duration-[320ms] ease-[cubic-bezier(0.3,1.25,0.4,1)] data-open:w-64"
+      className="group/sek relative h-10 w-[104px] overflow-hidden rounded-full bg-surface transition-[width] duration-[320ms] ease-[cubic-bezier(0.3,1.25,0.4,1)] data-open:w-72"
     >
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-[7px] size-4 -translate-y-1/2 text-ink-3 group-data-open/sek:text-ink-2"
+        className="pointer-events-none absolute top-1/2 left-[14px] size-4 -translate-y-1/2 text-ink-2"
         strokeWidth={1.75}
       />
       <Input
@@ -52,18 +52,20 @@ export function SearchField() {
           setOpen(false);
           field.current?.blur();
         }}
-        className="absolute inset-y-0 right-0 left-7 h-full rounded-none border-0 bg-transparent px-1 text-[13px] opacity-0 shadow-none transition-opacity duration-200 group-data-open/sek:opacity-100 focus-visible:ring-0 dark:bg-transparent"
+        className="absolute inset-y-0 right-3 left-9 h-full rounded-none border-0 bg-transparent px-1 text-[14px] opacity-0 shadow-none transition-opacity duration-200 group-data-open/sek:opacity-100 focus-visible:ring-0 dark:bg-transparent"
       />
       {!open && (
         <button
           type="button"
           aria-label="Open search"
-          className="absolute inset-0 cursor-pointer rounded-[inherit] transition-[scale] duration-150 active:scale-90"
+          className="absolute inset-0 flex cursor-pointer items-center rounded-[inherit] pl-9 text-[14px] font-medium text-ink transition-[scale] duration-150 active:scale-95"
           onClick={() => {
             setOpen(true);
             field.current?.focus();
           }}
-        />
+        >
+          <span aria-hidden>Search</span>
+        </button>
       )}
     </form>
   );

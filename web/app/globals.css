@@ -22,14 +22,17 @@
   --c-accent-soft: #fbeeec;
   --c-focus: #111111;
 
-  /* The incident log's day ramp (#18): one ink hue, light to dark, for 0 (tracked, nothing
-     recorded), 1, 2, 3 and 4 or more incidents; the first filled step is 3.3:1 on the ground.
-     Days before tracking began are an outline in --c-heat-untracked, never filled. */
+  /* The incident log's day ramp (#18): one teal hue, light to dark, for 1, 2, 3 and 4 or more
+     incidents (dataviz ordinal check passed: one hue, monotone lightness, light end clears the
+     ground). On white: 2.27, 3.67, 6.13 and 10.49:1. Teal, not the Bencho block's blue and
+     violet, and far from the muted red that marks attacker claims and live state. "None
+     recorded" (--c-heat-0) is a warm grey fill outside the ramp; days before tracking began are
+     an outline in --c-heat-untracked, never filled. */
   --c-heat-0: #efeee9;
-  --c-heat-1: #928e87;
-  --c-heat-2: #68645d;
-  --c-heat-3: #3e3b37;
-  --c-heat-4: #111111;
+  --c-heat-1: #6fb9b0;
+  --c-heat-2: #3a9389;
+  --c-heat-3: #1d6d65;
+  --c-heat-4: #0e4743;
   --c-heat-untracked: #c9c6bf;
 
   /* Motion: one small set of durations and one curve for every interaction. */
@@ -71,12 +74,12 @@
   --c-accent-soft: #2b1b1a;
   --c-focus: #edebe6;
 
-  /* Dark: the ramp's anchor flips, more is lighter; the first filled step is 3.6:1. */
+  /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1. */
   --c-heat-0: #262624;
-  --c-heat-1: #6f6c66;
-  --c-heat-2: #9a978f;
-  --c-heat-3: #c6c3bc;
-  --c-heat-4: #edebe6;
+  --c-heat-1: #2a5a55;
+  --c-heat-2: #3c8a82;
+  --c-heat-3: #62b8ae;
+  --c-heat-4: #a9e3dc;
   --c-heat-untracked: #4a4946;
 }
 
@@ -336,20 +339,11 @@
   }
 }
 
-/* Skeleton bars breathe in colour (Bencho "Skeleton morph", Pro; components/bencho-pro). */
+/* Skeleton bars: a still tint where content will land (after the Bencho "Skeleton morph", Pro;
+   components/bencho-pro). They used to breathe on a loop; since #18 nothing on the site loops,
+   so the bars hold still and the content's own arrival is the only motion. */
 .skm-bar {
   background: color-mix(in srgb, var(--c-ink) 6%, var(--c-bg));
-  animation: skm-breathe 1.4s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .skm-bar {
-    animation: none;
-  }
-}
-@keyframes skm-breathe {
-  50% {
-    background: color-mix(in srgb, var(--c-ink) 3.5%, var(--c-bg));
-  }
 }
 
 /* Rail side switch: these three take part in the view transition only while it runs. */

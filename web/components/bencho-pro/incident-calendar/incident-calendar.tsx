@@ -389,12 +389,20 @@ export function IncidentCalendar({
         if (f.top && (day?.date === chosen || (focused && f.i === at))) ring.push({ q });
       }
       /* the chosen day (and the keyboard's day): a plain ink outline,
-         drawn last so no bar covers it */
+         drawn last so no bar covers it (Compromised: 2.5px outside the
+         square, against the ground, so it reads on the darkest step too) */
       ctx.strokeStyle = css(ink);
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       for (const { q } of ring) {
+        const mx = q.reduce((a, p) => a + p[0], 0) / q.length;
+        const my = q.reduce((a, p) => a + p[1], 0) / q.length;
         ctx.beginPath();
-        q.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        q.forEach(([x, y], k) => {
+          const d = Math.hypot(x - mx, y - my) || 1;
+          const px = x + ((x - mx) / d) * 3.5,
+            py = y + ((y - my) / d) * 3.5;
+          return k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        });
         ctx.closePath();
         ctx.stroke();
       }
