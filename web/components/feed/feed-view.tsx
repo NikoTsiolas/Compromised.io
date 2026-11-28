@@ -98,14 +98,13 @@ export function FeedView({
                 <Quiet {...emptyFor(tab, label)} />
               ) : (
                 <>
-                  {/* Rounded cards with a gap, the same family as the incident log's (#18). */}
-                  <ol className="flex flex-col gap-3 px-3 pt-3 sm:px-4">
+                  {/* No frame around a post (the owner, 2026-11-28: "im not a fan of the border
+                      around each post look"): posts are set apart by space and the picture. */}
+                  <ol className="flex flex-col gap-12 px-4 pt-5 sm:px-6">
                     {items.map((item) => (
                       <WatchGate key={item.id} active={watching} organization={item.organization} vendor={item.vendor}>
                         <ArrivalItem id={item.id}>
-                          <div className="rounded-[16px] border border-rule">
-                            <Post item={item} now={now} />
-                          </div>
+                          <Post item={item} now={now} />
                         </ArrivalItem>
                       </WatchGate>
                     ))}

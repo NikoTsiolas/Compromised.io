@@ -305,12 +305,34 @@ test("the calendar has no frame and spans the centre column, flush with the card
     });
     expect(look).toEqual(["0px", "0px", "rgba(0, 0, 0, 0)"]);
     const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day/ });
-    await expect.poll(async () => (await grid.boundingBox())!.width).toBeGreaterThan(400);
-    const g = (await grid.boundingBox())!;
-    const c = (await cards(page).first().boundingBox())!;
-    expect(Math.abs(g.x - c.x)).toBeLessThan(2);
-    expect(Math.abs(g.x + g.width - (c.x + c.width))).toBeLessThan(2);
+    // Once the calendar has measured its column: both edges flush with the first card's.
+    const edges = async () => {
+      const g = (await grid.boundingBox())!;
+      const c = (await cards(page).first().boundingBox())!;
+      return Math.max(Math.abs(g.x - c.x), Math.abs(g.x + g.width - (c.x + c.width)));
+    };
+    await expect.poll(edges).toBeLessThan(2);
   }
+});
+
+test("posts have no frame on the incident log or the Feed: space and the picture set them apart", async ({
+  page,
+}) => {
+  const framed = (article: import("@playwright/test").Locator) =>
+    article.evaluate((el) => {
+      // The post itself and the two wrappers around it.
+      const chain = [el, el.parentElement, el.parentElement?.parentElement].filter(Boolean) as Element[];
+      return chain.some((n) => {
+        const cs = getComputedStyle(n);
+        return parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+      });
+    });
+  await page.goto("/");
+  expect(await framed(cards(page).first())).toBe(false);
+  await page.goto("/feed");
+  const post = page.getByRole("region", { name: /posts$/ }).getByRole("article").first();
+  await expect(post).toBeVisible();
+  expect(await framed(post)).toBe(false);
 });
 
 test("nothing glows, blurs, pulses or loops on the page", async ({ page }) => {

@@ -123,7 +123,11 @@ export function LogBody({
       <div className="min-w-0 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:self-start">{rail}</div>
 
       <section aria-label="More incidents" className="min-w-0 lg:col-start-2 lg:row-start-3">
-        {rest.length > 0 && <Cards items={rest} now={now} label="More incidents" />}
+        {rest.length > 0 && (
+          <div className="pt-8">
+            <Cards items={rest} now={now} label="More incidents" />
+          </div>
+        )}
         {elsewhere.length > 0 && (
           // A compact line, not a panel: the day's other incidents, further back in the log.
           <div className="mt-4 text-[14px] leading-5">
@@ -186,7 +190,7 @@ function Chip({
 function Cards({ items, now, label }: { items: FeedItem[]; now?: Date; label: string }) {
   if (items.length === 0) return null;
   return (
-    <ul aria-label={label} className="mt-4 flex flex-col gap-4">
+    <ul aria-label={label} className="mt-5 flex flex-col gap-12">
       {items.map((item) => (
         <li key={item.id} className="flex min-w-0">
           <IncidentCard item={item} now={now} />

@@ -210,7 +210,7 @@ components:
 
 **Creative North Star: "The Instrument Log"**
 
-Compromised reads like a well-kept log with gauges beside it. The mark's near-black (#111111) sits on a white page, one grey surface (#F4F4F3) is the tint for anything held or pressed, teal carries every count and red only attacker claims, and every incident and every instrument lives in a white card with a hairline edge and soft 16px corners. The first page is three columns on a desktop: a sticky sidebar that sifts (kinds of incident, Watching, the companies hit most, the sources) on the left, a thin calendar strip above large picture-first incident cards in the centre, and the globe, the exploited-flaws chart and the newest exploited flaws on the right. Nothing is set as a front page; no publisher headline leads, and incidents are named for what happened.
+Compromised reads like a well-kept log with gauges beside it. The mark's near-black (#111111) sits on a white page, one grey surface (#F4F4F3) is the tint for anything held or pressed, teal carries every count and red only attacker claims, incidents stand on the page unboxed, set apart by space and their pictures, and the right column's instruments sit in hairline frames with soft 16px corners. The first page is three columns on a desktop: a sticky sidebar that sifts (kinds of incident, Watching, the companies hit most, the sources) on the left, a thin calendar strip above large picture-first incident cards in the centre, and the globe, the exploited-flaws chart and the newest exploited flaws on the right. Nothing is set as a front page; no publisher headline leads, and incidents are named for what happened.
 
 The masthead is calm: the owner's terminal-C lockup at the left, the destinations centred with the current one held in a surface pill, and only what a visitor acts on at the right (a tinted Search pill and the theme switch). It carries no rule, no status and no tagline. The tagline is the first page's title; the sources' status lives in the footer. Colour does work, never decoration: one teal ramp carries every count (the calendar's days, the globe's places, the chart's spike months), and one red is kept for the things that must stand apart (attacker claims, live state, failing sources). Statuses are told apart in words, never by small coloured squares, and no label is set in monospace capitals. Motion is short, eased on one curve, never loops, and is zeroed under reduced motion. The owner's standing rule governs everything that might decorate: "no vibecoded signs and such please. no glowing dots."
 
@@ -219,7 +219,7 @@ Light is the default for every visitor; dark sits behind the masthead's switch, 
 **Key Characteristics:**
 - White page, #111111 ink, Surface #F4F4F3 as the single tint; teal for counts, red for claims; no shadows or slabs.
 - The owner's lockup (light and dark variants, as supplied), the word outlined in his file.
-- Rounded hairline frames (16px) for cards and widgets; the calendar sits on the page unframed; 12px inside frames; pills for controls.
+- Posts and the calendar stand on the page with no frame, set apart by space and the picture; widgets keep 16px hairline frames; 12px corners for pictures and panels; pills for controls.
 - Helvetica Neue through the system stack; no shipped font files.
 - Monospace only for figures, times, dates, counts, scores and identifiers, in lower case and title case as written.
 - One teal ramp for daily counts; one red for claims, live and failing state, and spike months.
@@ -293,14 +293,14 @@ A centred page that grows with the window up to 1600px with side gutters of 16px
 
 **First page.** The page title, the new-events slot, then from 1024px three columns 32px apart (40px from 1280px): left 220px (240px from 1280px), centre fluid, right 300px (340px from 1280px). Left, sticky while the cards scroll: the kinds of incident (All, Breaches, Ransomware, Under attack, Update now), Watching, Research and Trending as links into the Feed, then Companies hit most (choosing one narrows the cards to it) and Sources. Centre: the calendar strip, then the heading for what is shown ("Latest incidents", a kind, a company or a day), a chip for a chosen day or company, then the cards. Right: the globe, the chart, Recently exploited. Side columns align to the top. Below 1024px one column in reading order: the calendar, the first three cards, the right column's widgets (two by two from 768px), the rest of the cards, then the companies and sources. Below 1024px the kinds and Watching are one horizontal pill row under the heading. Never a sideways scroller.
 
-Cards and widgets stack 16px apart. Inside a card, parts sit 12px apart with 16px padding on phones and 20px from 640px; widgets pad 20px; the calendar strip pads 16px, 20px from 640px. The calendar shows as many whole weeks as its width allows (up to 26) at a strip height of 140 to 176px.
+Posts stack 48px apart with no frame; inside a post, parts sit 12px apart. Widgets stack 16px apart and pad 20px. The calendar sits unframed, 32px above "Latest incidents".
 
 **Footer.** A hairline above, then the brand, the tagline as a sentence and the sources' status at the left, footer links at the right (stacked on phones), clear of the bottom tab bar where there is one.
 
 Spacing steps run 4, 8, 12, 16, 20, 24, 32, 40px. Touch targets on phones are at least 40 to 44px (nav links, the search link, action-row controls). Breakpoints: 640px, 768px, 1024px, 1280px.
 
 ### Named Rules
-**The Hairline Frame Rule.** A card or widget is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.
+**The No-Box Rule.** A post or the calendar is never boxed (the owner: "im not a fan of the border around each post look", "get rid of the box around the incidents each day section"); space, the heading and the picture do the separating. Widgets in the right column keep a 1px Hairline frame, never a fill, a tinted panel or a shadow.
 
 ## Elevation & Depth
 
@@ -311,7 +311,7 @@ The system is flat. No element carries a drop shadow; depth is conveyed by hairl
 
 ## Shapes
 
-Three radii, by role. **Frames** (incident cards, Feed posts, widget cards) take soft 16px corners. **Inner panels and media** (the 16:9 picture or tile, the open Details panel) take 12px, so they sit concentrically inside the frame. **Controls** are pills: nav links, the Search pill, the theme switch, filter pills, the day chip, the Watch pill, "Open the map" and the calendar's flat/standing toggle. The shadcn base radius of 2px remains for the new-events bar, chart tooltips, dialogs, inputs and small primitives. The chart's bars take a 4px top-corner radius at their data end.
+Three radii, by role. **Frames** (widget cards) take soft 16px corners. **Inner panels and media** (the 16:9 picture or tile, the open Details panel) take 12px, so they sit concentrically inside the frame. **Controls** are pills: nav links, the Search pill, the theme switch, filter pills, the day chip, the Watch pill, "Open the map" and the calendar's flat/standing toggle. The shadcn base radius of 2px remains for the new-events bar, chart tooltips, dialogs, inputs and small primitives. The chart's bars take a 4px top-corner radius at their data end.
 
 Circles appear where the data is round (the globe and its place dots, whose area grows with the count), as the organisation avatar (40px) and the theme switch's disc. Squares appear only where the data is a grid: the calendar's days and their key swatches. The owner's mark is drawn as he supplied it.
 
@@ -335,13 +335,13 @@ The first page's lead instrument, with no frame (the owner: "get rid of the box"
 
 ### Incident Card
 The log's unit, image-first and quiet.
-- **Frame:** paper white, 1px hairline, 16px corners, 16px padding (20px from 640px), parts 12px apart.
+- **Frame:** none. Paper white like the page; parts 12px apart; posts 48px apart.
 - **Header row:** the organisation avatar (40px circle: logo at 18px or bold lettermark on its event-tile ground; a dashed circle when unknown), then the incident's name (Title, linking to its page with an underline that fades in on hover) over "First reported" or "Updated" and the time in mono, and the Watch pill at the right. On phones Watch drops under the name.
 - **Picture:** a 16:9 publisher photo with its credit, or an event tile of the same size, 12px corners, Surface while loading and fading in over 220ms. Attacker claims always get the tile.
 - **Then:** what happened (Body, card; AI summaries labelled), an optional "How / Named by a source" definition list (13px, terms ink-3), the trust line, and the action row.
 
 ### Feed Post
-The same frame and header row, Watch at the right. Then the publisher's headline, with the organisation in bold, "Live" in red and the category on a meta line beneath it (never above) (linking out, with a small up-right arrow), the summary, the picture, the trust line and the action row.
+No frame; the same header row, Watch at the right. Then the publisher's headline, with the organisation in bold, "Live" in red and the category on a meta line beneath it (never above) (linking out, with a small up-right arrow), the summary, the picture, the trust line and the action row.
 
 ### Action Row
 Honest signals only: no likes, replies, reposts, followers or views. The outlet count is plain ink-3 text (a count, not a control); Details and Share are 13px medium ink-2 with 16px line icons, ink on hover. Details eases open a 12px Surface panel (220ms) with the CVE identifiers, How, Named by a source, category and sources, and a link to the event page. Share uses the system share sheet or copies the link.
@@ -373,7 +373,7 @@ The one full-width filled button: ink ground, white 13px type, "N new events · 
 
 ### Do:
 - **Do** use the palette tokens: white page, the mark's #111111 as ink, Surface #F4F4F3 for every held or pressed tint, #09090B as the dark ground.
-- **Do** hold cards and widgets in 1px Hairline frames with 16px corners on the page's own white.
+- **Do** let posts and the calendar stand on the page unboxed; hold only widgets in 1px Hairline frames with 16px corners.
 - **Do** keep to three radii: 16px frames, 12px for pictures and panels inside them, fully round for controls.
 - **Do** keep the masthead to the brand, the centred destinations and the actions a visitor takes (Search, theme); put status in the footer.
 - **Do** give every instrument a bold title and one plain sentence saying what it shows.

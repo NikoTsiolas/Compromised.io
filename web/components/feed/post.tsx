@@ -41,7 +41,7 @@ export function Post({ item, now }: { item: FeedItem; now?: Date }) {
     <article
       aria-labelledby={headingId}
       data-organization={item.organization ?? undefined}
-      className="flex flex-col gap-2.5 p-4 sm:p-5"
+      className="flex flex-col gap-2.5"
     >
       {/* The card family the incident log shares (#18, the owner's Higgsfield reference): a
           header row with the avatar, the organisation and category over the time, and Watch

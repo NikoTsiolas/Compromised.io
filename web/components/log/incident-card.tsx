@@ -1,8 +1,8 @@
 // One incident in the log (#18), in the card family the owner pointed to on 2026-11-28 (Mobbin:
 // Higgsfield's community feed, "this screenshot is a really good concept ... with our own
-// twist"): a rounded card with a header line, a big picture filling its width and a quiet
-// action row. Our twist: white with a hairline instead of a dark slab, and nothing about
-// engagement. The header carries the organisation's logo or lettermark, the incident's name
+// twist"): a header line, a big picture filling its width and a quiet action row. Our twist:
+// no frame at all (the owner, later that day: "im not a fan of the border around each post
+// look"; posts are set apart by space and the picture), and nothing about engagement. The header carries the organisation's logo or lettermark, the incident's name
 // (the API's template, "1Password data breach", linking to its page) and when it last changed,
 // with Watch where the reference has "Following". Then the picture or a tile of the same size,
 // what happened, how it happened when known, the trust line, and the action row: how many
@@ -41,7 +41,7 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
       aria-labelledby={headingId}
       data-slot="incident-card"
       data-organization={item.organization ?? undefined}
-      className="flex w-full min-w-0 flex-col gap-3 rounded-[16px] border border-rule bg-background p-4 sm:p-5"
+      className="flex w-full min-w-0 flex-col gap-3"
     >
       <header className="flex items-start gap-3">
         <CompanyAvatar organization={item.organization} logo={item.logo} />
