@@ -287,3 +287,37 @@ async function getJson<T>(url: URL): Promise<T> {
   }
   return response.json();
 }
+
+// --- Lookup (#12) --------------------------------------------------------------------------------
+
+/** What a typed name matched: a catalog entry (key set) or an organization the events name. */
+export type LookupMatch = { key: string | null; name: string; logo_key: string | null };
+
+export type LookupAnswer = {
+  window_days: number;
+  results: { name: string; match: LookupMatch | null; events: FeedEvent[] }[];
+};
+
+/** A catalog entry for the lookup's suggestions, which the browser filters itself. */
+export type CatalogName = { key: string; name: string; aliases: string[]; logo_key: string | null };
+
+/** Thrown when the API refuses a lookup's names (too many, too long, empty): HTTP 422. */
+export class RefusedLookup extends Error {}
+
+/** Each name's events from the last 90 days. The names go in the body (POST), never the URL,
+ * and the answer is never cached. */
+export async function lookUpNames(names: string[]): Promise<LookupAnswer> {
+  const response = await fetch(new URL("/v1/lookup", API_URL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ names }),
+    cache: "no-store",
+  });
+  if (response.status === 422) throw new RefusedLookup();
+  if (!response.ok) throw new Error(`/v1/lookup request failed: HTTP ${response.status}`);
+  return response.json();
+}
+
+export async function getCatalogNames(): Promise<{ names: CatalogName[] }> {
+  return getJson(new URL("/v1/lookup/names", API_URL));
+}

@@ -1,6 +1,7 @@
 """Read-only JSON API, versioned under /v1."""
 
 import json
+import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -286,6 +287,10 @@ def create_app(
     widgets' windows."""
     settings = config.load()
     now = clock or (lambda: datetime.now(UTC))
+    # The browser suite's seeded events are from November 2026; it fixes the lookup's clock so
+    # they stay inside the 90-day window. Honoured only in the test environment.
+    fixed = os.environ.get("TEST_LOOKUP_NOW") if settings.environment == "test" else None
+    lookup_now = (lambda: datetime.fromisoformat(fixed)) if fixed and clock is None else now
     url = database_url or settings.database_url
 
     @asynccontextmanager
@@ -415,7 +420,7 @@ def create_app(
                 )
             if name.casefold() not in {n.casefold() for n in names}:
                 names.append(name)
-        since = now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
+        since = lookup_now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
         known = catalog.load()
         results = []
         with request.app.state.pool.connection() as conn:
