@@ -1,0 +1,67 @@
+/* ══ Standing calendar ══════════════════════════════════
+   Bencho Pro, adapted from StandingCalendar.css (standing-calendar) for the incident log (#18).
+   Kept: the stage, the canvas wearing the card's ink and ground so it can read them, the
+   grab cursor while it stands, and the tip turned over in the card's own colours. The block's
+   total, stats tiles and pill switch are replaced by the page's caption and a shadcn
+   ToggleGroup. Tokens: --ink / --fill-on is our --c-ink, --card / --fill-slab our --c-bg, the
+   day ramp is --c-heat-0..4 and the not-tracked outline --c-heat-untracked (globals.css). */
+.icl {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.icl-seg {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.icl-stage {
+  position: relative;
+}
+
+/* the canvas wears the card's ink and ground, so it can read them */
+.icl-cv {
+  display: block;
+  max-width: 100%;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  font-family: inherit;
+  cursor: default;
+}
+
+.icl-cv[data-hover="true"] {
+  cursor: pointer;
+}
+
+.icl[data-standing] .icl-cv {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.icl[data-standing] .icl-cv:active {
+  cursor: grabbing;
+}
+
+/* a day's date and count, over the point: the card's own colours,
+   turned over */
+.icl-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  background: var(--c-ink);
+  color: color-mix(in srgb, var(--c-bg) 78%, var(--c-ink));
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% calc(-100% - 12px);
+}
+
+.icl-tip b {
+  color: var(--c-bg);
+  font-weight: 700;
+}

@@ -1,0 +1,28 @@
+/* ══ Orders globe ═══════════════════════════════════════
+   Bencho Pro, adapted from OrdersGlobe.css (orders-globe) for the incident log (#18). Only the
+   globe's own rules are kept; the card, pill, total and share bars are drawn by the page with
+   the site's components. Tokens: the block's --ink / --fill-on is our --c-ink, --card /
+   --fill-slab our --c-bg, --signal (its focus colour) our --c-focus, --font-ui our sans.
+   The canvas wears the card's ink and ground, so it can read them. */
+.igl-globe {
+  display: block;
+  margin: 0 auto;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  font-family: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.igl-globe[data-interactive] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.igl-globe[data-interactive]:active {
+  cursor: grabbing;
+}
+
+.igl-globe[data-hover="true"] {
+  cursor: pointer;
+}

@@ -241,7 +241,7 @@ class PlacesOut(BaseModel):
 
 class DayOut(BaseModel):
     date: date  # a UTC calendar day
-    tracked: bool  # False before the earliest report we hold
+    tracked: bool  # False before tracking began (a day holding an incident is always tracked)
     count: int
     incidents: list[IncidentRefOut]  # newest first
 
@@ -249,7 +249,7 @@ class DayOut(BaseModel):
 class DaysOut(BaseModel):
     """The log's incidents per UTC day, by the day their earliest source published them."""
 
-    first_tracked_day: date | None  # the day of the earliest report we hold
+    first_tracked_day: date | None  # the first check's day, less the 30 days it reads back
     days: list[DayOut]  # oldest first, ending today
 
 

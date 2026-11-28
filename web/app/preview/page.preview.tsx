@@ -1,24 +1,19 @@
-// Design preview with SAMPLE DATA: the homepage components with every field that later tickets
-// fill (organisation, plain-language summary, trust label and score, extra sources, CVEs,
-// action line, every widget's figures) populated by invented values. A banner on every screen
+// Design preview with SAMPLE DATA: the incident log (#18) with every field filled (organisation,
+// plain-language summary, trust label and score, extra sources, CVEs, action line, places, days
+// and the exploited-flaws chart) populated by invented values. A banner on every screen
 // says so. Built only in development or with SAMPLE_PREVIEW=1 (see next.config.ts), never in
 // production.
 import type { Metadata } from "next";
 
-import { HomeView } from "@/components/feed/home-view";
-import { IngestionBadge, SourceList } from "@/components/ingestion-status";
+import { IngestionBadge } from "@/components/ingestion-status";
+import { LogView } from "@/components/log/log-view";
 import { SiteHeader } from "@/components/site/site-header";
-import { railWidgets } from "@/components/widgets/rail-widgets";
 import { withLogo } from "@/lib/logos";
 
 import { SampleBanner } from "./sample-banner";
 import { SAMPLE_ITEMS, SAMPLE_NOW } from "./sample-events";
-import {
-  SAMPLE_FREQUENCY,
-  SAMPLE_MOST_REPORTED,
-  SAMPLE_RECENTLY_EXPLOITED,
-  SAMPLE_STATUS,
-} from "./sample-widgets";
+import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES } from "./sample-log";
+import { SAMPLE_FREQUENCY, SAMPLE_STATUS } from "./sample-widgets";
 
 export const metadata: Metadata = {
   title: "Sample data preview · Compromised",
@@ -40,14 +35,11 @@ export default function SamplePreview() {
         }
       />
       <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6 lg:px-10">
-        <HomeView
-          items={SAMPLE_ITEMS.map(withLogo)}
-          widgets={railWidgets({
-            frequency: SAMPLE_FREQUENCY,
-            recentlyExploited: SAMPLE_RECENTLY_EXPLOITED,
-            mostReported: SAMPLE_MOST_REPORTED,
-            sourceStatus: <SourceList status={SAMPLE_STATUS} now={SAMPLE_NOW} />,
-          })}
+        <LogView
+          items={SAMPLE_ITEMS.map((item) => ({ ...item, name: SAMPLE_NAMES[item.id] })).map(withLogo)}
+          places={SAMPLE_PLACES}
+          days={SAMPLE_DAYS}
+          frequency={SAMPLE_FREQUENCY}
           now={SAMPLE_NOW}
           polling={false}
         />

@@ -22,6 +22,16 @@
   --c-accent-soft: #fbeeec;
   --c-focus: #111111;
 
+  /* The incident log's day ramp (#18): one ink hue, light to dark, for 0 (tracked, nothing
+     recorded), 1, 2, 3 and 4 or more incidents; the first filled step is 3.3:1 on the ground.
+     Days before tracking began are an outline in --c-heat-untracked, never filled. */
+  --c-heat-0: #efeee9;
+  --c-heat-1: #928e87;
+  --c-heat-2: #68645d;
+  --c-heat-3: #3e3b37;
+  --c-heat-4: #111111;
+  --c-heat-untracked: #c9c6bf;
+
   /* Motion: one small set of durations and one curve for every interaction. */
   --motion-fast: 140ms; /* hover, focus, colour */
   --motion-base: 220ms; /* state changes: tabs, expand, picture fade */
@@ -60,6 +70,14 @@
   --c-accent: #d9706a;
   --c-accent-soft: #2b1b1a;
   --c-focus: #edebe6;
+
+  /* Dark: the ramp's anchor flips, more is lighter; the first filled step is 3.6:1. */
+  --c-heat-0: #262624;
+  --c-heat-1: #6f6c66;
+  --c-heat-2: #9a978f;
+  --c-heat-3: #c6c3bc;
+  --c-heat-4: #edebe6;
+  --c-heat-untracked: #4a4946;
 }
 
 @theme inline {

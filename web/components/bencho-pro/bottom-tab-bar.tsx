@@ -18,7 +18,7 @@ import "./bottom-tab-bar.css";
 export type TabBarItem = "featured" | "feed" | "search" | "watching" | "charts";
 
 const ITEMS: { id: TabBarItem; label: string; href: string; Icon: LucideIcon }[] = [
-  { id: "featured", label: "Featured", href: "/", Icon: House },
+  { id: "featured", label: "Incidents", href: "/", Icon: House },
   { id: "feed", label: "Feed", href: "/feed", Icon: Rss },
   { id: "search", label: "Search", href: "/search", Icon: Search },
   { id: "watching", label: "Watching", href: "/feed?watching=1", Icon: Eye },

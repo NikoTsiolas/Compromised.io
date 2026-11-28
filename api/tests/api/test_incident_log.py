@@ -101,8 +101,8 @@ def test_days_count_incidents_by_the_day_they_first_became_public(log, database_
     assert response.status_code == 200
     assert response.headers["cache-control"] == "public, max-age=60"
     body = response.json()
-    # The earliest report held is Revolut's, on 19 October.
-    assert body["first_tracked_day"] == "2026-10-19"
+    # The first check was on 26 November and reads sources back 30 days: 27 October.
+    assert body["first_tracked_day"] == "2026-10-27"
     days = {d["date"]: d for d in body["days"]}
     assert len(body["days"]) == 45
     assert body["days"][0]["date"] == "2026-10-15"
@@ -121,12 +121,27 @@ def test_days_before_tracking_began_are_not_tracked_rather_than_empty(log, datab
         days = client.get("/v1/days", params={"days": 45}).json()["days"]
 
     by_date = {d["date"]: d for d in days}
-    assert by_date["2026-10-18"]["tracked"] is False
-    assert by_date["2026-10-18"]["count"] == 0
-    assert by_date["2026-10-19"]["tracked"] is True
+    assert (by_date["2026-10-26"]["tracked"], by_date["2026-10-26"]["count"]) == (False, 0)
+    assert by_date["2026-10-27"]["tracked"] is True
     # Nothing recorded, but tracked.
     assert (by_date["2026-11-21"]["tracked"], by_date["2026-11-21"]["count"]) == (True, 0)
-    assert sum(not d["tracked"] for d in days) == 4
+    # A day before that holding an incident (a press feed's older story) is not "untracked".
+    assert (by_date["2026-10-19"]["tracked"], by_date["2026-10-19"]["count"]) == (True, 1)
+    # 15 to 26 October, less 19 October.
+    assert sum(not d["tracked"] for d in days) == 11
+
+
+def test_an_old_story_in_a_press_feed_does_not_move_the_start_of_tracking(conn, database_url):
+    # A feed's first check can carry a story months old; tracking still starts from the check.
+    fetched = datetime(2026, 11, 26, 16, 5, tzinfo=UTC)
+    ingest(conn, by_id("securityweek"), synthetic_sample("incident-log.xml"), fetched_at=fetched)
+    later = datetime(2026, 11, 27, 9, 0, tzinfo=UTC)
+    ingest(conn, by_id("ransomware-live"), real_sample("ransomware-live.xml"), fetched_at=later)
+
+    with client_at(database_url) as client:
+        body = client.get("/v1/days").json()
+
+    assert body["first_tracked_day"] == "2026-10-27"
 
 
 def test_days_before_anything_is_stored_say_tracking_has_not_begun(conn, database_url):

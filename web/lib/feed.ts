@@ -17,6 +17,8 @@ export type FeedSource = {
 
 export type FeedItem = {
   id: string;
+  /** The incident's name from the API's fixed template (#18); absent on older sample data. */
+  name?: string;
   headline: string;
   /** The earliest source's article: the headline links here. */
   url: string;
@@ -51,6 +53,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
   const [first] = event.sources;
   return {
     id: String(event.id),
+    name: event.name,
     headline: event.title,
     url: first?.url ?? "",
     publisher: first?.publisher ?? "",

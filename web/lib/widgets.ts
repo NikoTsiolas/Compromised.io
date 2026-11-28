@@ -7,6 +7,7 @@ import type {
   OrganisationFigure,
 } from "@/components/widgets/types";
 import {
+  type ExploitedByMonth,
   getExploitedByMonth,
   getMostReported,
   getRecentlyExploited,
@@ -28,17 +29,7 @@ export async function loadWidgetFigures(): Promise<WidgetFigures> {
     orNull(getMostReported()),
   ]);
   return {
-    frequency:
-      history?.months.map((m) => ({
-        month: m.month,
-        count: m.count,
-        spike: m.spike,
-        notable: m.notable.map((n) => ({
-          cve: n.cve,
-          title: n.title,
-          organization: n.organization,
-        })),
-      })) ?? null,
+    frequency: monthFigures(history),
     recentlyExploited:
       recent?.items.map((f) => ({ cve: f.cve, product: f.product, addedOn: f.added_on })) ??
       null,
@@ -49,4 +40,20 @@ export async function loadWidgetFigures(): Promise<WidgetFigures> {
         logo: resolveLogo(o.logo_key),
       })) ?? null,
   };
+}
+
+/** The exploited-flaws chart's months, from GET /v1/widgets/exploited-by-month. */
+export function monthFigures(history: ExploitedByMonth | null): MonthFigure[] | null {
+  return (
+    history?.months.map((m) => ({
+      month: m.month,
+      count: m.count,
+      spike: m.spike,
+      notable: m.notable.map((n) => ({
+        cve: n.cve,
+        title: n.title,
+        organization: n.organization,
+      })),
+    })) ?? null
+  );
 }

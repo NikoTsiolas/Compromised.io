@@ -1,19 +1,19 @@
-// The first page is Featured (#16): the lead story, image cards, a short list of top stories and
-// the widget rail. The full feed, with its categories, is at /feed. Everything from the API is
-// rendered as React text, never as HTML.
+// The first page is the incident log (#18): the globe, the calendar and the exploited-flaws
+// chart first, then the latest incidents as cards. The full feed, with its categories, is at
+// /feed. Everything from the API is rendered as React text, never as HTML.
 // Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
 import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
-import { HomeView } from "@/components/feed/home-view";
-import { IngestionIndicator, SourceStatus } from "@/components/ingestion-status";
+import { IngestionIndicator } from "@/components/ingestion-status";
+import { LogView, LOG_LENGTH } from "@/components/log/log-view";
 import { SiteHeader } from "@/components/site/site-header";
-import { railWidgets } from "@/components/widgets/rail-widgets";
-import { listEvents, type EventPage } from "@/lib/api";
+import { getDays, getExploitedByMonth, getPlaces, listEvents, type EventPage } from "@/lib/api";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
+import { PERIODS } from "@/lib/incident-log";
 import { withLogo } from "@/lib/logos";
-import { loadWidgetFigures } from "@/lib/widgets";
+import { monthFigures } from "@/lib/widgets";
 
 export default function Home() {
   return (
@@ -36,7 +36,7 @@ export default function Home() {
           }
         >
           <ViewTransition enter="auto" default="none">
-            <Featured />
+            <IncidentLog />
           </ViewTransition>
         </Suspense>
       </main>
@@ -44,34 +44,36 @@ export default function Home() {
   );
 }
 
-async function Featured() {
-  // Always the latest events, read per request.
+const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
+
+async function IncidentLog() {
+  // Always the latest incidents, read per request.
   await connection();
-  // Started before the events are awaited, so the two load side by side; never throws.
-  const figures = loadWidgetFigures();
+  // Started before the events are awaited, so they all load side by side; none of them throws.
+  // The globe loads its longest period once and narrows it in the browser.
+  const figures = Promise.all([
+    orNull(getPlaces(Math.max(...PERIODS))),
+    orNull(getDays()),
+    orNull(getExploitedByMonth()),
+  ]);
   let page: EventPage;
   try {
-    page = await listEvents(DEFAULT_TAB);
+    page = await listEvents(DEFAULT_TAB, undefined, LOG_LENGTH);
   } catch {
     return (
       <p className="py-12 text-[15px] text-ink-2">
-        Events could not be loaded. Please try again in a minute.
+        Incidents could not be loaded. Please try again in a minute.
       </p>
     );
   }
-
-  // The figures come from the API (#15); one that cannot be loaded is null and its widget
-  // shows its quiet empty state.
-  const widgets = railWidgets({
-    ...(await figures),
-    sourceStatus: (
-      <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
-        <SourceStatus />
-      </Suspense>
-    ),
-  });
+  const [places, days, history] = await figures;
 
   return (
-    <HomeView items={page.events.map(toFeedItem).map(withLogo)} widgets={widgets} />
+    <LogView
+      items={page.events.map(toFeedItem).map(withLogo)}
+      places={places}
+      days={days}
+      frequency={monthFigures(history)}
+    />
   );
 }

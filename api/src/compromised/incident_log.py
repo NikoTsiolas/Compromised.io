@@ -14,6 +14,11 @@ Rules (docs/wiki/design-direction.md, "Fifth direction: incident log"):
   attacker claim nobody else reported is not in it.
 - Days are UTC calendar days of an incident's ``published_at``, the time its earliest source
   published it: the day it first became public, which does not move as later reports join.
+- Tracking began ``READ_BACK_DAYS`` before the first check of any source: on that check the
+  structured sources are read back that far (their ``backfill_days``), and the press feeds
+  carry less. Not from the oldest story held, because a press feed's first check can carry a
+  story months old, which would make months of empty days look tracked. A day holding an
+  incident is always tracked.
 """
 
 import json
@@ -25,6 +30,7 @@ from importlib import resources
 import psycopg
 
 from compromised import catalog, storage
+from compromised.sources import REGISTRY
 
 # What kind of incident each category is, in plain words, as the end of a name.
 CATEGORY_NOUNS: dict[str, str] = {
@@ -43,6 +49,8 @@ CATEGORY_NOUNS: dict[str, str] = {
     "other": "security incident",
 }
 UNKNOWN_ORGANISATION = "organisation not named"
+# How far back the first check reads the sources that are read back at all (30 days).
+READ_BACK_DAYS = max(s.backfill_days or 0 for s in REGISTRY)
 
 
 def incident_name(organization: str | None, category: str, status: str | None) -> str:
@@ -146,14 +154,14 @@ def places(conn: psycopg.Connection, *, now: datetime, days: int) -> Places:
 @dataclass(frozen=True)
 class Day:
     date: date
-    tracked: bool  # False before the earliest report we hold: nothing could be recorded
+    tracked: bool  # False before tracking began, unless an incident was recorded that day
     count: int
     incidents: list[IncidentRef]  # newest first
 
 
 @dataclass(frozen=True)
 class Days:
-    first_tracked_day: date | None  # None until anything has been stored
+    first_tracked_day: date | None  # None until any source has been checked
     days: list[Day]  # oldest first, ending today (UTC)
 
 
@@ -163,8 +171,8 @@ def per_day(conn: psycopg.Connection, *, now: datetime, days: int) -> Days:
     first = today - timedelta(days=days - 1)
     start = datetime.combine(first, time(), tzinfo=UTC)
     end = datetime.combine(today + timedelta(days=1), time(), tzinfo=UTC)
-    began = storage.first_report_at(conn)
-    first_tracked = began.astimezone(UTC).date() if began else None
+    began = storage.first_fetch_at(conn)
+    first_tracked = began.astimezone(UTC).date() - timedelta(days=READ_BACK_DAYS) if began else None
     by_day: dict[date, list[IncidentRef]] = {}
     for row in storage.log_incidents(conn, since=start, until=end):
         by_day.setdefault(row["published_at"].astimezone(UTC).date(), []).append(_ref(row))
@@ -172,6 +180,6 @@ def per_day(conn: psycopg.Connection, *, now: datetime, days: int) -> Days:
     for n in range(days):
         day = first + timedelta(days=n)
         refs = by_day.get(day, [])
-        tracked = first_tracked is not None and day >= first_tracked
+        tracked = bool(refs) or (first_tracked is not None and day >= first_tracked)
         out.append(Day(date=day, tracked=tracked, count=len(refs), incidents=refs))
     return Days(first_tracked_day=first_tracked, days=out)

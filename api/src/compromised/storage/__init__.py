@@ -798,7 +798,7 @@ def log_incidents(conn: psycopg.Connection, *, since: datetime, until: datetime)
         ).fetchall()
 
 
-def first_report_at(conn: psycopg.Connection) -> datetime | None:
-    """When the earliest report we hold was published: where the log's record begins."""
-    row = conn.execute("select min(published_at) from source_records").fetchone()
+def first_fetch_at(conn: psycopg.Connection) -> datetime | None:
+    """When the first report we hold was fetched: when Compromised began checking sources."""
+    row = conn.execute("select min(fetched_at) from source_records").fetchone()
     return row[0] if row else None

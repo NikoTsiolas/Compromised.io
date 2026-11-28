@@ -32,6 +32,10 @@ export type Trust = {
 /** One event as the API returns it. */
 export type FeedEvent = {
   id: number;
+  /** The incident's name, organisation plus plain category ("1Password data breach"), from a
+   * fixed template computed by the API so every page agrees (#18). */
+  name?: string;
+  /** The earliest source's headline, as published. */
   title: string;
   published_at: string;
   first_seen_at: string;
@@ -175,6 +179,51 @@ export type MostReported = {
   window_days: number;
   items: { name: string; key: string | null; logo_key: string | null; count: number }[];
 };
+
+/** One incident as the globe and calendar list it (#18). */
+export type IncidentRef = {
+  /** The event id; sample data on /preview uses ids that have no page. */
+  id: number | string;
+  name: string;
+  published_at: string;
+};
+
+/** GET /v1/places: the log's incidents in a period by where the affected organisation is based
+ * (never where an attack came from); the rest counted as not placed. */
+export type Places = {
+  days: number;
+  since: string;
+  until: string;
+  total: number;
+  places: {
+    country: string;
+    name: string;
+    lat: number;
+    lon: number;
+    count: number;
+    incidents: IncidentRef[];
+  }[];
+  unplaced: number;
+  unplaced_incidents: IncidentRef[];
+};
+
+/** GET /v1/days: the log's incidents per UTC day of first publication, oldest first. */
+export type Days = {
+  first_tracked_day: string | null;
+  days: { date: string; tracked: boolean; count: number; incidents: IncidentRef[] }[];
+};
+
+export async function getPlaces(days = 30): Promise<Places> {
+  const url = new URL("/v1/places", API_URL);
+  url.searchParams.set("days", String(days));
+  return getJson(url);
+}
+
+export async function getDays(days = 91): Promise<Days> {
+  const url = new URL("/v1/days", API_URL);
+  url.searchParams.set("days", String(days));
+  return getJson(url);
+}
 
 /** The most events one request may ask for (the API's storage.MAX_PAGE_SIZE). */
 export const MAX_PAGE_SIZE = 100;

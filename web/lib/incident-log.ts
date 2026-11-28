@@ -1,0 +1,57 @@
+// The incident log's figures as the page uses them (#18), shared by the real page and the
+// sample preview. The API computes names, places and day counts; nothing here guesses a place.
+import type { Days, IncidentRef, Places } from "@/lib/api";
+import { categoryLabel, type FeedItem } from "@/lib/feed";
+
+export type { Days, IncidentRef, Places };
+
+/** The periods the globe offers, in days. The page loads the longest and narrows it here. */
+export const PERIODS = [7, 30, 90] as const;
+export type Period = (typeof PERIODS)[number];
+export const DEFAULT_PERIOD: Period = 30;
+
+export type Place = Places["places"][number];
+
+/** The places and the not-placed incidents published in the last `days` days of `places`. */
+export function inPeriod(places: Places, days: number) {
+  const since = Date.parse(places.until) - days * 86_400_000;
+  const recent = (i: IncidentRef) => Date.parse(i.published_at) >= since;
+  const list = places.places
+    .map((p) => {
+      const incidents = p.incidents.filter(recent);
+      return { ...p, incidents, count: incidents.length };
+    })
+    .filter((p) => p.count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const unplaced = places.unplaced_incidents.filter(recent);
+  const placed = list.reduce((n, p) => n + p.count, 0);
+  return { places: list, unplaced, total: placed + unplaced.length };
+}
+
+/** The incident's name as the API sends it; sample items without one fall back to the same
+ * template (organisation plus plain category). */
+export function incidentName(item: FeedItem): string {
+  if (item.name) return item.name;
+  const what = (item.categoryName ?? categoryLabel(item.category ?? "other")).toLowerCase();
+  return item.organization ? `${item.organization} ${what}` : `${what[0].toUpperCase()}${what.slice(1)}, organisation not named`;
+}
+
+/** When the incident last changed: its newest report. */
+export function lastChanged(item: FeedItem): string {
+  return item.sources.reduce(
+    (latest, s) => (Date.parse(s.publishedAt) > Date.parse(latest) ? s.publishedAt : latest),
+    item.publishedAt,
+  );
+}
+
+export const incidents = (n: number) => `${n} ${n === 1 ? "incident" : "incidents"}`;
+
+/** "19 Oct 2026", a UTC calendar day. */
+export function longDay(iso: string): string {
+  return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
