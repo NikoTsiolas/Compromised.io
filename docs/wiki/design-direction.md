@@ -104,3 +104,21 @@ For ticket #12 (branch `ticket-12-lookup`):
 - Bencho: the Pro "Tag input" block (`tag-input`) for the names field's motion, in `web/components/bencho-pro/name-chips.tsx`. Filter chips (`filter-chips`) was read and not used: the names are typed, not chosen from a fixed set.
 - shadcn: the Base UI Combobox (`components/ui/combobox.tsx`, with its `input-group` and `textarea` dependencies) gives the chips, popup, options, keyboard and ARIA. Base UI's own Backspace removal and its Escape-clears-everything when the popup is shut are turned off in favour of the block's arm-then-remove and an Escape that clears only the typed text.
 - No new tokens or type: the page reuses the masthead, mono section labels, the feed's rows, the Watch pill and the surface panel of the Feed's left column.
+
+## Incident log as built, 2026-11-28
+As of `NikoTsiolas/Compromised.io@8e519ae` on branch `claude/ticket-18-incident-log-0afe47` (issue #18, built by an Opus session with the Impeccable skill, CI green, not merged on this date):
+- `/` was the incident log, with header tabs Incidents, Feed and Lookup and the tagline "The internet's incident log". PRODUCT.md and DESIGN.md were written for the project.
+- Resolution of "features first" against the Higgsfield reference's right rail: on desktop one centre column of large image-first cards with the globe, calendar and chart as rounded cards in a right rail, so the instruments and the first incident share the first screen; on phones and tablets the instruments come first. Not taken from the reference: its dark colour, engagement counts and left navigation column.
+- Cards were named for the incident ("1Password data breach"), with "First reported" or "Updated", Watch, a 16:9 picture or tile, what happened, "How" when known, the trust line, and an action row of outlet count, Details and Share. Feed posts took the same card frame but kept the publisher's headline.
+- Globe: dots for the country where affected organisations are based, with 7, 30 and 90 day periods, an "Open the map" view listing incidents per place, and an explicit note that it never shows where an attack came from. On real data 19 incidents in 30 days: 8 United States, 1 each Canada, Germany and Israel, 8 not placed.
+- Calendar: one square per day with flat and standing views, a "Not tracked" state for days before 29 October 2026, and attacker claims nobody else reported excluded.
+- Open after the Impeccable finish review: on phones the first incident started about 1.7 screens down; the reviewer suggested moving the chart below the first cards, which the session left for Niko because it breaks his "features first" order.
+- Naming exposed weaknesses in the organisation finder: "In Other News data breach" (a newsletter title), "Colorado data breach", "Windows supply chain attack" for a story about the Q-Dir and DesktopOK utilities, and "Cloud One data breach" for the US Air Force's Cloud One. Older shared code still used monospace uppercase labels and a looping skeleton, which the Impeccable craft floor bans.
+
+## Hardening as built, 2026-11-28
+As of `NikoTsiolas/Compromised.io@8e752d4` on branch `ticket-14-hardening` (issue #14, CI green on four jobs, not merged on this date). Recorded here for the design-facing parts; the session's own entry is in `stack-and-hosting.md` on its branch.
+- Content security policy: `default-src 'none'`, scripts and styles `'self' 'unsafe-inline'`, inline event-handler attributes refused, images from any https host. Inline scripts stayed allowed because Next.js 16 partial prerendering is incompatible with nonces. Trusted Types was tried and broke pages.
+- The phone tab bar fits down to 320px. Watching a vendor on the Feed includes its products.
+- Railway's template deploys PostgreSQL 18; CI now runs the Python tests on 17 and 18, and the migrations pass on both. This answers the question open since 2026-11-26.
+- Rate limits: 120 requests a minute per client and 20 lookups a minute, in the API's memory (single instance). Unconfirmed: whether Railway overwrites a client-supplied `X-Real-IP`; the README carries a check.
+- No Railway config file exists in the repo, because `railway.toml` is deprecated for new services; the README walks through the dashboard. The Docker compose file was written but never run (no Docker on the machine).
