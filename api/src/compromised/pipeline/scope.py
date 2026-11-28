@@ -21,10 +21,11 @@ from dataclasses import dataclass, replace
 import psycopg
 
 from compromised import catalog, storage
-from compromised.pipeline import batches, search_terms, verifier
+from compromised.pipeline import batches, classifier, search_terms, verifier
 from compromised.pipeline.actions import required_action_line
 from compromised.pipeline.classifier import VULNERABILITY_CATEGORIES, classify
 from compromised.pipeline.extractor import extract
+from compromised.pipeline.extractor import judged as extract_judged
 from compromised.sources import Tier
 
 # Tab ids double as URL slugs. Labels are the reader-facing names.
@@ -142,20 +143,27 @@ def facts_for(records) -> EventFacts:
     )
 
 
-def with_enrichment(facts: EventFacts, ai: dict | None) -> EventFacts:
-    """Facts with the model's checked output laid over the rules' (see pipeline.enricher)."""
+def with_enrichment(facts: EventFacts, ai: dict | None, records=()) -> EventFacts:
+    """Facts with the model's checked output laid over the rules' (see pipeline.enricher).
+
+    The model's organisation fills only an unknown one and passes the extractor's guards
+    (extractor.judged, #21): refused for a round-up or a reporter, agency, country or threat
+    actor, and always a weak match. A round-up stays commentary whatever the model says."""
     if not ai:
         return facts
-    facts = replace(facts, category=ai["category"], commentary=ai["commentary"])
-    if facts.organization is None and ai["organization"]:
-        entry = catalog.load().by_name(ai["organization"])
-        facts = replace(
-            facts,
-            organization=entry.name if entry else ai["organization"],
-            organization_key=entry.key if entry else None,
-            logo=entry.logo if entry else None,
-            people_use=entry.people_use if entry else False,
-        )
+    roundup = bool(records) and classifier.is_roundup(records[0])
+    facts = replace(facts, category=ai["category"], commentary=ai["commentary"] or roundup)
+    if facts.organization is None and ai["organization"] and records:
+        proposed = extract_judged(ai["organization"], records[0])
+        if proposed is not None:
+            facts = replace(
+                facts,
+                organization=proposed.name,
+                organization_key=proposed.key,
+                logo=proposed.logo,
+                people_use=proposed.people_use,
+                organization_confidence=proposed.confidence,
+            )
     return facts
 
 
@@ -177,7 +185,7 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     records = storage.event_records(conn, event_id)
     ai = storage.enrichment_of(conn, event_id)
     rules = facts_for(records)
-    facts = with_enrichment(rules, ai)
+    facts = with_enrichment(rules, ai, records)
     tabs = tabs_for(facts)
     storage.save_classification(conn, event_id, facts, tabs, hit=organisation_hit(facts, tabs))
     storage.save_release(

@@ -36,6 +36,10 @@ class Catalog:
     threat_actors: tuple[ThreatActor, ...]
     not_organizations: frozenset[str]
     countries: frozenset[str]
+    # States, provinces and regions (#21): a name that is only one of them is a weak match.
+    regions: frozenset[str] = frozenset()
+    # Product aliases that are ordinary words or other names; they need their vendor named (#21).
+    ambiguous_aliases: frozenset[str] = frozenset()
 
     def by_key(self, key: str) -> Organization | None:
         return _index(self).get(key)
@@ -78,6 +82,21 @@ class Catalog:
             return _alias_index(self)[match.group(0).casefold()]
         return None
 
+    def matches_in(self, text: str):
+        """Every catalog name in ``text``, earliest first, as (organization, start, end); the
+        longest alias wins at one position. Like ``first_in``, an opening match followed by a
+        colon is the speaker and is skipped."""
+        for match in _alias_pattern(self).finditer(text):
+            if match.start() == 0 and text[match.end() :].startswith(":"):
+                continue
+            yield _alias_index(self)[match.group(0).casefold()], match.start(), match.end()
+
+    def is_region(self, name: str) -> bool:
+        return name.strip().casefold() in _regions(self)
+
+    def is_ambiguous(self, alias: str) -> bool:
+        return alias.casefold() in {a.casefold() for a in self.ambiguous_aliases}
+
     def actors_in(self, text: str) -> list[ThreatActor]:
         return [a for a in self.threat_actors if _whole_word(a.name).search(text)]
 
@@ -109,6 +128,8 @@ def load() -> Catalog:
         ),
         not_organizations=frozenset(raw["not_organizations"]),
         countries=frozenset(raw["countries"]),
+        regions=frozenset(raw.get("regions", [])),
+        ambiguous_aliases=frozenset(raw.get("ambiguous_aliases", [])),
     )
 
 
@@ -144,6 +165,11 @@ def _excluded_names(catalog: Catalog) -> frozenset[str]:
         + [c.casefold() for c in catalog.countries]
         + [a.name.casefold() for a in catalog.threat_actors]
     )
+
+
+@cache
+def _regions(catalog: Catalog) -> frozenset[str]:
+    return frozenset(r.casefold() for r in catalog.regions)
 
 
 @cache
