@@ -49,7 +49,8 @@ export default defineConfig({
         " --sample-enrichment tests/fixtures/synthetic/enrichment-replies.json" +
         ` && uv run uvicorn compromised.api:create_app --factory --port ${apiPort}`,
       cwd: "../api",
-      env: { DATABASE_URL: databaseUrl, ENVIRONMENT: "test" },
+      // The lookup's 90-day window ends at this time, so the seeded November 2026 events stay in it.
+      env: { DATABASE_URL: databaseUrl, ENVIRONMENT: "test", TEST_LOOKUP_NOW: "2026-11-28T12:00:00+00:00" },
       url: `http://127.0.0.1:${apiPort}/healthz`,
       reuseExistingServer: false,
     },

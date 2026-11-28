@@ -1,15 +1,16 @@
-// The two top-level destinations (#16): Featured, the first page, and the Feed. Plain links with
+// The top-level destinations: Featured, the first page, and the Feed (#16), then Lookup (#12). Plain links with
 // aria-current, styled as the site's underline tabs so they read as a pair; shown on every width
 // (beside the wordmark from 640px, on a row of their own beneath it on phones).
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-export type Destination = "featured" | "feed";
+export type Destination = "featured" | "feed" | "lookup";
 
 const DESTINATIONS: { id: Destination; label: string; href: string }[] = [
   { id: "featured", label: "Featured", href: "/" },
   { id: "feed", label: "Feed", href: "/feed" },
+  { id: "lookup", label: "Lookup", href: "/lookup" },
 ];
 
 export function PrimaryNav({

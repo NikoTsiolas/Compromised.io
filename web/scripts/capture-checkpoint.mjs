@@ -4,7 +4,8 @@
 //   BASE_URL=... EVENT_PATH=/events/3 ONLY=event LOOKS=light,dark,phone-light,phone-dark node ...
 //
 // EVENT_PATH adds one event's page (#11) as "event"; SEARCH_PATH (default "/search") sets the
-// search page's query (#10); ONLY and LOOKS keep just the named pages and looks.
+// search page's query (#10); ONLY and LOOKS keep just the named pages and looks. The lookup page
+// (#12) is captured with LOOKUP_NAMES (comma-separated) checked and two names on the reader's list.
 // Needs a running web app built with SAMPLE_PREVIEW=1 (for /preview and /preview/feed) and an
 // API with real ingested events. Full-page images of Featured, the Feed and search, real and
 // sample, each at
@@ -34,6 +35,14 @@ const pages = only(
     { name: "sample-featured", path: "/preview" },
     { name: "sample-feed", path: "/preview/feed" },
     ...(process.env.EVENT_PATH ? [{ name: "event", path: process.env.EVENT_PATH }] : []),
+    {
+      name: "lookup",
+      path: "/lookup",
+      names: (process.env.LOOKUP_NAMES ?? "1Password,windows 11,Microsoft,Netflix,Zzyzx Holdings")
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean),
+    },
   ],
   process.env.ONLY,
 );
@@ -74,6 +83,8 @@ for (const look of looks) {
   await context.addInitScript((t) => {
     try {
       localStorage.setItem("theme", t);
+      // The lookup page's list (the one watchlist, lib/watchlist.ts), so its panel is not empty.
+      localStorage.setItem("compromised:watching:v1", JSON.stringify(["Windows", "1Password"]));
     } catch {}
   }, theme);
   for (const p of pages) {
@@ -85,6 +96,16 @@ for (const look of looks) {
       null,
       { timeout: 30_000 },
     );
+    if (p.names) {
+      const field = page.getByRole("combobox", { name: "Companies or products" });
+      for (const n of p.names) {
+        await field.fill(n);
+        await field.press("Enter");
+      }
+      await page.getByRole("button", { name: /^Check \d+ names?$/ }).click();
+      await page.getByRole("region", { name: /^Results for / }).first().waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     // Open one story's technical details so the expand is part of the record.
     const toggle = page
       .getByRole("region", { name: /(events|posts)$/ })

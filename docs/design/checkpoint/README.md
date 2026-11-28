@@ -349,3 +349,14 @@ production build against a database seeded from every real RSS capture in
 publisher's excerpt), as a reader in London sees it. The picture is The Hacker News's own feed
 image, loaded by the browser from the publisher and credited on it. Captured with
 `EVENT_PATH=/events/3 ONLY=event LOOKS=light,dark,phone-light node scripts/capture-checkpoint.mjs`.
+
+## Lookup page (ticket #12), 2026-11-28
+
+`lookup-light.png`, `lookup-dark.png`, `lookup-phone-light.png`, `lookup-phone-dark.png`: `/lookup`
+after checking five names at once: "1Password", "windows 11" (a variant the catalog resolves to
+Windows), "Microsoft" (a vendor: its products' events, already shown under Windows, are pointed
+back to rather than drawn twice), "Netflix" (known, nothing reported) and "Zzyzx Holdings"
+(unknown). The reader's list holds Windows and 1Password. A production build against a database
+seeded from the real BleepingComputer, Security Affairs, The Hacker News and The Record captures
+plus the synthetic vulnerability-gate and publisher-image items, as a reader in London sees it.
+Captured with `ONLY=lookup LOOKS=light,dark,phone-light,phone-dark node scripts/capture-checkpoint.mjs`.

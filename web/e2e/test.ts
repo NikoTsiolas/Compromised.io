@@ -13,4 +13,4 @@ export function offline() {
 }
 
 export { test };
-export { expect, type Page } from "@playwright/test";
+export { expect, type Page, type Request } from "@playwright/test";

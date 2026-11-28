@@ -402,6 +402,7 @@ test.describe("on a phone", () => {
       "Featured",
       "Feed",
       "Search",
+      "Lookup",
       "Watching",
       "Charts",
     ]);
