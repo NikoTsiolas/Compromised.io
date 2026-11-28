@@ -176,3 +176,19 @@ def test_every_event_carries_its_incident_name(log, database_url):
     # A claim nobody else reported says it is a claim.
     assert any(n.endswith("ransomware claim") for n in claim_names)
     assert "Exceptional Healthcare Inc. ransomware attack" in claim_names
+
+
+def test_a_fixed_test_clock_is_honoured_only_in_the_test_environment(
+    log, database_url, monkeypatch
+):
+    # The browser suite pins the log's clock so its dates never drift out of the window.
+    monkeypatch.setenv("TEST_NOW", "2026-11-23T08:00:00Z")
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    with TestClient(create_app(database_url=database_url)) as client:
+        pinned = client.get("/v1/days", params={"days": 7}).json()["days"]
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    with TestClient(create_app(database_url=database_url)) as client:
+        ignored = client.get("/v1/days", params={"days": 7}).json()["days"]
+
+    assert pinned[-1]["date"] == "2026-11-23"
+    assert ignored[-1]["date"] != "2026-11-23"

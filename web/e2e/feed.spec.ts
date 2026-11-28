@@ -1,6 +1,7 @@
-// Browser seam: the running web app against the API and a database seeded with the real
-// BleepingComputer, Security Affairs and The Hacker News captures plus synthetic items (see
-// api/tests/fixtures/*/README.md). All three outlets covered the 1Password breach.
+// Browser seam: the first page (the incident log since #18) against the API and a database
+// seeded with the real BleepingComputer, Security Affairs and The Hacker News captures plus
+// synthetic items (see api/tests/fixtures/*/README.md). All three outlets covered the 1Password
+// breach. The globe, calendar and the log's own rules are in incident-log.spec.ts.
 // Times are checked in New York so that "local time" is visibly not UTC.
 import { offline, expect, test, type Page } from "./test";
 
@@ -11,41 +12,39 @@ test.use({ timezoneId: "America/New_York" });
 
 const ONEPASSWORD =
   "1Password customer data stolen after employee GitHub account breach";
-const FLIGHT_CENTRE =
-  "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details";
 const SYNTHETIC_MARKUP =
   "[Synthetic test item] Builds < 2.4 & AT&T breach renders as text";
-const SYNTHETIC_ZERO_DAY =
-  "[Synthetic test item] Windows zero-day exploited in attacks";
-const SYNTHETIC_CRITICAL =
-  "[Synthetic test item] Critical Chrome flaw fixed in security update";
-const SYNTHETIC_ADOBE =
-  "[Synthetic test item] Adobe confirms data breach exposing customer records";
-const SYNTHETIC_SLACK =
-  "[Synthetic test item] Slack data breach exposes workspace messages";
 
-const eventRows = (page: Page) => page.getByRole("article");
-const headlines = (page: Page) => eventRows(page).getByRole("heading");
-const featured = (page: Page) => page.getByRole("region", { name: "Featured" });
-const lead = (page: Page) => featured(page).getByRole("article").first();
+const LOG_NAMES = [
+  "Flight Centre data breach",
+  "1Password data breach",
+  "Windows zero-day flaw",
+  "Chrome security flaw",
+  "AT&T data breach",
+  "Adobe data breach",
+  "Slack data breach",
+];
 
-test("the All tab lists in-scope events newest first, linking to the publisher", async ({
+// The first page is the incident log (#18): each incident is a card named for the incident;
+// publishers' headlines sit in its reports, behind "Read the N reports".
+const cards = (page: Page) => page.getByRole("list", { name: "Incidents" }).getByRole("article");
+const card = (page: Page, name: string) =>
+  cards(page).filter({ has: page.getByRole("heading", { name, exact: true }) });
+const reports = (page: Page, name: string) =>
+  card(page, name).getByRole("button", { name: /^Read the/ });
+
+test("the log lists in-scope incidents newest first, each named for the incident", async ({
   page,
 }) => {
   await page.goto("/");
 
-  // The featured lead first, then its cards, then the feed (each in publication order).
-  await expect(headlines(page)).toHaveText([
-    ONEPASSWORD,
-    FLIGHT_CENTRE,
-    SYNTHETIC_ZERO_DAY,
-    SYNTHETIC_CRITICAL,
-    SYNTHETIC_MARKUP,
-    SYNTHETIC_ADOBE,
-    SYNTHETIC_SLACK,
-  ]);
-
-  const headline = page.getByRole("link", { name: ONEPASSWORD });
+  await expect(cards(page).getByRole("heading")).toHaveText(LOG_NAMES);
+  // The name opens the incident's page; the publisher's headline is one of its reports.
+  await expect(
+    card(page, "1Password data breach").getByRole("link", { name: "1Password data breach" }),
+  ).toHaveAttribute("href", /^\/events\/\d+$/);
+  await reports(page, "1Password data breach").click();
+  const headline = page.getByRole("link", { name: ONEPASSWORD, exact: true });
   await expect(headline).toHaveAttribute(
     "href",
     "https://www.bleepingcomputer.com/news/security/1password-customer-data-stolen-after-employee-github-account-breach/",
@@ -54,48 +53,17 @@ test("the All tab lists in-scope events newest first, linking to the publisher",
   await expect(headline).toHaveAttribute("rel", "noopener noreferrer");
 });
 
-test("the featured section leads with a recent named event with a picture, then three cards", async ({
+test("an incident covered by several outlets names them all, and lists every report", async ({
   page,
 }) => {
   await page.goto("/");
-
-  const story = lead(page);
-  await expect(story.getByRole("heading", { level: 2 })).toHaveText(ONEPASSWORD);
-  await expect(story).toContainText("1Password");
-  await expect(story).toContainText("Data breach");
-  await expect(story).toContainText("BleepingComputer");
-  // Flight Centre is newer but has no picture; 1Password, a few hours older, has one (from
-  // The Hacker News's feed), so it leads.
-  await expect(story).toContainText("3 sources");
-  await expect(story).toContainText(/Published .*ago/);
-
-  const cards = featured(page).getByRole("list", { name: "More top stories" });
-  await expect(cards.getByRole("heading")).toHaveText([
-    FLIGHT_CENTRE,
-    SYNTHETIC_ZERO_DAY,
-    SYNTHETIC_CRITICAL,
-  ]);
-
-  // The feed below continues after the featured stories and never repeats them.
-  const feed = page.getByRole("region", { name: "All events" });
-  await expect(feed.getByRole("heading", { level: 3 })).toHaveText([
-    SYNTHETIC_MARKUP,
-    SYNTHETIC_ADOBE,
-    SYNTHETIC_SLACK,
-  ]);
-});
-
-test("an event covered by several outlets names them all under Technical details", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const story = lead(page);
-  // Named once, in the trust line (#16; there used to be a second "+2 sources" line).
+  const story = card(page, "1Password data breach");
+  // Named once, in the trust line (#16).
   await expect(story.getByLabel("Trust")).toContainText(
     "Sources: BleepingComputer, Security Affairs, The Hacker News",
   );
 
-  await story.getByRole("button", { name: "Technical details" }).click();
+  await reports(page, "1Password data breach").click();
   const security = story.getByRole("link", {
     name: "1Password Hacked: Customer Names and Emails Copied, Vaults Untouched",
   });
@@ -110,9 +78,8 @@ test("an event covered by several outlets names them all under Technical details
     }),
   ).toBeVisible();
 
-  // A single-source event names its one publisher and no others.
-  const single = eventRows(page).filter({ hasText: FLIGHT_CENTRE });
-  await expect(single).not.toContainText("+");
+  // A single-source incident has one report.
+  await expect(card(page, "Flight Centre data breach")).toContainText("1 report from 1 source");
 });
 
 test("times are shown in the reader's own time zone without hydration errors", async ({
@@ -125,14 +92,15 @@ test("times are shown in the reader's own time zone without hydration errors", a
   page.on("pageerror", (e) => problems.push(e.message));
   await page.goto("/");
 
-  const time = lead(page).locator("time").first();
+  await reports(page, "1Password data breach").click();
+  const time = card(page, "1Password data breach")
+    .getByRole("list", { name: "Reports, earliest first" })
+    .locator("time")
+    .first();
   await expect(time).toHaveAttribute("datetime", "2026-11-25T21:33:33Z");
   // 21:33 UTC is 16:33 in New York.
   await expect(time).toContainText("16:33");
   await expect(time).not.toContainText("UTC");
-
-  await lead(page).getByRole("button", { name: "Technical details" }).click();
-  await expect(lead(page).getByText("25 Nov 2026, 16:33 EST")).toBeVisible();
   expect(problems.filter((p) => /hydrat/i.test(p))).toEqual([]);
 });
 
@@ -141,7 +109,7 @@ test("a publisher's own image is loaded from the publisher, credited, with no re
 }) => {
   await page.goto("/");
 
-  const adobe = eventRows(page).filter({ hasText: SYNTHETIC_ADOBE });
+  const adobe = card(page, "Adobe data breach");
   const image = adobe.getByRole("img");
   // Pictures below the fold load lazily, when the reader gets near them.
   await adobe.scrollIntoViewIfNeeded();
@@ -153,50 +121,42 @@ test("a publisher's own image is loaded from the publisher, credited, with no re
   await expect
     .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
     .toBeGreaterThan(0);
-  await expect(adobe.getByText("Image: SecurityWeek")).toBeVisible();
+  // The credit sits on the picture from 640px, beneath it on phones: one of the two shows.
+  await expect(adobe.getByText("Image: SecurityWeek").filter({ visible: true })).toHaveCount(1);
 });
 
-test("an event whose image is broken or missing gets a designed tile instead", async ({
+test("an incident whose image is broken or missing gets a designed tile instead", async ({
   page,
 }) => {
   await page.goto("/");
 
   // Broken image URL: the lettermark tile replaces it and the credit goes with it.
-  const slack = eventRows(page).filter({ hasText: SYNTHETIC_SLACK });
+  const slack = card(page, "Slack data breach");
   const tile = slack.locator("[data-media]");
   await expect(tile).toHaveAttribute("data-media", "lettermark");
   await expect(tile).toHaveText("S");
   await expect(slack.locator("img")).toHaveCount(0);
   await expect(slack.getByText(/^Image:/)).toHaveCount(0);
 
-  // No image in the feed, and a logo the catalog can resolve: the company's logo.
-  await expect(lead(page).locator("[data-media]")).toHaveAttribute(
-    "data-media",
-    "logo",
-  );
-  await expect(
-    lead(page).getByRole("img", { name: "1Password logo" }),
-  ).toBeVisible();
+  // No image that loads, and a logo the catalog can resolve: the company's logo.
+  const onepassword = card(page, "1Password data breach");
+  await expect(onepassword.locator("[data-media]")).toHaveAttribute("data-media", "logo");
+  await expect(onepassword.getByRole("img", { name: "1Password logo" })).toBeVisible();
 
   // No image and no logo: a lettermark.
-  const windows = eventRows(page).filter({ hasText: SYNTHETIC_ZERO_DAY });
-  await expect(windows.locator("[data-media]")).toHaveAttribute(
-    "data-media",
-    "lettermark",
-  );
+  const windows = card(page, "Windows zero-day flaw");
+  await expect(windows.locator("[data-media]")).toHaveAttribute("data-media", "lettermark");
   await expect(windows.locator("[data-media]")).toHaveText("W");
 });
 
-test("type is Helvetica Neue first, with monospace for times", async ({
-  page,
-}) => {
+test("type is Helvetica Neue first, with monospace for times", async ({ page }) => {
   await page.goto("/");
-  const first = lead(page);
+  const first = card(page, "1Password data breach");
 
-  const headlineFont = await first
+  const nameFont = await first
     .getByRole("heading")
     .evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(headlineFont).toMatch(/^"Helvetica Neue"/);
+  expect(nameFont).toMatch(/^"Helvetica Neue"/);
 
   const timeFont = await first
     .locator("time")
@@ -205,97 +165,57 @@ test("type is Helvetica Neue first, with monospace for times", async ({
   expect(timeFont).toMatch(/monospace/);
 });
 
-test("technical details show the extracted fields or a quiet empty state, never invented values", async ({
+test("a card says how it happened and how sure anyone is, never an invented value", async ({
   page,
 }) => {
   await page.goto("/");
+  const first = card(page, "1Password data breach");
 
-  // Trust is filled now (#7): the API's own label, never a placeholder or an invented value.
-  await expect(lead(page)).not.toContainText("Not yet assessed");
-  await expect(lead(page).getByLabel("Trust")).toContainText("Reported by 3 news outlets");
-  // Search terms (#10): what the sources say, and "None named" where they name nothing.
-  await lead(page).getByRole("button", { name: "Technical details" }).click();
+  await expect(first).not.toContainText("Not yet assessed");
+  await expect(first.getByLabel("Trust")).toContainText("Reported by 3 news outlets");
   // The employee's GitHub account "was hacked", so the attack vector is a compromised account.
-  await expect(lead(page)).toContainText("Compromised account");
-  await expect(lead(page)).toContainText("CVE identifiersNone named");
-  await expect(lead(page)).toContainText("Threat actorNone named");
-  await expect(lead(page)).not.toContainText("Not extracted yet");
+  await expect(first).toContainText("HowCompromised account");
+  // No source named a threat actor, so the card names none.
+  await expect(first).not.toContainText("Named by a source");
   await expect(page.getByText("Sample data")).toHaveCount(0);
 });
 
-test("the section tabs live in the Feed now; Featured points there for every event", async ({
+test("the section tabs live in the Feed; the log points there for every incident", async ({
   page,
 }) => {
   // Category filtering is tested on the Feed (feed-tab.spec.ts), where the tabs moved in #16.
   await page.goto("/");
   await expect(page.getByRole("tab")).toHaveCount(0);
-  await page.getByRole("link", { name: "Every event, newest first, in the Feed" }).click();
+  await page.getByRole("link", { name: "Every incident, by category, in the Feed" }).click();
   await expect(page).toHaveURL(/\/feed$/);
   await expect(page.getByRole("navigation", { name: "Categories" })).toBeVisible();
 });
 
-test("text from the API is rendered as text, never as markup", async ({
-  page,
-}) => {
+test("text from the API is rendered as text, never as markup", async ({ page }) => {
   await page.goto("/");
 
-  await expect(
-    page.getByRole("link", { name: SYNTHETIC_MARKUP, exact: true }),
-  ).toBeVisible();
+  await reports(page, "AT&T data breach").click();
+  await expect(page.getByRole("link", { name: SYNTHETIC_MARKUP, exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => (window as { __injected?: number }).__injected),
   ).toBeUndefined();
 });
 
-test("technical details expand inline under the story and collapse again", async ({
-  page,
-}) => {
+test("a card's reports expand inline under it and collapse again", async ({ page }) => {
   await page.goto("/");
-  const first = lead(page);
-  const toggle = first.getByRole("button", { name: "Technical details" });
+  const first = card(page, "1Password data breach");
+  const toggle = reports(page, "1Password data breach");
 
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(first.getByText("CVE identifiers")).toBeHidden();
+  await expect(first.getByRole("link", { name: ONEPASSWORD })).toBeHidden();
 
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(first.getByText("CVE identifiers")).toBeVisible();
-  const source = first.getByRole("link", { name: ONEPASSWORD }).last();
-  await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(first.getByRole("link", { name: ONEPASSWORD })).toBeVisible();
 
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(first.getByText("CVE identifiers")).toBeHidden();
-});
-
-test("the lead headline fades in word by word, and not at all under reduced motion", async ({
-  page,
-}) => {
-  const words = () =>
-    lead(page)
-      .getByRole("heading", { level: 2 })
-      .locator("[data-fade-word]");
-  const animation = () =>
-    words()
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName);
-
-  await page.goto("/");
-  await expect(words().first()).toBeVisible();
-  expect(await animation()).not.toBe("none");
-  // Ordinary feed rows never fade.
-  const row = page
-    .getByRole("region", { name: "All events" })
-    .getByRole("article")
-    .first();
-  await expect(row.locator("[data-fade-word]")).toHaveCount(0);
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  expect(await animation()).toBe("none");
-  await expect(lead(page).getByRole("heading", { level: 2 })).toHaveText(
-    ONEPASSWORD,
-  );
+  await expect(first.getByRole("link", { name: ONEPASSWORD })).toBeHidden();
 });
 
 test("the theme switch moves between light and dark and is remembered", async ({
@@ -342,9 +262,7 @@ test.describe("when the operating system prefers dark", () => {
 test.describe("at phone width", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
 
-  test("featured stories, then the widgets, then the feed, all within the screen", async ({
-    page,
-  }) => {
+  test("the instruments, then the incidents, all within the screen", async ({ page }) => {
     await page.goto("/");
 
     const overflow = await page.evaluate(
@@ -354,23 +272,14 @@ test.describe("at phone width", () => {
     );
     expect(overflow).toBe(0);
 
-    const top = async (role: "region" | "complementary", name: string) =>
-      (await page.getByRole(role, { name }).boundingBox())!.y;
-    const featuredTop = await top("region", "Featured");
-    const widgetsTop = await top("complementary", "Widgets");
-    const feedTop = await top("region", "All events");
-    expect(featuredTop).toBeLessThan(widgetsTop);
-    expect(widgetsTop).toBeLessThan(feedTop);
-
-    // Widgets stack and are not draggable on phones.
-    await expect(
-      page.getByRole("button", { name: /^Move / }).filter({ visible: true }),
-    ).toHaveCount(0);
+    const top = async (name: string) =>
+      (await page.getByRole("region", { name }).boundingBox())!.y;
+    expect(await top("Where they are based")).toBeLessThan(await top("Incidents each day"));
+    expect(await top("Incidents each day")).toBeLessThan(await top("Flaws attackers are using"));
+    expect(await top("Flaws attackers are using")).toBeLessThan(await top("Latest incidents"));
 
     await expect(page.getByRole("link", { name: "Search" })).toBeVisible();
-    await expect(
-      page.getByRole("switch", { name: "Dark theme" }),
-    ).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Dark theme" })).toBeVisible();
 
     // Both destinations stay reachable at phone width; the sideways category row moved to the
     // Feed (#16, feed-tab.spec.ts).
@@ -378,13 +287,11 @@ test.describe("at phone width", () => {
       page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Feed" }),
     ).toBeVisible();
 
-    const toggle = lead(page).getByRole("button", {
-      name: "Technical details",
-    });
+    const toggle = reports(page, "1Password data breach");
     const box = await toggle.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     await toggle.tap();
-    await expect(lead(page).getByText("CVE identifiers")).toBeVisible();
+    await expect(page.getByRole("link", { name: ONEPASSWORD, exact: true })).toBeVisible();
   });
 });
 

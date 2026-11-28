@@ -6,22 +6,20 @@ import { offline, expect, test, type Page } from "./test";
 
 offline();
 
-// Every story on the designed page (#9) is an article: the featured lead, its cards, the feed.
+// Every story on the first page is an article: the incident log's cards (#18), each named for
+// its incident.
 const eventRows = (page: Page) => page.getByRole("article");
 
-const eventRow = (page: Page, title: string) =>
+const incident = (page: Page, name: string) =>
   eventRows(page).filter({
-    has: page.getByRole("link", { name: title, exact: true }),
+    has: page.getByRole("heading", { name, exact: true }),
   });
 
 test("an event shows its label, score and the outlets counted, together", async ({
   page,
 }) => {
   await page.goto("/");
-  const row = eventRow(
-    page,
-    "1Password customer data stolen after employee GitHub account breach",
-  );
+  const row = incident(page, "1Password data breach");
 
   await expect(row.getByLabel("Trust")).toHaveText(
     "Reported by 3 news outlets · 70/100 · Sources: BleepingComputer, Security Affairs, The Hacker News",

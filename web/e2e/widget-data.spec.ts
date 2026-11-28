@@ -109,9 +109,10 @@ test.beforeAll(({}, testInfo) => {
 test("the chart shows twelve real months with the API's spike month and its notable flaws", async ({
   page,
 }) => {
+  // The chart leads the first page's instruments (#18).
   await page.goto("/");
 
-  const chart = rail(page).getByRole("region", { name: "Exploited flaws by month" });
+  const chart = page.getByRole("region", { name: "Flaws attackers are using" });
   await expect(chart.locator("[data-month]")).toHaveCount(12);
   await expect(chart).toContainText("11 in 12 months");
   // 6 in one month against 1, 1, 1 and 2 elsewhere: the only month one deviation above average.
@@ -153,7 +154,7 @@ test("the chart shows twelve real months with the API's spike month and its nota
 test("recently exploited lists the newest flaws in products people use, by day", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/feed");
 
   const list = rail(page).getByRole("region", { name: "Recently exploited" }).getByRole("listitem");
   await expect(list).toHaveCount(4);
@@ -168,7 +169,7 @@ test("recently exploited lists the newest flaws in products people use, by day",
 test("most reported organisations counts the events named in the last 30 days", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/feed");
 
   const widget = rail(page).getByRole("region", { name: "Most reported organisations" });
   await expect(widget).not.toContainText("No figures yet");
@@ -180,7 +181,7 @@ test("most reported organisations counts the events named in the last 30 days", 
 test("the Feed's widgets, and the phone's Charts view, show the same real figures", async ({
   page,
 }) => {
-  // Desktop: the Feed's right-hand rail (#16) is filled from the same API as Featured's.
+  // Desktop: the Feed's right-hand rail (#16) is filled from the same API as the first page's chart.
   await page.goto("/feed");
   const recent = rail(page)
     .getByRole("region", { name: "Recently exploited" })

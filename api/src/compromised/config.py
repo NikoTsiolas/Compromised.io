@@ -2,6 +2,7 @@
 
 import os
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,10 @@ class Settings:
     publisher_images: bool = True
     # Source ids whose images are never shown, whatever the registry says.
     publisher_images_off_for: frozenset[str] = frozenset()
+    # TEST_NOW, honoured only when ENVIRONMENT=test: a fixed "now" for the incident log's
+    # places and days and for the fetch time of loaded samples, so the browser suite's dates
+    # never drift out of the log's window (#18). None everywhere else.
+    test_now: datetime | None = None
 
 
 def load() -> Settings:
@@ -73,7 +78,15 @@ def load() -> Settings:
             for s in os.environ.get("PUBLISHER_IMAGES_OFF_FOR", "").split(",")
             if s.strip()
         ),
+        test_now=_test_now(),
     )
+
+
+def _test_now() -> datetime | None:
+    raw = os.environ.get("TEST_NOW", "").strip()
+    if not raw or os.environ.get("ENVIRONMENT", "development") != "test":
+        return None
+    return datetime.fromisoformat(raw).astimezone(UTC)
 
 
 def _int(name: str, default: int) -> int:

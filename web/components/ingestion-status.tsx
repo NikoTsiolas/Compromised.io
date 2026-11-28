@@ -50,7 +50,8 @@ export function IngestionBadge({
         aria-hidden
         className={cn(
           "size-2 flex-none",
-          live ? "bg-red-ink motion-safe:animate-pulse" : "border border-ink-3",
+          // A still square: nothing on the site pulses or glows (owner, 2026-11-28; #18).
+          live ? "bg-red-ink" : "border border-ink-3",
         )}
       />
       <span

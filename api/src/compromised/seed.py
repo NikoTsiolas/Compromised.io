@@ -57,7 +57,12 @@ def main(argv: list[str] | None = None) -> None:
         for sample in args.samples:
             source_id, _, path = sample.partition("=")
             now = datetime.now(UTC)
-            result = ingest(conn, sources.by_id(source_id), Path(path).read_bytes(), fetched_at=now)
+            # Fetched "now", or at TEST_NOW in the browser suite (the incident log reads its
+            # start of tracking from the first fetch); the source's health keeps the real time.
+            fetched = settings.test_now or now
+            result = ingest(
+                conn, sources.by_id(source_id), Path(path).read_bytes(), fetched_at=fetched
+            )
             # Loading a sample stands in for one successful check of that source.
             storage.record_success(conn, source_id, now, etag=None, last_modified=None)
             print(f"{path}: {result.new_events} new event(s)")

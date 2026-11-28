@@ -1,5 +1,7 @@
-// Browser seam: the widget rail beside the feed. Readers can reorder the widgets and move the
-// rail to the other side, by pointer or keyboard; the arrangement is kept in this browser only.
+// Browser seam: the widget rail beside the Feed's posts (the first page has no rail since #18;
+// its exploited-flaws chart is tested in incident-log.spec.ts). Readers can reorder the widgets
+// by pointer or keyboard; the arrangement is kept in this browser only. Moving the rail to the
+// other side was a feature of the Featured page, which #18 replaced, so it is not tested here.
 // The seed loads no KEV catalog, so the chart and recently exploited show their empty states
 // here; widget-data.spec.ts fills them and checks the populated widgets.
 import { offline, expect, test, type Page } from "./test";
@@ -8,7 +10,7 @@ offline();
 
 const rail = (page: Page) => page.getByRole("complementary", { name: "Widgets" });
 const widgetTitles = (page: Page) => rail(page).getByRole("heading", { level: 2 });
-const feed = (page: Page) => page.getByRole("region", { name: "All events" });
+const feed = (page: Page) => page.getByRole("region", { name: "All posts" });
 /** The rail's handlers are live once it has read the stored arrangement. */
 const railReady = (page: Page) => expect(rail(page)).toHaveAttribute("data-ready", "true");
 
@@ -20,7 +22,7 @@ const DEFAULT_ORDER = [
 ];
 
 test("the rail sits to the right of the feed with the default widgets", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/feed");
 
   await expect(widgetTitles(page)).toHaveText(DEFAULT_ORDER);
   const railBox = (await rail(page).boundingBox())!;
@@ -31,7 +33,7 @@ test("the rail sits to the right of the feed with the default widgets", async ({
 test("the chart and recently exploited stay quietly empty before the KEV catalog is fetched", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/feed");
 
   // The seed loads no KEV catalog, so there is no history yet and no invented figure.
   const chart = rail(page).getByRole("region", { name: "Exploited flaws by month" });
@@ -43,7 +45,7 @@ test("the chart and recently exploited stay quietly empty before the KEV catalog
 });
 
 test("source status shows each source's last successful check", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/feed");
 
   const sources = rail(page).getByRole("list", { name: "Sources" }).getByRole("listitem");
   await expect(sources).toHaveCount(14);
@@ -57,7 +59,7 @@ test("source status shows each source's last successful check", async ({ page })
 });
 
 test("a widget moves by keyboard and stays there after a reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/feed");
   await railReady(page);
 
   const grip = rail(page).getByRole("button", { name: "Move Source status" });
@@ -85,7 +87,7 @@ test("a widget moves by keyboard and stays there after a reload", async ({ page 
 });
 
 test("a widget can be dragged to a new place by its handle", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/feed");
   await railReady(page);
 
   const grip = rail(page).getByRole("button", { name: "Move Most reported organisations" });
@@ -108,29 +110,6 @@ test("a widget can be dragged to a new place by its handle", async ({ page }) =>
   await expect(widgetTitles(page).first()).toHaveText("Most reported organisations");
 });
 
-test("the rail moves to the left side and is remembered", async ({ page }) => {
-  await page.goto("/");
-  await railReady(page);
-
-  await rail(page).getByRole("button", { name: "Move widgets to the left" }).click();
-  // The switch plays as a view transition, so the new layout lands a moment later.
-  await expect
-    .poll(async () => {
-      const r = (await rail(page).boundingBox())!;
-      const f = (await feed(page).boundingBox())!;
-      return r.x + r.width <= f.x + 1;
-    })
-    .toBe(true);
-
-  await page.reload();
-  const railBox = (await rail(page).boundingBox())!;
-  const feedBox = (await feed(page).boundingBox())!;
-  expect(railBox.x + railBox.width).toBeLessThanOrEqual(feedBox.x + 1);
-  await expect(
-    rail(page).getByRole("button", { name: "Move widgets to the right" }),
-  ).toBeVisible();
-});
-
 test("the page works when the browser refuses local storage", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", {
@@ -141,7 +120,7 @@ test("the page works when the browser refuses local storage", async ({ page }) =
   });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/feed");
 
   await expect(widgetTitles(page)).toHaveText(DEFAULT_ORDER);
   await railReady(page);

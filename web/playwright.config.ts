@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { apiPort, databaseUrl, webPort } from "./e2e/env";
+import { apiPort, databaseUrl, LOG_NOW, webPort } from "./e2e/env";
 
 // The browser suite starts its own API and web app against a test database seeded from captured
 // samples, so it never touches the dev servers or dev data. Ports and database: see e2e/env.ts.
@@ -49,7 +49,9 @@ export default defineConfig({
         " --sample-enrichment tests/fixtures/synthetic/enrichment-replies.json" +
         ` && uv run uvicorn compromised.api:create_app --factory --port ${apiPort}`,
       cwd: "../api",
-      env: { DATABASE_URL: databaseUrl, ENVIRONMENT: "test" },
+      // TEST_NOW (honoured only with ENVIRONMENT=test) pins the incident log's clock and the
+      // samples' fetch time, so its days and places never drift out of the window (#18).
+      env: { DATABASE_URL: databaseUrl, ENVIRONMENT: "test", TEST_NOW: LOG_NOW },
       url: `http://127.0.0.1:${apiPort}/healthz`,
       reuseExistingServer: false,
     },

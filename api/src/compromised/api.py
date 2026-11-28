@@ -281,6 +281,8 @@ def create_app(
     widgets' windows."""
     settings = config.load()
     now = clock or (lambda: datetime.now(UTC))
+    # The incident log's clock: fixed by TEST_NOW in the browser suite (config.test_now).
+    log_now = clock or ((lambda: settings.test_now) if settings.test_now else now)
     url = database_url or settings.database_url
 
     @asynccontextmanager
@@ -484,7 +486,7 @@ def create_app(
         days: Annotated[int, Query(ge=1, le=90)] = 30,
     ):
         with request.app.state.pool.connection() as conn:
-            found = incident_log.places(conn, now=now(), days=days)
+            found = incident_log.places(conn, now=log_now(), days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
         return PlacesOut(
             days=found.days,
@@ -503,7 +505,7 @@ def create_app(
         days: Annotated[int, Query(ge=7, le=366)] = 91,
     ):
         with request.app.state.pool.connection() as conn:
-            found = incident_log.per_day(conn, now=now(), days=days)
+            found = incident_log.per_day(conn, now=log_now(), days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
         return DaysOut(
             first_tracked_day=found.first_tracked_day,

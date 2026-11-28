@@ -34,9 +34,9 @@ const post = (page: Page, headline: string) =>
   posts(page).filter({ has: page.getByRole("link", { name: headline, exact: true }) });
 const primaryNav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 
-test("the header reaches Featured and the Feed, each with its own URL", async ({ page }) => {
+test("the header reaches the incident log and the Feed, each with its own URL", async ({ page }) => {
   await page.goto("/");
-  await expect(primaryNav(page).getByRole("link", { name: "Featured" })).toHaveAttribute(
+  await expect(primaryNav(page).getByRole("link", { name: "Incidents" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -49,12 +49,12 @@ test("the header reaches Featured and the Feed, each with its own URL", async ({
   // Every event, newest first, as posts; nothing is held back for a featured section.
   await expect(posts(page).getByRole("heading")).toHaveText(ALL_IN_ORDER);
 
-  await primaryNav(page).getByRole("link", { name: "Featured" }).click();
+  await primaryNav(page).getByRole("link", { name: "Incidents" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("region", { name: "Featured" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Where they are based" })).toBeVisible();
 });
 
-test("Featured no longer carries the category tabs; the Feed does", async ({ page }) => {
+test("the incident log carries no category tabs; the Feed does", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Categories" })).toHaveCount(0);
@@ -89,10 +89,15 @@ test("a post follows Option A: avatar, company line, headline, summary, picture,
 });
 
 test("sources are named once per post, in the trust line, on both tabs", async ({ page }) => {
-  const once = async (headline: string) => {
+  // On the Feed a post is found by its headline; on the incident log (#18) a card by its name.
+  const once = async (headline: string, name?: string) => {
     const story = page
       .getByRole("article")
-      .filter({ has: page.getByRole("link", { name: headline, exact: true }) })
+      .filter({
+        has: name
+          ? page.getByRole("heading", { name, exact: true })
+          : page.getByRole("link", { name: headline, exact: true }),
+      })
       .first();
     await expect(story.getByLabel("Trust")).toContainText(
       "Sources: BleepingComputer, Security Affairs, The Hacker News",
@@ -105,7 +110,7 @@ test("sources are named once per post, in the trust line, on both tabs", async (
   await page.goto("/feed");
   await once(ONEPASSWORD);
   await page.goto("/");
-  await once(ONEPASSWORD);
+  await once(ONEPASSWORD, "1Password data breach");
 });
 
 test("every post has a picture: the publisher's photo or a tile of exactly the same size", async ({
@@ -399,7 +404,7 @@ test.describe("on a phone", () => {
     expect(
       await bar.getByRole("link").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label"))),
     ).toEqual([
-      "Featured",
+      "Incidents",
       "Feed",
       "Search",
       "Watching",

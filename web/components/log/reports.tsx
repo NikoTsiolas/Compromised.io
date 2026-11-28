@@ -17,7 +17,8 @@ export function ReportsToggle({ sources }: { sources: FeedSource[] }) {
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="contents">
       <CollapsibleTrigger className="group/rp -my-1 inline-flex min-h-11 cursor-pointer items-center gap-1 text-[13px] leading-[18px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">
-        {open ? "Hide reports" : sources.length === 1 ? "Read the report" : `Read the ${sources.length} reports`}
+        {/* One name whether open or not; the open state is aria-expanded, and the chevron. */}
+        {sources.length === 1 ? "Read the report" : `Read the ${sources.length} reports`}
         <ChevronDown
           aria-hidden
           className="size-3.5 transition-[rotate] duration-(--motion-base) ease-(--ease-out) group-data-[panel-open]/rp:rotate-180"

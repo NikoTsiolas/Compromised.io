@@ -14,9 +14,8 @@ offline();
 // Both tests add events and watch for them, so they run one after the other.
 test.describe.configure({ mode: "serial" });
 
-// The real event that leads the All tab: named, covered by three outlets, with a picture.
-const NEWEST_REAL =
-  "1Password customer data stolen after employee GitHub account breach";
+// The newest real incident on the All tab, as the incident log names it (#18).
+const NEWEST_REAL = "Flight Centre data breach";
 // Names a catalogued product and an attack, so the scope rules put it on the All tab.
 const SYNTHETIC_HEADLINE =
   "[Synthetic test item] Windows zero-day exploited in attacks while the page is open";
@@ -58,19 +57,20 @@ test("new events wait behind the bar until the reader asks for them", async ({
 }, testInfo) => {
   await page.clock.install();
   await page.goto("/");
-  // Hydrated (the widget rail marks itself ready), so the 60-second poll is running.
-  await expect(page.getByRole("complementary", { name: "Widgets" })).toHaveAttribute(
-    "data-ready",
-    "true",
-  );
+  // Hydrated (the calendar has sized its canvas: a canvas is 300 wide until a script sizes
+  // it), so the 60-second poll is running.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("canvas.icl-cv");
+    return !!canvas && canvas.width !== 300;
+  });
 
-  const rows = page.getByRole("article");
-  const topHeading = rows.first().getByRole("heading");
-  const before = await topHeading.textContent();
-  expect(before).toBeTruthy();
+  // The incident log's cards (#18), newest first, each named for its incident.
+  const cards = page.getByRole("list", { name: "Incidents" }).getByRole("article");
+  const topHeading = cards.first().getByRole("heading");
+  await expect(topHeading).toHaveText(NEWEST_REAL);
   const bar = page.getByRole("button", { name: /^\d+ new events? Show$/ });
   await expect(bar).toHaveCount(0);
-  const topBefore = (await rows.first().boundingBox())!.y;
+  const topBefore = (await cards.first().boundingBox())!.y;
 
   const file = testInfo.outputPath("newer-event.xml");
   writeFileSync(file, syntheticFeed(`${Date.now()}`, new Date()));
@@ -80,24 +80,14 @@ test("new events wait behind the bar until the reader asks for them", async ({
   await page.clock.runFor(60_000);
   await expect(bar).toBeVisible();
   await expect(bar).toHaveAccessibleName("1 new event Show");
-  await expect(topHeading).toHaveText(before!);
-  expect((await rows.first().boundingBox())!.y).toBe(topBefore);
+  await expect(topHeading).toHaveText(NEWEST_REAL);
+  expect((await cards.first().boundingBox())!.y).toBe(topBefore);
 
   await bar.click();
-  // The arrival has no picture, so the pictured 1Password story (under 24 hours older) keeps
-  // the lead and the arrival becomes the first card (lib/featured.ts).
-  const cards = page.getByRole("list", { name: "More top stories" }).getByRole("heading");
-  await expect(cards.first()).toHaveText(SYNTHETIC_HEADLINE);
-  await expect(topHeading).toHaveText(before!);
-  // The newly arrived story fades in; stories that were already on the page and only moved
-  // along do not.
-  await expect(cards.first().locator("[data-fade-word]").first()).toBeVisible();
-  await expect(cards.nth(1).locator("[data-fade-word]")).toHaveCount(0);
-  await expect(
-    page.getByRole("region", { name: "All events" }).locator("[data-fade-word]"),
-  ).toHaveCount(0);
+  // The arrival is the newest incident, so it is the first card, named by the template.
+  await expect(topHeading).toHaveText("Windows zero-day flaw");
+  await expect(cards.nth(1).getByRole("heading")).toHaveText(NEWEST_REAL);
   await expect(bar).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: NEWEST_REAL })).toBeVisible();
 });
 
 // A different company, so grouping does not fold it into the event the test above added.

@@ -21,18 +21,28 @@ const story = (page: Page, title: string) =>
     .getByRole("article")
     .filter({ has: page.getByRole("link", { name: title, exact: true }) });
 
-/** Opens an event's page the way a reader does: its "Details" link on the homepage. */
+// The incident log's names for the events these tests open (#18: organisation plus category).
+const NAMES: Record<string, string> = {
+  [ONEPASSWORD]: "1Password data breach",
+  [CHROME]: "Chrome security flaw",
+  [ADOBE]: "Adobe data breach",
+};
+
+/** Opens an event's page the way a reader does: its card's name on the first page. */
 async function openEvent(page: Page, title: string) {
   await page.goto("/");
-  await story(page, title).getByRole("link", { name: "Details", exact: true }).click();
+  await page
+    .getByRole("list", { name: "Incidents" })
+    .getByRole("link", { name: NAMES[title], exact: true })
+    .click();
   await expect(page).toHaveURL(/\/events\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 }
 
-test("a feed row's details link opens the event page; its headline still opens the publisher", async ({
+test("a card's name opens the event page; the publisher's headline still opens the publisher", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/feed");
   const row = story(page, ONEPASSWORD);
   await expect(row.getByRole("link", { name: ONEPASSWORD, exact: true })).toHaveAttribute(
     "href",
@@ -172,11 +182,11 @@ for (const address of ["/events/999999999", "/events/not-an-event"]) {
 }
 
 // Every story's picture carries the view-transition name `event-media-<id>` (MediaMorph), which
-// must be unique on a page, so no event may be shown twice: not across Featured's lead, cards and
-// list, not in the Feed, not in search results. Each story is an article labelled by its
-// headline, whose id holds the event id.
+// must be unique on a page, so no event may be shown twice: not in the incident log's cards, not
+// in the Feed, not in search results. Each story is an article labelled by its headline (the
+// log's cards: by its name), whose id holds the event id.
 for (const [name, path] of [
-  ["Featured", "/"],
+  ["The incident log", "/"],
   ["the Feed", "/feed"],
   ["search", "/search"],
 ] as const) {
@@ -187,7 +197,7 @@ for (const [name, path] of [
       .locator("article[aria-labelledby]")
       .evaluateAll((els) =>
         els
-          .map((el) => el.getAttribute("aria-labelledby")?.match(/^[a-z]+-(\d+)-headline$/)?.[1])
+          .map((el) => el.getAttribute("aria-labelledby")?.match(/^[a-z]+-(\d+)-(?:headline|name)$/)?.[1])
           .filter((id): id is string => Boolean(id)),
       );
     expect(ids.length).toBeGreaterThan(3);

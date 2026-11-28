@@ -1,0 +1,349 @@
+// Browser seam for the incident log, the first page (#18): the globe, the calendar, the
+// exploited-flaws chart and the incident cards, against the API and the seeded test database.
+// The API's clock for places and days is fixed at LOG_NOW (playwright.config.ts). Where a test
+// compares the page with the API it reads the API itself, so the page is checked against what
+// the API says rather than against a copy of the page's own logic. The seeded All tab holds
+// 1Password (the catalog places it in Canada), Flight Centre (not in the catalog: not placed),
+// and five events about US-based organisations' products.
+import { apiPort, LOG_NOW } from "./env";
+import { offline, expect, test, type Page } from "./test";
+
+offline();
+
+test.use({ timezoneId: "Europe/London" });
+
+const API = `http://127.0.0.1:${apiPort}`;
+const api = async <T,>(path: string): Promise<T> => (await fetch(`${API}${path}`)).json();
+
+type Ref = { id: number; name: string; published_at: string };
+type PlacesBody = {
+  total: number;
+  unplaced: number;
+  places: { country: string; name: string; count: number; incidents: Ref[] }[];
+  unplaced_incidents: Ref[];
+};
+type DaysBody = {
+  first_tracked_day: string | null;
+  days: { date: string; tracked: boolean; count: number; incidents: Ref[] }[];
+};
+
+const cards = (page: Page) =>
+  page.getByRole("list", { name: "Incidents" }).getByRole("article");
+const globe = (page: Page) => page.getByRole("region", { name: "Where they are based" });
+const calendar = (page: Page) => page.getByRole("region", { name: "Incidents each day" });
+const map = (page: Page) =>
+  page.getByRole("dialog", { name: "Where the organisations hit are based" });
+
+test("the first page is the incident log: three instruments, each said in one sentence, then cards", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Incident log" })).toBeAttached();
+  const nav = page.getByRole("navigation", { name: "Primary" }).first();
+  await expect(nav.getByRole("link", { name: "Incidents" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(nav.getByRole("link", { name: "Feed" })).toBeVisible();
+  for (const name of ["Where they are based", "Incidents each day", "Flaws attackers are using"]) {
+    const region = page.getByRole("region", { name });
+    await expect(region).toBeVisible();
+    // One plain sentence (or two) under the title, before the instrument.
+    await expect(region.locator("h2 + p")).toHaveText(/\w.+\./);
+  }
+  // Features first, then the incidents.
+  const band = await globe(page).boundingBox();
+  const list = await page.getByRole("heading", { name: "Latest incidents" }).boundingBox();
+  expect(band!.y).toBeLessThan(list!.y);
+  // No publisher headline leads anywhere on the page.
+  await expect(page.getByRole("heading", { name: /1Password customer data stolen/ })).toHaveCount(0);
+});
+
+test("cards are named for the incident and link to its page; headlines sit in its reports", async ({
+  page,
+}) => {
+  const { events } = await api<{ events: { id: number; name: string; title: string }[] }>(
+    "/v1/events?limit=24",
+  );
+  await page.goto("/");
+
+  await expect(cards(page).getByRole("heading")).toHaveText(events.map((e) => e.name));
+  await expect(cards(page).getByRole("heading", { name: "1Password data breach" })).toBeVisible();
+
+  const card = cards(page).filter({ hasText: "1Password data breach" });
+  const event = events.find((e) => e.name === "1Password data breach")!;
+  await expect(card.getByRole("link", { name: "1Password data breach" })).toHaveAttribute(
+    "href",
+    `/events/${event.id}`,
+  );
+  // Three outlets reported it; their headlines open behind "Read the 3 reports".
+  const headline = card.getByRole("link", { name: event.title });
+  await expect(headline).toBeHidden();
+  await card.getByRole("button", { name: "Read the 3 reports" }).click();
+  await expect(headline).toBeVisible();
+  await expect(headline).toHaveAttribute("target", "_blank");
+  await expect(headline).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
+  await expect(card).toContainText("3 reports from 3 sources");
+  await expect(card.getByRole("button", { name: "Watch 1Password" })).toBeVisible();
+});
+
+test("every card has a picture or a tile of exactly the same size", async ({ page }) => {
+  await page.goto("/");
+  await expect(cards(page).first()).toBeVisible();
+
+  const boxes = await cards(page).evaluateAll((articles) =>
+    articles.map((a) => {
+      const media = a.querySelector("[data-slot=aspect-ratio], [data-ratio]") ?? a.firstElementChild!;
+      const r = media.getBoundingClientRect();
+      return [Math.round(r.width), Math.round(r.height)];
+    }),
+  );
+  expect(boxes.length).toBeGreaterThan(3);
+  for (const box of boxes) expect(box).toEqual(boxes[0]);
+  // Some are publisher photos, some are tiles (the seeded Adobe item has a photo that loads).
+  await expect(cards(page).locator("img").first()).toBeAttached();
+});
+
+test("a card never shows a score without its label and its sources", async ({ page }) => {
+  await page.goto("/");
+  await expect(cards(page).first()).toBeVisible();
+
+  const scores = cards(page).getByLabel(/^Confidence score \d+ out of 100$/);
+  const count = await scores.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const trust = scores.nth(i).locator("xpath=ancestor::*[@data-slot='trust'][1]");
+    await expect(trust).toContainText(/(Confirmed|Reported|Claimed|Flaw confirmed|Disputed)/);
+    await expect(trust).toContainText("Sources:");
+  }
+  // And no "/100" anywhere on a card outside a trust line.
+  const loose = await cards(page).evaluateAll(
+    (articles) =>
+      articles.filter((a) => {
+        const copy = a.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll("[data-slot=trust]").forEach((t) => t.remove());
+        return copy.textContent?.includes("/100");
+      }).length,
+  );
+  expect(loose).toBe(0);
+});
+
+test("the globe counts what it places and says how many incidents are not placed", async ({
+  page,
+}) => {
+  const places = await api<PlacesBody>("/v1/places?days=30");
+  expect(places.unplaced).toBeGreaterThan(0);
+  await page.goto("/");
+
+  const top = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button");
+  await expect(top.first()).toContainText(places.places[0].name);
+  await expect(top.first()).toContainText(`${places.places[0].count} incident`);
+  await expect(globe(page).locator("[data-slot=unplaced]")).toHaveText(
+    `${places.unplaced} ${places.unplaced === 1 ? "incident" : "incidents"} not placed: no known location.`,
+  );
+});
+
+test("the globe opens into a map; choosing a place by keyboard lists its incidents", async ({
+  page,
+}) => {
+  const places = await api<PlacesBody>("/v1/places?days=30");
+  const canada = places.places.find((p) => p.country === "CA")!;
+  await page.goto("/");
+
+  const open = globe(page).getByRole("button", { name: "Open the map", exact: true });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(map(page)).toBeVisible();
+  // Where the organisation is based, never where an attack came from.
+  await expect(map(page)).toContainText("It never shows where an attack came from");
+
+  const placeList = map(page).getByRole("list", { name: "Places" });
+  await expect(placeList.getByRole("button")).toHaveCount(
+    places.places.length + (places.unplaced > 0 ? 1 : 0),
+  );
+  const row = placeList.getByRole("button", { name: /Canada/ });
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect(map(page).getByRole("heading", { name: "Incidents at organisations based in Canada" })).toBeVisible();
+  for (const incident of canada.incidents) {
+    await expect(map(page).getByRole("link", { name: incident.name })).toHaveAttribute(
+      "href",
+      `/events/${incident.id}`,
+    );
+  }
+
+  // The incidents nobody can place are listed too, under their own name.
+  await placeList.getByRole("button", { name: /Not placed/ }).click();
+  for (const incident of places.unplaced_incidents) {
+    await expect(map(page).getByRole("link", { name: incident.name })).toBeVisible();
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(map(page)).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
+test("pressing a place's dot on the map's globe chooses that place", async ({ page }) => {
+  await page.goto("/");
+  await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
+  const placeList = map(page).getByRole("list", { name: "Places" });
+  // Choosing a place turns the globe to it and holds it at the centre.
+  await placeList.getByRole("button", { name: /United States/ }).click();
+  await page.waitForTimeout(1500);
+  // Let it go (choose the not-placed group, which has no dot), then press the centre at once.
+  await placeList.getByRole("button", { name: /Not placed/ }).click();
+  const canvas = map(page).locator("canvas");
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(placeList.getByRole("button", { name: /United States/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("the calendar counts stored incidents per day and opens a day's incidents", async ({
+  page,
+}) => {
+  const { days, first_tracked_day } = await api<DaysBody>("/v1/days");
+  await page.goto("/");
+
+  // 30 days before the first check at LOG_NOW.
+  expect(first_tracked_day).toBe("2026-10-29");
+  await expect(calendar(page).locator("[data-slot=tracking]")).toContainText(
+    "Tracking began 29 Oct 2026",
+  );
+  // It opens on the latest day anything was recorded.
+  const latest = [...days].reverse().find((d) => d.count > 0)!;
+  for (const incident of latest.incidents) {
+    await expect(calendar(page).getByRole("link", { name: incident.name })).toBeVisible();
+  }
+
+  // Keyboard: one tab stop; Home is the first day shown, ArrowDown the next day.
+  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day/ });
+  await grid.focus();
+  await page.keyboard.press("Home");
+  const status = calendar(page).locator("[aria-live=polite]").first();
+  await expect(status).toHaveText(/: Not tracked yet$/);
+
+  const quiet = days.findIndex((d) => d.tracked && d.count === 0);
+  const busy = days.findIndex((d) => d.count > 0);
+  expect(quiet).toBeGreaterThan(0);
+  for (let i = 0; i < quiet; i++) await page.keyboard.press("ArrowDown");
+  await expect(status).toHaveText(/: No incidents recorded$/);
+
+  await page.keyboard.press("Home");
+  for (let i = 0; i < busy; i++) await page.keyboard.press("ArrowDown");
+  const n = days[busy].count;
+  await expect(status).toHaveText(new RegExp(`: ${n} ${n === 1 ? "incident" : "incidents"}$`));
+  await page.keyboard.press("Enter");
+  for (const incident of days[busy].incidents) {
+    await expect(calendar(page).getByRole("link", { name: incident.name })).toHaveAttribute(
+      "href",
+      `/events/${incident.id}`,
+    );
+  }
+});
+
+test("the calendar's key tells not-tracked days from days with nothing recorded, and it stands up", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const key = calendar(page).getByRole("list", { name: "Key" });
+  await expect(key.getByRole("listitem")).toHaveText(["Not tracked", "None", "1", "2", "3", "4+"]);
+
+  const stand = calendar(page).getByRole("button", { name: "Stand the days up as bars" });
+  await stand.click();
+  await expect(stand).toHaveAttribute("aria-pressed", "true");
+  await calendar(page).getByRole("button", { name: "Flat calendar" }).click();
+  await expect(stand).toHaveAttribute("aria-pressed", "false");
+});
+
+test("nothing glows, blurs, pulses or loops on the page", async ({ page }) => {
+  await page.goto("/");
+  await expect(cards(page).first()).toBeVisible();
+  await page.waitForTimeout(1200);
+
+  const offenders = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const el of Array.from(document.querySelectorAll("body *"))) {
+      const s = getComputedStyle(el);
+      if (s.textShadow !== "none") out.push(`text-shadow on ${el.tagName}`);
+      if (s.filter.includes("blur") || s.filter.includes("drop-shadow"))
+        out.push(`filter on ${el.tagName}`);
+      if (s.animationIterationCount === "infinite" && s.animationName !== "none")
+        out.push(`looping animation ${s.animationName} on ${el.tagName}`);
+      // A shadow with no offset is a halo.
+      for (const shadow of s.boxShadow === "none" ? [] : s.boxShadow.split(/,(?![^(]*\))/)) {
+        const px = shadow.match(/-?[\d.]+px/g)?.map(parseFloat) ?? [];
+        if (px.length >= 3 && px[0] === 0 && px[1] === 0 && px[2] > 0)
+          out.push(`halo on ${el.tagName}`);
+      }
+    }
+    return out;
+  });
+  expect(offenders).toEqual([]);
+});
+
+test("with reduced motion the globe stands still and nothing animates", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== "127.0.0.1" && url.hostname !== "localhost", (r) =>
+    r.fulfill({ status: 404, body: "" }),
+  );
+  await page.goto("/");
+  const canvas = globe(page).locator("canvas");
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(500);
+  const first = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await page.waitForTimeout(800);
+  const second = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  expect(second).toBe(first);
+  const running = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.playState === "running").length,
+  );
+  expect(running).toBe(0);
+  await context.close();
+});
+
+for (const [device, width, height, columns] of [
+  ["phone", 390, 844, 1],
+  ["tablet", 820, 1180, 2],
+] as const) {
+  test(`on a ${device} the instruments stack and the cards fit, with no sideways scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(cards(page).first()).toBeVisible();
+
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(width);
+    const lefts = await cards(page).evaluateAll((a) =>
+      a.slice(0, 4).map((el) => Math.round(el.getBoundingClientRect().left)),
+    );
+    expect(new Set(lefts).size).toBe(columns);
+    // The globe comes before the calendar, one above the other on a phone.
+    const g = (await globe(page).boundingBox())!;
+    const c = (await calendar(page).boundingBox())!;
+    if (device === "phone") expect(c.y).toBeGreaterThan(g.y + g.height - 1);
+    // The map opens and fits the screen.
+    await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
+    const m = (await map(page).boundingBox())!;
+    expect(m.x).toBeGreaterThanOrEqual(0);
+    expect(m.x + m.width).toBeLessThanOrEqual(width);
+  });
+}
+
+test("the sample preview shows the same log with its banner", async ({ page }) => {
+  await page.goto("/preview");
+  await expect(page.getByText("Sample data", { exact: true })).toBeVisible();
+  await expect(globe(page)).toBeVisible();
+  await expect(calendar(page)).toBeVisible();
+  await expect(cards(page).getByRole("heading").first()).toHaveText(
+    "Fabrikam home routers flaw under attack",
+  );
+  // The test clock is only for the API; the preview's figures are its own.
+  expect(LOG_NOW).toBe("2026-11-28T12:00:00Z");
+});

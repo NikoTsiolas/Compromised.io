@@ -27,23 +27,32 @@ test("the preview is labelled as sample data and shows every populated field", a
     page.getByText("Claimed by attackers, not confirmed").filter({ visible: true }).first(),
   ).toBeVisible();
   await expect(page.getByText("AI summary").first()).toBeVisible();
-  await expect(page.getByText("Advice from source").first()).toBeVisible();
   await expect(
     page.getByText("Confirmed by the company").filter({ visible: true }).first(),
   ).toBeVisible();
-
-  const headlines = await rows.getByRole("heading").getByRole("link").all();
-  expect(headlines.length).toBeGreaterThan(0);
-  for (const link of headlines) {
+  // The log's cards are named for the incident (#18); sample incidents have no page, so their
+  // names are not links, and the made-up publishers' headlines sit in each card's reports.
+  await expect(rows.getByRole("heading").getByRole("link")).toHaveCount(0);
+  await rows.first().getByRole("button", { name: /^Read the/ }).click();
+  const reports = rows.first().getByRole("list", { name: "Reports, earliest first" }).getByRole("link");
+  expect(await reports.count()).toBeGreaterThan(0);
+  for (const link of await reports.all()) {
     expect(await link.getAttribute("href")).toMatch(/^https:\/\/example\.com\//);
   }
+  // The globe and the calendar show their sample figures under the same banner.
+  await expect(page.getByRole("region", { name: "Where they are based" })).toContainText(
+    "United States",
+  );
+  await expect(page.getByRole("region", { name: "Incidents each day" })).toContainText(
+    "Tracking began",
+  );
 });
 
 test("the exploitation chart highlights spike months and reads out each month by keyboard", async ({
   page,
 }) => {
   await page.goto("/preview");
-  const chart = page.getByRole("region", { name: "Exploited flaws by month" });
+  const chart = page.getByRole("region", { name: "Flaws attackers are using" });
   const months = chart.locator("[data-month]");
   await expect(months).toHaveCount(12);
   const spikes = chart.locator("[data-month][data-spike]");
@@ -73,7 +82,7 @@ test("the exploitation chart highlights spike months and reads out each month by
 
 test("the chart tooltip also appears on hover", async ({ page }) => {
   await page.goto("/preview");
-  const chart = page.getByRole("region", { name: "Exploited flaws by month" });
+  const chart = page.getByRole("region", { name: "Flaws attackers are using" });
   await chart.locator("[data-month][data-spike]").first().hover();
   await expect(chart.getByRole("tooltip")).toContainText("Notable");
 });
@@ -98,7 +107,7 @@ test("the Feed preview carries the same banner and shows Option A posts with sam
   }
 });
 
-test("on Featured too, an attacker claim gets the tile even when a source sent a picture", async ({
+test("on the incident log too, an attacker claim gets the tile even when a source sent a picture", async ({
   page,
 }) => {
   await serveClaimPicture(page);
