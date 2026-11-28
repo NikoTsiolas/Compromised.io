@@ -45,7 +45,7 @@ def ingest(
     """Store one response's items.
 
     ``ratings`` (MSRC only) are Microsoft's ratings from the SUG API (``msrc.lookup``); an MSRC
-    entry without a rating that keeps it is not stored. A source with ``backfill_days`` never
+    entry without a rating that keeps it, or released before the window, is not stored. A source with ``backfill_days`` never
     imports an item published longer ago than that before ``fetched_at``.
 
     Only events this response created are offered to the enricher: an event is enriched once,
@@ -58,9 +58,12 @@ def ingest(
     kev_catalog = adapters.parse_kev_catalog(body) if source.format == "cisa-kev" else None
     if source.backfill_days is not None:
         oldest = fetched_at - timedelta(days=source.backfill_days)
+        if source.format == "msrc":
+            # Dated by Microsoft's release, not by the feed (msrc module docstring).
+            items = msrc.apply_ratings(items, ratings or {}, released_after=oldest)
         items = [i for i in items if i.published is not None and i.published >= oldest]
-    if source.format == "msrc":
-        items = msrc.apply_ratings(items, ratings or {})
+    elif source.format == "msrc":
+        items = []  # never stored without a window to judge release dates by
     new_ids: list[int] = []
     grouped = 0
     with conn.transaction():

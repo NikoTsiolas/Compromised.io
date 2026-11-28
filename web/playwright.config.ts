@@ -50,8 +50,14 @@ export default defineConfig({
         ` && uv run uvicorn compromised.api:create_app --factory --port ${apiPort}`,
       cwd: "../api",
       // TEST_NOW (honoured only with ENVIRONMENT=test) pins the incident log's clock and the
-      // samples' fetch time, so its days and places never drift out of the window (#18).
-      env: { DATABASE_URL: databaseUrl, ENVIRONMENT: "test", TEST_NOW: LOG_NOW },
+      // samples' fetch time, so its days and places never drift out of the window (#18). The
+      // lookup's 90-day window ends at TEST_LOOKUP_NOW, so the seeded November 2026 events stay in it.
+      env: {
+        DATABASE_URL: databaseUrl,
+        ENVIRONMENT: "test",
+        TEST_NOW: LOG_NOW,
+        TEST_LOOKUP_NOW: "2026-11-28T12:00:00+00:00",
+      },
       url: `http://127.0.0.1:${apiPort}/healthz`,
       reuseExistingServer: false,
     },

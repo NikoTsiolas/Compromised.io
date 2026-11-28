@@ -1,0 +1,53 @@
+/* ══ Name chips (name-chips.tsx) ═════════════════════════════════════════════
+   From the Bencho "Tag input" block (tag-input, Pro licence, see README.md):
+   a chip lands with a small overshoot, a duplicate shakes the chip already
+   there, a full field shakes as a whole, and the first Backspace on an empty
+   field only marks the last chip. The block's framer springs are CSS curves
+   here; reduced motion keeps the colours and drops the movement. */
+.nmc-chip {
+  animation: nmc-land 420ms cubic-bezier(0.3, 1.35, 0.45, 1) both;
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+.nmc-chip[data-armed] {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+.nmc-chip[data-shake] {
+  animation: nmc-shake 420ms ease-out;
+}
+.nmc-field[data-full] {
+  animation: nmc-shake 420ms ease-out;
+}
+@keyframes nmc-land {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+  }
+}
+@keyframes nmc-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nmc-chip,
+  .nmc-chip[data-shake],
+  .nmc-field[data-full] {
+    animation: none;
+  }
+}

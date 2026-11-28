@@ -1,9 +1,11 @@
 "use client";
 
-// The companies a reader watches (#16). Kept only in this browser: local storage when the
-// browser allows it, otherwise memory for as long as the page is open. Nothing is sent to our
-// server. Every storage access is wrapped, so a browser that refuses storage (private mode,
-// blocked site data) still gets a working Watch button and Watching list.
+// The reader's one watchlist: the companies and products they watch. The Feed's Watch button and
+// Watching list (#16) and the lookup page's list (#12) all read and change this one list. Kept
+// only in this browser: local storage when the browser allows it, otherwise memory for as long
+// as the page is open, so a reload starts with none. It is never sent to our server, except as
+// the body of a lookup the reader asks for. Every storage access is wrapped, so a browser that
+// refuses storage (private mode, blocked site data) still gets a working list.
 import { useSyncExternalStore } from "react";
 
 export const WATCH_KEY = "compromised:watching:v1";
@@ -62,20 +64,43 @@ export function useWatchlist(): string[] {
   return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
 }
 
+/** Whether the browser keeps the list across reloads (false: storage refused, memory only). */
+export function useWatchlistKept(): boolean {
+  return useSyncExternalStore(subscribe, storageWorks, () => true);
+}
+
+let works: boolean | null = null;
+function storageWorks(): boolean {
+  if (works === null) {
+    try {
+      const probe = `${WATCH_KEY}:probe`;
+      window.localStorage.setItem(probe, "1");
+      window.localStorage.removeItem(probe);
+      works = true;
+    } catch {
+      works = false;
+    }
+  }
+  return works;
+}
+
+const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
+
+/** Whether ``company`` is on the list, ignoring case ("windows" is "Windows"). */
 export function isWatched(list: string[], company: string): boolean {
-  return list.includes(company);
+  return list.some((c) => same(c, company));
 }
 
 export function watch(company: string) {
   const list = getSnapshot();
-  if (!list.includes(company)) write([...list, company]);
+  if (!isWatched(list, company)) write([...list, company]);
 }
 
 export function unwatch(company: string) {
-  write(getSnapshot().filter((c) => c !== company));
+  write(getSnapshot().filter((c) => !same(c, company)));
 }
 
 export function toggleWatch(company: string) {
-  if (getSnapshot().includes(company)) unwatch(company);
+  if (isWatched(getSnapshot(), company)) unwatch(company);
   else watch(company);
 }

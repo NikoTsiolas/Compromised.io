@@ -1,5 +1,7 @@
 """Read-only JSON API, versioned under /v1."""
 
+import json
+import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -11,13 +13,14 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from psycopg_pool import ConnectionPool
-from pydantic import BaseModel, PlainSerializer
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictStr, ValidationError
 
-from compromised import config, health, incident_log, storage, widgets
+from compromised import catalog, config, health, incident_log, storage, widgets
 from compromised.pipeline import verifier
 from compromised.pipeline.classifier import CATEGORIES
 from compromised.pipeline.scope import TABS
 from compromised.sources import REGISTRY, TIER_WEIGHT, Tier, by_id
+from compromised.storage import lookup as lookup_storage
 from compromised.storage import search as search_storage
 
 # Query values accepted for ?tab=, one per feed tab.
@@ -258,6 +261,54 @@ class MostReportedOut(BaseModel):
     items: list[OrganisationOut]
 
 
+MAX_LOOKUP_NAMES = 20
+MAX_NAME_LENGTH = 100
+
+
+class LookupIn(BaseModel):
+    """What the lookup accepts: names only. Any other field is refused, so the request can
+    never carry anything else about the reader."""
+
+    model_config = ConfigDict(extra="forbid")
+    names: list[Annotated[StrictStr, Field(max_length=MAX_NAME_LENGTH)]] = Field(
+        min_length=1, max_length=MAX_LOOKUP_NAMES
+    )
+
+
+class MatchOut(BaseModel):
+    key: str | None  # the catalog key; None for a name only the stored events use
+    name: str
+    logo_key: str | None
+
+
+class LookupResultOut(BaseModel):
+    name: str  # as the reader typed it, tidied
+    match: MatchOut | None  # None: the name matches nothing we know
+    events: list[EventOut]  # newest first, within the window
+
+
+class LookupOut(BaseModel):
+    window_days: int
+    results: list[LookupResultOut]
+
+
+class CatalogNameOut(BaseModel):
+    key: str
+    name: str
+    aliases: list[str]  # other names it is known by
+    logo_key: str | None
+
+
+class CatalogNamesOut(BaseModel):
+    names: list[CatalogNameOut]
+
+
+LOOKUP_REFUSED = (
+    f'Send JSON {{"names": [...]}} with 1 to {MAX_LOOKUP_NAMES} names,'
+    f" each at most {MAX_NAME_LENGTH} characters."
+)
+
+
 def _image(event, settings: config.Settings) -> ImageOut | None:
     """The earliest source's image, skipping sources whose images are switched off."""
     if not settings.publisher_images:
@@ -281,6 +332,10 @@ def create_app(
     widgets' windows."""
     settings = config.load()
     now = clock or (lambda: datetime.now(UTC))
+    # The browser suite's seeded events are from November 2026; it fixes the lookup's clock so
+    # they stay inside the 90-day window. Honoured only in the test environment.
+    fixed = os.environ.get("TEST_LOOKUP_NOW") if settings.environment == "test" else None
+    lookup_now = (lambda: datetime.fromisoformat(fixed)) if fixed and clock is None else now
     # The incident log's clock: fixed by TEST_NOW in the browser suite (config.test_now).
     log_now = clock or ((lambda: settings.test_now) if settings.test_now else now)
     url = database_url or settings.database_url
@@ -390,6 +445,76 @@ def create_app(
                     raise HTTPException(status_code=404, detail="Event not found")
                 return RedirectResponse(f"/v1/events/{target}", status_code=308)
         return EventDetailOut.model_validate(_event_fields(event, settings))
+
+    @app.post("/v1/lookup", response_model=LookupOut)
+    async def lookup(request: Request, response: Response):
+        """Each name's incidents from the last 90 days (#12). Names come in the body, never the
+        URL, so they reach no access log; nothing about them is stored or logged, and the
+        answer may not be kept by any cache. A refusal does not repeat what was sent."""
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            body = LookupIn.model_validate(json.loads(await request.body()))
+        except (ValueError, ValidationError):
+            raise HTTPException(
+                status_code=422, detail=LOOKUP_REFUSED, headers={"Cache-Control": "no-store"}
+            ) from None
+        names: list[str] = []
+        for raw in body.names:
+            name = search_storage.clean_query(raw)
+            if not name:
+                raise HTTPException(
+                    status_code=422, detail=LOOKUP_REFUSED, headers={"Cache-Control": "no-store"}
+                )
+            if name.casefold() not in {n.casefold() for n in names}:
+                names.append(name)
+        since = lookup_now() - timedelta(days=lookup_storage.LOOKUP_DAYS)
+        known = catalog.load()
+        results = []
+        with request.app.state.pool.connection() as conn:
+            for name in names:
+                org = known.resolve(name)
+                if org is not None:
+                    match = MatchOut(key=org.key, name=org.name, logo_key=org.logo)
+                    keys = [org.key, *(p.key for p in known.products_of(org.key))]
+                    organization = org.name
+                else:
+                    stored = lookup_storage.stored_organization(conn, name)
+                    match = MatchOut(key=None, name=stored, logo_key=None) if stored else None
+                    keys, organization = [], stored
+                events = (
+                    lookup_storage.events_about(
+                        conn, keys=keys, organization=organization, since=since
+                    )
+                    if match
+                    else []
+                )
+                results.append(
+                    LookupResultOut(
+                        name=name,
+                        match=match,
+                        events=[
+                            EventOut.model_validate(_event_fields(e, settings)) for e in events
+                        ],
+                    )
+                )
+        return LookupOut(window_days=lookup_storage.LOOKUP_DAYS, results=results)
+
+    @app.get("/v1/lookup/names", response_model=CatalogNamesOut)
+    def lookup_names(response: Response):
+        """Every organization and product the catalog knows, for suggestions the browser
+        filters itself: what a reader types is never sent to find them."""
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        return CatalogNamesOut(
+            names=[
+                CatalogNameOut(
+                    key=o.key,
+                    name=o.name,
+                    aliases=[a for a in o.aliases if a != o.name],
+                    logo_key=o.logo,
+                )
+                for o in catalog.load().organizations
+            ]
+        )
 
     @app.get("/v1/scoring", response_model=ScoringOut)
     def scoring(response: Response):

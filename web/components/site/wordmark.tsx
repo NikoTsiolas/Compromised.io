@@ -14,7 +14,7 @@ export function Wordmark() {
         Compromised
       </span>
       <span className="text-[10px] leading-3 font-medium tracking-[0.08em] text-ink-3 uppercase sm:text-[11px]">
-        Know what&rsquo;s been compromised
+        The internet&rsquo;s incident log
       </span>
     </Link>
   );

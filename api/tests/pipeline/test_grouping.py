@@ -77,9 +77,15 @@ WINDOWS_WEBCLIENT = (
 DOTNET_DEVELOPERS = "Attackers Target .NET Developers With Poisoned Job Assessments"
 DOTNET_RCE = "Microsoft Update Guide: .NET Remote Code Execution Vulnerability (CVE-2026-87697)"
 # Synthetic ratings: MSRC entries are stored only when Microsoft rates them Critical or
-# exploited (#4), and no real SUG answer rates these three so.
+# exploited (#4) and released them inside the window (#17), and no real SUG answer has these
+# three so.
 RATED_CRITICAL = {
-    cve: msrc.Rating(severity="Critical", exploited=False, product="")
+    cve: msrc.Rating(
+        severity="Critical",
+        exploited=False,
+        product="",
+        released=datetime(2026, 11, 23, 16, 0, tzinfo=UTC),
+    )
     for cve in ("CVE-2026-69291", "CVE-2026-72965", "CVE-2026-87697")
 }
 

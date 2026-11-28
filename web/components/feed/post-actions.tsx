@@ -19,7 +19,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Toggle } from "@/components/ui/toggle";
-import { toggleWatch, useWatchlist } from "@/lib/watchlist";
+import { isWatched, toggleWatch, useWatchlist } from "@/lib/watchlist";
 import { cn } from "@/lib/utils";
 
 const action =
@@ -171,7 +171,7 @@ export function WatchButton({
   className?: string;
 }) {
   const list = useWatchlist();
-  const on = list.includes(company);
+  const on = isWatched(list, company);
   return (
     <Toggle
       pressed={on}

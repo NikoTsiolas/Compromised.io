@@ -57,8 +57,8 @@ breach"), with every publisher's headline in its timeline linking out.
 
 ## Brand Commitments
 
-- Name "Compromised", wordmark in title case, tagline "Know what's been compromised." (unchanged
-  until the owner says otherwise).
+- Name "Compromised", wordmark in title case, tagline "The internet's incident log" (approved by
+  the owner on 2026-11-28, replacing "Know what's been compromised").
 - Helvetica Neue through the system stack, no shipped font files; monospace for times and
   identifiers.
 - White ground, light by default for everyone, dark behind a toggle; one muted red accent kept

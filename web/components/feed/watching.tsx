@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
 import { feedHref } from "@/lib/feed-url";
-import { unwatch, useWatchlist } from "@/lib/watchlist";
+import { isWatched, unwatch, useWatchlist } from "@/lib/watchlist";
 
 export function WatchingList({
   watching,
@@ -20,7 +20,7 @@ export function WatchingList({
 }) {
   const list = useWatchlist();
   const titleId = useId();
-  const count = (company: string) => organizations.filter((o) => o === company).length;
+  const count = (company: string) => organizations.filter((o) => isWatched([company], o)).length;
   return (
     <section aria-labelledby={titleId} data-watching-list>
       <div className="flex items-baseline justify-between gap-2 px-3">
@@ -87,7 +87,7 @@ export function WatchGate({
   children: ReactNode;
 }) {
   const list = useWatchlist();
-  if (active && !(organization && list.includes(organization))) return null;
+  if (active && !(organization && isWatched(list, organization))) return null;
   return <>{children}</>;
 }
 
@@ -100,7 +100,7 @@ export function WatchingEmpty({
 }) {
   const list = useWatchlist();
   if (!active) return null;
-  const shown = organizations.some((o) => list.includes(o));
+  const shown = organizations.some((o) => isWatched(list, o));
   if (shown) return null;
   return (
     <div className="px-4 py-12 sm:px-5">

@@ -1,0 +1,1 @@
+{"value":[{"cveNumber":"CVE-2026-72965","cveTitle":"Windows WebClient Service Elevation of Privilege Vulnerability","tag":"Windows WebClient Service","severity":"Critical","exploited":"Yes","releaseDate":"2026-09-08T07:00:00-07:00","latestRevisionDate":"2026-11-23T08:00:00-08:00","isMariner":false}]}
