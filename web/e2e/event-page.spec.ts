@@ -166,13 +166,20 @@ test("the page has a title and description for sharing, from stored text, with n
   await context.close();
 });
 
-test("the description is the AI summary when there is one", async ({ page }) => {
-  await openEvent(page, CHROME);
+test("the description is the AI summary when there is one", async ({ page: visitor, browser }) => {
+  await openEvent(visitor, CHROME);
+  // Read as a link preview does: the address loaded on its own by a preview bot, which gets the
+  // metadata in the head (a visit from the first page can leave that page's description there
+  // beside this one, and ordinary browsers get it streamed).
+  const context = await browser.newContext({ userAgent: "Twitterbot/1.0" });
+  const page = await context.newPage();
+  await page.goto(visitor.url());
 
   await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
     "content",
     "Synthetic summary: a serious flaw in Chrome has been fixed in an update.",
   );
+  await context.close();
 });
 
 for (const address of ["/events/999999999", "/events/not-an-event"]) {

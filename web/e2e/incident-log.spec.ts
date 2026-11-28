@@ -245,15 +245,18 @@ test("a dot on the compact globe can be caught while it turns: the turn waits un
   const row = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button").first();
   // Turn the busiest place to the front, let it go, then point at the centre at once: the globe
   // stops turning under the pointer, so the dot is still there to press.
-  await row.click();
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(row).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(1500);
-  await row.click();
+  await page.keyboard.press("Enter");
   await expect(row).toHaveAttribute("aria-pressed", "false");
-  const canvas = globe(page).locator("canvas");
-  const box = (await canvas.boundingBox())!;
-  await canvas.hover({ position: { x: box.width / 2, y: box.height / 2 } });
+  // The canvas never stops drawing, so press it by its coordinates rather than wait for it to
+  // be "stable".
+  const box = (await globe(page).locator("canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(800);
-  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(row).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("heading", { name: `Incidents at organisations based in ${places.places[0].name}`, level: 2 }),
@@ -290,9 +293,8 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
   await page.waitForTimeout(1500);
   // Let it go (choose the not-placed group, which has no dot), then press the centre at once.
   await placeList.getByRole("button", { name: /Not placed/ }).click();
-  const canvas = map(page).locator("canvas");
-  const box = (await canvas.boundingBox())!;
-  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const box = (await map(page).locator("canvas").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(placeList.getByRole("button", { name: /United States/ })).toHaveAttribute(
     "aria-pressed",
     "true",
