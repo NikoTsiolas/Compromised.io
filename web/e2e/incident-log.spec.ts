@@ -96,11 +96,15 @@ test("every card has a picture or a tile of exactly the same size", async ({ pag
     articles.map((a) => {
       const media = a.querySelector("[data-slot=aspect-ratio], [data-ratio]") ?? a.firstElementChild!;
       const r = media.getBoundingClientRect();
-      return [Math.round(r.width), Math.round(r.height)];
+      return [r.width, r.height];
     }),
   );
   expect(boxes.length).toBeGreaterThan(3);
-  for (const box of boxes) expect(box).toEqual(boxes[0]);
+  // Equal within a pixel: three columns of a fractional width round apart by at most one.
+  for (const [w, h] of boxes) {
+    expect(Math.abs(w - boxes[0][0])).toBeLessThanOrEqual(1);
+    expect(Math.abs(h - boxes[0][1])).toBeLessThanOrEqual(1);
+  }
   // Some are publisher photos, some are tiles (the seeded Adobe item has a photo that loads).
   await expect(cards(page).locator("img").first()).toBeAttached();
 });
