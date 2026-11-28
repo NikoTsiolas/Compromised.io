@@ -32,7 +32,7 @@ THESIS: The first page is an instrument panel for incidents, not a front page. I
 news default of a lead story with a big headline: no publisher headline leads anywhere; three
 read-at-a-glance instruments come first, then incidents named for what happened.
 
-OWN-WORLD: White ground and near-black ink; hairline rules (`--c-rule`) instead of boxes; one
+OWN-WORLD: White ground and near-black ink; hairline rules (`--c-rule`), and for the cards and widgets 16px-rounded hairline frames (the reference's rounded cards, without its dark slab, shadows or engagement counts); one
 ink ramp (four steps from rule grey to ink) for every count, on the globe's dots and the
 calendar's days alike; days before tracking drawn as hollow outlines, never filled; muted red
 only where a claim or live state appears. Instrument titles in 15px bold sans, one plain
@@ -43,13 +43,18 @@ recorded each day", "Flaws attackers are using, by month"), sees the busiest pla
 opens the globe or a day, and lands on an incident's page. They believe the figures because the
 page says what is not known (incidents not placed, days not tracked yet).
 
-FIRST VIEWPORT: Header with "Incidents" and "Feed" (no status line under it while nothing new waits). Then a band of three equal columns on a
-hairline: Globe (canvas 220px, the place list's top three beneath with counts, "Open the map"
-button), Calendar (13 weeks of day squares with flat / standing switch, the tracking caption),
-Exploited flaws chart. On a 1440px screen the first row of incident cards begins at the fold.
-Primary action: "Open the map" (globe) and choosing a day.
+FIRST VIEWPORT: (Revised 2026-11-28 after the owner's Higgsfield reference.) Header with
+"Incidents", "Feed" and "Lookup". Desktop: a centre column (680px) headed "Latest incidents" with
+pill filters (All, Watching) and a round search button, then large image-first cards: a header
+line (logo or lettermark avatar, the incident's name, when it last changed, Watch at the right),
+a 16:9 picture, what happened, how, the trust line, a quiet action row (outlets, Details, Share).
+Beside it a 340px rail of three rounded widget cards: the globe (220px, top three places, "Open
+the map"), the calendar (flat / standing switch, tracking caption, the chosen day's incidents),
+the exploited-flaws chart. Both the first card and the globe sit in the first 900px. Phones and
+tablets: the three widgets first, then the column. Primary actions: "Open the map", choosing a
+day, a card's name.
 
-FORM: Instrument band over a card grid; position 1 on my ordered list. Signature move: choosing a place turns the globe to it, slowly, and
+FORM: Instrument band over a card grid (position 1 on my ordered list), revised on the owner's reference into a card column with the instruments as a rail on desktop and a band above on smaller screens. Signature move: choosing a place turns the globe to it, slowly, and
 lists its incidents beside it; the calendar stands up into bars on request.
 seed: 91a9ff454ff2d5aa
 

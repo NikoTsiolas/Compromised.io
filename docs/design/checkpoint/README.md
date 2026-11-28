@@ -3,10 +3,12 @@
 Screenshots taken on 2026-11-28 from a production build (`SAMPLE_PREVIEW=1`) of branch
 `claude/ticket-18-incident-log-0afe47` after merging `origin/mvp` (so the header carries the
 approved tagline "The internet's incident log" and the Lookup tab of #12), as a reader in London
-sees them, with reduced motion. The first page (`/`) is now the **incident log**: the globe of
-where the hit organisations are based, the calendar of incidents per day and the exploited-flaws
-chart, each with one plain sentence, then the latest incidents as cards named for the incident.
-In each full-page image one card's reports are open.
+sees them, with reduced motion and a seeded Watching list (Windows, 1Password). The first page
+(`/`) is now the **incident log**, shaped on the owner's Higgsfield reference: on desktop one
+column of large image-first cards named for the incident (pill filters All / Watching above) with
+the globe, the calendar of incidents per day and the exploited-flaws chart as rounded widget
+cards in a right rail; on phones and tablets the three come first, then the cards. In each
+full-page image the first card with several reports has its Details open.
 
 The real pages are a fresh database filled on 2026-11-28 by one fetch of every feed (CISA
 advisories 403 and MSRC 400, both known; The Hacker News and Google Threat Intelligence reachable
@@ -52,8 +54,10 @@ place with most incidents) or standing the calendar up. To regenerate: run a web
   Button, Collapsible (a card's reports), Empty.
 
 The Featured images of the previous rounds (`featured-*`, `sample-featured-*`) were removed with
-the page they showed. The Feed, search and event-page images below were not regenerated in this
-round, so their headers still show "Featured" and the old tagline.
+the page they showed. The Feed (`feed-*`, `sample-feed-*`, now with the same rounded card frame),
+search (`search-*`, `/search?q=breach`) and event page (`event-*`, the 1Password incident, event
+26) images were regenerated in this round on the same data, so every image shows the new header
+and tagline; the tables further down describe what those images showed in earlier rounds.
 
 ## Earlier: tickets #10, #11, #15 and #16 merged
 

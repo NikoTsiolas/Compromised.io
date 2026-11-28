@@ -61,7 +61,7 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
           </h3>
           <p className="mt-0.5 text-[13px] leading-[18px] text-ink-3" data-slot="changed">
             {changed === item.publishedAt ? "First reported " : "Updated "}
-            <LocalTime iso={changed} style="short-relative" now={now} className="font-mono text-xs" />
+            <LocalTime iso={changed} style="short-relative" now={now} className="font-mono text-xs whitespace-nowrap" />
             <span aria-hidden> · </span>
             <span className="font-mono text-xs tabular">{reports}</span>{" "}
             {reports === 1 ? "report" : "reports"}
