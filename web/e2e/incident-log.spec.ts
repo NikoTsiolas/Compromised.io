@@ -228,7 +228,7 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
 test("the calendar counts stored incidents per day; choosing a day filters the cards", async ({
   page,
 }) => {
-  const { days, first_tracked_day } = await api<DaysBody>("/v1/days?days=182");
+  const { days, first_tracked_day } = await api<DaysBody>("/v1/days?days=364");
   await page.goto("/");
 
   // 30 days before the first check at LOG_NOW.

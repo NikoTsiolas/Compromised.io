@@ -77,17 +77,17 @@ export async function SourceStatus() {
 
 export function SourceList({ status, now }: { status: IngestionStatus; now?: Date }) {
   return (
-    <ul aria-label="Sources" className="flex flex-col gap-1.5">
+    <ul aria-label="Sources" className="flex flex-col gap-2.5">
       {status.sources.map((source) => (
         // Each source's state in words, not a coloured square (#18): "Checked 18:22", "Late,
         // last checked 18:22", "Failing" or "Not checked yet"; times in monospace.
         <li
           key={source.id}
           data-state={source.state}
-          className="flex items-baseline justify-between gap-x-3 text-[13px] leading-[18px]"
+          className="flex flex-col text-[13px] leading-[18px]"
         >
-          <span className="min-w-0 truncate text-ink">{source.name}</span>
-          <span className="flex-none text-ink-3">
+          <span className="min-w-0 text-ink">{source.name}</span>
+          <span className="text-ink-3">
             {source.state === "failing" && !source.last_success_at ? (
               <span className="text-red-ink">Failing</span>
             ) : source.state === "pending" || !source.last_success_at ? (

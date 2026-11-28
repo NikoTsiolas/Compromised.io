@@ -48,13 +48,14 @@ page says what is not known (incidents not placed, days not tracked yet).
 FIRST VIEWPORT: (Revised again 2026-11-28 on the owner's review and his logo.) Masthead: his
 mark and the wordmark left; Incidents, Feed, Lookup, How we score centred (current in an ivory
 pill); a tinted Search pill and the theme switch right; no rule, status or tagline. Then the
-tagline as the page title. Desktop, three columns: left (240-260px) Most reported organisations
-and Source status; centre a thin calendar strip (title, flat/standing switch, 26 weeks of teal
-squares, key and tracking caption) above "Latest incidents", the All/Watching pills (and a day
-chip when a day is chosen) and the image-first cards; right (300-320px) the globe, the
+tagline as the page title. Desktop, three columns: left (220-240px) a sticky sidebar that sifts
+(the kinds of incident, Watching, Research and Trending into the Feed, Companies hit most, Sources);
+centre a thin calendar strip (title, flat/standing switch, as many weeks of teal squares as fill
+it, up to a year, key and tracking caption) above "Latest incidents" (a chip when a day or company
+is chosen) and the image-first cards; right (300-340px) the globe, the
 exploited-flaws chart and Recently exploited. The first card is in the first 900px. Phones:
 masthead, title, calendar, the first three incidents, the globe and the chart, the rest, then the
-left column's widgets; the first incident within a screen. Primary actions: choosing a day,
+companies and sources; below 1024px the kinds are a pill row under the heading; the first incident within a screen. Primary actions: choosing a day,
 "Open the map", a card's name.
 
 FORM: Instrument band over a card grid (position 1 on my ordered list), revised on the owner's reference into a card column with the instruments as a rail on desktop and a band above on smaller screens. Signature move: choosing a place turns the globe to it, slowly, and

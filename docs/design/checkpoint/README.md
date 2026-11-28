@@ -1,35 +1,44 @@
-# Design checkpoint: the incident log (ticket #18)
+# Design checkpoint: the incident log (ticket #18), fourth round
 
 Screenshots taken on 2026-11-28 from a production build (`SAMPLE_PREVIEW=1`) of branch
-`claude/ticket-18-incident-log-0afe47` after merging `origin/mvp` (so the header carries the
-approved tagline "The internet's incident log" and the Lookup tab of #12), as a reader in London
-sees them, with reduced motion and a seeded Watching list (Windows, 1Password). The first page
-(`/`) is now the **incident log**, shaped on the owner's Higgsfield reference: on desktop one
-column of large image-first cards named for the incident (pill filters All / Watching above) with
-the globe, the calendar of incidents per day and the exploited-flaws chart as rounded widget
-cards in a right rail; on phones and tablets the three come first, then the cards. In each
-full-page image the first card with several reports has its Details open.
+`claude/ticket-18-incident-log-0afe47`, as a reader in London sees them, with reduced motion and a
+seeded Watching list (Windows, 1Password). After the owner's later notes: on desktop the left
+column is a sidebar that sifts and stays in view (All incidents, Breaches, Ransomware, Under
+attack, Update now, Watching; Research and Trending link into the Feed; then Companies hit most,
+which narrows the cards to a company, and Sources, each state in words beneath its name). It
+replaces the All / Watching pills; below 1024px the kinds are one pill row under the heading. The
+page grows with the window up to 1600px; the calendar strip fills its width (up to a year of
+weeks, the days before tracking as small faint squares). Organisation and kind now sit beneath
+the headline on the event page and Feed rows, never above it.
 
-The real pages are a fresh database filled on 2026-11-28 by one fetch of every feed (CISA
-advisories 403 and MSRC 400, both known; The Hacker News and Google Threat Intelligence reachable
-this time). On that data the globe places 11 of the 19 incidents of the last 30 days (United
-States 8, Canada, Germany, Israel) and says 8 are not placed; the calendar says tracking began
-29 October 2026 and outlines the days before. The sample route (`/preview`) shows the same
-components with invented figures under its banner.
+The real pages are the database filled on 2026-11-28 by one fetch of every feed (CISA advisories
+403 and MSRC 400, both known). The globe places 11 of the 19 incidents of the last 30 days and
+says 8 are not placed; the calendar says tracking began 29 October 2026.
 
-| | Light | Dark | Phone light | Phone dark | Tablet light | Tablet dark |
-|---|---|---|---|---|---|---|
-| Incident log, real (`/`) | [log-light](log-light.png) | [log-dark](log-dark.png) | [log-phone-light](log-phone-light.png) | [log-phone-dark](log-phone-dark.png) | [log-tablet-light](log-tablet-light.png) | [log-tablet-dark](log-tablet-dark.png) |
-| Map open on the busiest place, real | [log-map-light](log-map-light.png) | [log-map-dark](log-map-dark.png) | [log-map-phone-light](log-map-phone-light.png) | [log-map-phone-dark](log-map-phone-dark.png) | [log-map-tablet-light](log-map-tablet-light.png) | [log-map-tablet-dark](log-map-tablet-dark.png) |
-| Calendar standing, real | [log-standing-light](log-standing-light.png) | [log-standing-dark](log-standing-dark.png) | [log-standing-phone-light](log-standing-phone-light.png) | [log-standing-phone-dark](log-standing-phone-dark.png) | [log-standing-tablet-light](log-standing-tablet-light.png) | [log-standing-tablet-dark](log-standing-tablet-dark.png) |
-| Incident log, sample (`/preview`) | [sample-log-light](sample-log-light.png) | [sample-log-dark](sample-log-dark.png) | [sample-log-phone-light](sample-log-phone-light.png) | [sample-log-phone-dark](sample-log-phone-dark.png) | [sample-log-tablet-light](sample-log-tablet-light.png) | [sample-log-tablet-dark](sample-log-tablet-dark.png) |
+| | 1920 light | 1920 dark | Light | Dark | Phone light | Phone dark | Tablet light | Tablet dark |
+|---|---|---|---|---|---|---|---|---|
+| Incident log, real (`/`) | [log-wide-light](log-wide-light.png) | [log-wide-dark](log-wide-dark.png) | [log-light](log-light.png) | [log-dark](log-dark.png) | [log-phone-light](log-phone-light.png) | [log-phone-dark](log-phone-dark.png) | [log-tablet-light](log-tablet-light.png) | [log-tablet-dark](log-tablet-dark.png) |
+| Map open on the busiest place, real | [log-map-wide-light](log-map-wide-light.png) | [log-map-wide-dark](log-map-wide-dark.png) | [log-map-light](log-map-light.png) | [log-map-dark](log-map-dark.png) | [log-map-phone-light](log-map-phone-light.png) | [log-map-phone-dark](log-map-phone-dark.png) | [log-map-tablet-light](log-map-tablet-light.png) | [log-map-tablet-dark](log-map-tablet-dark.png) |
+| Calendar standing, real | [log-standing-wide-light](log-standing-wide-light.png) | [log-standing-wide-dark](log-standing-wide-dark.png) | [log-standing-light](log-standing-light.png) | [log-standing-dark](log-standing-dark.png) | [log-standing-phone-light](log-standing-phone-light.png) | [log-standing-phone-dark](log-standing-phone-dark.png) | [log-standing-tablet-light](log-standing-tablet-light.png) | [log-standing-tablet-dark](log-standing-tablet-dark.png) |
+| Feed, real (`/feed`) | [feed-wide-light](feed-wide-light.png) | [feed-wide-dark](feed-wide-dark.png) | [feed-light](feed-light.png) | [feed-dark](feed-dark.png) | [feed-phone-light](feed-phone-light.png) | [feed-phone-dark](feed-phone-dark.png) | [feed-tablet-light](feed-tablet-light.png) | [feed-tablet-dark](feed-tablet-dark.png) |
+| Search, real (`/search?q=breach`) | [search-wide-light](search-wide-light.png) | [search-wide-dark](search-wide-dark.png) | [search-light](search-light.png) | [search-dark](search-dark.png) | [search-phone-light](search-phone-light.png) | [search-phone-dark](search-phone-dark.png) | [search-tablet-light](search-tablet-light.png) | [search-tablet-dark](search-tablet-dark.png) |
+| Event page, real (`/events/26`) | [event-wide-light](event-wide-light.png) | [event-wide-dark](event-wide-dark.png) | [event-light](event-light.png) | [event-dark](event-dark.png) | [event-phone-light](event-phone-light.png) | [event-phone-dark](event-phone-dark.png) | [event-tablet-light](event-tablet-light.png) | [event-tablet-dark](event-tablet-dark.png) |
+| Feed, sample (`/preview/feed`) | [sample-feed-wide-light](sample-feed-wide-light.png) | [sample-feed-wide-dark](sample-feed-wide-dark.png) | [sample-feed-light](sample-feed-light.png) | [sample-feed-dark](sample-feed-dark.png) | [sample-feed-phone-light](sample-feed-phone-light.png) | [sample-feed-phone-dark](sample-feed-phone-dark.png) | [sample-feed-tablet-light](sample-feed-tablet-light.png) | [sample-feed-tablet-dark](sample-feed-tablet-dark.png) |
+| Incident log, sample (`/preview`) | [sample-log-wide-light](sample-log-wide-light.png) | [sample-log-wide-dark](sample-log-wide-dark.png) | [sample-log-light](sample-log-light.png) | [sample-log-dark](sample-log-dark.png) | [sample-log-phone-light](sample-log-phone-light.png) | [sample-log-phone-dark](sample-log-phone-dark.png) | [sample-log-tablet-light](sample-log-tablet-light.png) | [sample-log-tablet-dark](sample-log-tablet-dark.png) |
 
-Desktop 1440px, phone 390px at 2x, tablet 820px. The log and the sample are full page; the map
-and the standing calendar are the screen as the reader sees it after opening the map (on the
-place with most incidents) or standing the calendar up. To regenerate: run a web build with
-`SAMPLE_PREVIEW=1` against an API with real events, then
+Before and after (before: the checkpoint at `8e519ae`, before the owner's review):
+[the first screen](compare-first-screen.png), [one card's trust line](compare-trust-card.png)
+(the half-filled square before "Reported by" and the newspaper icon are gone) and
+[the sources' status](compare-source-status.png) (squares replaced by words beneath each name;
+"Delayed" now says "Late, last checked"; nothing truncated).
 
-    BASE_URL=http://localhost:3000 ONLY=log,log-map,log-standing,sample-log \
+1920px and 1440px desktop, phone 390px at 2x, tablet 820px. The log and the sample are full page;
+the map and the standing calendar are the screen after opening the map (on the busiest place) or
+standing the calendar up. To regenerate: run a web build with `SAMPLE_PREVIEW=1` against an API
+with real events, then
+
+    BASE_URL=http://localhost:3000 EVENT_PATH=/events/<id> SEARCH_PATH="/search?q=breach" \
+      ONLY=log,log-map,log-standing,feed,search,event,sample-log,sample-feed \
       node web/scripts/capture-checkpoint.mjs
 
 ### What the design drew on
@@ -41,6 +50,8 @@ place with most incidents) or standing the calendar up. To regenerate: run a web
   finish reviewer, whose first verdict was "fix" (seven items: the heading, a status eyebrow,
   monospace on words, the map's size, the calendar's alignment and standing bars, the contract's
   seed) and whose verdict after one correction round was "ship".
+- **Mobbin, this round**: the owner's Jack & Jill About page for the masthead, with Headspace,
+  Mixpanel and Sana's quiet headers seen beside it (wordmark left, plain links, one pill action).
 - **Mobbin**: Vercel's CDN overview and Squarespace's visits by country (a dotted world with a
   plain list of places and figures: the map's place list); sweetgreen's location finder (choosing
   in the list moves the map); Atoms and Brick (a "since" line under a day grid: the tracking
@@ -50,14 +61,12 @@ place with most incidents) or standing the calendar up. To regenerate: run a web
   count on a dot is noise at this scale).
 - **Bencho** (Pro): Orders globe and Standing calendar, kept with their comments in
   `web/components/bencho-pro/` (see its README).
-- **shadcn**: Dialog (the map; its backdrop blur removed), ToggleGroup (period and calendar view),
-  Button, Collapsible (a card's reports), Empty.
+- **shadcn**: Dialog (the map; its backdrop blur removed), ToggleGroup (period, calendar view and
+  the All / Watching pills), Button, Collapsible (a card's details), Empty.
+- **dataviz**: the teal density ramp, validated as an ordinal ramp in both themes.
 
-The Featured images of the previous rounds (`featured-*`, `sample-featured-*`) were removed with
-the page they showed. The Feed (`feed-*`, `sample-feed-*`, now with the same rounded card frame),
-search (`search-*`, `/search?q=breach`) and event page (`event-*`, the 1Password incident, event
-26) images were regenerated in this round on the same data, so every image shows the new header
-and tagline; the tables further down describe what those images showed in earlier rounds.
+Every image in the table was retaken in this round on the same data; the sections further down
+describe what earlier rounds showed and name images that have since been replaced or removed.
 
 ## Earlier: tickets #10, #11, #15 and #16 merged
 

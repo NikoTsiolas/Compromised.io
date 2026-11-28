@@ -64,7 +64,7 @@ async function IncidentLog() {
   // The globe loads its longest period once and narrows it in the browser.
   const figures = Promise.all([
     orNull(getPlaces(Math.max(...PERIODS))),
-    orNull(getDays(182)),
+    orNull(getDays(364)),
     loadWidgetFigures(),
   ]);
   let page: EventPage;

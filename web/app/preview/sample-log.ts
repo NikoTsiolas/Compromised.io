@@ -61,13 +61,13 @@ export const SAMPLE_PLACES: Places = {
 SAMPLE_PLACES.total =
   SAMPLE_PLACES.places.reduce((n, p) => n + p.count, 0) + SAMPLE_PLACES.unplaced;
 
-/** 91 days ending on the sample's "now", tracked for the last 31; counts from a fixed pattern. */
+/** 364 days ending on the sample's "now", tracked for the last 31; counts from a fixed pattern. */
 export const SAMPLE_DAYS: Days = (() => {
   const end = Date.UTC(2026, 10, 26);
   const tracked = 31;
   const pattern = [2, 0, 1, 3, 1, 0, 0, 4, 2, 1, 0, 2, 5, 1, 0, 1, 2, 0, 3, 1, 1, 0, 2, 6, 1, 0, 1, 3, 2, 1, 4];
   const days: Days["days"] = [];
-  for (let n = 90; n >= 0; n--) {
+  for (let n = 363; n >= 0; n--) {
     const date = new Date(end - n * DAY).toISOString().slice(0, 10);
     const isTracked = n < tracked;
     const count = isTracked ? pattern[tracked - 1 - n] : 0;

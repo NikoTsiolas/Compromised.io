@@ -8,7 +8,8 @@
 // tracking began are small faint squares, never full cells, and the caption says when tracking began. Choosing a
 // day filters the cards below it (the page holds the choice); choosing it again shows every day.
 //
-// It shows as many whole weeks as its width allows (up to 26), newest at the right.
+// It shows as many whole weeks as its width allows (26 or more on a desktop, up to a year), newest at
+// the right, so the strip is filled at every width up to the 1600px container.
 //
 // Mobbin references: Atoms and Brick (a "since <date>" line under a day grid), Bevel (a key that
 // names each step), Finch (days with no data drawn differently from days with a zero).
@@ -26,7 +27,7 @@ import { cn } from "@/lib/utils";
 
 const pressed =
   "rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink";
-const MAX_WEEKS = 26;
+const MAX_WEEKS = 52;
 const MIN_WEEKS = 9;
 /** A week's width in the calendar's own units (a 12px square and its 3px gap). */
 const WEEK_PX = 15;
@@ -55,7 +56,7 @@ export function CalendarPanel({
   }, []);
 
   // A strip: thin, but not so thin a day is hard to choose. Its height sets the square's size,
-  // and as many weeks as fit at that size fill the width (up to 26).
+  // and as many weeks as fit at that size fill the width (up to a year).
   const height = Math.min(176, Math.max(140, Math.round(width / 2.6)));
   const weekPx = WEEK_PX * ((height - 12) / (7 * WEEK_PX + 20));
   const weeks = Math.max(MIN_WEEKS, Math.min(MAX_WEEKS, Math.floor((width - 8) / weekPx)));
