@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>The Hacker News</title>
+    <link>https://thehackernews.com</link>
+    <item>
+      <title>OpenAI and Cisco Unveil AI-Assisted Linux Security Tool to Block Exploits Before Patching</title>
+      <link>https://thehackernews.com/2026/11/openai-and-cisco-unveil-ai-assisted.html</link>
+      <guid isPermaLink="false">https://thehackernews.com/2026/11/openai-and-cisco-unveil-ai-assisted.html</guid>
+      <pubDate>Tue, 24 Nov 2026 06:02:57 GMT</pubDate>
+      <description><![CDATA[OpenAI and Cisco have teamed up to launch Shirudo (meaning "shield" in Japanese), an open-source Linux runtime that allows artificial intelligence (AI) agents to defend systems without downtime. "It lets agents write dynamic eBPF controls to shield systems from exploits, giving defenders more time…]]></description>
+    </item>
+    <item>
+      <title>WordPress Blocks Six Backdoored WP Connect Plugins Before Malicious Releases Go Live</title>
+      <link>https://thehackernews.com/2026/11/wordpress-blocks-six-backdoored-wp.html</link>
+      <guid isPermaLink="false">https://thehackernews.com/2026/11/wordpress-blocks-six-backdoored-wp.html</guid>
+      <pubDate>Wed, 25 Nov 2026 06:21:12 GMT</pubDate>
+      <description><![CDATA[WordPress has removed six WordPress plugins developed by WP Connect after they were backdoored on November 22, 2026, to enable arbitrary code execution on sites that have them installed, following a suspected compromise of the developer's account. The WordPress plugins team has proactively…]]></description>
+    </item>
+    <item>
+      <title>Hackers Compromise 24 Check Point Management Servers in Suspected AI-Driven Attack Campaign</title>
+      <link>https://thehackernews.com/2026/11/hackers-compromise-24-check-point.html</link>
+      <guid isPermaLink="false">https://thehackernews.com/2026/11/hackers-compromise-24-check-point.html</guid>
+      <pubDate>Wed, 25 Nov 2026 06:50:19 GMT</pubDate>
+      <description><![CDATA[An unknown threat actor has been using artificial intelligence (AI)-driven offensive tooling in a campaign targeting Check Point Security Management servers, impacting 22 distinct organizations across the world. The intrusion activity, tracked by GreyNoise under the moniker GreyNoise Threat 13…]]></description>
+    </item>
+    <item>
+      <title>13 Malicious NuGet Packages Turn Fake .NET Job Assessments Into Malware Delivery Traps</title>
+      <link>https://thehackernews.com/2026/11/13-malicious-nuget-packages-turn-fake.html</link>
+      <guid isPermaLink="false">https://thehackernews.com/2026/11/13-malicious-nuget-packages-turn-fake.html</guid>
+      <pubDate>Thu, 26 Nov 2026 03:48:52 GMT</pubDate>
+      <description><![CDATA[Cybersecurity researchers have discovered 13 malicious NuGet packages that are designed to target Windows .NET developers under the guise of a fake take-home job assessment. "Most of the packages pose as WinUI 3 and WPF [Windows Presentation Foundation] button controls," Socket security researcher…]]></description>
+    </item>
+  </channel>
+</rss>

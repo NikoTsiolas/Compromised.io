@@ -158,3 +158,27 @@ def test_a_catalog_product_that_is_also_an_ordinary_word_needs_its_vendor_named(
     assert (alone.name, alone.key, alone.confidence) == ("Outlook", None, "weak")
     with_vendor = extract(record("Outlook flaw lets attackers read mail", "Microsoft fixed it."))
     assert (with_vendor.key, with_vendor.confidence) == ("outlook", "strong")
+
+
+def test_a_catch_all_or_supply_chain_story_counts_as_a_hit_only_when_it_says_so(conn):
+    # Real THN stories (fixtures/real/thehackernews-hit-rule.xml) that the rules file under
+    # "other" or "supply chain" with a surely named organisation.
+    ingest(
+        conn,
+        sample_source("thehackernews"),
+        real_sample("thehackernews-hit-rule.xml"),
+        fetched_at=FETCHED_AT,
+    )
+
+    hit = {e.title: e.organization_hit for e in storage.list_events(conn, limit=100).events}
+    assert hit == {
+        # The servers were compromised: Check Point's own systems were hit.
+        "Hackers Compromise 24 Check Point Management Servers in Suspected AI-Driven Attack"
+        " Campaign": True,
+        # A product announcement, a marketplace removing plugins, and a package-registry
+        # campaign: nobody named was hit.
+        "OpenAI and Cisco Unveil AI-Assisted Linux Security Tool to Block Exploits Before"
+        " Patching": False,
+        "WordPress Blocks Six Backdoored WP Connect Plugins Before Malicious Releases Go Live": False,
+        "13 Malicious NuGet Packages Turn Fake .NET Job Assessments Into Malware Delivery Traps": False,
+    }
