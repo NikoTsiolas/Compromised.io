@@ -80,16 +80,15 @@ export function LogBody({
     // still be on the left"); below that one column: the calendar, the first incidents, the
     // globe and the chart, the rest of the incidents, then the left column's widgets.
     <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
-      <div
-        className="rounded-[16px] border border-rule p-4 sm:p-5 lg:col-start-2 lg:row-start-1"
-        data-slot="calendar-band"
-      >
+      {/* No frame (the owner, 2026-11-28: "get rid of the box around the incidents each day
+          section"): the heading and the space around it make it a section of its own. */}
+      <div className="pt-2 lg:col-start-2 lg:row-start-1" data-slot="calendar-band">
         <CalendarPanel days={days} chosen={day} onChoose={setDay} />
       </div>
 
       <section
         aria-labelledby="incidents-title"
-        className="min-w-0 pt-4 lg:col-start-2 lg:row-start-2"
+        className="min-w-0 pt-8 lg:col-start-2 lg:row-start-2"
       >
         <h2
           id="incidents-title"
@@ -126,10 +125,9 @@ export function LogBody({
       <section aria-label="More incidents" className="min-w-0 lg:col-start-2 lg:row-start-3">
         {rest.length > 0 && <Cards items={rest} now={now} label="More incidents" />}
         {elsewhere.length > 0 && (
-          <div className="mt-4 rounded-[16px] border border-rule px-5 py-4">
-            <p className="text-[14px] leading-5 font-bold text-ink">
-              Also recorded that day, further back in the log
-            </p>
+          // A compact line, not a panel: the day's other incidents, further back in the log.
+          <div className="mt-4 text-[14px] leading-5">
+            <p className="text-ink-3">Also recorded that day, further back in the log:</p>
             <IncidentLinks items={elsewhere} />
           </div>
         )}
@@ -222,7 +220,7 @@ function Nothing({
       ? "Choose another day, or show every day."
       : "Incidents appear here as soon as sources report them.";
   return (
-    <div className="mt-4 rounded-[16px] border border-rule px-5 py-10">
+    <div className="mt-4 py-6">
       <p className="text-[17px] leading-[22px] font-bold text-ink">{title}</p>
       <p className="mt-2 max-w-[52ch] text-[15px] leading-[22px] text-ink-2">{text}</p>
     </div>

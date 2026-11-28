@@ -219,7 +219,7 @@ Light is the default for every visitor; dark sits behind the masthead's switch, 
 **Key Characteristics:**
 - White page, #111111 ink, Surface #F4F4F3 as the single tint; teal for counts, red for claims; no shadows or slabs.
 - The owner's lockup (light and dark variants, as supplied), the word outlined in his file.
-- Rounded hairline frames (16px) for cards, widgets and the calendar strip; 12px inside them; pills for controls.
+- Rounded hairline frames (16px) for cards and widgets; the calendar sits on the page unframed; 12px inside frames; pills for controls.
 - Helvetica Neue through the system stack; no shipped font files.
 - Monospace only for figures, times, dates, counts, scores and identifiers, in lower case and title case as written.
 - One teal ramp for daily counts; one red for claims, live and failing state, and spike months.
@@ -245,8 +245,8 @@ Decided on 2026-11-28, after the owner's logo turned out to be monochrome (the t
 
 ### Count Ramp
 - **Heat 1 to Heat 4** (#6FB9B0, #3A9389, #1D6D65, #0E4743): one teal hue, light to dark, for 1, 2, 3 and 4-or-more incidents on a day (2.27, 3.67, 6.13 and 10.49:1 on white). In dark it runs #2A5A55 to #A9E3DC, more is lighter. Always shown with a key that names every step. Heat 3 also colours the globe's place dots and the chart's spike months (6.13:1 on white, 8.51:1 on night ground), so every "more than usual" on the page reads in one colour.
-- **Heat 0** (#EEEEEC): "None", a grey fill outside the ramp.
-- **Heat Untracked** (#CFCFCB): days with no data (before tracking began), outside the ramp.
+- **Heat 0** (#E5E5E2; #27272B dark): "None", a tracked day with nothing recorded: a grey fill outside the ramp.
+- **No Data** (#F3F3F1; #141417 dark, token `--c-heat-untracked`): a day we hold nothing for, before tracking began or still to come in the year: the faintest cell, one quiet treatment for both, outside the ramp.
 
 Event tiles (the picture stand-in, and the ground of the lettermark avatar) take one of five near-white grounds (stone, sage, slate, sand, clay), picked by organisation name so one company always looks the same, each with a 1px inner ink hairline at 8%. They are a fixed set, not a palette for new uses.
 
@@ -255,7 +255,7 @@ Event tiles (the picture stand-in, and the ground of the lettermark avatar) take
 
 **The Words-Not-Hue Rule.** Trust statuses and source states differ by wording, never by colour or a glyph; only "claimed" and "Failing" turn red.
 
-**The Hollow Unknown Rule.** Days before tracking are drawn as small faint squares inside their cells, never full cells, and "None" is a grey fill outside the teal ramp. Absence of data, a count of zero and a count must never look alike.
+**The Honest Empty Rule.** A day with no data is the faintest empty cell, "None" a firmer grey, and a count a teal step: absence of data, a count of zero and a count never look alike, and the caption always says when tracking began. Only a day with incidents can be chosen.
 
 **The Teal Counts Rule.** The teal ramp is for counts (the calendar's days, the globe's places, the chart's spike months) and nothing else; it never marks a status.
 
@@ -300,7 +300,7 @@ Cards and widgets stack 16px apart. Inside a card, parts sit 12px apart with 16p
 Spacing steps run 4, 8, 12, 16, 20, 24, 32, 40px. Touch targets on phones are at least 40 to 44px (nav links, the search link, action-row controls). Breakpoints: 640px, 768px, 1024px, 1280px.
 
 ### Named Rules
-**The Hairline Frame Rule.** A card, widget or the calendar strip is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.
+**The Hairline Frame Rule.** A card or widget is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.
 
 ## Elevation & Depth
 
@@ -311,7 +311,7 @@ The system is flat. No element carries a drop shadow; depth is conveyed by hairl
 
 ## Shapes
 
-Three radii, by role. **Frames** (incident cards, Feed posts, widget cards, the calendar strip, the empty-state box) take soft 16px corners. **Inner panels and media** (the 16:9 picture or tile, the open Details panel) take 12px, so they sit concentrically inside the frame. **Controls** are pills: nav links, the Search pill, the theme switch, filter pills, the day chip, the Watch pill, "Open the map" and the calendar's flat/standing toggle. The shadcn base radius of 2px remains for the new-events bar, chart tooltips, dialogs, inputs and small primitives. The chart's bars take a 4px top-corner radius at their data end.
+Three radii, by role. **Frames** (incident cards, Feed posts, widget cards) take soft 16px corners. **Inner panels and media** (the 16:9 picture or tile, the open Details panel) take 12px, so they sit concentrically inside the frame. **Controls** are pills: nav links, the Search pill, the theme switch, filter pills, the day chip, the Watch pill, "Open the map" and the calendar's flat/standing toggle. The shadcn base radius of 2px remains for the new-events bar, chart tooltips, dialogs, inputs and small primitives. The chart's bars take a 4px top-corner radius at their data end.
 
 Circles appear where the data is round (the globe and its place dots, whose area grows with the count), as the organisation avatar (40px) and the theme switch's disc. Squares appear only where the data is a grid: the calendar's days and their key swatches. The owner's mark is drawn as he supplied it.
 
@@ -331,7 +331,7 @@ The owner's horizontal lockup as he drew it (the terminal-C mark and "Compromise
 - **Theme switch:** 72 by 40px, hairline edge on the page white, a 32px ink disc that slides between sun and moon (14px icons).
 
 ### Calendar Strip
-The first page's lead instrument, in a 16px hairline frame: "Incidents each day" (Title) with the flat/standing outline toggle at the right, one sentence ("Darker is busier. Choose a day to see only its incidents."), the day grid in the teal ramp, a key naming every step (Not tracked, None, 1, 2, 3, 4+), and a caption stating when tracking began. Choosing a day filters the cards and shows a day chip (36px pill, ink border, 14px medium ink, a close mark) under the heading; choosing it again, or the chip, shows every day. Pointing at a day shows an inverted ink tip. It can stand up into bars.
+The first page's lead instrument, with no frame (the owner: "get rid of the box"): "Incidents each day" (Title) with the flat/standing outline toggle at the right, one sentence ("Darker is busier. Choose a day to see only its incidents."), then the calendar year, January to December, as 53 week columns of seven days, the squares sized from the centre column's width so the grid ends flush with the cards (about 8px squares at 1280px, 13px at 1920px), month names beneath, a key on one line (No data, None, 1, 2, 3, 4+) and a caption stating when tracking began. Below a 480px column (phones, and the centre column at 1024px) it shows the recent weeks that fit at a choosable size, ending this week, never a sideways scroller. Only a day with incidents can be chosen: it filters the cards and shows a day chip (36px pill, ink border, 14px medium ink, a close mark) under the heading; choosing it again, or the chip, shows every day. Empty and quiet days show their date and "Not tracked yet", "Still to come" or "No incidents recorded" in the inverted ink tip and nothing more. Standing, the bars rise for the tracked weeks only, because 53 weeks of bars in a strip this thin would be a sliver; the strip keeps its height.
 
 ### Incident Card
 The log's unit, image-first and quiet.
@@ -373,13 +373,13 @@ The one full-width filled button: ink ground, white 13px type, "N new events · 
 
 ### Do:
 - **Do** use the palette tokens: white page, the mark's #111111 as ink, Surface #F4F4F3 for every held or pressed tint, #09090B as the dark ground.
-- **Do** hold cards, widgets and the calendar strip in 1px Hairline frames with 16px corners on the page's own white.
+- **Do** hold cards and widgets in 1px Hairline frames with 16px corners on the page's own white.
 - **Do** keep to three radii: 16px frames, 12px for pictures and panels inside them, fully round for controls.
 - **Do** keep the masthead to the brand, the centred destinations and the actions a visitor takes (Search, theme); put status in the footer.
 - **Do** give every instrument a bold title and one plain sentence saying what it shows.
 - **Do** set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.
 - **Do** encode daily counts with the teal ramp and always pair it with a key that names each step.
-- **Do** draw unknowns honestly: untracked days as small faint squares, unplaced incidents counted, unknown organisations as a dashed circle.
+- **Do** draw unknowns honestly: days with no data as the faintest empty cell, unplaced incidents counted, unknown organisations as a dashed circle.
 - **Do** give every card a picture box of one size (16:9): the publisher's photo with credit, or the event tile.
 - **Do** use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, on the ease-out curve, and zero them under reduced motion.
 

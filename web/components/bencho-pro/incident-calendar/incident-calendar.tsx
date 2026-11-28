@@ -10,9 +10,10 @@
 // drag turning it while it stands; the month names along the near edge; the two-icon switch.
 // Changed for Compromised: real per-day counts from GET /v1/days replace the demo's commits;
 // the blue and violet ramp is replaced by one ink ramp (tokens --c-heat-0..4 in globals.css);
-// days before tracking began are drawn as hollow outlines, never filled, so they never read as
-// "nothing happened"; choosing a day (click, or Enter on the keyboard) reports it to the page,
-// which lists that day's incidents; arrow keys move between days and a live region says each
+// days with no data (before tracking began, or still to come in the year) are one quiet empty
+// cell outside the ramp, never the "none" grey, so they never read as "nothing happened";
+// choosing a day that has incidents (click, or Enter on the keyboard) reports it to the page,
+// which narrows its incidents to that day, while empty and quiet days only show their label; arrow keys move between days and a live region says each
 // day's date and count; reduced motion stands and lays the calendar down at once. The stats
 // tiles and the commit wording are gone; the caller writes the caption and the figures.
 
@@ -49,10 +50,15 @@ import "./incident-calendar.css";
 export type CalendarDay = {
   /** A UTC calendar day, "YYYY-MM-DD". */
   date: string;
-  /** False before the earliest report we hold: nothing could have been recorded. */
+  /** False before the earliest report we hold, and for days still to come. */
   tracked: boolean;
   count: number;
+  /** A day of the year that has not happened yet. */
+  future?: boolean;
 };
+
+/** Only a day with incidents can be chosen; the others show their label and nothing more. */
+export const choosable = (d: CalendarDay | undefined) => Boolean(d && d.tracked && d.count > 0);
 
 const DAYS = 7;
 const CELL = 12;
@@ -72,7 +78,9 @@ export const dayLabel = (iso: string) =>
     timeZone: "UTC",
   });
 export const countLabel = (d: CalendarDay) =>
-  !d.tracked
+  d.future
+    ? "Still to come"
+    : !d.tracked
     ? "Not tracked yet"
     : d.count === 0
       ? "No incidents recorded"
@@ -155,19 +163,22 @@ export function IncidentCalendar({
     const offset = days.length ? (utc(days[0].date).getUTCDay() + 6) % 7 : 0;
     const cells = days.map((d, i) => ({ ...d, w: Math.floor((offset + i) / DAYS), d: (offset + i) % DAYS }));
     const weeks = cells.length ? cells[cells.length - 1].w + 1 : 0;
-    /* month labels over the first week each month starts in */
+    /* month labels over the first week each month starts in (Compromised: the first month is
+       named too when it starts the grid, and a label too close to the one before is left out,
+       so two names never run together) */
     const months: { w: number; label: string }[] = [];
     let last = -1;
+    const name = (iso: string) =>
+      utc(iso).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
     for (const c of cells) {
       const m = utc(c.date).getUTCMonth();
-      if (m !== last && c.d === 0) {
+      if (last === -1) {
         last = m;
-        months.push({
-          w: c.w,
-          label: utc(c.date).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }),
-        });
-      } else if (last === -1) {
+        if (c.date.endsWith("-01")) months.push({ w: c.w, label: name(c.date) });
+      } else if (m !== last && c.d === 0) {
         last = m;
+        const prev = months[months.length - 1];
+        if (!prev || c.w - prev.w >= 3) months.push({ w: c.w, label: name(c.date) });
       }
     }
     const cap = Math.max(4, ...cells.map((c) => c.count));
@@ -320,20 +331,14 @@ export function IncidentCalendar({
               i,
             });
         }
-        // Not tracked yet: a small faint square inside the cell, no outline, so the weeks
-        // before tracking recede instead of reading as a field of empty boxes (#18), and never
-        // as a quiet day (which is the full cell in --c-heat-0).
-        let topPts: [number, number][] = top.map((p) => [p.sx, p.sy]);
-        if (!n.tracked) {
-          const mx = topPts.reduce((a, p) => a + p[0], 0) / 4;
-          const my = topPts.reduce((a, p) => a + p[1], 0) / 4;
-          topPts = topPts.map(([x, y]) => [mx + (x - mx) * 0.45, my + (y - my) * 0.45]);
-        }
+        // No data (before tracking, or still to come): the full cell in --c-heat-untracked, one
+        // quiet empty square like a code host's year, outside the ramp and fainter than "none".
+        const topPts: [number, number][] = top.map((p) => [p.sx, p.sy]);
         faces.push({
           pts: topPts,
           fill: n.tracked
             ? css(i === hover ? mix(col, ink, 0.25) : col)
-            : css(i === hover ? mix(outline, ink, 0.4) : outline),
+            : css(i === hover ? mix(outline, ink, 0.12) : outline),
           depth,
           i,
           top: true,
@@ -358,7 +363,7 @@ export function IncidentCalendar({
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
         }
-      const s = Math.min(2.2, (W - 4) / (maxX - minX || 1), (H - 12) / (maxY - minY || 1));
+      const s = Math.min(3, (W - 2) / (maxX - minX || 1), (H - 12) / (maxY - minY || 1));
       /* (Compromised: the flat calendar starts at the column's left text edge, like the chart
          beside it; standing, it is centred so the turned skyline has room both ways) */
       const centred = W / 2 - ((minX + maxX) / 2) * s;
@@ -377,10 +382,7 @@ export function IncidentCalendar({
       for (const f of faces) {
         const q = f.pts.map(([x, y]) => [dx + x * s, dy + y * s] as [number, number]);
         ctx.beginPath();
-        // The small not-tracked square keeps a square's corner (the full cell's radius would
-        // round it into a dot).
-        const small = f.top && !(g.cells[f.i]?.tracked ?? true);
-        if (f.top && round > 0.2) rounded(ctx, q, small ? round * 0.25 : round);
+        if (f.top && round > 0.2) rounded(ctx, q, round);
         else q.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
         ctx.closePath();
         if (f.fill) {
@@ -492,7 +494,7 @@ export function IncidentCalendar({
         hover = i;
         go();
       }
-      el.dataset.hover = i >= 0 ? "true" : "";
+      el.dataset.hover = choosable(live.current.grid.cells[i]) ? "true" : "";
       setTip(i >= 0 ? { x: p.x, y: p.y, i } : null);
     };
     const down = (e: PointerEvent) => {
@@ -519,10 +521,8 @@ export function IncidentCalendar({
       const p = local(e);
       const i = pick(p.x, p.y);
       const day = live.current.grid.cells[i];
-      if (day) {
-        setCursor(i);
-        onSelectRef.current(day.date);
-      }
+      if (day) setCursor(i);
+      if (choosable(day)) onSelectRef.current(day.date);
     };
     const leave = () => {
       hover = -1;
@@ -566,7 +566,7 @@ export function IncidentCalendar({
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       const day = grid.cells[cursor];
-      if (day) onSelect(day.date);
+      if (choosable(day)) onSelect(day.date);
     }
   };
 

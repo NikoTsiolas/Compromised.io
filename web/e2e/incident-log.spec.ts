@@ -239,22 +239,34 @@ test("the calendar counts stored incidents per day; choosing a day filters the c
   // Every day to start with.
   await expect(page.getByRole("heading", { name: "Latest incidents" })).toBeVisible();
 
-  // Keyboard: one tab stop; End is today, ArrowUp the day before, Home the first day shown.
-  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day/ });
+  // The calendar year, January to December, with one tab stop: Home is 1 January (before
+  // tracking began), End is 31 December (still to come), ArrowUp the day before.
+  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day, this year/ });
   await grid.focus();
   await page.keyboard.press("Home");
   const status = calendar(page).locator("[aria-live=polite]").first();
-  await expect(status).toHaveText(/: Not tracked yet$/);
+  await expect(status).toHaveText(/^Thu 1 Jan: Not tracked yet$/);
+  await page.keyboard.press("End");
+  await expect(status).toHaveText(/^Thu 31 Dec: Still to come$/);
 
   const last = days.length - 1;
+  const ahead = Math.round(
+    (Date.UTC(2026, 11, 31) - Date.parse(`${days[last].date}T00:00:00Z`)) / 86_400_000,
+  );
   const quiet = [...days.keys()].reverse().find((i) => days[i].tracked && days[i].count === 0)!;
   const busy = [...days.keys()].reverse().find((i) => days[i].count > 0)!;
-  await page.keyboard.press("End");
-  for (let i = 0; i < last - quiet; i++) await page.keyboard.press("ArrowUp");
+  const upFromEnd = async (n: number) => {
+    await page.keyboard.press("End");
+    for (let i = 0; i < n; i++) await page.keyboard.press("ArrowUp");
+  };
+  await upFromEnd(ahead + last - quiet);
   await expect(status).toHaveText(/: No incidents recorded$/);
+  // A quiet day is not choosable: Enter leaves every day showing, and opens nothing.
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Latest incidents" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /show every day/ })).toHaveCount(0);
 
-  await page.keyboard.press("End");
-  for (let i = 0; i < last - busy; i++) await page.keyboard.press("ArrowUp");
+  await upFromEnd(ahead + last - busy);
   const n = days[busy].count;
   await expect(status).toHaveText(new RegExp(`: ${n} ${n === 1 ? "incident" : "incidents"}$`));
   await page.keyboard.press("Enter");
@@ -268,18 +280,37 @@ test("the calendar counts stored incidents per day; choosing a day filters the c
   expect(await cards(page).count()).toBeGreaterThan(n);
 });
 
-test("the calendar's key tells not-tracked days from days with nothing recorded, and it stands up", async ({
+test("the calendar's key tells days with no data from days with nothing recorded, and it stands up", async ({
   page,
 }) => {
   await page.goto("/");
   const key = calendar(page).getByRole("list", { name: "Key" });
-  await expect(key.getByRole("listitem")).toHaveText(["Not tracked", "None", "1", "2", "3", "4+"]);
+  await expect(key.getByRole("listitem")).toHaveText(["No data", "None", "1", "2", "3", "4+"]);
 
   const stand = calendar(page).getByRole("button", { name: "Stand the days up as bars" });
   await stand.click();
   await expect(stand).toHaveAttribute("aria-pressed", "true");
   await calendar(page).getByRole("button", { name: "Flat calendar" }).click();
   await expect(stand).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the calendar has no frame and spans the centre column, flush with the cards", async ({ page }) => {
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const band = page.locator("[data-slot=calendar-band]");
+    const look = await band.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return [cs.borderTopWidth, cs.paddingLeft, cs.backgroundColor];
+    });
+    expect(look).toEqual(["0px", "0px", "rgba(0, 0, 0, 0)"]);
+    const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day/ });
+    await expect.poll(async () => (await grid.boundingBox())!.width).toBeGreaterThan(400);
+    const g = (await grid.boundingBox())!;
+    const c = (await cards(page).first().boundingBox())!;
+    expect(Math.abs(g.x - c.x)).toBeLessThan(2);
+    expect(Math.abs(g.x + g.width - (c.x + c.width))).toBeLessThan(2);
+  }
 });
 
 test("nothing glows, blurs, pulses or loops on the page", async ({ page }) => {

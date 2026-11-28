@@ -31,14 +31,14 @@
      incidents (dataviz ordinal check passed: one hue, monotone lightness, light end clears the
      ground). On white: 2.27, 3.67, 6.13 and 10.49:1. Teal, not the Bencho block's blue and
      violet, and far from the muted red that marks attacker claims and live state. "None
-     recorded" (--c-heat-0) is a warm grey fill outside the ramp; days before tracking began are
-     a small faint square in --c-heat-untracked inside the cell, never a full fill. */
-  --c-heat-0: #eeeeec;
+     recorded" (--c-heat-0) is a warm grey fill outside the ramp; days with no data (before tracking
+     began, or still to come in the year) are a fainter empty cell in --c-heat-untracked. */
+  --c-heat-0: #e5e5e2;
   --c-heat-1: #6fb9b0;
   --c-heat-2: #3a9389;
   --c-heat-3: #1d6d65;
   --c-heat-4: #0e4743;
-  --c-heat-untracked: #cfcfcb;
+  --c-heat-untracked: #f3f3f1;
 
   /* Motion: one small set of durations and one curve for every interaction. */
   --motion-fast: 140ms; /* hover, focus, colour */
@@ -83,12 +83,12 @@
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
      #111; on the brand's #09090B each is a touch higher). */
-  --c-heat-0: #222225;
+  --c-heat-0: #27272b;
   --c-heat-1: #2a5a55;
   --c-heat-2: #3c8a82;
   --c-heat-3: #62b8ae;
   --c-heat-4: #a9e3dc;
-  --c-heat-untracked: #4a4a48;
+  --c-heat-untracked: #141417;
 }
 
 @theme inline {
