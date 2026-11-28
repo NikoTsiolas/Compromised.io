@@ -604,18 +604,18 @@ for (const [width, height] of [
         await expect
           .poll(async () => {
             const b = (await column.boundingBox())!;
-            // Its top is held in the window and it never runs past the bottom.
-            return b.y >= 0 && b.y < 40 && b.y + b.height <= height + 1;
+            // Held: a short column at the top of the window, a tall one with its bottom at the
+            // window's bottom; never cut off at the bottom, never scrolled out of sight.
+            const topHeld = b.y >= 0 && b.y < 40;
+            const bottomHeld = b.y + b.height <= height + 1 && b.y + b.height > height - 40;
+            return (topHeld || bottomHeld) && b.y + b.height <= height + 1;
           })
           .toBe(true);
       }
     }
-    // A column taller than the window scrolls inside itself, so nothing in it is out of reach.
-    const rail = columns[1];
-    const fits = await rail.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
-    if (!fits) {
-      await rail.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-      await expect(rail.getByRole("region", { name: "Recently exploited" })).toBeInViewport();
+    // Nothing in a column scrolls inside it: everything is reached by scrolling the page.
+    for (const column of columns) {
+      expect(await column.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
     }
   });
 }

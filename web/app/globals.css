@@ -198,7 +198,7 @@
 .dark { --chart-grey: color-mix(in srgb, var(--c-ink) 38%, var(--c-surface)); }
 /* While a chart's tooltip is showing, its widget sits above the widgets after it, so a tooltip
    holding real (long) notable entries can reach past the card instead of being cut off. */
-.home-rail li:has(.xchart[data-scrub]) {
+[data-slot="instruments"] > :has(.xchart[data-scrub]) {
   position: relative;
   z-index: 3;
 }
