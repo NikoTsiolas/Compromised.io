@@ -45,7 +45,7 @@ const PAIRS = [
   ["c-rule-strong", "c-bg", "Section and day rules (non-text)", 3],
   ["c-ink", "c-surface", "Widget titles and values", 4.5],
   ["c-ink-2", "c-surface", "Chart labels, widget text", 4.5],
-  ["c-accent", "c-surface", "Spike columns (non-text)", 3],
+  ["c-heat-3", "c-bg", "Spike columns, globe dots (non-text)", 3],
   ["chart-grey", "c-surface", "Other chart columns (non-text)", 3],
   ["chip-text", "chip-worst", "Image credit on the lightest picture", 4.5],
   // The Feed (#16).

@@ -105,7 +105,7 @@ export function LogView({
             <div className={widget}>
               <GlobePanel places={places} />
             </div>
-            <Widget id="chart" title="Flaws attackers are using" sentence="Security flaws newly confirmed as used in attacks, each month, from the US government’s list. Months in red were unusually busy.">
+            <Widget id="chart" title="Flaws attackers are using" sentence="Security flaws newly confirmed as used in attacks, each month, from the US government’s list. Months in teal were unusually busy.">
               <ExploitationChart frequency={frequency} />
             </Widget>
             <Widget id="recent" title="Recently exploited" sentence="The newest flaws known to be used in attacks, in products people use.">
