@@ -44,6 +44,28 @@ class Catalog:
         """The entry one of whose aliases is exactly ``name`` (case-insensitive), if any."""
         return _alias_index(self).get(name.strip().casefold())
 
+    def resolve(self, name: str) -> Organization | None:
+        """The entry a reader's typed ``name`` means (the lookup, #12): an alias, the display
+        name or the key, ignoring case, spacing, surrounding punctuation and a company suffix
+        ("Inc.", "Ltd", ".com"). None when the catalog does not know it."""
+        tidy = " ".join(name.split()).strip(" .,;:!?'\"").casefold()
+        if not tidy:
+            return None
+        candidates = [tidy, _SUFFIX.sub("", tidy).strip(" .,")]
+        for candidate in candidates:
+            found = (
+                _alias_index(self).get(candidate)
+                or _display_index(self).get(candidate)
+                or _index(self).get(candidate)
+            )
+            if found:
+                return found
+        return None
+
+    def products_of(self, key: str) -> tuple[Organization, ...]:
+        """Entries whose vendor is ``key`` (Windows and Office for Microsoft)."""
+        return tuple(o for o in self.organizations if o.vendor == key)
+
     def first_in(self, text: str) -> Organization | None:
         """The organization named earliest in ``text`` (longest alias wins at one position).
 
@@ -102,6 +124,17 @@ def _index(catalog: Catalog) -> dict[str, Organization]:
 @cache
 def _alias_index(catalog: Catalog) -> dict[str, Organization]:
     return {alias.casefold(): o for o in catalog.organizations for alias in o.aliases}
+
+
+@cache
+def _display_index(catalog: Catalog) -> dict[str, Organization]:
+    return {o.name.casefold(): o for o in catalog.organizations}
+
+
+_SUFFIX = re.compile(
+    r"(?:,?\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc|plc|gmbh|ag|sa)\.?"
+    r"|\.(?:com|net|org|io|co\.uk))$"
+)
 
 
 @cache
