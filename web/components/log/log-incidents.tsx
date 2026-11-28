@@ -152,7 +152,15 @@ export function LogBody({
         )}
       </section>
 
-      <div className="min-w-0 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:self-start">{rail}</div>
+      {/* The right column holds in view like the sidebar (the owner: "the left side column stays
+          but the right doesn't"): both stick 16px from the top on a desktop, and a column taller
+          than the window scrolls quietly inside itself rather than being cut off. */}
+      <div
+        data-slot="rail"
+        className="min-w-0 lg:sticky lg:top-4 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]"
+      >
+        {rail}
+      </div>
 
       <section aria-label="More incidents" className="min-w-0 lg:col-start-2 lg:row-start-3">
         {rest.length > 0 && (
@@ -183,7 +191,10 @@ export function LogBody({
       {/* The sidebar: sifting, the companies hit most and the sources. It stays in view while
           the cards scroll on a desktop; below 1024px the kinds are the row above the cards and
           the companies and sources come after the incidents. */}
-      <div className="min-w-0 pt-6 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pt-0 lg:[scrollbar-width:thin]">
+      <div
+        data-slot="sidebar"
+        className="min-w-0 pt-6 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pt-0 lg:[scrollbar-width:thin]"
+      >
         <SiftSidebar sift={sift} onSift={setSift} companies={companies} sources={sources} />
       </div>
     </div>

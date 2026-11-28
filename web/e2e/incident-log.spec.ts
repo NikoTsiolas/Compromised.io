@@ -515,14 +515,37 @@ test("Companies hit most ranks the API's counts for the chosen period, each with
   }
 });
 
-test("the sidebar stays in view while the cards scroll on a desktop", async ({ page }) => {
-  await page.goto("/");
-  const sift = page.getByRole("navigation", { name: "Sift incidents" });
-  await expect(sift).toBeVisible();
-  await page.mouse.wheel(0, 1500);
-  await expect.poll(async () => (await sift.boundingBox())!.y).toBeLessThan(40);
-  await expect(sift).toBeInViewport();
-});
+for (const [width, height] of [
+  [1280, 720],
+  [1440, 900],
+  [1920, 1080],
+] as const) {
+  test(`at ${width}x${height} both side columns stay in view while the posts scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(cards(page).first()).toBeVisible();
+    const columns = [page.locator("[data-slot=sidebar]"), page.locator("[data-slot=rail]")];
+    for (const y of [1200, 3000]) {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      for (const column of columns) {
+        await expect
+          .poll(async () => {
+            const b = (await column.boundingBox())!;
+            // Its top is held in the window and it never runs past the bottom.
+            return b.y >= 0 && b.y < 40 && b.y + b.height <= height + 1;
+          })
+          .toBe(true);
+      }
+    }
+    // A column taller than the window scrolls inside itself, so nothing in it is out of reach.
+    const rail = columns[1];
+    const fits = await rail.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
+    if (!fits) {
+      await rail.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await expect(rail.getByRole("region", { name: "Recently exploited" })).toBeInViewport();
+    }
+  });
+}
 
 test("below 1024px the kinds are one row above the cards, and nothing scrolls sideways", async ({
   page,
