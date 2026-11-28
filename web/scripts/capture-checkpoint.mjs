@@ -6,7 +6,7 @@
 // EVENT_PATH adds one event's page (#11) as "event"; SEARCH_PATH (default "/search") sets the
 // search page's query (#10); ONLY and LOOKS keep just the named pages and looks. The lookup page
 // (#12) is captured with LOOKUP_NAMES (comma-separated) checked and two names on the reader's list.
-// Needs a running web app built with SAMPLE_PREVIEW=1 (for /preview and /preview/feed) and an
+// Needs a running web app built with SAMPLE_PREVIEW=1 (for /preview) and an
 // API with real ingested events. Full-page images of the incident log, the Feed and search, real
 // and sample, each at
 // desktop (1440 and 1920), phone and tablet width in light and dark. OUT_DIR writes them elsewhere (to review
@@ -34,10 +34,8 @@ const pages = only(
     { name: "log", path: "/" },
     { name: "log-map", path: "/", act: "map", screen: true },
     { name: "log-standing", path: "/", act: "standing", screen: true },
-    { name: "feed", path: "/feed" },
     { name: "search", path: process.env.SEARCH_PATH ?? "/search" },
     { name: "sample-log", path: "/preview" },
-    { name: "sample-feed", path: "/preview/feed" },
     ...(process.env.EVENT_PATH ? [{ name: "event", path: process.env.EVENT_PATH }] : []),
     {
       name: "lookup",

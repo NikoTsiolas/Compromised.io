@@ -1,25 +1,36 @@
-# Design checkpoint: posts as source cards (ticket #19)
+# Design checkpoint: posts as source cards (ticket #19), with the owner's later notes
 
 Taken on 2026-11-28 from a production build of `claude/ticket-18-incident-log-0afe47` with real
-data, as a reader in London sees them. Every post, on the incident log and the Feed, is one card
-adapted from Bencho's Cover player: all picture, with the incident's name, kind and date at the
-top, Watch and Share as round buttons, and at the foot the showing report's headline, its
-publisher and date, "n of m", a segmented indicator, back and next, and a button that opens that
-report. The trust label, "Under investigation" and "On your watch list" sit beneath the picture.
-Details and "More about <company>" come out of the top-right corner (Bencho's Action node).
-The Feed now uses the log's wide three-column shell.
+data, as a reader in London sees them. Every post, on the first page, in search and lookup
+results and at the head of its own page, is one card adapted from Bencho's Cover player: all
+picture, the incident's name, kind and date at the top, Watch and Share as round buttons, and at
+the foot the showing report's headline, publisher and date, "n of m", a segmented indicator,
+back and next, and a button that opens that report. The trust label, "Under investigation" and
+"On your watch list" sit beneath the picture. Details and "More about <company>" come out of the
+top-right corner (Bencho's Action node).
+
+Also in this round, from the owner's notes: the Feed is gone (the first page is the feed;
+`/feed` redirects with its query, and every kind, Research and Trending included, shows in
+place); the current page in the header is underlined; the title heads the centre column with
+one line of fact; both side columns hold in view while the posts scroll; dots on the compact
+globe can be chosen while it turns and narrow the posts to that place; a place's incidents in
+the map are grouped by name; the event page is the card's family.
 
 | What | 1440 | 1920 |
 |---|---|---|
+| The first screen | [first-1440](posts/first-1440.png) | [first-1920](posts/first-1920.png) |
 | Four-source post, first report | [multi-1-1440](posts/multi-1-1440.png) | [multi-1-1920](posts/multi-1-1920.png) |
 | The same post, second report | [multi-2-1440](posts/multi-2-1440.png) | [multi-2-1920](posts/multi-2-1920.png) |
 | Corner actions open (hover) | [multi-corner-1440](posts/multi-corner-1440.png) | [multi-corner-1920](posts/multi-corner-1920.png) |
 | Single-source post (publisher photo) | [single-1440](posts/single-1440.png) | [single-1920](posts/single-1920.png) |
 | Attacker claim (no photo, ever) | [claim-1440](posts/claim-1440.png) | [claim-1920](posts/claim-1920.png) |
-| The Feed's first screen | [feed-1440](posts/feed-1440.png) | [feed-1920](posts/feed-1920.png) |
+| A place chosen on the compact globe | [globe-place-1440](posts/globe-place-1440.png) | |
+| A place's incidents grouped in the map (sample data) | [map-grouped-1440](posts/map-grouped-1440.png) | |
+| The event page | [event-1440](posts/event-1440.png) | |
 
-Phone (390px at 2x): [the post](posts/phone.png) and [its corner actions as a menu](posts/phone-menu.png).
-The full-page images below were retaken with the new card.
+Phone (390px at 2x): [a post](posts/phone.png), [its corner actions as a menu](posts/phone-menu.png)
+and [the event page](posts/event-phone.png). The full-page images below were retaken in this
+round; the Feed's images are gone with the Feed.
 
 # Design checkpoint: the incident log (ticket #18), fifth round
 
