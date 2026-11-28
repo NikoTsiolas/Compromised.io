@@ -77,8 +77,8 @@ test("browsing and using the site breaks no rule of the policy", async ({ page }
   await page.goto("/how-we-score");
   await page.goto("/feed?view=charts");
   // An event page streams its metadata, and an unknown one is the not-found page.
-  await page.goto("/feed");
-  await page.getByRole("link", { name: "Details", exact: true }).first().click();
+  await page.goto("/");
+  await page.locator('a[href^="/events/"]').first().click();
   await expect(page).toHaveURL(/\/events\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goto("/events/999999999");
