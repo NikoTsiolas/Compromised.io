@@ -540,7 +540,7 @@ def create_app(
     def status(request: Request, response: Response):
         """Overall ingestion status and each source's health. Error details stay server-side."""
         with request.app.state.pool.connection() as conn:
-            current = health.ingestion_status(conn, REGISTRY, now=datetime.now(UTC))
+            current = health.ingestion_status(conn, REGISTRY, now=now())
         response.headers["Cache-Control"] = "public, max-age=15"
         return StatusOut(
             status=current.status,
