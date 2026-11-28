@@ -9,17 +9,22 @@ permissions:
   contents: read
 
 env:
-  # Matches the Postgres service below; same major version as local Homebrew (Railway pin: see wiki).
+  # Matches the Postgres services below. Local development uses Homebrew 17; Railway's Postgres
+  # template provisions 18 (docs/wiki/stack-and-hosting.md), so the Python suites run on both.
   TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/compromised_test
   E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/compromised_test
 
 jobs:
   api:
-    name: Pipeline and API seams
+    name: Pipeline and API seams (Postgres ${{ matrix.postgres }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["17", "18"]
     services:
       postgres:
-        image: postgres:17
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: compromised_test
@@ -40,6 +45,27 @@ jobs:
         run: uv run pytest tests/fetcher
       - name: API seam
         run: uv run pytest tests/api
+      - name: Deployment configuration
+        run: uv run pytest tests/deploy
+
+  production-build:
+    name: Production build of the web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 25
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # As Vercel builds it: no SAMPLE_PREVIEW, so the sample /preview route must be absent.
+      - name: Build
+        run: pnpm --filter web build
+        env:
+          SAMPLE_PREVIEW: ""
+      - name: No sample preview in the build
+        run: node web/scripts/check-production-build.mjs
 
   browser:
     name: Browser seam

@@ -35,3 +35,4 @@ Ticket #12, built by an Opus session on branch `ticket-12-lookup` (not merged on
 - One watchlist: `web/lib/watchlist.ts`, key `compromised:watching:v1` unchanged, now compared ignoring case. Watch on a lookup result adds the matched catalog name ("Windows" for "windows 11"), so the Feed's posts match it. "Check all N" looks up the whole list (up to 20). With storage refused the list lives in memory until the page closes and the page says so.
 - The browser suite fixes the lookup's clock with `TEST_LOOKUP_NOW`, honoured only when `ENVIRONMENT=test`, because its seeded events are from November 2026.
 - No accounts, emails or passwords are asked for anywhere; a browser test checks the page has no such field or wording.
+- 2026-11-28: Superseded: `TEST_LOOKUP_NOW` became `TEST_NOW`, which holds the API's whole clock in the browser suite, not only the lookup's (see "Stack and hosting", "Hardening and deployment as built").

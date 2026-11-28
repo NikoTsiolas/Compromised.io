@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { apiPort, databaseUrl, webPort } from "./e2e/env";
+import { apiPort, databaseUrl, directBudget, suiteNow, webPort, webServerToken } from "./e2e/env";
 
 // The browser suite starts its own API and web app against a test database seeded from captured
 // samples, so it never touches the dev servers or dev data. Ports and database: see e2e/env.ts.
@@ -49,15 +49,29 @@ export default defineConfig({
         " --sample-enrichment tests/fixtures/synthetic/enrichment-replies.json" +
         ` && uv run uvicorn compromised.api:create_app --factory --port ${apiPort}`,
       cwd: "../api",
-      // The lookup's 90-day window ends at this time, so the seeded November 2026 events stay in it.
-      env: { DATABASE_URL: databaseUrl, ENVIRONMENT: "test", TEST_LOOKUP_NOW: "2026-11-28T12:00:00+00:00" },
+      // The API's clock is held at this time (TEST_NOW), so the seeded November 2026 events stay
+      // inside the lookup's, Trending's and the widgets' windows whatever day the suite runs.
+      env: {
+        DATABASE_URL: databaseUrl,
+        ENVIRONMENT: "test",
+        TEST_NOW: suiteNow.toISOString(),
+        // Rate limits (#14): a direct client gets a small budget; the web server, which proves
+        // itself with the shared token, a budget the whole suite cannot use up.
+        RATE_LIMIT_PER_MINUTE: String(directBudget),
+        RATE_LIMIT_WEB_PER_MINUTE: "1000000",
+        WEB_SERVER_TOKEN: webServerToken,
+      },
       url: `http://127.0.0.1:${apiPort}/healthz`,
       reuseExistingServer: false,
     },
     {
       command: `pnpm build && pnpm start --port ${webPort}`,
       // SAMPLE_PREVIEW builds the clearly labelled /preview route so the suite can check it.
-      env: { API_URL: `http://127.0.0.1:${apiPort}`, SAMPLE_PREVIEW: "1" },
+      env: {
+        API_URL: `http://127.0.0.1:${apiPort}`,
+        SAMPLE_PREVIEW: "1",
+        WEB_SERVER_TOKEN: webServerToken,
+      },
       url: `http://127.0.0.1:${webPort}`,
       reuseExistingServer: false,
       timeout: 180_000,

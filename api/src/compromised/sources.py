@@ -233,6 +233,9 @@ MSRC_SUG = Source(
     max_bytes=4 * MB,  # a page of 500 rows was 1.0 MB on 2026-11-28
 )
 LOOKUPS: tuple[Source, ...] = (MSRC_SUG,)
+# The registry source each lookup serves. A lookup that keeps failing shows as that source
+# failing on the status page (compromised.health); the lookup itself is never listed.
+LOOKUP_FOR: dict[str, str] = {MSRC_SUG.id: "msrc-update-guide"}
 
 
 def allowed_hosts(sources: tuple[Source, ...] = REGISTRY + LOOKUPS) -> frozenset[str]:

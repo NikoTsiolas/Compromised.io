@@ -91,6 +91,15 @@ export function isWatched(list: string[], company: string): boolean {
   return list.some((c) => same(c, company));
 }
 
+/** What a post is about, for the Watching filter: its organization and, for a product, the
+ * vendor, so watching "Microsoft" also finds Windows posts, as the lookup does. */
+export type WatchSubject = { organization: string | null | undefined; vendor?: string | null };
+
+/** Whether ``subject`` concerns a company on the list (directly or through its vendor). */
+export function watchesSubject(list: string[], subject: WatchSubject): boolean {
+  return [subject.organization, subject.vendor].some((name) => name && isWatched(list, name));
+}
+
 export function watch(company: string) {
   const list = getSnapshot();
   if (!isWatched(list, company)) write([...list, company]);

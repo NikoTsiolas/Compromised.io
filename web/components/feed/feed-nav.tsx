@@ -18,6 +18,7 @@ import { WatchingList } from "@/components/feed/watching";
 import type { Tab } from "@/lib/api";
 import { feedHref } from "@/lib/feed-url";
 import { cn } from "@/lib/utils";
+import type { WatchSubject } from "@/lib/watchlist";
 
 const ICONS: Record<string, LucideIcon> = {
   all: House,
@@ -40,7 +41,7 @@ export function FeedNav({
   active: string | null;
   watching: boolean;
   /** Companies named on this page, to say how many posts each watched one has here. */
-  organizations: string[];
+  organizations: WatchSubject[];
 }) {
   return (
     <div className="feed-nav hidden md:block">

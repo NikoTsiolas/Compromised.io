@@ -6,25 +6,53 @@ import type { NextConfig } from "next";
 const samplePreview =
   process.env.NODE_ENV !== "production" || process.env.SAMPLE_PREVIEW === "1";
 
-// Content security policy, sent as a header. Nonces are not used: Next.js applies them only to
-// fully dynamic pages, and this app uses partial prerendering, so inline scripts (the theme and
-// widget-arrangement scripts that run before first paint) need 'unsafe-inline'. Pictures are
-// publishers' own images, loaded by the reader's browser from whichever https host the publisher
-// names, so img-src allows any https origin and nothing over plain http.
+// Content security policy, sent as a header (#14; what it allows and why is recorded in
+// docs/wiki/stack-and-hosting.md, "Hardening as built").
+// - Inline <script> elements need 'unsafe-inline'. Next.js puts each page's data in inline
+//   scripts, and so do the theme and widget-arrangement scripts that run before first paint.
+//   A nonce would remove the need, but Next.js can add nonces only to fully dynamic pages, and
+//   this app uses partial prerendering (cacheComponents), whose prerendered shells carry no
+//   nonce. Hashes cannot cover the per-request data scripts either.
+// - Inline event handler attributes (onclick=, onerror=) are refused outright by
+//   script-src-attr 'none': React never writes them, so an injected one is never legitimate.
+// - Styles need 'unsafe-inline' for React's style attributes and Next.js's inline styles.
+// - Pictures are publishers' own images, loaded by the reader's browser from whichever https
+//   host the publisher names, so img-src allows any https origin and nothing over plain http.
+// - Everything not listed falls back to default-src 'none'.
+// - Trusted Types (require-trusted-types-for 'script') was tried on 2026-11-28 and broke the
+//   event page's streamed metadata, the not-found page and the theme switch: Next.js and React
+//   write to DOM sinks without a policy. Not used.
 const isDev = process.env.NODE_ENV !== "production";
 const contentSecurityPolicy = [
-  "default-src 'self'",
+  "default-src 'none'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self'",
   `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  "manifest-src 'self'",
   "object-src 'none'",
-  "base-uri 'self'",
+  "base-uri 'none'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
+
+// Nothing on the site needs a camera, location or the like; none of it may be asked for.
+const permissionsPolicy = [
+  "accelerometer=()",
+  "browsing-topics=()",
+  "camera=()",
+  "display-capture=()",
+  "geolocation=()",
+  "gyroscope=()",
+  "magnetometer=()",
+  "microphone=()",
+  "midi=()",
+  "payment=()",
+  "usb=()",
+].join(", ");
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -36,6 +64,14 @@ const nextConfig: NextConfig = {
           // No page or picture request tells a publisher which page the reader came from.
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Content-Type-Options", value: "nosniff" },
+          // HTTPS only, for two years, on this host and every subdomain (Vercel sends a
+          // shorter rule of its own on custom domains; this one replaces it). Not "preload":
+          // joining browsers' preload list is the owner's decision (README).
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          // Older browsers that ignore frame-ancestors.
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Permissions-Policy", value: permissionsPolicy },
         ],
       },
     ];

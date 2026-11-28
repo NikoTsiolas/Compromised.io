@@ -41,6 +41,8 @@ export type FeedEvent = {
   /** "unknown" when no organization is known. */
   affected_organization: string;
   organization_key: string | null;
+  /** The affected product's vendor ("Microsoft" for Windows), or null (#14). */
+  organization_vendor?: string | null;
   logo_key: string | null;
   tabs: string[];
   /** Plain-language summary written by the model; show it labelled "AI summary". */
@@ -181,6 +183,30 @@ export const MAX_PAGE_SIZE = 100;
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
+/** Thrown when the API's rate limit refuses a request (HTTP 429). */
+export class RateLimited extends Error {
+  constructor(readonly retryAfter: string | null) {
+    super("rate limited");
+  }
+}
+
+/**
+ * Headers for every API request. WEB_SERVER_TOKEN proves the request comes from this server, so
+ * the API counts page renders against the web server's own budget and, when ``reader`` is given
+ * (lib/reader.ts), against that reader's. Server-side only: the token never reaches a browser.
+ */
+function apiHeaders(reader?: string | null): Record<string, string> {
+  const token = process.env.WEB_SERVER_TOKEN;
+  if (!token) return {};
+  return reader
+    ? { "x-compromised-web": token, "x-compromised-client": reader }
+    : { "x-compromised-web": token };
+}
+
+function refusedForRate(response: Response) {
+  if (response.status === 429) throw new RateLimited(response.headers.get("retry-after"));
+}
+
 export async function getStatus(): Promise<IngestionStatus> {
   return getJson(new URL("/v1/status", API_URL));
 }
@@ -189,12 +215,13 @@ export async function listEvents(
   tab: string,
   cursor?: string,
   limit?: number,
+  reader?: string | null,
 ): Promise<EventPage> {
   const url = new URL("/v1/events", API_URL);
   url.searchParams.set("tab", tab);
   if (cursor) url.searchParams.set("cursor", cursor);
   if (limit) url.searchParams.set("limit", String(limit));
-  return getJson(url);
+  return getJson(url, reader);
 }
 
 /** Published events matching the query and filters, newest first (GET /v1/search). */
@@ -203,7 +230,7 @@ export async function searchEvents(query: SearchQuery): Promise<EventPage> {
   for (const [key, value] of Object.entries(query)) {
     if (value) url.searchParams.set(key, value);
   }
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, { cache: "no-store", headers: apiHeaders() });
   if (response.status === 400 || response.status === 422) throw new RefusedSearch();
   if (!response.ok) throw new Error(`/v1/search request failed: HTTP ${response.status}`);
   return response.json();
@@ -221,7 +248,7 @@ export async function getFilters(): Promise<SearchFilters> {
 export const getEvent = cache(async (id: string): Promise<EventDetail | null> => {
   if (!isEventId(id)) return null;
   const url = new URL(`/v1/events/${id}`, API_URL);
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, { cache: "no-store", headers: apiHeaders() });
   if (response.status === 404) return null;
   if (!response.ok) {
     throw new Error(`${url.pathname} request failed: HTTP ${response.status}`);
@@ -243,6 +270,7 @@ export async function lookUpEvent(id: string): Promise<EventLookup> {
     const response = await fetch(new URL(`/v1/events/${id}`, API_URL), {
       cache: "no-store",
       redirect: "manual",
+      headers: apiHeaders(),
     });
     // Read, not cancelled: a cancelled body never settles inside Next.js's Proxy.
     await response.arrayBuffer();
@@ -280,8 +308,9 @@ export async function getMostReported(): Promise<MostReported> {
   return getJson(new URL("/v1/widgets/most-reported", API_URL));
 }
 
-async function getJson<T>(url: URL): Promise<T> {
-  const response = await fetch(url, { cache: "no-store" });
+async function getJson<T>(url: URL, reader?: string | null): Promise<T> {
+  const response = await fetch(url, { cache: "no-store", headers: apiHeaders(reader) });
+  refusedForRate(response);
   if (!response.ok) {
     throw new Error(`${url.pathname} request failed: HTTP ${response.status}`);
   }
@@ -306,13 +335,17 @@ export class RefusedLookup extends Error {}
 
 /** Each name's events from the last 90 days. The names go in the body (POST), never the URL,
  * and the answer is never cached. */
-export async function lookUpNames(names: string[]): Promise<LookupAnswer> {
+export async function lookUpNames(
+  names: string[],
+  reader?: string | null,
+): Promise<LookupAnswer> {
   const response = await fetch(new URL("/v1/lookup", API_URL), {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...apiHeaders(reader) },
     body: JSON.stringify({ names }),
     cache: "no-store",
   });
+  refusedForRate(response);
   if (response.status === 422) throw new RefusedLookup();
   if (!response.ok) throw new Error(`/v1/lookup request failed: HTTP ${response.status}`);
   return response.json();

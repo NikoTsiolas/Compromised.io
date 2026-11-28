@@ -25,6 +25,8 @@ export type FeedItem = {
   /** The publisher's own short excerpt, shown until a plain-language summary exists. */
   excerpt?: string;
   organization?: string | null;
+  /** The organization's vendor when it is a product ("Microsoft" for Windows). */
+  vendor?: string | null;
   summary?: string | null;
   category?: string | null;
   /** The API's plain-language name for the category, when it sends one. */
@@ -58,6 +60,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     excerpt: first?.excerpt || undefined,
     organization:
       event.affected_organization === "unknown" ? null : event.affected_organization,
+    vendor: event.organization_vendor ?? null,
     summary: event.summary,
     category: event.category,
     categoryName: event.category_label,

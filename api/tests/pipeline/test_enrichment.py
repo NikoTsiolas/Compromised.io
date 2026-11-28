@@ -506,17 +506,19 @@ def test_the_model_cannot_replace_an_organization_the_rules_found(conn):
 
 def test_an_outage_is_not_retried_for_every_event_in_the_same_pass(conn):
     down = DownModel()
+    # A fixed clock: counting by the real date could straddle midnight UTC (#14 audit).
+    today = datetime(2026, 11, 28, 23, 59, 59, tzinfo=UTC)
 
     ingest(
         conn,
         BLEEPINGCOMPUTER,
         real_sample("bleepingcomputer.xml"),
         fetched_at=FETCHED_AT,
-        enricher=enricher.Enricher(down),
+        enricher=enricher.Enricher(down, clock=lambda: today),
     )
-    enricher.Enricher(down).enrich_pending(conn)
+    enricher.Enricher(down, clock=lambda: today).enrich_pending(conn)
 
     # One try at ingestion and one on the later pass, not one per event.
     assert len(down.sent) == 2
     # Failed calls still count against the cap, so a fault can never run up a bill.
-    assert storage.enrichment_calls(conn, datetime.now(UTC).date()) == 2
+    assert storage.enrichment_calls(conn, today.date()) == 2

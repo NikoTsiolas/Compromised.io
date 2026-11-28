@@ -1,10 +1,11 @@
 // The lookup page's request (#12): the reader's names arrive in this POST body and are passed
 // on in the API's POST body. They are never put in a URL, logged or stored, and the answer is
 // marked no-store so no browser or shared cache keeps it.
-import { lookUpNames, RefusedLookup } from "@/lib/api";
+import { lookUpNames, RateLimited, RefusedLookup } from "@/lib/api";
 import { toFeedItem } from "@/lib/feed";
 import { withLogo } from "@/lib/logos";
 import { MAX_NAME_LENGTH, MAX_NAMES, type LookupResult } from "@/lib/lookup";
+import { readerAddress } from "@/lib/reader";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const MAX_BODY_BYTES = 8 * 1024;
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const answer = await lookUpNames(names as string[]);
+    const answer = await lookUpNames(names as string[], readerAddress(request));
     const result: LookupResult = {
       windowDays: answer.window_days,
       groups: answer.results.map((r) => ({
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
     return Response.json(result, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof RefusedLookup) return refused();
+    if (error instanceof RateLimited) return tooMany(error.retryAfter);
     return Response.json({ error: "Lookup is unavailable" }, { status: 502, headers: NO_STORE });
   }
 }
@@ -47,5 +49,12 @@ function refused() {
   return Response.json(
     { error: `Send 1 to ${MAX_NAMES} names, each at most ${MAX_NAME_LENGTH} characters.` },
     { status: 422, headers: NO_STORE },
+  );
+}
+
+function tooMany(retryAfter: string | null) {
+  return Response.json(
+    { error: "Too many lookups. Please wait a moment and try again." },
+    { status: 429, headers: { ...NO_STORE, "Retry-After": retryAfter ?? "60" } },
   );
 }
