@@ -4,13 +4,16 @@
 
     --sample-enrichment tests/fixtures/synthetic/enrichment-replies.json
 
-Test data only: refuses to run when ENVIRONMENT=production. The model is never called: with
+Test data only: refuses to run when ENVIRONMENT=production, or on Railway at all (Railway sets
+RAILWAY_ENVIRONMENT_NAME in every service), so it cannot load samples where the site is
+deployed even if ENVIRONMENT was left unset. The model is never called: with
 ``--sample-enrichment`` the enricher replays stand-in replies keyed by headline, and events with
 none stay on rules.
 """
 
 import argparse
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -41,6 +44,8 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
+    if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
+        raise SystemExit("refusing to load test samples on Railway")
     settings = config.load()
     if settings.environment == "production":
         raise SystemExit("refusing to load test samples into a production database")
