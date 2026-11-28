@@ -248,13 +248,13 @@ export function WidgetRail({
                 className={cn(
                   // overflow-visible: a chart's tooltip may reach past its card (see the
                   // .home-rail rule in globals.css that lifts the card above its neighbours).
-                  "gap-0 overflow-visible rounded-[2px] bg-surface py-0 ring-1 ring-rule transition-[box-shadow]",
+                  "gap-0 overflow-visible rounded-[16px] bg-background py-0 ring-1 ring-rule transition-[box-shadow]",
                   isHeld && "ring-ink",
                 )}
               >
-                <CardHeader className="flex items-start justify-between gap-2 border-b border-rule px-4 pt-3 pb-3">
+                <CardHeader className="flex items-start justify-between gap-2 px-5 pt-5 pb-1">
                   <div className="min-w-0">
-                    <CardTitle className="text-sm leading-5 font-bold text-ink">
+                    <CardTitle className="text-[15px] leading-5 font-bold text-ink">
                       <h2 id={titleId}>{widget.title}</h2>
                     </CardTitle>
                     {widget.description && (
@@ -285,7 +285,7 @@ export function WidgetRail({
                     <GripVertical aria-hidden className="size-4" strokeWidth={1.75} />
                   </button>
                 </CardHeader>
-                <CardContent className="px-4 py-3">{widget.body}</CardContent>
+                <CardContent className="px-5 pt-3 pb-5">{widget.body}</CardContent>
               </Card>
             </motion.li>
           );
