@@ -17,6 +17,9 @@
 //
 // The canvas is a picture. It is never the only way in: the place list beside it (rendered by
 // the caller) is the keyboard and screen-reader path to the same places.
+// (#19, the owner: "have it to where the users can click on the dots while the globe is spinning
+// in the minimized version": the turn stops while the pointer is over the globe, and a press
+// lands on a dot within `reach` px of its edge, so a moving dot can be caught.)
 
 /* ══ Orders globe ═════════════════════════════════════════
    Where the orders come from, as a card — today, this week or this month, from the pill: the Globe block's
@@ -116,8 +119,14 @@ export function IncidentGlobe({
   onSelect,
   interactive = true,
   speed = 24,
+  reach = 12,
+  paused = false,
   className,
 }: {
+  /** Hold its own turn (keyboard focus is in the place list beside it). */
+  paused?: boolean;
+  /** How far outside a dot's edge a press still lands on it, in the canvas's px. */
+  reach?: number;
   places: GlobePlace[];
   /** The canvas's width and height in CSS pixels. */
   size?: number;
@@ -135,10 +144,10 @@ export function IncidentGlobe({
   /* the field: a little sparser on a small disc */
   const gap = size >= 300 ? 2.6 : 3.2;
   const pts = useMemo(() => field(gap), [gap]);
-  const live = useRef({ places, selected, onSelect, interactive, speed });
+  const live = useRef({ places, selected, onSelect, interactive, speed, reach, paused });
   /* the loop reads the latest props from here; kept current after every render */
   useLayoutEffect(() => {
-    live.current = { places, selected, onSelect, interactive, speed };
+    live.current = { places, selected, onSelect, interactive, speed, reach, paused };
   });
 
   useEffect(() => {
@@ -182,6 +191,8 @@ export function IncidentGlobe({
     let dotInk = ink;
     let inkAt = 0;
     let hover: string | null = null;
+    /* (Compromised: the pointer is over the globe; its own turn waits, so a dot can be caught) */
+    let over = false;
     const spots: { code: string; x: number; y: number; r: number }[] = [];
 
     const aimAt = (code: string | null) => {
@@ -213,6 +224,10 @@ export function IncidentGlobe({
         const e = still ? 1 : 1 - Math.exp(-dt * 4.5);
         spin += (aim.spin - spin) * e;
         tilt += (aim.tilt - tilt) * e;
+        vel = 0;
+      } else if (over || live.current.paused) {
+        /* (Compromised: held still, turn and lean, while it is being pointed at or the keyboard
+           is in its place list, so a dot stays where the reader is aiming) */
         vel = 0;
       } else if (!held) {
         spin += ((sp / 100) * 0.45 * (still ? 0 : 1) + vel) * dt;
@@ -346,7 +361,7 @@ export function IncidentGlobe({
       const px = (e.clientX - r.left) * k,
         py = (e.clientY - r.top) * k;
       let best: string | null = null;
-      let near = 12;
+      let near = live.current.reach;
       for (const s of spots) {
         const d = Math.hypot(s.x - px, s.y - py) - s.r;
         if (d < near) {
@@ -370,6 +385,7 @@ export function IncidentGlobe({
     };
     const move = (e: PointerEvent) => {
       if (!live.current.interactive) return;
+      over = true;
       if (!held) {
         const over = at(e);
         hover = over;
@@ -406,6 +422,7 @@ export function IncidentGlobe({
       }
     };
     const leave = () => {
+      over = false;
       hover = null;
       el.dataset.hover = "";
     };

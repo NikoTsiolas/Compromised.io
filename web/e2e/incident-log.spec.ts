@@ -208,6 +208,55 @@ test("the globe opens into a map; choosing a place by keyboard lists its inciden
   await expect(open).toBeFocused();
 });
 
+test("the compact globe chooses a place in place and narrows the posts to it, by keyboard too", async ({
+  page,
+}) => {
+  const places = await api<PlacesBody>("/v1/places?days=30");
+  const busiest = places.places[0];
+  await page.goto("/");
+  const row = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button").first();
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("heading", { name: `Incidents at organisations based in ${busiest.name}`, level: 2 }),
+  ).toBeVisible();
+  // Only that place's incidents, as the API lists them.
+  const names = busiest.incidents.map((i) => i.name);
+  const shown = page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading");
+  await expect(shown.first()).toBeVisible();
+  for (const h of await shown.allTextContents()) expect(names).toContain(h);
+  // The map stays closed: the compact globe chooses in place.
+  await expect(map(page)).toBeHidden();
+  // A clear way back.
+  await page.getByRole("button", { name: /show every place/ }).click();
+  await expect(page.getByRole("heading", { name: "Latest incidents", level: 2 })).toBeVisible();
+  await expect(row).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a dot on the compact globe can be caught while it turns: the turn waits under the pointer", async ({
+  page,
+}) => {
+  const places = await api<PlacesBody>("/v1/places?days=30");
+  await page.goto("/");
+  const row = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button").first();
+  // Turn the busiest place to the front, let it go, then point at the centre at once: the globe
+  // stops turning under the pointer, so the dot is still there to press.
+  await row.click();
+  await page.waitForTimeout(1500);
+  await row.click();
+  await expect(row).toHaveAttribute("aria-pressed", "false");
+  const canvas = globe(page).locator("canvas");
+  const box = (await canvas.boundingBox())!;
+  await canvas.hover({ position: { x: box.width / 2, y: box.height / 2 } });
+  await page.waitForTimeout(800);
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("heading", { name: `Incidents at organisations based in ${places.places[0].name}`, level: 2 }),
+  ).toBeVisible();
+});
+
 test("pressing a place's dot on the map's globe chooses that place", async ({ page }) => {
   await page.goto("/");
   await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();

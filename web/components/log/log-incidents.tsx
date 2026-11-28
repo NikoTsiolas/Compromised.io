@@ -16,7 +16,13 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CalendarPanel } from "@/components/log/calendar-panel";
 import { IncidentLinks } from "@/components/log/globe-panel";
 import { IncidentCard } from "@/components/log/incident-card";
-import { KINDS, SiftRow, SiftSidebar, type Sifting } from "@/components/log/sift";
+import { PlaceChoice, type ChosenPlace } from "@/components/log/place-choice";
+import {
+  KINDS,
+  SiftRow,
+  SiftSidebar,
+  type Sifting,
+} from "@/components/log/sift";
 import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
 import { dayLabel } from "@/components/bencho-pro/incident-calendar/incident-calendar";
 import type { FeedItem } from "@/lib/feed";
@@ -59,11 +65,17 @@ export function LogBody({
 }) {
   const [day, setDay] = useState<string | null>(null);
   const [sift, setSift] = useState<Sifting>({
-    kind: initial && KINDS.some((k) => k.id === initial.kind) ? initial.kind : "all",
+    kind:
+      initial && KINDS.some((k) => k.id === initial.kind)
+        ? initial.kind
+        : "all",
     watching: initial?.watching ?? false,
     company: null,
   });
   const [shownLimit, setShownLimit] = useState(limit);
+  // A place chosen on the globe (#19).
+  const [place, setPlace] = useState<ChosenPlace | null>(null);
+  const placeChoice = useMemo(() => ({ place, choose: setPlace }), [place]);
   // The address follows the sidebar, so a view can be shared and the back button keeps it.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -77,131 +89,181 @@ export function LogBody({
     }
   }, [sift.kind, sift.watching]);
   const own = sift.kind === "research" || sift.kind === "trending";
-  const base = own ? (views?.[sift.kind as "research" | "trending"] ?? []) : items;
+  const base = own
+    ? (views?.[sift.kind as "research" | "trending"] ?? [])
+    : items;
   const list = useWatchlist();
 
-  const chosen = useMemo(() => days?.days.find((d) => d.date === day) ?? null, [days, day]);
-  const narrowed = Boolean(chosen || sift.company || sift.watching || (sift.kind !== "all" && !own));
+  const chosen = useMemo(
+    () => days?.days.find((d) => d.date === day) ?? null,
+    [days, day],
+  );
+  const narrowed = Boolean(
+    chosen ||
+    place ||
+    sift.company ||
+    sift.watching ||
+    (sift.kind !== "all" && !own),
+  );
   const shown = useMemo(() => {
-    const ids = chosen ? new Set(chosen.incidents.map((i) => String(i.id))) : null;
+    const ids = chosen
+      ? new Set(chosen.incidents.map((i) => String(i.id)))
+      : null;
+    const at = place ? new Set(place.ids) : null;
     const company = sift.company?.toLowerCase();
     const kept = base.filter(
       (i) =>
         (!ids || ids.has(i.id)) &&
+        (!at || at.has(i.id)) &&
         (sift.kind === "all" || own || (i.tabs ?? []).includes(sift.kind)) &&
         (!company || i.organization?.toLowerCase() === company) &&
         // A watched vendor includes its products ("Microsoft" keeps Windows), as the lookup does.
-        (!sift.watching || watchesSubject(list, { organization: i.organization, vendor: i.vendor })),
+        (!sift.watching ||
+          watchesSubject(list, {
+            organization: i.organization,
+            vendor: i.vendor,
+          })),
     );
     return narrowed ? kept : kept.slice(0, shownLimit);
-  }, [base, own, chosen, sift, list, shownLimit, narrowed]);
+  }, [base, own, chosen, place, sift, list, shownLimit, narrowed]);
   const more = narrowed ? 0 : Math.max(0, base.length - shown.length);
   const elsewhere = chosen
-    ? chosen.incidents.filter((i) => !items.some((item) => item.id === String(i.id)))
+    ? chosen.incidents.filter(
+        (i) => !items.some((item) => item.id === String(i.id)),
+      )
     : [];
   const first = shown.slice(0, BEFORE_RAIL);
   const rest = shown.slice(BEFORE_RAIL);
 
   return (
-    // Three columns from 1024px (the owner, 2026-11-28: "the incidents each day should be above
-    // the main feed, thin but not too thin. And also the companies hacked and the sources should
-    // still be on the left"); below that one column: the calendar, the first incidents, the
-    // globe and the chart, the rest of the incidents, then the left column's widgets.
-    <div className="grid grid-cols-1 gap-x-8 gap-y-4 pt-2 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
-      {/* No frame (the owner, 2026-11-28: "get rid of the box around the incidents each day
+    <PlaceChoice.Provider value={placeChoice}>
+      {/* Three columns from 1024px (the owner, 2026-11-28: "the incidents each day should be above
+      the main feed, thin but not too thin. And also the companies hacked and the sources should
+      still be on the left"); below that one column: the calendar, the first incidents, the
+      globe and the chart, the rest of the incidents, then the left column's widgets. */}
+      <div className="grid grid-cols-1 gap-x-8 gap-y-4 pt-2 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
+        {/* No frame (the owner, 2026-11-28: "get rid of the box around the incidents each day
           section"): the heading and the space around it make it a section of its own. */}
-      <div className="pt-6 lg:col-start-2 lg:row-start-1 lg:pt-0" data-slot="calendar-band">
-        {lead}
-        <CalendarPanel days={days} chosen={day} onChoose={setDay} />
-      </div>
-
-      <section
-        aria-labelledby="incidents-title"
-        className="min-w-0 pt-8 lg:col-start-2 lg:row-start-2"
-      >
-        <h2
-          id="incidents-title"
-          tabIndex={-1}
-          className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink"
+        <div
+          className="pt-6 lg:col-start-2 lg:row-start-1 lg:pt-0"
+          data-slot="calendar-band"
         >
-          {heading(sift, chosen?.date ?? null)}
-        </h2>
-        {own && (
-          <p className="mt-1 text-[14px] leading-5 text-ink-2">
-            {sift.kind === "trending"
-              ? "Ranked by how many independent sources covered each event in the last 72 hours."
-              : "Security research and analysis: how attacks work, not incidents at a named organisation."}
-          </p>
-        )}
-        <div className="mt-3 lg:hidden">
-          <SiftRow sift={sift} onSift={setSift} />
+          {lead}
+          <CalendarPanel days={days} chosen={day} onChoose={setDay} />
         </div>
-        {(chosen || sift.company) && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {chosen && (
-              <Chip onClear={() => setDay(null)} clear="show every day">
-                {dayLabel(chosen.date)}
-              </Chip>
-            )}
-            {sift.company && (
-              <Chip onClear={() => setSift({ ...sift, company: null })} clear="show every company">
-                {sift.company}
-              </Chip>
-            )}
-          </div>
-        )}
-        <Cards items={first} now={now} label="Incidents" />
-        {shown.length === 0 && (
-          <Nothing watching={sift.watching} day={chosen?.date ?? null} known={list.length} />
-        )}
-      </section>
 
-      {/* The right column holds in view like the sidebar (the owner: "the left side column stays
+        <section
+          aria-labelledby="incidents-title"
+          className="min-w-0 pt-8 lg:col-start-2 lg:row-start-2"
+        >
+          <h2
+            id="incidents-title"
+            tabIndex={-1}
+            className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink"
+          >
+            {place && !chosen
+              ? `Incidents at organisations based in ${place.name}`
+              : heading(sift, chosen?.date ?? null)}
+          </h2>
+          {own && (
+            <p className="mt-1 text-[14px] leading-5 text-ink-2">
+              {sift.kind === "trending"
+                ? "Ranked by how many independent sources covered each event in the last 72 hours."
+                : "Security research and analysis: how attacks work, not incidents at a named organisation."}
+            </p>
+          )}
+          <div className="mt-3 lg:hidden">
+            <SiftRow sift={sift} onSift={setSift} />
+          </div>
+          {(chosen || sift.company || place) && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {place && (
+                <Chip onClear={() => setPlace(null)} clear="show every place">
+                  {place.name}
+                </Chip>
+              )}
+              {chosen && (
+                <Chip onClear={() => setDay(null)} clear="show every day">
+                  {dayLabel(chosen.date)}
+                </Chip>
+              )}
+              {sift.company && (
+                <Chip
+                  onClear={() => setSift({ ...sift, company: null })}
+                  clear="show every company"
+                >
+                  {sift.company}
+                </Chip>
+              )}
+            </div>
+          )}
+          <Cards items={first} now={now} label="Incidents" />
+          {shown.length === 0 && (
+            <Nothing
+              watching={sift.watching}
+              day={chosen?.date ?? null}
+              known={list.length}
+            />
+          )}
+        </section>
+
+        {/* The right column holds in view like the sidebar (the owner: "the left side column stays
           but the right doesn't"): both stick 16px from the top on a desktop, and a column taller
           than the window scrolls quietly inside itself rather than being cut off. */}
-      <div
-        data-slot="rail"
-        className="min-w-0 lg:sticky lg:top-4 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]"
-      >
-        {rail}
-      </div>
+        <div
+          data-slot="rail"
+          className="min-w-0 lg:sticky lg:top-4 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]"
+        >
+          {rail}
+        </div>
 
-      <section aria-label="More incidents" className="min-w-0 lg:col-start-2 lg:row-start-3">
-        {rest.length > 0 && (
-          <div className="pt-8">
-            <Cards items={rest} now={now} label="More incidents" />
-          </div>
-        )}
-        {elsewhere.length > 0 && (
-          // A compact line, not a panel: the day's other incidents, further back in the log.
-          <div className="mt-4 text-[14px] leading-5">
-            <p className="text-ink-3">Also recorded that day, further back in the log:</p>
-            <IncidentLinks items={elsewhere} />
-          </div>
-        )}
-        {more > 0 && (
-          <p className="mt-8 text-center">
-            <button
-              type="button"
-              onClick={() => setShownLimit((n) => n + limit)}
-              className="inline-flex h-10 items-center rounded-full border border-rule px-5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:border-ink"
-            >
-              Show {Math.min(limit, more)} more
-            </button>
-          </p>
-        )}
-      </section>
+        <section
+          aria-label="More incidents"
+          className="min-w-0 lg:col-start-2 lg:row-start-3"
+        >
+          {rest.length > 0 && (
+            <div className="pt-8">
+              <Cards items={rest} now={now} label="More incidents" />
+            </div>
+          )}
+          {elsewhere.length > 0 && (
+            // A compact line, not a panel: the day's other incidents, further back in the log.
+            <div className="mt-4 text-[14px] leading-5">
+              <p className="text-ink-3">
+                Also recorded that day, further back in the log:
+              </p>
+              <IncidentLinks items={elsewhere} />
+            </div>
+          )}
+          {more > 0 && (
+            <p className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setShownLimit((n) => n + limit)}
+                className="inline-flex h-10 items-center rounded-full border border-rule px-5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:border-ink"
+              >
+                Show {Math.min(limit, more)} more
+              </button>
+            </p>
+          )}
+        </section>
 
-      {/* The sidebar: sifting, the companies hit most and the sources. It stays in view while
+        {/* The sidebar: sifting, the companies hit most and the sources. It stays in view while
           the cards scroll on a desktop; below 1024px the kinds are the row above the cards and
           the companies and sources come after the incidents. */}
-      <div
-        data-slot="sidebar"
-        className="min-w-0 pt-6 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pt-0 lg:[scrollbar-width:thin]"
-      >
-        <SiftSidebar sift={sift} onSift={setSift} companies={companies} sources={sources} />
+        <div
+          data-slot="sidebar"
+          className="min-w-0 pt-6 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pt-0 lg:[scrollbar-width:thin]"
+        >
+          <SiftSidebar
+            sift={sift}
+            onSift={setSift}
+            companies={companies}
+            sources={sources}
+          />
+        </div>
       </div>
-    </div>
+    </PlaceChoice.Provider>
   );
 }
 
@@ -235,7 +297,15 @@ function Chip({
   );
 }
 
-function Cards({ items, now, label }: { items: FeedItem[]; now?: Date; label: string }) {
+function Cards({
+  items,
+  now,
+  label,
+}: {
+  items: FeedItem[];
+  now?: Date;
+  label: string;
+}) {
   if (items.length === 0) return null;
   return (
     <ul aria-label={label} className="mt-5 flex flex-col gap-12">
@@ -274,7 +344,9 @@ function Nothing({
   return (
     <div className="mt-4 py-6">
       <p className="text-[17px] leading-[22px] font-bold text-ink">{title}</p>
-      <p className="mt-2 max-w-[52ch] text-[15px] leading-[22px] text-ink-2">{text}</p>
+      <p className="mt-2 max-w-[52ch] text-[15px] leading-[22px] text-ink-2">
+        {text}
+      </p>
     </div>
   );
 }

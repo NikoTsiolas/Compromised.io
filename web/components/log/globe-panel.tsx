@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { IncidentGlobe } from "@/components/bencho-pro/incident-globe/incident-globe";
+import { usePlaceChoice } from "@/components/log/place-choice";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,7 +41,32 @@ export function GlobePanel({ places }: { places: Places | null }) {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD);
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
-  const view = useMemo(() => (places ? inPeriod(places, period) : null), [places, period]);
+  const view = useMemo(
+    () => (places ? inPeriod(places, period) : null),
+    [places, period],
+  );
+  // The compact globe chooses in place (#19): a dot, or a place in the list under it, turns the
+  // globe there and narrows the posts beside it. "Open the map" is the full view.
+  const shared = usePlaceChoice();
+  const [own, setOwn] = useState<string | null>(null);
+  const here = shared ? (shared.place?.code ?? null) : own;
+  const [paused, setPaused] = useState(false);
+  const choose = (code: string) => {
+    const p = view?.places.find((x) => x.country === code);
+    const next = !p || here === code ? null : p;
+    if (shared) {
+      shared.choose(
+        next
+          ? {
+              code: next.country,
+              name: next.name,
+              count: next.count,
+              ids: next.incidents.map((i) => String(i.id)),
+            }
+          : null,
+      );
+    } else setOwn(next?.country ?? null);
+  };
 
   const openAt = (code: string | null) => {
     setChosen(code);
@@ -48,13 +74,16 @@ export function GlobePanel({ places }: { places: Places | null }) {
   };
 
   return (
-    <section aria-labelledby="globe-title" className="flex w-full min-w-0 flex-col">
+    <section
+      aria-labelledby="globe-title"
+      className="flex w-full min-w-0 flex-col"
+    >
       <h2 id="globe-title" className="text-[15px] leading-5 font-bold text-ink">
         Where the organisations hit are based
       </h2>
       <p className="mt-1 max-w-[42ch] text-[14px] leading-5 text-ink-2">
-        A dot for each country where organisations hit in the last {period} days are based.
-        Bigger dot, more incidents.
+        A dot for each country where organisations hit in the last {period} days
+        are based. Bigger dot, more incidents.
       </p>
 
       {!view ? (
@@ -63,29 +92,42 @@ export function GlobePanel({ places }: { places: Places | null }) {
         </p>
       ) : (
         <>
-          <button
-            type="button"
-            onClick={() => openAt(null)}
-            className="group/globe mt-3 self-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
-            aria-label={`Open the map: ${incidents(view.total)} in the last ${period} days, ${view.places.length} ${view.places.length === 1 ? "country" : "countries"}`}
-          >
-            {/* Drawn at 220 and shown at 180 on phones (in CSS, so nothing moves on load), so
-                the first incident is not two screens down. */}
+          {/* Drawn at 220 and shown at 180 on phones (in CSS, so nothing moves on load), so the
+              first incident is not two screens down. A picture: the list under it is the way in
+              for keyboards and screen readers. */}
+          <div className="mt-3 self-center">
             <IncidentGlobe
               places={view.places}
               size={220}
-              interactive={false}
+              selected={here}
+              onSelect={choose}
+              reach={18}
+              paused={paused}
               className="max-sm:!size-[180px]"
             />
-          </button>
-          <ol className="mt-3 flex flex-col" aria-label="Most incidents">
+          </div>
+          <ol
+            className="mt-3 flex flex-col"
+            aria-label="Most incidents"
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+          >
             {view.places.slice(0, 3).map((p, i) => (
-              // Phones list only the busiest place; the map lists them all.
-              <li key={p.country} className={i > 0 ? "max-sm:hidden" : undefined}>
+              // Phones list only the busiest place (and the chosen one); the map lists them all.
+              <li
+                key={p.country}
+                className={
+                  i > 0 && p.country !== here ? "max-sm:hidden" : undefined
+                }
+              >
                 <button
                   type="button"
-                  onClick={() => openAt(p.country)}
-                  className="flex min-h-9 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[14px] leading-5 text-ink hover:underline underline-offset-4"
+                  aria-pressed={p.country === here}
+                  onClick={() => choose(p.country)}
+                  className={cn(
+                    "flex min-h-9 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[14px] leading-5 text-ink underline-offset-4 hover:underline",
+                    p.country === here && "font-bold",
+                  )}
                 >
                   <span>{p.name}</span>
                   <span className="text-[13px] text-ink-2">
@@ -97,14 +139,22 @@ export function GlobePanel({ places }: { places: Places | null }) {
             ))}
           </ol>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-3">
-            <p className="text-[13px] leading-[18px] text-ink-3" data-slot="unplaced">
+            <p
+              className="text-[13px] leading-[18px] text-ink-3"
+              data-slot="unplaced"
+            >
               {view.unplaced.length > 0
                 ? `${incidents(view.unplaced.length)} not placed: no known location.`
                 : view.total === 0
                   ? "No incidents in this period yet."
                   : "Every incident in this period is placed."}
             </p>
-            <Button variant="outline" size="sm" className="rounded-full px-3.5" onClick={() => openAt(null)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full px-3.5"
+              onClick={() => openAt(null)}
+            >
               Open the map
             </Button>
           </div>
@@ -149,7 +199,8 @@ function MapView({
   useEffect(() => {
     const el = column.current;
     if (!el) return;
-    const fit = () => setSize(Math.max(240, Math.min(440, Math.floor(el.clientWidth))));
+    const fit = () =>
+      setSize(Math.max(240, Math.min(440, Math.floor(el.clientWidth))));
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(el);
@@ -172,19 +223,27 @@ function MapView({
           Where the organisations hit are based
         </DialogTitle>
         <DialogDescription className="max-w-[52ch] text-[14px] leading-5 text-ink-2">
-          A dot marks the country where an affected organisation is based, from its listing or a
-          source&apos;s own record. It never shows where an attack came from: that is rarely known.
-          Choose a place to see its incidents. Drag to turn the globe.
+          A dot marks the country where an affected organisation is based, from
+          its listing or a source&apos;s own record. It never shows where an
+          attack came from: that is rarely known. Choose a place to see its
+          incidents. Drag to turn the globe.
         </DialogDescription>
         <ToggleGroup
           aria-label="Period"
           value={[String(period)]}
-          onValueChange={(v: string[]) => v[0] && onPeriod(Number(v[0]) as Period)}
+          onValueChange={(v: string[]) =>
+            v[0] && onPeriod(Number(v[0]) as Period)
+          }
           size="sm"
           className="self-start"
         >
           {PERIODS.map((p) => (
-            <ToggleGroupItem key={p} value={String(p)} variant="outline" className="rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink">
+            <ToggleGroupItem
+              key={p}
+              value={String(p)}
+              variant="outline"
+              className="rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink"
+            >
               {p} days
             </ToggleGroupItem>
           ))}
@@ -203,7 +262,8 @@ function MapView({
       <div className="flex min-h-0 flex-col md:overflow-y-auto">
         <h3 className="px-5 pt-5 text-[13px] leading-[18px] text-ink-3">
           <span className="font-mono text-xs tabular">{view.total}</span>{" "}
-          {view.total === 1 ? "incident" : "incidents"} in the last {period} days
+          {view.total === 1 ? "incident" : "incidents"} in the last {period}{" "}
+          days
         </h3>
         <ul aria-label="Places" className="mt-2 flex flex-col px-5">
           {view.places.map((p) => (
@@ -236,7 +296,9 @@ function MapView({
         >
           {listTitle ? (
             <>
-              <h4 className="text-[14px] leading-5 font-bold text-ink">{listTitle}</h4>
+              <h4 className="text-[14px] leading-5 font-bold text-ink">
+                {listTitle}
+              </h4>
               <IncidentLinks items={list} />
             </>
           ) : (
