@@ -10,7 +10,7 @@ export default function NotFound() {
       {/* React places this in <head>; route metadata is not applied to a not-found render. */}
       <title>Event not found · Compromised</title>
       <SiteHeader />
-      <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-10">
         <EventNotFound />
       </main>
       <SiteFooter />

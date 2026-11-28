@@ -25,7 +25,7 @@ export default function FeedPage({ searchParams }: PageProps<"/feed">) {
   return (
     <>
       <SiteHeader current="feed" tabBar />
-      <main className="mx-auto max-w-[1240px] px-0 sm:px-6 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-0 sm:px-6 lg:px-10">
         <Suspense
           fallback={
             <ViewTransition exit="auto" default="none">

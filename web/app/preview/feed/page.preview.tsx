@@ -31,7 +31,7 @@ export default function SampleFeedPreview() {
       <SiteHeader
         current="feed"
       />
-      <main className="mx-auto max-w-[1240px] px-0 sm:px-6 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-0 sm:px-6 lg:px-10">
         <FeedView
           items={SAMPLE_ITEMS.map(withLogo)}
           tabs={SAMPLE_TABS}

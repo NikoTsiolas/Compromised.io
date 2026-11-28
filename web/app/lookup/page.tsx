@@ -22,7 +22,7 @@ export default function LookupPage() {
     <>
       <SiteHeader current="lookup" tabBar />
       {/* Below 1024px the page keeps room for the tab bar, so it never covers a result. */}
-      <main className="mx-auto max-w-[1240px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 lg:px-10 lg:pb-16">
+      <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 lg:px-10 lg:pb-16">
         <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-ink sm:text-[34px] sm:leading-10">
           Check the companies you use
         </h1>

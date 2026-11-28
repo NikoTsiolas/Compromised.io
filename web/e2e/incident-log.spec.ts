@@ -53,14 +53,16 @@ test("the first page is the incident log: three instruments, each said in one se
     // One plain sentence (or two) under the title, before the instrument.
     await expect(region.locator("p").first()).toHaveText(/\w.+\./);
   }
-  // Three columns on a desktop: the organisations most reported and the sources on the left,
-  // the calendar strip above the cards in the middle, the globe and the chart on the right.
-  // The first card is in the first screen.
+  // Three columns on a desktop: the sidebar that sifts (with the companies hit most and the
+  // sources) on the left, the calendar strip above the cards in the middle, the globe and the
+  // chart on the right. The first card is in the first screen.
   const cal = (await page.locator("[data-slot=calendar-band]").boundingBox())!;
   const rail = (await globe(page).boundingBox())!;
   const first = (await cards(page).first().boundingBox())!;
-  const left = (await page.getByRole("region", { name: "Most reported organisations" }).boundingBox())!;
-  await expect(page.getByRole("region", { name: "Source status" })).toBeVisible();
+  const sidebar = page.getByRole("navigation", { name: "Sift incidents" });
+  const left = (await sidebar.boundingBox())!;
+  await expect(sidebar.getByRole("region", { name: "Companies hit most" })).toBeVisible();
+  await expect(sidebar.getByRole("region", { name: "Sources" })).toBeVisible();
   expect(cal.y + cal.height).toBeLessThan(first.y);
   expect(Math.abs(cal.x - first.x)).toBeLessThan(2);
   expect(rail.x).toBeGreaterThan(first.x + first.width);
@@ -363,22 +365,89 @@ for (const [device, width, height, columns] of [
   });
 }
 
-test("the pill filter shows only incidents about the organisations this reader watches", async ({
+test("the sidebar's Watching shows only incidents about the organisations this reader watches", async ({
   page,
 }) => {
   await page.goto("/");
-  const show = page.getByRole("group", { name: "Show" });
-  await show.getByRole("button", { name: "Watching" }).click();
+  const sift = page.getByRole("navigation", { name: "Sift incidents" });
+  await sift.getByRole("button", { name: "Watching" }).click();
   await expect(cards(page)).toHaveCount(0);
   await expect(page.getByText("You are not watching any organisation yet")).toBeVisible();
 
-  await show.getByRole("button", { name: "All" }).click();
+  await sift.getByRole("button", { name: "All incidents" }).click();
   await cards(page)
     .filter({ hasText: "1Password data breach" })
     .getByRole("button", { name: "Watch 1Password" })
     .click();
-  await show.getByRole("button", { name: "Watching" }).click();
+  await sift.getByRole("button", { name: "Watching" }).click();
   await expect(cards(page).getByRole("heading")).toHaveText(["1Password data breach"]);
+});
+
+test("the sidebar narrows the cards to one kind of incident, by the API's own tabs", async ({ page }) => {
+  const { events } = await api<{ events: { name: string }[] }>("/v1/events?tab=ransomware&limit=100");
+  await page.goto("/");
+  const sift = page.getByRole("navigation", { name: "Sift incidents" });
+  await sift.getByRole("button", { name: "Ransomware" }).click();
+  await expect(sift.getByRole("button", { name: "Ransomware" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Ransomware", level: 2 })).toBeVisible();
+  const names = events.map((e) => e.name);
+  const shown = page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading");
+  if (names.length === 0) {
+    await expect(shown).toHaveCount(0);
+  } else {
+    await expect(shown.first()).toBeVisible();
+    for (const h of await shown.allTextContents()) expect(names).toContain(h);
+  }
+  // Research and Trending are not incidents in the log: they lead to the Feed, which has them.
+  await expect(sift.getByRole("link", { name: /Research/ })).toHaveAttribute("href", /\/feed/);
+});
+
+test("choosing a company the sidebar lists narrows the cards to it, and its chip shows every company again", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const companies = page.getByRole("region", { name: "Companies hit most" });
+  const button = companies.getByRole("button").first();
+  await expect(button).toBeVisible();
+  const name = (await button.locator("span").first().textContent())!.trim();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: `Incidents at ${name}`, level: 2 })).toBeVisible();
+  const cardsShown = page.getByRole("list", { name: /incidents/i }).getByRole("article");
+  const count = await cardsShown.count();
+  for (let i = 0; i < count; i++) await expect(cardsShown.nth(i)).toContainText(name);
+  await page.getByRole("button", { name: /show every company/ }).click();
+  await expect(page.getByRole("heading", { name: "Latest incidents", level: 2 })).toBeVisible();
+});
+
+test("the sidebar stays in view while the cards scroll on a desktop", async ({ page }) => {
+  await page.goto("/");
+  const sift = page.getByRole("navigation", { name: "Sift incidents" });
+  await expect(sift).toBeVisible();
+  await page.mouse.wheel(0, 1500);
+  await expect.poll(async () => (await sift.boundingBox())!.y).toBeLessThan(40);
+  await expect(sift).toBeInViewport();
+});
+
+test("below 1024px the kinds are one row above the cards, and nothing scrolls sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const row = page.getByRole("group", { name: "Sift incidents" });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button")).toHaveText([
+    "All",
+    "Breaches",
+    "Ransomware",
+    "Under attack",
+    "Update now",
+    "Watching",
+  ]);
+  const r = (await row.boundingBox())!;
+  const first = (await cards(page).first().boundingBox())!;
+  expect(r.y).toBeLessThan(first.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test("the sample preview shows the same log with its banner", async ({ page }) => {

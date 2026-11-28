@@ -16,7 +16,7 @@ export function SiteFooter({
 }) {
   return (
     <footer className="mt-8 border-t border-rule">
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 pt-8 pb-28 sm:px-6 md:flex-row md:items-start md:justify-between lg:px-10 lg:pb-12">
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-6 px-4 pt-8 pb-28 sm:px-6 md:flex-row md:items-start md:justify-between lg:px-10 lg:pb-12">
         <div className="flex flex-col gap-1.5">
           <Brand />
           <p className="text-[14px] leading-5 text-ink-2">{BRAND.tagline}.</p>

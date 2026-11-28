@@ -178,6 +178,8 @@ export function IncidentGlobe({
     let ink = "#111111";
     let onLight = true;
     let font = "system-ui, sans-serif";
+    /* (Compromised: the places' dots wear the calendar's count colour, --c-heat-3) */
+    let dotInk = ink;
     let inkAt = 0;
     let hover: string | null = null;
     const spots: { code: string; x: number; y: number; r: number }[] = [];
@@ -222,6 +224,7 @@ export function IncidentGlobe({
         const cs = getComputedStyle(el);
         ink = cs.color;
         font = cs.fontFamily || font;
+        dotInk = cs.getPropertyValue("--c-heat-3").trim() || ink;
         const ch = ink.match(/\d+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
         onLight = ch[0] + ch[1] + ch[2] < 384;
         inkAt = now;
@@ -276,6 +279,7 @@ export function IncidentGlobe({
         const isHover = hover === c.country;
         const r = Math.max(2, (DOT * (0.4 + 0.6 * share) + (isHover ? 1 : 0)) * (0.6 + 0.4 * depth));
         ctx.globalAlpha = isHover || isChosen ? 1 : 0.55 + 0.45 * depth;
+        ctx.fillStyle = ctx.strokeStyle = dotInk;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -286,6 +290,7 @@ export function IncidentGlobe({
           ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
           ctx.stroke();
         }
+        ctx.fillStyle = ctx.strokeStyle = ink;
         spots.push({ code: c.country, x, y, r });
         if (isHover || (isChosen && !hover)) tagged = { c, x, y, r };
       }

@@ -53,7 +53,7 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[1240px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10">
         {/* The skeleton fades out as the event fades in (a Suspense reveal), as on the feed. */}
         <Suspense
           fallback={

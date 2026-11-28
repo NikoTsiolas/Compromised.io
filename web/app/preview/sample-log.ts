@@ -96,3 +96,14 @@ export const SAMPLE_NAMES: Record<string, string> = {
   "sample-6": "Litware Office Suite security flaw",
   "sample-7": "Security research, organisation not named",
 };
+
+/** The feed tabs the sample events would be in under the API's scope rules (for the sidebar). */
+export const SAMPLE_TABS_OF: Record<string, string[]> = {
+  "sample-1": ["all", "update-now", "under-attack"],
+  "sample-2": ["all", "breaches"],
+  "sample-3": ["ransomware"],
+  "sample-4": ["all", "ransomware"],
+  "sample-5": ["all", "breaches"],
+  "sample-6": ["all", "update-now"],
+  "sample-7": ["research"],
+};

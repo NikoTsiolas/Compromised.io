@@ -49,6 +49,8 @@ export type FeedItem = {
   live?: boolean;
   /** False when the event is in no feed tab (search finds it anyway and says so). */
   inFeed?: boolean;
+  /** The feed tabs the event is in (the API's scope rules); the log's sidebar sifts by them. */
+  tabs?: string[];
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
@@ -82,6 +84,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     threatActors: event.threat_actors,
     actionLine: event.action_line,
     inFeed: event.tabs.length > 0,
+    tabs: event.tabs,
   };
 }
 

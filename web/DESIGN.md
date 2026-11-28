@@ -1,29 +1,38 @@
 ---
 name: Compromised
-description: The internet's incident log. Near-black ink on white, hairline-framed rounded cards, one muted red.
+description: The internet's incident log. The owner's ink and ivory on white, hairline-framed rounded cards, one red, one teal count ramp.
 colors:
-  attacker-red: "#b0322b"
-  attacker-red-soft: "#fbeeec"
+  brand-red: "#d92727"
+  brand-red-soft: "#fef5f4"
   paper-white: "#ffffff"
-  bench-grey: "#f7f7f5"
-  ink: "#111111"
+  ivory: "#f2f0eb"
+  ink: "#171717"
   ink-2: "#3a3a38"
   ink-3: "#62605c"
   hairline: "#e4e2dd"
-  hairline-strong: "#111111"
-  focus: "#111111"
+  hairline-strong: "#171717"
+  focus: "#171717"
+  night-ground: "#09090b"
+  night-surface: "#17171a"
+  brand-red-night: "#ef5a55"
   heat-0: "#efeee9"
-  heat-1: "#928e87"
-  heat-2: "#68645d"
-  heat-3: "#3e3b37"
-  heat-4: "#111111"
+  heat-1: "#6fb9b0"
+  heat-2: "#3a9389"
+  heat-3: "#1d6d65"
+  heat-4: "#0e4743"
   heat-untracked: "#c9c6bf"
 typography:
-  display:
+  wordmark:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "26px"
+    fontSize: "21px"
     fontWeight: 700
-    lineHeight: "26px"
+    lineHeight: "28px"
+    letterSpacing: "-0.025em"
+  page-title:
+    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "30px"
+    fontWeight: 700
+    lineHeight: "34px"
     letterSpacing: "-0.02em"
   headline:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -42,6 +51,11 @@ typography:
     fontSize: "15px"
     fontWeight: 700
     lineHeight: "20px"
+  nav:
+    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: "20px"
   body-card:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
     fontSize: "15px"
@@ -57,18 +71,17 @@ typography:
     fontSize: "13px"
     fontWeight: 400
     lineHeight: "18px"
+  caption:
+    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "16px"
   figure:
     fontFamily: "ui-monospace, SF Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "16px"
     fontFeature: "tnum"
-  tagline:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "11px"
-    fontWeight: 500
-    lineHeight: "12px"
-    letterSpacing: "0.08em"
 rounded:
   hairline: "2px"
   bar-top: "4px"
@@ -82,9 +95,8 @@ spacing:
   gutter: "16px"
   card-pad: "20px"
   lg: "24px"
-  xl: "32px"
+  column-gap: "32px"
   xxl: "40px"
-  rail-gap: "48px"
 components:
   incident-card:
     backgroundColor: "{colors.paper-white}"
@@ -98,11 +110,17 @@ components:
     typography: "{typography.title-instrument}"
     rounded: "{rounded.frame}"
     padding: "20px"
+  calendar-strip:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title}"
+    rounded: "{rounded.frame}"
+    padding: "20px"
   media-frame:
-    backgroundColor: "{colors.bench-grey}"
+    backgroundColor: "{colors.ivory}"
     rounded: "{rounded.inner}"
   details-panel:
-    backgroundColor: "{colors.bench-grey}"
+    backgroundColor: "{colors.ivory}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.inner}"
@@ -110,6 +128,32 @@ components:
   avatar:
     rounded: "{rounded.pill}"
     size: "40px"
+  brand-lockup:
+    textColor: "{colors.ink}"
+    typography: "{typography.wordmark}"
+    height: "32px"
+  nav-link:
+    textColor: "{colors.ink-3}"
+    typography: "{typography.nav}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "40px"
+  nav-link-current:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+  search-pill:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pill}"
+    height: "40px"
+    width: "104px"
+  theme-switch:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ink-3}"
+    rounded: "{rounded.pill}"
+    height: "40px"
+    width: "72px"
   filter-pill:
     backgroundColor: "{colors.paper-white}"
     textColor: "{colors.ink-2}"
@@ -117,13 +161,20 @@ components:
     padding: "0 16px"
     height: "36px"
   filter-pill-hover:
-    backgroundColor: "{colors.bench-grey}"
+    backgroundColor: "{colors.ivory}"
     textColor: "{colors.ink}"
   filter-pill-pressed:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-white}"
+  day-chip:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "36px"
   watch-pill:
-    backgroundColor: "{colors.bench-grey}"
+    backgroundColor: "{colors.ivory}"
     textColor: "{colors.ink-2}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
@@ -137,19 +188,6 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "28px"
-  button-outline-hover:
-    backgroundColor: "{colors.bench-grey}"
-  icon-button-round:
-    backgroundColor: "{colors.paper-white}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.pill}"
-    size: "36px"
-  toggle-period:
-    backgroundColor: "{colors.paper-white}"
-    textColor: "{colors.ink-3}"
-    rounded: "{rounded.pill}"
-  toggle-period-pressed:
-    textColor: "{colors.ink}"
   new-events-bar:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-white}"
@@ -158,23 +196,19 @@ components:
     height: "36px"
   new-events-bar-hover:
     backgroundColor: "{colors.ink-2}"
-  nav-tab:
-    textColor: "{colors.ink-3}"
-    height: "44px"
-  nav-tab-current:
-    textColor: "{colors.ink}"
   trust-line:
     textColor: "{colors.ink-3}"
     typography: "{typography.label}"
   trust-line-claimed:
-    textColor: "{colors.attacker-red}"
+    textColor: "{colors.brand-red}"
   action-row-item:
     textColor: "{colors.ink-2}"
     typography: "{typography.label}"
-  place-row:
-    textColor: "{colors.ink}"
+  site-footer:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ink-2}"
     typography: "{typography.body}"
-    height: "40px"
+    padding: "32px 40px 48px"
 ---
 
 # Design System: Compromised
@@ -183,49 +217,54 @@ components:
 
 **Creative North Star: "The Instrument Log"**
 
-Compromised reads like a well-kept log with gauges beside it: near-black ink on a white ground, figures set in monospace so they line up and read as data, and every incident in a white card with a hairline edge and soft 16px corners. The first page is one centre column of large, picture-first incident cards with three instrument cards (where, when, how often) in a rail beside it. Nothing is set as a front page; no publisher headline leads, and incidents are named for what happened.
+Compromised reads like a well-kept log with gauges beside it. The owner's ink (#171717) sits on a white page, his ivory (#F2F0EB) is the one tint for anything held or pressed, and every incident and every instrument lives in a white card with a hairline edge and soft 16px corners. The first page is three columns on a desktop: a sticky sidebar that sifts (kinds of incident, Watching, the companies hit most, the sources) on the left, a thin calendar strip above large picture-first incident cards in the centre, and the globe, the exploited-flaws chart and the newest exploited flaws on the right. Nothing is set as a front page; no publisher headline leads, and incidents are named for what happened.
 
-The card family follows the owner's reference (a community feed of rounded image-first cards) with the site's own twist: white with a hairline instead of a dark slab, no shadow, and nothing about engagement. The cards carry only honest signals: how many outlets reported, Details, Share, Watch. Colour is almost absent: one ink ramp carries every count, and one muted red is kept for the three things that must stand apart (attacker claims, live state, spike months). Motion is short and functional, eased on one curve, and zeroed under reduced motion. The owner's standing rule governs everything that might decorate: "no vibecoded signs and such please. no glowing dots."
+The masthead is calm: the owner's logo mark beside the Helvetica wordmark at the left, the destinations centred with the current one held in an ivory pill, and only what a visitor acts on at the right (a tinted Search pill and the theme switch). It carries no rule, no status and no tagline. The tagline is the first page's title; the sources' status lives in the footer. Colour is almost absent: one teal ramp carries the calendar's counts, and one red is kept for the things that must stand apart (attacker claims, live and failing state, spike months). Statuses are told apart in words, never by small coloured squares, and no label is set in monospace capitals. Motion is short, eased on one curve, never loops, and is zeroed under reduced motion. The owner's standing rule governs everything that might decorate: "no vibecoded signs and such please. no glowing dots."
 
-Light is the default for every visitor; dark sits behind the header toggle and flips every token, including the count ramp, whose anchor inverts so more is lighter.
+Light is the default for every visitor; dark sits behind the masthead's switch, on the brand's near-black #09090B with ivory ink, and flips every token, including the count ramp, whose anchor inverts so more is lighter.
 
 **Key Characteristics:**
-- White ground, near-black ink, hairline borders; no fills, shadows or slabs to hold things apart.
-- Rounded hairline frames (16px) for cards and widgets, 12px inside them, pills for controls.
+- White page, #171717 ink, ivory #F2F0EB as the single tint; hairline borders, no shadows or slabs.
+- The owner's mark (light and dark variants, as supplied) beside a Helvetica wordmark.
+- Rounded hairline frames (16px) for cards, widgets and the calendar strip; 12px inside them; pills for controls.
 - Helvetica Neue through the system stack; no shipped font files.
-- Monospace only for figures, times, dates, counts, scores and identifiers.
-- One ink ramp for every quantity; one muted red for claims, live state and spikes.
-- Flat: no shadows, glows, blurs, gradients or pulsing.
+- Monospace only for figures, times, dates, counts, scores and identifiers, in lower case and title case as written.
+- One teal ramp for daily counts; one red for claims, live and failing state, and spike months.
+- Flat and still: no shadows, glows, gradients, pulsing or looping loaders.
 
 ## Colors
 
-A near-monochrome palette: white paper, three inks, a warm grey hairline, one ink ramp for counts and a single muted red.
+The owner's brand palette: white paper, ivory tint, three inks, a warm grey hairline, a teal count ramp and a single red.
 
 ### Primary
-- **Attacker Red** (attacker-red): the only hue in the system. Used for the "Claimed by attackers, not confirmed" trust label, the live ingestion square and its failing states, the Feed's "Live" tag, and spike months in the exploited-flaws chart. Dark theme lifts it to a lighter coral so it holds contrast on near-black.
-- **Attacker Red Soft** (attacker-red-soft): the red's ground, for the sample-data banner and attacker-name chips only.
+- **Brand Red** (#D92727, light; #EF5A55, dark): the only signal hue. The "Claimed by attackers" trust label, the "Live" word on Feed posts and in the footer's status, a source's "Failing", and spike months in the exploited-flaws chart. Red text stays on white, never on ivory (4.92:1 on white, 4.32:1 on ivory). Dark lifts it to #EF5A55 (5.93:1 on the ground).
+- **Brand Red Soft** (#FEF5F4; #2A1312 dark): the red's ground, for the sample-data banner and attacker-name chips only.
 
 ### Neutral
-- **Paper White** (paper-white): the page, every card and widget, canvases. Pure white, never tinted; cards are the same white as the page and are told apart only by their hairline.
-- **Bench Grey** (bench-grey): the one surface step: the Watch pill's ground, the open Details panel, the picture frame before an image loads, pill and outline-button hover, popovers.
-- **Ink** (ink): headings, incident names, scores, the pressed filter pill, the new-events bar, the current nav tab's underline, focus rings.
-- **Ink 2** (ink-2): what-happened text, instrument sentences, unpressed pills, action-row controls.
-- **Ink 3** (ink-3): metadata and time lines, captions, the outlet count, unselected nav tabs, empty and error states.
-- **Hairline** (hairline): every border and rule: card and widget frames, the round search button's edge, the header's bottom rule, place rows, the calendar's chosen-day rule.
-- **Hairline Strong** (hairline-strong): a full-ink rule for the rare edge that must read as a stop; also the pressed outline toggle's border.
+- **Paper White** (#FFFFFF): the page, every card, widget and the calendar strip. Cards are the same white as the page and are told apart only by their hairline.
+- **Ivory** (#F2F0EB): the owner's surface tint and the one surface step: the current nav link's pill, the Search pill, the Watch pill, the open Details panel, the picture frame before an image loads, pill hover, popovers. Also the first event-tile ground.
+- **Ink** (#171717): headings, incident names, scores, the pressed filter pill, the day chip's border, the theme switch's disc, the new-events bar, focus rings.
+- **Ink 2** (#3A3A38): what-happened text, instrument sentences, unpressed pills, action-row controls, footer text.
+- **Ink 3** (#62605C): metadata and time lines, captions, the outlet count, quiet nav links, empty and error states.
+- **Hairline** (#E4E2DD): every border and rule: card, widget and calendar frames, the theme switch's edge, place rows, the footer's top rule.
+- **Hairline Strong** (#171717): a full-ink rule for the rare edge that must read as a stop; the pressed outline toggle's border.
+- **Night Ground / Night Surface** (#09090B / #17171A): the dark theme's page and tint, with ivory #F2F0EB as its ink.
 
 ### Count Ramp
-- **Heat 0 to Heat 4** (heat-0 … heat-4): one ink hue from rule grey to ink, for 0, 1, 2, 3 and 4-or-more incidents on a day. The first filled step clears 3:1 on white. Always shown with a key in words.
-- **Heat Untracked** (heat-untracked): an outline colour only, for days before tracking began.
+- **Heat 1 to Heat 4** (#6FB9B0, #3A9389, #1D6D65, #0E4743): one teal hue, light to dark, for 1, 2, 3 and 4-or-more incidents on a day (2.27, 3.67, 6.13 and 10.49:1 on white). In dark it runs #2A5A55 to #A9E3DC, more is lighter. Always shown with a key that names every step.
+- **Heat 0** (#EFEEE9): "None", a warm grey fill outside the ramp.
+- **Heat Untracked** (#C9C6BF): "Not tracked", a small faint square inside its cell (under half its size), never a full fill, for days before tracking began.
 
-Event tiles (the picture stand-in, and the ground of the lettermark avatar) take one of five near-white grounds (stone, sage, slate, sand, clay), picked by organisation name so one company always looks the same, each a small step off the page with a 1px inner ink hairline at 8%. They are a fixed set, not a palette for new uses.
+Event tiles (the picture stand-in, and the ground of the lettermark avatar) take one of five near-white grounds (stone, sage, slate, sand, clay), picked by organisation name so one company always looks the same, each with a 1px inner ink hairline at 8%. They are a fixed set, not a palette for new uses.
 
 ### Named Rules
-**The One Red Rule.** Attacker Red marks attacker claims, live state and spike months, and nothing else. If a red element is not one of those three, it is wrong.
+**The One Red Rule.** Brand Red marks attacker claims, live or failing state and spike months, and nothing else. If a red element is not one of those, it is wrong. (The red square inside the owner's mark is his drawing, not a use of the token.)
 
-**The Words-Not-Hue Rule.** Trust statuses differ by glyph (an 8px square: filled, half-filled, dashed outline) and by wording, never by colour; only "claimed" turns red.
+**The Words-Not-Hue Rule.** Trust statuses and source states differ by wording, never by colour or a glyph; only "claimed" and "Failing" turn red.
 
-**The Hollow Unknown Rule.** Days before tracking are drawn as outlines, never filled. Absence of data and a count of zero must never look alike.
+**The Hollow Unknown Rule.** Days before tracking are drawn as small faint squares inside their cells, never full cells, and "None" is a grey fill outside the teal ramp. Absence of data, a count of zero and a count must never look alike.
+
+**The Teal Counts Rule.** The teal ramp is for daily counts on the calendar and nowhere else; it never marks a status.
 
 ## Typography
 
@@ -233,107 +272,135 @@ Event tiles (the picture stand-in, and the ground of the lettermark avatar) take
 **Body Font:** Helvetica Neue (same stack; there is one sans)
 **Label/Mono Font:** ui-monospace (with SF Mono, Menlo, Consolas, Liberation Mono)
 
-**Character:** One Swiss sans in bold and regular does all the talking; the monospace is a tabular instrument face that appears only where a value is read as data.
+**Character:** One Swiss sans in bold, medium and regular does all the talking; the monospace is a tabular instrument face that appears only where a value is read as data.
 
 ### Hierarchy
-- **Display** (bold, 26px desktop / 22px phone, tight tracking): the "Compromised" wordmark only.
-- **Headline** (bold, 20px/24px): section titles such as "Latest incidents".
-- **Title** (bold, 16px/21px, -0.01em, pretty wrapping): an incident's name in its card header; a Feed post's headline at 16px/22px.
-- **Title, instrument** (bold, 15px/20px): each instrument's title; the Feed post's organisation name; the nav tabs (15px, medium, bold when current).
+- **Wordmark** (bold, 21px/28px, -0.025em): "Compromised" beside the 32px mark, in the masthead and the footer.
+- **Page title** (bold, 26px/30px on phones, 30px/34px from 640px, -0.02em): the tagline "The internet's incident log" as the first page's h1.
+- **Headline** (bold, 20px/24px): section titles such as "Latest incidents" or "Incidents on 27 Nov".
+- **Title** (bold, 16px/21px, -0.01em, pretty wrapping): an incident's name in its card header; the calendar strip's "Incidents each day"; a Feed post's headline at 16px/22px.
+- **Title, instrument** (bold, 15px/20px): each widget's title; the Feed post's organisation name.
+- **Nav** (regular 15px/20px ink-3; medium ink when current): the masthead's destinations.
 - **Body, card** (regular, 15px/22px, ink-2): what happened in a card, clamped to four lines (five on Feed posts); empty-state sentences.
-- **Body** (regular, 14px/20px, ink-2): the one plain sentence under each instrument (max about 42ch), place rows, pill labels.
-- **Label** (regular or medium, 13px/18px): "First reported / Updated" lines, trust lines, captions, the action row, Watch.
-- **Figure** (monospace, 12px, tabular figures): counts, times, dates, ids; the trust score sets its number at 15px bold ink beside "/100".
-- **Tagline** (medium, 11px, uppercase, 0.08em): "The internet's incident log" beneath the wordmark, and nowhere else.
+- **Body** (regular, 14px/20px, ink-2): the one plain sentence under each instrument, place rows, pill labels, the Search pill, the footer.
+- **Label** (regular or medium, 13px/18px): "First reported / Updated" lines, trust lines, source rows, the action row, Watch.
+- **Caption** (regular, 12px/16px, ink-3): the calendar's key and tracking caption, the footer's status line.
+- **Figure** (monospace, 12px, tabular figures; 11px in the key and Recently exploited): counts, times, dates, CVE ids; the trust score sets its number at 15px bold ink beside "/100".
 
 ### Named Rules
-**The Mono Means Data Rule.** Monospace is for figures, times, dates, counts, scores and identifiers. A word set in mono is a defect.
+**The Mono Means Data Rule.** Monospace is for figures, times, dates, counts, scores and identifiers. A word set in mono is a defect, and nothing is set in monospace capitals.
 
 **The Plain Sentence Rule.** Every instrument has a bold title and one plain sentence beneath saying what it shows; no label sits above a heading.
 
 ## Layout
 
-A centred page (max 1240px) with side gutters of 16px on phones, 24px from 640px and 40px from 1024px.
+A centred page that grows with the window up to 1600px with side gutters of 16px on phones, 24px from 640px and 40px from 1024px.
 
-The first page, from 1024px, is two columns centred together: the incident column (up to 680px) on the left and a 340px rail of three widget cards on the right, 48px apart, the rail aligned to the top. Below 1024px the instruments come first as a band (two columns from 768px with the chart spanning both, one column below; never a sideways scroller), 32px above the incidents. Instruments come first in reading order at every width, with a skip link to the incidents.
+**Masthead.** From 768px a three-part grid: the brand at the left, the destinations centred, Search and the theme switch at the right; 20px above and below. Below 768px the brand shares a row with a 40px round search link and the switch, and the destinations take a second row (left out on pages whose bottom tab bar already carries them). No rule beneath.
 
-The incident column: "Latest incidents", then a row with the All / Watching pills at the left and the round search button at the right, then one card per incident, 16px apart, then a centred link to the Feed. Widgets stack 16px apart.
+**First page.** The page title, the new-events slot, then from 1024px three columns 32px apart (40px from 1280px): left 220px (240px from 1280px), centre fluid, right 300px (340px from 1280px). Left, sticky while the cards scroll: the kinds of incident (All, Breaches, Ransomware, Under attack, Update now), Watching, Research and Trending as links into the Feed, then Companies hit most (choosing one narrows the cards to it) and Sources. Centre: the calendar strip, then the heading for what is shown ("Latest incidents", a kind, a company or a day), a chip for a chosen day or company, then the cards. Right: the globe, the chart, Recently exploited. Side columns align to the top. Below 1024px one column in reading order: the calendar, the first three cards, the right column's widgets (two by two from 768px), the rest of the cards, then the companies and sources. Below 1024px the kinds and Watching are one horizontal pill row under the heading. Never a sideways scroller.
 
-Inside a card, elements sit 12px apart with 16px padding on phones and 20px from 640px; widgets pad 20px. The Feed keeps its own shell (navigation 200px, posts up to 600px, rail 300px from 1024px) with the same cards 12px apart.
+Cards and widgets stack 16px apart. Inside a card, parts sit 12px apart with 16px padding on phones and 20px from 640px; widgets pad 20px; the calendar strip pads 16px, 20px from 640px. The calendar shows as many whole weeks as its width allows (up to 26) at a strip height of 140 to 176px.
 
-Spacing steps run 4, 8, 12, 16, 20, 24, 32, 40, 48px. Touch targets on phones are at least 44px (nav tabs, the header search, action-row controls). Breakpoints: 640px, 768px, 1024px.
+**Footer.** A hairline above, then the brand, the tagline as a sentence and the sources' status at the left, footer links at the right (stacked on phones), clear of the bottom tab bar where there is one.
+
+Spacing steps run 4, 8, 12, 16, 20, 24, 32, 40px. Touch targets on phones are at least 40 to 44px (nav links, the search link, action-row controls). Breakpoints: 640px, 768px, 1024px, 1280px.
 
 ### Named Rules
-**The Hairline Frame Rule.** A card or widget is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.
+**The Hairline Frame Rule.** A card, widget or the calendar strip is held by a 1px Hairline border on the page's own white, never by a fill, a tinted panel or a shadow. Inside a frame, parts are separated by space and hairline rules, not by nested boxes.
 
 ## Elevation & Depth
 
-The system is flat. No element carries a drop shadow; depth is conveyed by hairline frames, by the single Bench Grey surface step, and by inversion (the pressed filter pill, the new-events bar and the calendar and globe tooltips are ink-filled with white type). The only overlay is the map dialog, on a 30% black scrim. Event tiles and avatars use a 1px inset hairline, not a shadow.
+The system is flat. No element carries a drop shadow; depth is conveyed by hairline frames, by the single Ivory step, and by inversion (the pressed filter pill, the theme switch's disc, the new-events bar and the calendar and globe tooltips are ink-filled with white type). The only overlay is the map dialog, on a 30% black scrim. Event tiles and avatars use a 1px inset hairline, not a shadow.
 
 ### Named Rules
-**The Flat-Ledger Rule.** No shadows, glows, blur halos, bloom or gradient washes, at rest or on hover. If something must stand forward, invert it to ink.
+**The Flat-Ledger Rule.** No shadows, glows, blur halos, bloom or gradient washes, at rest or on hover. If something must stand forward, invert it to ink or hold it in ivory.
 
 ## Shapes
 
-Three radii, by role. **Frames** (incident cards, Feed posts, widget cards, the empty-state box) take soft 16px corners. **Inner panels and media** (the 16:9 picture or tile, the open Details panel) take 12px, so they sit concentrically inside the frame. **Controls** are pills: filter pills, the round search button, the Watch pill, "Open the map", and the period and flat/standing toggles are fully rounded. Everything else keeps the shadcn base radius of 2px: the new-events bar, chart tooltips, dialogs, inputs and small primitives. The exploited-flaws chart's bars take a 4px top-corner radius at their data end.
+Three radii, by role. **Frames** (incident cards, Feed posts, widget cards, the calendar strip, the empty-state box) take soft 16px corners. **Inner panels and media** (the 16:9 picture or tile, the open Details panel) take 12px, so they sit concentrically inside the frame. **Controls** are pills: nav links, the Search pill, the theme switch, filter pills, the day chip, the Watch pill, "Open the map" and the calendar's flat/standing toggle. The shadcn base radius of 2px remains for the new-events bar, chart tooltips, dialogs, inputs and small primitives. The chart's bars take a 4px top-corner radius at their data end.
 
-Circles appear where the data is round (the globe and its place dots, whose area grows with the count) and as the organisation avatar (40px). Small squares are the system's glyph: trust glyphs (8px), the live square in the header (still, never pulsing), calendar days, key swatches and the place-row marker.
+Circles appear where the data is round (the globe and its place dots, whose area grows with the count), as the organisation avatar (40px) and the theme switch's disc. Squares appear only where the data is a grid: the calendar's days and their key swatches. The owner's mark is drawn as he supplied it.
 
 ### Named Rules
-**The Three Radii Rule.** Frames 16px, what sits inside a frame 12px, controls round. A new corner value is a defect; a 2px corner inside a 16px frame is drift.
+**The Three Radii Rule.** Frames 16px, what sits inside a frame 12px, controls round. A new corner value is a defect.
+
+**The No-Marker Rule.** No small square or dot stands for a status: trust, source health and live state are said in words.
 
 ## Components
+
+### Brand Lockup
+The owner's mark (his light-ground variant, or the dark-ground one in the dark theme) at 32px, 8px from the wordmark, in a fixed 32px-tall box so the masthead never reflows. Read from `lib/brand.ts`; favicon and touch icon are his files. To change the logo, replace the files, not the component.
+
+### Masthead
+- **Nav links:** 40px pills, 12px side padding, 15px ink-3; hover to ink; current is medium ink on Ivory. Plain links with `aria-current`.
+- **Search pill:** 40px Ivory pill, 104px wide with a 16px lens and "Search" in 14px medium ink; opening it widens it to 288px on a 320ms overshoot curve and reveals the field. Phones get a 40px round Ivory link instead.
+- **Theme switch:** 72 by 40px, hairline edge on the page white, a 32px ink disc that slides between sun and moon (14px icons).
+
+### Calendar Strip
+The first page's lead instrument, in a 16px hairline frame: "Incidents each day" (Title) with the flat/standing outline toggle at the right, one sentence ("Darker is busier. Choose a day to see only its incidents."), the day grid in the teal ramp, a key naming every step (Not tracked, None, 1, 2, 3, 4+), and a caption stating when tracking began. Choosing a day filters the cards and shows a day chip (36px pill, ink border, 14px medium ink, a close mark) under the heading; choosing it again, or the chip, shows every day. Pointing at a day shows an inverted ink tip. It can stand up into bars.
 
 ### Incident Card
 The log's unit, image-first and quiet.
 - **Frame:** paper white, 1px hairline, 16px corners, 16px padding (20px from 640px), parts 12px apart.
-- **Header row:** the organisation avatar (40px circle: logo at 18px or bold lettermark on its event-tile ground; a dashed circle when unknown), then the incident's name (Title, linking to its page with an underline that fades in on hover) over "First reported" or "Updated" and the time in mono, and the Watch pill at the right. On phones Watch drops under the name so the name keeps the width.
-- **Picture:** a 16:9 publisher photo with its credit, or an event tile of exactly the same size, 12px corners, Bench Grey while loading and fading in over 220ms. Attacker claims always get the tile.
+- **Header row:** the organisation avatar (40px circle: logo at 18px or bold lettermark on its event-tile ground; a dashed circle when unknown), then the incident's name (Title, linking to its page with an underline that fades in on hover) over "First reported" or "Updated" and the time in mono, and the Watch pill at the right. On phones Watch drops under the name.
+- **Picture:** a 16:9 publisher photo with its credit, or an event tile of the same size, 12px corners, Ivory while loading and fading in over 220ms. Attacker claims always get the tile.
 - **Then:** what happened (Body, card; AI summaries labelled), an optional "How / Named by a source" definition list (13px, terms ink-3), the trust line, and the action row.
 
 ### Feed Post
-The same frame and header row: the organisation in bold with "Live" in red and the category after a middle dot, the time in mono beneath, Watch at the right. Then the publisher's headline (linking out, with a small up-right arrow), the summary, the picture, the trust line and the action row.
+The same frame and header row, Watch at the right. Then the publisher's headline, with the organisation in bold, "Live" in red and the category on a meta line beneath it (never above) (linking out, with a small up-right arrow), the summary, the picture, the trust line and the action row.
 
 ### Action Row
-Honest signals only: no likes, replies, reposts, followers or views. The outlet count is plain ink-3 text with a newspaper icon (a count, not a control); Details and Share are 13px medium ink-2 with 16px line icons, ink on hover. Details eases open a 12px Bench Grey panel above the row (220ms) with the CVE identifiers, How, Named by a source, category and sources, and a link to the event page. Share uses the system share sheet or copies the link, confirmed by a small tip.
+Honest signals only: no likes, replies, reposts, followers or views. The outlet count is plain ink-3 text (a count, not a control); Details and Share are 13px medium ink-2 with 16px line icons, ink on hover. Details eases open a 12px Ivory panel (220ms) with the CVE identifiers, How, Named by a source, category and sources, and a link to the event page. Share uses the system share sheet or copies the link.
 
 ### Pills and Toggles
-- **Filter pills (All / Watching):** 36px, 16px side padding, 14px medium ink-2, Bench Grey on hover; pressed is ink-filled with white type.
-- **Round search button:** 36px circle, hairline border, 16px search icon in ink-2, ink on hover.
-- **Watch pill:** Bench Grey ground, 32px, 12px side padding, eye icon and "Watch", 13px medium ink-2; when watching the text goes ink and the eye's stroke thickens. The width for "Watching" is always reserved so nothing shifts.
-- **Outline pills ("Open the map", period 7 / 30 days, calendar flat / standing):** transparent ground, hairline border, ink-3 or ink text; pressed is an ink border and ink text, no fill.
+- **Sidebar rows:** 40px, round, 15px ink-2; the chosen one Ivory with medium ink. Companies show their count in mono at the right.
+- **Filter pills (the row below 1024px):** 36px, 16px side padding, 14px medium ink-2, Ivory on hover; pressed is ink-filled with white type.
+- **Watch pill:** Ivory ground, 32px, 12px side padding, eye icon and "Watch", 13px medium ink-2; when watching the text goes ink and the eye's stroke thickens. The width for "Watching" is always reserved.
+- **Outline pills ("Open the map", period 7 / 30 days, calendar flat / standing):** transparent ground, hairline border, ink-3 or ink; pressed is an ink border and ink, no fill.
 
 ### Widget Cards
-Each instrument sits in a frame like the cards (16px corners, hairline, 20px padding): a bold title, one plain sentence, the instrument, its key or caption.
-- **Globe:** a dotted world in ink on the canvas, places as solid ink dots whose area tracks the count, fading toward the rim; the top places as hairline rows beneath (the keyboard way in), the unplaced count stated, "Open the map" for the larger dialog. Choosing a place turns the globe to it and circles its dot with a 1.5px ring.
-- **Calendar:** 13 weeks of day squares in the count ramp, untracked days outlined, a key in words and a caption saying when tracking began; the chosen day's incidents under a hairline. It can stand up into bars. Pointing at a day shows an inverted ink tip.
-- **Exploited-flaws chart:** grey columns, spike months in Attacker Red; while a month is active the others mix toward the surface instead of fading.
+Each instrument sits in a 16px hairline frame with 20px padding: a bold title, one plain sentence, the instrument, its key or caption.
+- **Companies hit most (sidebar):** buttons with the name and "n incidents", count in mono; pressed narrows the cards. On the Feed's rail it keeps its bar for each share.
+- **Sources:** each source's name in ink; its state in words beneath ("Checked 18:22", "Late, last checked …", "Not checked yet" in ink-3, "Failing" in red). No square.
+- **Globe:** a dotted world in ink, places as solid dots in the ramp's third step (Heat 3) whose area tracks the count; the top places as hairline rows beneath, the chosen one marked with a check, the unplaced count stated, "Open the map" for the larger dialog. Choosing a place turns the globe to it and circles its dot.
+- **Exploited-flaws chart:** grey columns, spike months in Brand Red; while a month is active the others mix toward the surface instead of fading.
+- **Recently exploited:** hairline-divided rows, the product in 13px bold ink, its CVE id and date in 11px mono ink-3.
 
 ### Trust Line
-The trust label, its 0-100 score and the sources it counted, never the score alone. In cards: glyph and label (13px medium ink; red only when claimed; struck through when disputed) at the left, the score in mono at the right with the number bold at 15px, sources beneath. Inline elsewhere, as one sentence separated by middle dots.
+The trust label, its 0-100 score and the sources it counted, never the score alone. In cards: the label (13px medium ink; red only when claimed; ink-2 when investigating; struck through when disputed) at the left, the score in mono at the right with the number bold at 15px, sources beneath. Inline elsewhere as one sentence separated by middle dots. No glyph.
 
-### Navigation
-- **Header:** the wordmark with "The internet's incident log" beneath, and "Incidents", "Feed", "Lookup" as underline tabs (15px medium ink-3; the current tab bold ink with a 2px ink underline that fades in; 44px tall); at the right the ingestion status (a still square, red when live), "How we score", search and the theme switch; a hairline beneath. On phones the tabs take a row of their own.
-- **New-events bar:** the one full-width filled button: ink ground, white 13px type, "N new events · Show", hover to ink-2, 2px corners.
+### Site Footer
+A hairline above; the brand lockup, the tagline as a 14px ink-2 sentence and the sources' status (12px: the state in words, red and medium when live, then "Sources checked" and the time in mono) at the left; How we score, Feed, Lookup and Search as 14px ink-2 links at the right, underlined on hover.
+
+### New-Events Bar
+The one full-width filled button: ink ground, white 13px type, "N new events · Show", hover to ink-2, 2px corners.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** hold cards and widgets in 1px Hairline frames with 16px corners on the page's own white.
+- **Do** use the owner's palette tokens: white page, #171717 ink, ivory #F2F0EB for every held or pressed tint, #09090B as the dark ground.
+- **Do** hold cards, widgets and the calendar strip in 1px Hairline frames with 16px corners on the page's own white.
 - **Do** keep to three radii: 16px frames, 12px for pictures and panels inside them, fully round for controls.
+- **Do** keep the masthead to the brand, the centred destinations and the actions a visitor takes (Search, theme); put status in the footer.
 - **Do** give every instrument a bold title and one plain sentence saying what it shows.
 - **Do** set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.
-- **Do** encode quantity with the one ink ramp (or dot area), and always pair it with a key or a number in words.
-- **Do** draw unknowns honestly: untracked days outlined, unplaced incidents counted, unknown organisations as a dashed circle.
+- **Do** encode daily counts with the teal ramp and always pair it with a key that names each step.
+- **Do** draw unknowns honestly: untracked days as small faint squares, unplaced incidents counted, unknown organisations as a dashed circle.
 - **Do** give every card a picture box of one size (16:9): the publisher's photo with credit, or the event tile.
-- **Do** use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, all on the ease-out curve, and zero them under reduced motion.
+- **Do** use the motion tokens: 140ms for hover and focus colour, 220ms for state changes, 320ms for arrivals, on the ease-out curve, and zero them under reduced motion.
 
 ### Don't:
-- **Don't** use Attacker Red for anything but attacker claims, live state and spike months.
+- **Don't** use Brand Red for anything but attacker claims, live or failing state and spike months, and don't set red text on ivory.
+- **Don't** mark a status with a small square or dot; say it in words.
+- **Don't** set labels in monospace or in uppercase.
+- **Don't** let a loader loop: skeletons hold still and the content's arrival is the only motion.
+- **Don't** put a rule, status line or tagline in the masthead.
 - **Don't** add engagement signals (likes, replies, reposts, followers, views) to any card.
 - **Don't** fill a card with a dark slab or a tinted ground, or lift it with a shadow.
 - **Don't** add glow, bloom, blur halos, pulsing, radar pings, gradient washes, emoji or decorative sparkle ("no vibecoded signs and such please. no glowing dots.").
 - **Don't** put a kicker or eyebrow label above a heading.
 - **Don't** ship font files or introduce a second sans or a display face.
+- **Don't** redraw, recolour or crop the owner's mark.
 - **Don't** use neon, Matrix imagery, hooded figures, shields or threat maps in the site's own graphics; publishers' photos are shown as sent, with credit. Never plot attack origin.
 - **Don't** let a publisher's headline lead an incident; name incidents for what happened.

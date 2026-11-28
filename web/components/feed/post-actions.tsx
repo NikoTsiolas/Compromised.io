@@ -8,7 +8,7 @@
 // own page; nothing else changes. Share uses the Web Share API where the browser has
 // it and copies the link otherwise. Watch keeps the company in this browser only
 // (lib/watchlist.ts).
-import { ArrowUpRight, ChevronDown, Eye, Newspaper, Share } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Eye, Share } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -76,7 +76,6 @@ export function PostActions({
       >
         {/* A count, not a control: plain text (#18 finish review). */}
         <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-3">
-          <Newspaper aria-hidden className="size-4" strokeWidth={1.75} />
           {outlets} {outlets === 1 ? outletWord : `${outletWord}s`}
         </span>
         <CollapsibleTrigger className={cn(action, "group/details")}>

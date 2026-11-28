@@ -12,7 +12,6 @@ import { LogBody } from "@/components/log/log-incidents";
 import type { ReactNode } from "react";
 
 import { ExploitationChart } from "@/components/widgets/exploitation-chart";
-import { MostReported } from "@/components/widgets/most-reported";
 import { RecentlyExploited } from "@/components/widgets/recently-exploited";
 import type { ExploitedFlaw, MonthFigure, OrganisationFigure } from "@/components/widgets/types";
 import type { FeedItem } from "@/lib/feed";
@@ -114,17 +113,8 @@ export function LogView({
             </Widget>
           </div>
         }
-        left={
-          // The organisations named most and how the sources are doing: the left column.
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:flex-col">
-            <Widget id="most" title="Most reported organisations" sentence="Named in the most incidents in the last 30 days.">
-              <MostReported items={mostReported} />
-            </Widget>
-            <Widget id="sources" title="Source status" sentence="When each source was last checked.">
-              {sourceStatus}
-            </Widget>
-          </div>
-        }
+        companies={mostReported}
+        sources={sourceStatus}
       />
     </>
   );

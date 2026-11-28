@@ -28,7 +28,7 @@ export default function HowWeScore() {
   return (
     <>
       <SiteHeader current="how" />
-      <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-10">
         <h1 className="text-[26px] leading-[30px] font-bold tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[36px]">
           How we score
         </h1>

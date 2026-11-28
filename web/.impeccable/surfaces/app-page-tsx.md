@@ -32,30 +32,33 @@ THESIS: The first page is an instrument panel for incidents, not a front page. I
 news default of a lead story with a big headline: no publisher headline leads anywhere; three
 read-at-a-glance instruments come first, then incidents named for what happened.
 
-OWN-WORLD: White ground and near-black ink; hairline rules (`--c-rule`), and for the cards and widgets 16px-rounded hairline frames (the reference's rounded cards, without its dark slab, shadows or engagement counts); one
-ink ramp (four steps from rule grey to ink) for every count, on the globe's dots and the
-calendar's days alike; days before tracking drawn as hollow outlines, never filled; muted red
-only where a claim or live state appears. Instrument titles in 15px bold sans, one plain
-sentence beneath in ink-2, figures and dates in monospace.
+OWN-WORLD: White ground and the owner's #171717 ink, his ivory #F2F0EB as the surface tint and
+his red #D92727 for claims and live state only; the calendar's days in one teal ramp, with days
+before tracking drawn as small faint squares inside their cells and quiet days as a warm grey
+fill; the globe's dots in the ramp's third step, sized by count, over an ink-dotted world; hairline rules (`--c-rule`), and for the cards and
+widgets 16px-rounded hairline frames (the reference's rounded cards, without its dark slab,
+shadows or engagement counts). State in words, never in square glyphs. Instrument titles in
+15-16px bold sans, one plain sentence beneath in ink-2, figures and times in monospace.
 
-STORY: The visitor reads three sentences ("Where the hit organisations are based", "Incidents
-recorded each day", "Flaws attackers are using, by month"), sees the busiest place and day,
+STORY: The visitor reads three sentences ("Where the organisations hit are based", "Incidents
+each day", "Flaws attackers are using"), sees the busiest place and day,
 opens the globe or a day, and lands on an incident's page. They believe the figures because the
 page says what is not known (incidents not placed, days not tracked yet).
 
-FIRST VIEWPORT: (Revised 2026-11-28 after the owner's Higgsfield reference.) Header with
-"Incidents", "Feed" and "Lookup". Desktop: a centre column (680px) headed "Latest incidents" with
-pill filters (All, Watching) and a round search button, then large image-first cards: a header
-line (logo or lettermark avatar, the incident's name, when it last changed, Watch at the right),
-a 16:9 picture, what happened, how, the trust line, a quiet action row (outlets, Details, Share).
-Beside it a 340px rail of three rounded widget cards: the globe (220px, top three places, "Open
-the map"), the calendar (flat / standing switch, tracking caption, the chosen day's incidents),
-the exploited-flaws chart. Both the first card and the globe sit in the first 900px. Phones and
-tablets: the three widgets first, then the column. Primary actions: "Open the map", choosing a
-day, a card's name.
+FIRST VIEWPORT: (Revised again 2026-11-28 on the owner's review and his logo.) Masthead: his
+mark and the wordmark left; Incidents, Feed, Lookup, How we score centred (current in an ivory
+pill); a tinted Search pill and the theme switch right; no rule, status or tagline. Then the
+tagline as the page title. Desktop, three columns: left (240-260px) Most reported organisations
+and Source status; centre a thin calendar strip (title, flat/standing switch, 26 weeks of teal
+squares, key and tracking caption) above "Latest incidents", the All/Watching pills (and a day
+chip when a day is chosen) and the image-first cards; right (300-320px) the globe, the
+exploited-flaws chart and Recently exploited. The first card is in the first 900px. Phones:
+masthead, title, calendar, the first three incidents, the globe and the chart, the rest, then the
+left column's widgets; the first incident within a screen. Primary actions: choosing a day,
+"Open the map", a card's name.
 
 FORM: Instrument band over a card grid (position 1 on my ordered list), revised on the owner's reference into a card column with the instruments as a rail on desktop and a band above on smaller screens. Signature move: choosing a place turns the globe to it, slowly, and
 lists its incidents beside it; the calendar stands up into bars on request.
-seed: 91a9ff454ff2d5aa
+seed:91a9ff454ff2d5aa
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

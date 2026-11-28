@@ -45,7 +45,6 @@ export function FeedRow({ item, now }: { item: FeedItem; now?: Date }) {
       </div>
 
       <div className="col-start-1 row-start-1 min-w-0 sm:col-start-2">
-        <Kicker item={item} />
         <h3
           id={headingId}
           className="text-[17px] leading-[22px] font-bold tracking-[-0.01em] text-pretty text-ink sm:text-lg sm:leading-6"
@@ -63,6 +62,8 @@ export function FeedRow({ item, now }: { item: FeedItem; now?: Date }) {
             />
           </a>
         </h3>
+        {/* Organisation and kind beneath the headline, never a kicker above it. */}
+        <Kicker item={item} className="mt-1.5 flex flex-wrap items-baseline gap-x-2 leading-4" />
         <p className="mt-1.5 font-mono text-xs leading-4 text-ink-3">
           <LocalTime iso={item.publishedAt} style="short-relative" now={now} />
           {item.inFeed === false && (

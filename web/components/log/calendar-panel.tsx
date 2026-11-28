@@ -5,7 +5,7 @@
 // density"): how many incidents were recorded each day, from the stored incidents (GET
 // /v1/days). A day counts an incident on the UTC day its earliest source made it public.
 // Commentary never counts, and attacker claims nobody else reported are left out. Days before
-// tracking began are outlined, never filled, and the caption says when tracking began. Choosing a
+// tracking began are small faint squares, never full cells, and the caption says when tracking began. Choosing a
 // day filters the cards below it (the page holds the choice); choosing it again shows every day.
 //
 // It shows as many whole weeks as its width allows (up to 26), newest at the right.
@@ -28,8 +28,8 @@ const pressed =
   "rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink";
 const MAX_WEEKS = 26;
 const MIN_WEEKS = 9;
-/** Roughly how wide a week is drawn, so the number of weeks follows the room. */
-const WEEK_PX = 22;
+/** A week's width in the calendar's own units (a 12px square and its 3px gap). */
+const WEEK_PX = 15;
 
 export function CalendarPanel({
   days,
@@ -54,7 +54,11 @@ export function CalendarPanel({
     return () => watch.disconnect();
   }, []);
 
-  const weeks = Math.max(MIN_WEEKS, Math.min(MAX_WEEKS, Math.floor(width / WEEK_PX)));
+  // A strip: thin, but not so thin a day is hard to choose. Its height sets the square's size,
+  // and as many weeks as fit at that size fill the width (up to 26).
+  const height = Math.min(176, Math.max(140, Math.round(width / 2.6)));
+  const weekPx = WEEK_PX * ((height - 12) / (7 * WEEK_PX + 20));
+  const weeks = Math.max(MIN_WEEKS, Math.min(MAX_WEEKS, Math.floor((width - 8) / weekPx)));
   const shown = useMemo(() => {
     if (!days) return [];
     // Whole weeks ending today: the last day and enough before it to fill `weeks` columns.
@@ -111,8 +115,7 @@ export function CalendarPanel({
             onSelect={(d) => onChoose(d === chosen ? null : d)}
             standing={standing}
             width={width}
-            // A strip: thin, but not so thin a day is hard to choose.
-            height={Math.min(150, Math.max(120, Math.round(width / 4.4)))}
+            height={height}
             label={`Incidents recorded each day for the last ${shown.length} days, ${incidents(total)} in all`}
           />
         )}
@@ -125,7 +128,7 @@ export function CalendarPanel({
           <Key />
           <p className="text-[12px] leading-4 text-ink-3" data-slot="tracking">
             {days.first_tracked_day
-              ? `Tracking began ${longDay(days.first_tracked_day)}; outlined days come before that. Attacker claims nobody else has reported are not counted.`
+              ? `Tracking began ${longDay(days.first_tracked_day)}; the faint days come before that. Attacker claims nobody else has reported are not counted.`
               : "Tracking has not begun yet: no reports are stored."}
           </p>
         </div>
@@ -143,7 +146,9 @@ function Key() {
       className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] leading-4 text-ink-3"
     >
       <li className="flex items-center gap-1.5">
-        <span aria-hidden className={cn(swatch, "border border-(--c-heat-untracked)")} />
+        <span aria-hidden className="grid size-3 flex-none place-items-center">
+          <span className="size-1.5 rounded-[1px] bg-(--c-heat-untracked)" />
+        </span>
         Not tracked
       </li>
       <li className="flex items-center gap-1.5">

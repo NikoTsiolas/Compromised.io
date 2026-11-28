@@ -320,11 +320,20 @@ export function IncidentCalendar({
               i,
             });
         }
+        // Not tracked yet: a small faint square inside the cell, no outline, so the weeks
+        // before tracking recede instead of reading as a field of empty boxes (#18), and never
+        // as a quiet day (which is the full cell in --c-heat-0).
+        let topPts: [number, number][] = top.map((p) => [p.sx, p.sy]);
+        if (!n.tracked) {
+          const mx = topPts.reduce((a, p) => a + p[0], 0) / 4;
+          const my = topPts.reduce((a, p) => a + p[1], 0) / 4;
+          topPts = topPts.map(([x, y]) => [mx + (x - mx) * 0.45, my + (y - my) * 0.45]);
+        }
         faces.push({
-          pts: top.map((p) => [p.sx, p.sy]),
-          // Not tracked yet: an outline only, so it never reads as a quiet day.
-          fill: n.tracked ? css(i === hover ? mix(col, ink, 0.25) : col) : null,
-          stroke: n.tracked ? undefined : css(i === hover ? mix(outline, ink, 0.4) : outline),
+          pts: topPts,
+          fill: n.tracked
+            ? css(i === hover ? mix(col, ink, 0.25) : col)
+            : css(i === hover ? mix(outline, ink, 0.4) : outline),
           depth,
           i,
           top: true,

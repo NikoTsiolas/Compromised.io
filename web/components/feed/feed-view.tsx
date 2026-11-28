@@ -85,6 +85,7 @@ export function FeedView({
               newestId={newest?.id ?? null}
               newestPublishedAt={newest?.publishedAt ?? null}
               tab={watching ? DEFAULT_TAB : tab}
+              quietLine={false}
             />
             </div>
           )}

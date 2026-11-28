@@ -79,8 +79,8 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
   return (
     <ul aria-label="Sources" className="flex flex-col gap-1.5">
       {status.sources.map((source) => (
-        // Each source's state in words, not a coloured square (#18): nothing for a source that
-        // is fine, "Delayed", "Failing" or "Not checked yet"; times in monospace.
+        // Each source's state in words, not a coloured square (#18): "Checked 18:22", "Late,
+        // last checked 18:22", "Failing" or "Not checked yet"; times in monospace.
         <li
           key={source.id}
           data-state={source.state}
@@ -94,9 +94,10 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
               "Not checked yet"
             ) : (
               <>
-                {source.state === "failing" && <span className="text-red-ink">Failing · </span>}
-                {source.state === "stale" && "Delayed · "}
-                <span className="sr-only">Last checked </span>
+                {/* Say what the time is (the last good check) and, when late, that it is late,
+                    so "Delayed" never sits beside a time that looks current (#18 review). */}
+                {source.state === "failing" && <span className="text-red-ink">Failing, </span>}
+                {source.state === "stale" ? "Late, last checked " : source.state === "failing" ? "last worked " : "Checked "}
                 <LocalTime
                   iso={source.last_success_at}
                   style="short"

@@ -32,7 +32,7 @@ export default function Home() {
       <SiteHeader
         current="featured"
       />
-      <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-6 lg:px-10">
         {/* The skeleton fades out as the content fades in (a Suspense reveal). */}
         <Suspense
           fallback={

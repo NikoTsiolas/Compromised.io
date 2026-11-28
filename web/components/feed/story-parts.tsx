@@ -240,8 +240,8 @@ export function TechnicalFacts({
         <ol className="flex flex-col gap-2">
           {item.sources.map((source) => (
             <li key={source.url} className="flex flex-col gap-0.5">
-              <span className="font-mono text-xs text-ink-3">
-                <LocalTime iso={source.publishedAt} style="full" />
+              <span className="text-[13px] text-ink-3">
+                <LocalTime iso={source.publishedAt} style="full" className="font-mono text-xs" />
                 {" · "}
                 {source.publisher}
               </span>

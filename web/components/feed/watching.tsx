@@ -52,7 +52,7 @@ export function WatchingList({
               <li key={company} className="group flex items-center gap-2 rounded-[2px] px-3 py-1.5 hover:bg-surface">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm leading-5 font-medium text-ink">{company}</p>
-                  <p className="font-mono text-[11px] leading-4 text-ink-3">
+                  <p className="text-[12px] leading-4 text-ink-3">
                     {n === 0 ? "Nothing on this page" : n === 1 ? "1 post on this page" : `${n} posts on this page`}
                   </p>
                 </div>

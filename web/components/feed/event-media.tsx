@@ -79,7 +79,7 @@ export function EventMedia({
             <span
               className={cn(
                 size === "card" && "hidden sm:block",
-                "absolute right-1.5 bottom-1.5 max-w-[80%] truncate rounded-[2px] bg-[#111111]/75 px-1.5 py-0.5 font-mono text-[10px] leading-4 text-[#f6f5f1] transition-opacity duration-(--motion-base)",
+                "absolute right-1.5 bottom-1.5 max-w-[80%] truncate rounded-[2px] bg-[#111111]/75 px-1.5 py-0.5 text-[11px] leading-4 text-[#f6f5f1] transition-opacity duration-(--motion-base)",
                 loaded ? "opacity-100" : "opacity-0",
               )}
             >
@@ -106,7 +106,7 @@ export function EventMedia({
       {picture}
       <p
         className={cn(
-          "mt-1 h-3.5 truncate font-mono text-[10px] leading-3.5 text-ink-3",
+          "mt-1 h-4 truncate text-[12px] leading-4 text-ink-3",
           size === "card" && "sm:hidden",
         )}
       >

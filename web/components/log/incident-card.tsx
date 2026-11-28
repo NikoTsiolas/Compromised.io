@@ -91,7 +91,10 @@ export function IncidentCard({ item, now }: { item: FeedItem; now?: Date }) {
       </MediaMorph>
 
       {summary && (
-        <p className="line-clamp-4 text-[15px] leading-[22px] text-ink-2" data-slot="what-happened">
+        <p
+          className="line-clamp-4 max-w-[68ch] text-[15px] leading-[22px] text-ink-2"
+          data-slot="what-happened"
+        >
           {summary.ai && <AiLabel />}
           {summary.text}
         </p>

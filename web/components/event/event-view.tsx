@@ -29,7 +29,6 @@ export function EventView({ item }: { item: FeedItem }) {
 
   return (
     <article aria-labelledby="event-headline" className="max-w-[720px]">
-      <Kicker item={item} />
       <h1
         id="event-headline"
         className="text-[26px] leading-[30px] font-bold tracking-[-0.02em] text-pretty text-ink sm:text-[32px] sm:leading-[36px]"
@@ -44,6 +43,8 @@ export function EventView({ item }: { item: FeedItem }) {
           <ArrowUpRight aria-hidden className="ml-1 inline size-5 align-[-2px] text-ink-3" />
         </a>
       </h1>
+      {/* Organisation and kind beneath the headline, never a kicker above it. */}
+      <Kicker item={item} className="mt-3 flex flex-wrap items-baseline gap-x-2 leading-4" />
       <p className="mt-2 font-mono text-xs leading-4 text-ink-3">
         <LocalTime iso={item.publishedAt} style="published" /> · {item.publisher}
       </p>

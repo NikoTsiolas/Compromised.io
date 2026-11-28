@@ -32,7 +32,7 @@ export function SiteHeader({
     // Named, so the masthead holds still while the page under it changes.
     <ViewTransition name="site-header" default="none">
       <header>
-        <div className="mx-auto grid max-w-[1240px] grid-cols-[1fr_auto] items-center gap-4 px-4 pt-4 pb-2 sm:px-6 md:grid-cols-[1fr_auto_1fr] md:py-5 lg:px-10">
+        <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr_auto] items-center gap-4 px-4 pt-4 pb-2 sm:px-6 md:grid-cols-[1fr_auto_1fr] md:py-5 lg:px-10">
           <Brand className="justify-self-start" />
           <PrimaryNav current={current} className="hidden md:block" />
           <div className="flex items-center gap-2 justify-self-end">
@@ -52,7 +52,7 @@ export function SiteHeader({
         {/* Phones and tablets: the destinations on a row of their own. */}
         <div
           className={cn(
-            "mx-auto max-w-[1240px] px-4 pb-1 sm:px-6 md:hidden",
+            "mx-auto max-w-[1600px] px-4 pb-1 sm:px-6 md:hidden",
             tabBar && "max-lg:hidden",
           )}
         >

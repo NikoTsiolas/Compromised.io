@@ -9,7 +9,7 @@
 // Needs a running web app built with SAMPLE_PREVIEW=1 (for /preview and /preview/feed) and an
 // API with real ingested events. Full-page images of the incident log, the Feed and search, real
 // and sample, each at
-// desktop, phone and tablet width in light and dark. OUT_DIR writes them elsewhere (to review
+// desktop (1440 and 1920), phone and tablet width in light and dark. OUT_DIR writes them elsewhere (to review
 // before committing). Times are shown as a reader in London would see them.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -53,6 +53,9 @@ const pages = only(
 const looks = only([
   { name: "light", viewport: { width: 1440, height: 900 }, colorScheme: "light" },
   { name: "dark", viewport: { width: 1440, height: 900 }, colorScheme: "dark" },
+  // The widest the container grows to (1600px) and a little beyond (#18).
+  { name: "wide-light", viewport: { width: 1920, height: 1080 }, colorScheme: "light" },
+  { name: "wide-dark", viewport: { width: 1920, height: 1080 }, colorScheme: "dark" },
   {
     name: "phone-light",
     viewport: { width: 390, height: 844 },

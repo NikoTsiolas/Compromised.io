@@ -13,7 +13,7 @@ import { withLogo } from "@/lib/logos";
 
 import { SampleBanner } from "./sample-banner";
 import { SAMPLE_ITEMS, SAMPLE_NOW } from "./sample-events";
-import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES } from "./sample-log";
+import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES, SAMPLE_TABS_OF } from "./sample-log";
 import {
   SAMPLE_FREQUENCY,
   SAMPLE_MOST_REPORTED,
@@ -33,9 +33,13 @@ export default function SamplePreview() {
       <SiteHeader
         current="featured"
       />
-      <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6 lg:px-10">
+      <main className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-6 lg:px-10">
         <LogView
-          items={SAMPLE_ITEMS.map((item) => ({ ...item, name: SAMPLE_NAMES[item.id] })).map(withLogo)}
+          items={SAMPLE_ITEMS.map((item) => ({
+            ...item,
+            name: SAMPLE_NAMES[item.id],
+            tabs: SAMPLE_TABS_OF[item.id],
+          })).map(withLogo)}
           places={SAMPLE_PLACES}
           days={SAMPLE_DAYS}
           frequency={SAMPLE_FREQUENCY}

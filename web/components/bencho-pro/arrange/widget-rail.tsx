@@ -211,9 +211,6 @@ export function WidgetRail({
         dangerouslySetInnerHTML={{ __html: prePaintScript(ids) }}
       />
       <div className="mb-3 hidden items-center justify-between lg:flex">
-        <p className="text-[13px] leading-4 text-ink-3">
-          At a glance
-        </p>
         {sideSwitch && (
         <button
           type="button"

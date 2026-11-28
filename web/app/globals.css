@@ -30,7 +30,7 @@
      ground). On white: 2.27, 3.67, 6.13 and 10.49:1. Teal, not the Bencho block's blue and
      violet, and far from the muted red that marks attacker claims and live state. "None
      recorded" (--c-heat-0) is a warm grey fill outside the ramp; days before tracking began are
-     an outline in --c-heat-untracked, never filled. */
+     a small faint square in --c-heat-untracked inside the cell, never a full fill. */
   --c-heat-0: #efeee9;
   --c-heat-1: #6fb9b0;
   --c-heat-2: #3a9389;

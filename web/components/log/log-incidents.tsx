@@ -1,8 +1,8 @@
 "use client";
 
-// The incident log's body (#18): the calendar on top, then the cards, filtered by the day chosen
-// on the calendar and by the pills (All, or only the organisations this reader watches). Search
-// is the masthead's. The globe and the chart (`rail`) sit beside the cards from 1024px; on
+// The incident log's body (#18): a sidebar that sifts (components/log/sift.tsx), the calendar on
+// top of the centre, then the cards, narrowed by the day chosen on the calendar and by the
+// sidebar (a kind of incident, Watching, or one company). Search is the masthead's. The globe and the chart (`rail`) sit beside the cards from 1024px; on
 // smaller screens they come after the first three cards, so a phone reaches an incident within
 // about a screen and still meets the instruments early. The organisations most reported and the
 // sources' status sit in a left column from 1024px.
@@ -17,15 +17,13 @@ import { useMemo, useState, type ReactNode } from "react";
 import { CalendarPanel } from "@/components/log/calendar-panel";
 import { IncidentLinks } from "@/components/log/globe-panel";
 import { IncidentCard } from "@/components/log/incident-card";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { KINDS, SiftRow, SiftSidebar, type Sifting } from "@/components/log/sift";
+import type { OrganisationFigure } from "@/components/widgets/types";
 import { dayLabel } from "@/components/bencho-pro/incident-calendar/incident-calendar";
 import type { FeedItem } from "@/lib/feed";
 import { FEED_PATH } from "@/lib/feed-url";
 import type { Days } from "@/lib/incident-log";
 import { isWatched, useWatchlist } from "@/lib/watchlist";
-
-const pill =
-  "h-9 rounded-full px-4 text-[14px] font-medium text-ink-2 hover:bg-surface hover:text-ink aria-pressed:bg-ink aria-pressed:text-background data-[pressed]:bg-ink data-[pressed]:text-background";
 
 /** Cards before the rail on phones and tablets. */
 const BEFORE_RAIL = 3;
@@ -34,13 +32,15 @@ export function LogBody({
   items,
   days,
   rail,
-  left,
+  companies,
+  sources,
   limit,
   now,
 }: {
-  /** The organisations most reported and the sources' status: the left column from 1024px,
-   * after the cards below that. */
-  left: ReactNode;
+  /** The companies named most in the last 30 days (GET /v1/widgets/most-reported). */
+  companies: OrganisationFigure[] | null;
+  /** The sources' status list (components/ingestion-status.tsx). */
+  sources: ReactNode;
   /** Every incident the page holds, newest first. */
   items: FeedItem[];
   days: Days | null;
@@ -51,19 +51,23 @@ export function LogBody({
   now?: Date;
 }) {
   const [day, setDay] = useState<string | null>(null);
-  const [watching, setWatching] = useState(false);
+  const [sift, setSift] = useState<Sifting>({ kind: "all", watching: false, company: null });
   const list = useWatchlist();
 
   const chosen = useMemo(() => days?.days.find((d) => d.date === day) ?? null, [days, day]);
+  const narrowed = Boolean(chosen || sift.company || sift.watching || sift.kind !== "all");
   const shown = useMemo(() => {
     const ids = chosen ? new Set(chosen.incidents.map((i) => String(i.id))) : null;
+    const company = sift.company?.toLowerCase();
     const kept = items.filter(
       (i) =>
         (!ids || ids.has(i.id)) &&
-        (!watching || (i.organization && isWatched(list, i.organization))),
+        (sift.kind === "all" || (i.tabs ?? []).includes(sift.kind)) &&
+        (!company || i.organization?.toLowerCase() === company) &&
+        (!sift.watching || (i.organization && isWatched(list, i.organization))),
     );
-    return ids ? kept : kept.slice(0, limit);
-  }, [items, chosen, watching, list, limit]);
+    return narrowed ? kept : kept.slice(0, limit);
+  }, [items, chosen, sift, list, limit, narrowed]);
   const elsewhere = chosen
     ? chosen.incidents.filter((i) => !items.some((item) => item.id === String(i.id)))
     : [];
@@ -75,7 +79,7 @@ export function LogBody({
     // the main feed, thin but not too thin. And also the companies hacked and the sources should
     // still be on the left"); below that one column: the calendar, the first incidents, the
     // globe and the chart, the rest of the incidents, then the left column's widgets.
-    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[240px_minmax(0,1fr)_300px] xl:grid-cols-[260px_minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
       <div
         className="rounded-[16px] border border-rule p-4 sm:p-5 lg:col-start-2 lg:row-start-1"
         data-slot="calendar-band"
@@ -92,38 +96,29 @@ export function LogBody({
           tabIndex={-1}
           className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink"
         >
-          {chosen ? `Incidents on ${dayLabel(chosen.date)}` : "Latest incidents"}
+          {heading(sift, chosen?.date ?? null)}
         </h2>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <ToggleGroup
-              aria-label="Show"
-              value={[watching ? "watching" : "all"]}
-              onValueChange={(v: string[]) => v[0] && setWatching(v[0] === "watching")}
-              spacing={1}
-            >
-              <ToggleGroupItem value="all" className={pill}>
-                All
-              </ToggleGroupItem>
-              <ToggleGroupItem value="watching" className={pill}>
-                Watching
-              </ToggleGroupItem>
-            </ToggleGroup>
+        <div className="mt-3 lg:hidden">
+          <SiftRow sift={sift} onSift={setSift} />
+        </div>
+        {(chosen || sift.company) && (
+          <div className="mt-3 flex flex-wrap gap-2">
             {chosen && (
-              <button
-                type="button"
-                onClick={() => setDay(null)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink px-3.5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:bg-surface"
-              >
+              <Chip onClear={() => setDay(null)} clear="show every day">
                 {dayLabel(chosen.date)}
-                <X aria-hidden className="size-3.5" strokeWidth={2} />
-                <span className="sr-only">: show every day</span>
-              </button>
+              </Chip>
+            )}
+            {sift.company && (
+              <Chip onClear={() => setSift({ ...sift, company: null })} clear="show every company">
+                {sift.company}
+              </Chip>
             )}
           </div>
-        </div>
+        )}
         <Cards items={first} now={now} label="Incidents" />
-        {shown.length === 0 && <Nothing watching={watching} day={chosen?.date ?? null} known={list.length} />}
+        {shown.length === 0 && (
+          <Nothing watching={sift.watching} day={chosen?.date ?? null} known={list.length} />
+        )}
       </section>
 
       <div className="min-w-0 lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:self-start">{rail}</div>
@@ -150,10 +145,43 @@ export function LogBody({
         )}
       </section>
 
-      <div className="min-w-0 pt-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start lg:pt-0">
-        {left}
+      {/* The sidebar: sifting, the companies hit most and the sources. It stays in view while
+          the cards scroll on a desktop; below 1024px the kinds are the row above the cards and
+          the companies and sources come after the incidents. */}
+      <div className="min-w-0 pt-6 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pt-0 lg:[scrollbar-width:thin]">
+        <SiftSidebar sift={sift} onSift={setSift} companies={companies} sources={sources} />
       </div>
     </div>
+  );
+}
+
+function heading(sift: Sifting, day: string | null): string {
+  if (day) return `Incidents on ${dayLabel(day)}`;
+  if (sift.company) return `Incidents at ${sift.company}`;
+  if (sift.watching) return "Incidents you watch";
+  const kind = KINDS.find((k) => k.id === sift.kind);
+  return kind && kind.id !== "all" ? kind.label : "Latest incidents";
+}
+
+function Chip({
+  children,
+  onClear,
+  clear,
+}: {
+  children: ReactNode;
+  onClear: () => void;
+  clear: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClear}
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink px-3.5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:bg-surface"
+    >
+      {children}
+      <X aria-hidden className="size-3.5" strokeWidth={2} />
+      <span className="sr-only">: {clear}</span>
+    </button>
   );
 }
 
