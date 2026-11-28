@@ -1,0 +1,477 @@
+{
+ "@odata.count": 59,
+ "value": [
+  {
+   "cveNumber": "CVE-2026-109459",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Message Queuing Queue Manager",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-110043",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Outlook",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-110047",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Word",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-110067",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Word",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-110068",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Outlook",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-111285",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Word",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-111289",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-111309",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Outlook",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-112967",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Xbox Live Networking Service",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113749",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Windows Codecs Library",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113752",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Print Spooler Components",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113753",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113825",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows SMB Server Network Transport Driver (srvnet.sys)",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113856",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113859",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows TCP/IP",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113860",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113861",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113862",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Network Address Translation (NAT)",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113864",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-113865",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-114169",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Raw Image Extension",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-116710",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Message Queuing",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-116928",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Windows Search Component",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118145",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Function Discovery SSDP Provider",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118146",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Active Directory Domain Services",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118292",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118296",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118297",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118701",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118702",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118711",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118713",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-118730",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119382",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows TPM",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119947",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119951",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Deployment Services",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119952",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Schannel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119957",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Remote Desktop Services",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119958",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows LDAP - Lightweight Directory Access Protocol",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119960",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Hyper-V",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119961",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Internet Information Services",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119962",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Cred SSProvider Protocol",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119963",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Message Queuing",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119964",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Message Queuing",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119966",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Graphics Kernel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-119967",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Message Queuing Queue Manager",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-120003",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-120005",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office PowerPoint",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-120786",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-120788",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-120789",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-122194",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Defender",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-124170",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Excel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-124185",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Word",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-124194",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Moderate",
+   "exploited": "Yes",
+   "tag": "Microsoft Office Outlook",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-125134",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Function Discovery Resource Publication",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-125136",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Network Connected Devices Auto-Setup Service",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-125137",
+   "releaseDate": "2026-11-10T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Windows Graphics Kernel",
+   "isMariner": false
+  },
+  {
+   "cveNumber": "CVE-2026-112732",
+   "releaseDate": "2026-11-24T16:00:00Z",
+   "severity": "Critical",
+   "exploited": "No",
+   "tag": "Microsoft Office Visio",
+   "isMariner": false
+  }
+ ]
+}

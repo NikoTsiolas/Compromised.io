@@ -90,17 +90,20 @@ RATED_CRITICAL = {
 }
 
 
-def test_two_different_incidents_at_the_same_organization_stay_separate_events(conn):
+def test_a_news_story_and_a_release_about_the_same_organization_stay_separate_events(conn):
     ingest_real(conn, "msrc-update-guide", "darkreading", msrc_ratings=RATED_CRITICAL)
 
-    for headline in (WINDOWS_VOLUME_MANAGER, WINDOWS_WEBCLIENT, DOTNET_DEVELOPERS):
-        [event] = events_with(conn, headline)
-        assert [s.headline for s in event.sources] == [headline]
+    # Since #21 two critical Windows flaws of one release are one incident, the release.
+    [release] = events_with(conn, WINDOWS_VOLUME_MANAGER)
+    assert sorted(s.headline for s in release.sources) == sorted(
+        [WINDOWS_VOLUME_MANAGER, WINDOWS_WEBCLIENT]
+    )
+    assert release.affected_organization == "Windows"
+    [story] = events_with(conn, DOTNET_DEVELOPERS)
+    assert [s.headline for s in story.sources] == [DOTNET_DEVELOPERS]
     # Since #4 the MSRC .NET entry is never stored at all (.NET is not on the "people use"
     # list), so it cannot join the Dark Reading story either.
     assert events_with(conn, DOTNET_RCE) == []
-    assert events_with(conn, WINDOWS_VOLUME_MANAGER)[0].affected_organization == "Windows"
-    assert events_with(conn, WINDOWS_WEBCLIENT)[0].affected_organization == "Windows"
 
 
 # CISA's alert and Security Affairs' write-up of the same Known Exploited Vulnerabilities batch,

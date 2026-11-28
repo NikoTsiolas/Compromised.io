@@ -87,6 +87,9 @@ def ingest(
                     changed = storage.append_record_revision(conn, record)
                     if changed is not None:
                         scope.refresh_event(conn, changed)
+                        # A flaw now reported exploited leaves its release (#21).
+                        record_id = storage.record_id(conn, record.source_id, record.guid)
+                        deduplicator.rehome(conn, record_id)
                 continue
             scope.refresh_event(conn, assignment.event_id)
             if assignment.created:

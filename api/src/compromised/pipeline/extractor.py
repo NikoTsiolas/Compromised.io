@@ -36,6 +36,10 @@ class Affected:
     key: str | None = None  # catalog key, when the organization is in the dictionary
     logo: str | None = None
     people_use: bool = False
+    # "strong": the organisation hit, by a structured field, an attacker's claim, or a name the
+    # headline makes its subject. "weak": named only incidentally (module doc); the incident is
+    # then named by its publisher's headline and not counted as that organisation being hit.
+    confidence: str = "strong"
 
 
 def extract(record: SourceRecord) -> Affected | None:
