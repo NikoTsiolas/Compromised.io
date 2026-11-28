@@ -5,6 +5,7 @@
 // name is always written beside it. One mark for a company everywhere (#18): 40px in a post's
 // header, 26px (`size="sm"`) in the sidebar's "Companies hit most"; a logo service (#20) can fill
 // `logo` later without changing the callers.
+import { LogoMark } from "@/components/feed/logo-mark";
 import { lettermark, tintFor } from "@/components/feed/event-tile";
 import type { Logo } from "@/lib/feed";
 import { cn } from "@/lib/utils";
@@ -46,9 +47,11 @@ export function CompanyAvatar({
       )}
     >
       {logo ? (
-        <svg viewBox="0 0 24 24" className={cn("fill-current text-ink", size === "sm" ? "size-[13px]" : "size-[18px]")}>
-          <path d={logo.path} />
-        </svg>
+        <LogoMark
+          logo={logo}
+          label={false}
+          className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : "size-[18px]")}
+        />
       ) : (
         <span className={cn("font-bold text-ink", size === "sm" ? "text-[11px] leading-none" : "text-[15px] leading-5")}>
           {lettermark(organization)}

@@ -5,8 +5,11 @@ import type { EventDetail, FeedEvent, PublisherImage, Trust, VerificationStatus 
 
 export type { PublisherImage, Trust, VerificationStatus };
 
-/** A company logo drawn from Simple Icons: the SVG path on a 24x24 grid. */
-export type Logo = { title: string; path: string };
+/**
+ * A company's logo: today a Simple Icons path on a 24x24 grid; from a logo service (#20) an image
+ * `url` instead. Drawn through components/feed/logo-mark.tsx wherever a logo appears.
+ */
+export type Logo = { title: string; path?: string; url?: string };
 
 export type FeedSource = {
   publisher: string;

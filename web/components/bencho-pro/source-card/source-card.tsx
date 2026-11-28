@@ -47,6 +47,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GlideTip } from "@/components/bencho-pro/glide-tip";
 import { ArrivalFade } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
+import { LogoMark } from "@/components/feed/logo-mark";
 import { CornerActions, type CornerAction } from "@/components/feed/corner-actions";
 import { LocalTime } from "@/components/feed/local-time";
 import { shareOrCopy, type Outcome } from "@/components/feed/post-actions";
@@ -219,14 +220,7 @@ export function SourceCard({
               ) : (
                 <span key={`t${at}`} className="scard-tile" data-slot="tile">
                   {item.logo ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="scard-tile-logo"
-                      role="img"
-                      aria-label={`${item.logo.title} logo`}
-                    >
-                      <path d={item.logo.path} />
-                    </svg>
+                    <LogoMark logo={item.logo} className="scard-tile-logo" />
                   ) : (
                     <span className="scard-tile-letter" aria-hidden>
                       {lettermark(item.organization ?? category ?? "Security incident")}

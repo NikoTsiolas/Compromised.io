@@ -3,6 +3,7 @@
 // The mark is the affected company's logo from Simple Icons when the catalog can resolve it,
 // otherwise a lettermark; with no organisation at all, the category's name. The tint is picked
 // from five muted grounds by the organisation's name, so one company always gets the same one.
+import { LogoMark } from "@/components/feed/logo-mark";
 import type { Logo } from "@/lib/feed";
 import { cn } from "@/lib/utils";
 
@@ -47,17 +48,13 @@ export function EventTile({
     >
       {kind === "logo" ? (
         <div data-media="logo" className="grid place-items-center">
-          <svg
-            role="img"
-            aria-label={`${logo!.title} logo`}
-            viewBox="0 0 24 24"
+          <LogoMark
+            logo={logo!}
             className={cn(
-              "fill-current text-ink",
+              "fill-current object-contain text-ink",
               size === "thumb" ? "size-[38cqmin]" : size === "post" ? "size-[18cqmin]" : "size-[26cqmin]",
             )}
-          >
-            <path d={logo!.path} />
-          </svg>
+          />
         </div>
       ) : kind === "lettermark" ? (
         <div
