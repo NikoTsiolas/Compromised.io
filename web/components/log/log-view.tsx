@@ -81,27 +81,43 @@ export function LogView({
   polling?: boolean;
 }) {
   const newest = items[0];
+  // Incidents recorded over the last 30 days, from the calendar's own counts.
+  const recent = days ? days.days.slice(-30).reduce((n, d) => n + d.count, 0) : null;
 
   return (
     <>
-      {/* The tagline, said once and plainly, as the page's title (it left the masthead). */}
-      <h1 className="pt-6 text-[26px] leading-[30px] font-bold tracking-[-0.02em] text-ink sm:pt-8 sm:text-[30px] sm:leading-[34px]">
-        The internet&rsquo;s incident log
-      </h1>
-      {polling ? (
-        <NewEventsBar
-          key={newest?.id ?? "none"}
-          newestId={newest?.id ?? null}
-          newestPublishedAt={newest?.publishedAt ?? null}
-          quietLine={false}
-        />
-      ) : (
-        // The same slot where nothing polls (the sample preview), so both share one rhythm.
-        <div aria-hidden className="h-11" />
-      )}
       <MarkSeen ids={items.map((i) => i.id)} />
 
       <LogBody
+        lead={
+          // The page's one statement (#19, the owner: "please change how 'The internets incident
+          // log' looks"): no longer a line floating over all three columns, but the head of the
+          // column it names, aligned with its posts, with one plain fact beneath it; the sidebar
+          // and the instruments start level with it.
+          <header className="pb-2">
+            <h1 className="text-[30px] leading-[34px] font-bold tracking-[-0.03em] text-balance text-ink sm:text-[38px] sm:leading-[42px]">
+              The internet&rsquo;s incident log
+            </h1>
+            {recent !== null && (
+              <p className="mt-2 text-[15px] leading-[22px] text-ink-2" data-slot="statement">
+                <span className="font-mono text-[14px] font-bold text-ink tabular">{recent}</span>{" "}
+                {recent === 1 ? "incident" : "incidents"} recorded in the last 30 days, each reported
+                by a news outlet or an official source.
+              </p>
+            )}
+            {polling ? (
+              <NewEventsBar
+                key={newest?.id ?? "none"}
+                newestId={newest?.id ?? null}
+                newestPublishedAt={newest?.publishedAt ?? null}
+                quietLine={false}
+              />
+            ) : (
+              // The same slot where nothing polls (the sample preview), so both share one rhythm.
+              <div aria-hidden className="h-11" />
+            )}
+          </header>
+        }
         items={items}
         days={days}
         limit={LOG_LENGTH}

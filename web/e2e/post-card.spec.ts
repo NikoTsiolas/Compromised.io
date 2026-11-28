@@ -4,7 +4,6 @@
 // the company "is investigating a third-party breach"); the ransomware tab holds attacker claims.
 import type { Locator, Page } from "@playwright/test";
 
-import { apiPort } from "./env";
 import { offline, expect, test } from "./test";
 
 offline();
@@ -298,13 +297,13 @@ test("the old Feed's addresses land on the first page with their view, and the a
   const sift = page.getByRole("navigation", { name: "Sift incidents" });
   await expect(sift.getByRole("button", { name: "Research" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: "Research", level: 2 })).toBeVisible();
-  // Research shows its own list in place: the research tab's events, not the log's incidents.
-  const research = (await (
-    await fetch(`http://127.0.0.1:${apiPort}/v1/events?tab=research`)
-  ).json()) as { events: { name: string }[] };
+  // Research shows its own list in place: the research tab's one seeded event, not the log's
+  // incidents.
+  const shown = page.getByRole("list", { name: /incidents/i }).getByRole("article");
+  await expect(shown).toHaveCount(1);
   await expect(
-    page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading"),
-  ).toHaveText(research.events.map((e) => e.name));
+    shown.getByRole("link", { name: "SYS010 malware abuses browser management to spy on Gmail, Outlook" }),
+  ).toBeVisible();
 
   await sift.getByRole("button", { name: "Trending" }).click();
   await expect(page).toHaveURL(/\/\?tab=trending$/);

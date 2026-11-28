@@ -35,8 +35,11 @@ export function LogBody({
   limit,
   views,
   initial,
+  lead,
   now,
 }: {
+  /** The page's title and its one line of fact, at the head of the centre column. */
+  lead?: ReactNode;
   /** Research and Trending, which are not in the log's own list: shown in place when chosen. */
   views?: { research: FeedItem[]; trending: FeedItem[] };
   /** Where the page opens, from its address (`?tab=`, `?watching=1`; old Feed links land here). */
@@ -104,10 +107,11 @@ export function LogBody({
     // the main feed, thin but not too thin. And also the companies hacked and the sources should
     // still be on the left"); below that one column: the calendar, the first incidents, the
     // globe and the chart, the rest of the incidents, then the left column's widgets.
-    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-4 pt-2 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
       {/* No frame (the owner, 2026-11-28: "get rid of the box around the incidents each day
           section"): the heading and the space around it make it a section of its own. */}
-      <div className="pt-2 lg:col-start-2 lg:row-start-1" data-slot="calendar-band">
+      <div className="pt-6 lg:col-start-2 lg:row-start-1 lg:pt-0" data-slot="calendar-band">
+        {lead}
         <CalendarPanel days={days} chosen={day} onChoose={setDay} />
       </div>
 
