@@ -18,6 +18,12 @@ test.describe.configure({ mode: "serial" });
 const NEWEST_REAL =
   "1Password customer data stolen after employee GitHub account breach";
 // Names a catalogued product and an attack, so the scope rules put it on the All tab.
+// The arrivals are dated just after the newest seeded story (Flight Centre, 26 Nov 2026 at
+// 11:51 UTC), not at the wall-clock time. Featured keeps a pictured lead (1Password, 25 Nov at
+// 21:33 UTC) only within 24 hours of the newest story (lib/featured.ts), so an arrival dated
+// "now" takes the lead once the seeded stories are more than a day old.
+const FIRST_ARRIVAL = new Date("2026-11-26T12:00:00Z");
+const SECOND_ARRIVAL = new Date("2026-11-26T12:05:00Z");
 const SYNTHETIC_HEADLINE =
   "[Synthetic test item] Windows zero-day exploited in attacks while the page is open";
 
@@ -73,7 +79,7 @@ test("new events wait behind the bar until the reader asks for them", async ({
   const topBefore = (await rows.first().boundingBox())!.y;
 
   const file = testInfo.outputPath("newer-event.xml");
-  writeFileSync(file, syntheticFeed(`${Date.now()}`, new Date()));
+  writeFileSync(file, syntheticFeed(`${Date.now()}`, FIRST_ARRIVAL));
   ingestSyntheticEvent(file);
 
   // Nothing changes before the next poll, and the poll only announces.
@@ -119,7 +125,7 @@ test("on the Feed, the new-events control never covers a post and nothing moves 
   const topBefore = (await posts.first().boundingBox())!.y;
 
   const file = testInfo.outputPath("newer-feed-event.xml");
-  writeFileSync(file, syntheticFeed(`feed-${Date.now()}`, new Date(), SYNTHETIC_FEED_HEADLINE));
+  writeFileSync(file, syntheticFeed(`feed-${Date.now()}`, SECOND_ARRIVAL, SYNTHETIC_FEED_HEADLINE));
   ingestSyntheticEvent(file);
   await page.clock.runFor(60_000);
 
