@@ -100,9 +100,15 @@ export function LogView({
             </h1>
             {recent !== null && (
               <p className="mt-2 text-[15px] leading-[22px] text-ink-2" data-slot="statement">
-                <span className="font-mono text-[14px] font-bold text-ink tabular">{recent}</span>{" "}
-                {recent === 1 ? "incident" : "incidents"} recorded in the last 30 days, each reported
-                by a news outlet or an official source.
+                {recent === 0 ? (
+                  "No incident in the last 30 days in which an organisation was itself hit."
+                ) : (
+                  <>
+                    <span className="font-mono text-[14px] font-bold text-ink tabular">{recent}</span>{" "}
+                    {recent === 1 ? "incident" : "incidents"} in the last 30 days in which an
+                    organisation was itself hit, each reported by a news outlet or an official source.
+                  </>
+                )}
               </p>
             )}
             {polling ? (

@@ -359,7 +359,9 @@ test("the old Feed's addresses land on the first page with their view, and the a
   const shown = page.getByRole("list", { name: /incidents/i }).getByRole("article");
   await expect(shown).toHaveCount(1);
   await expect(
-    shown.getByRole("link", { name: "SYS010 malware abuses browser management to spy on Gmail, Outlook" }),
+    shown.locator(".scard-title").getByRole("link", {
+      name: "SYS010 malware abuses browser management to spy on Gmail, Outlook",
+    }),
   ).toBeVisible();
 
   await sift.getByRole("button", { name: "Trending" }).click();

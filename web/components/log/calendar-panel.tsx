@@ -194,8 +194,10 @@ export function CalendarPanel({
           <Key />
           <p className="text-[12px] leading-4 text-ink-3" data-slot="tracking">
             {days.first_tracked_day
-              ? `Tracking began ${longDay(days.first_tracked_day)}; empty days come before that or are still to come. Attacker claims nobody else has reported are not counted.`
-              : "Tracking has not begun yet: no reports are stored."}
+              ? `Tracking began ${longDay(days.first_tracked_day)}; empty days come before that or are still to come.`
+              : "Tracking has not begun yet: no reports are stored."}{" "}
+            {/* What counts (#21), as the API says it; the attacker-claims rule before it otherwise. */}
+            {days.rule ?? "Attacker claims nobody else has reported are not counted."}
           </p>
         </div>
       )}

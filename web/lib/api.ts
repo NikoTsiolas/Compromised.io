@@ -192,6 +192,8 @@ export type RecentlyExploited = {
 export type MostReported = {
   window_days: number;
   items: { name: string; key: string | null; logo_key: string | null; count: number }[];
+  /** What is counted, in one sentence (#21). */
+  rule?: string;
 };
 
 /** One incident as the globe and calendar list it (#18). */
@@ -219,12 +221,16 @@ export type Places = {
   }[];
   unplaced: number;
   unplaced_incidents: IncidentRef[];
+  /** What is counted, in one sentence (#21: only organisations actually hit). */
+  rule?: string;
 };
 
 /** GET /v1/days: the log's incidents per UTC day of first publication, oldest first. */
 export type Days = {
   first_tracked_day: string | null;
   days: { date: string; tracked: boolean; count: number; incidents: IncidentRef[] }[];
+  /** What is counted, in one sentence (#21: only organisations actually hit). */
+  rule?: string;
 };
 
 export async function getPlaces(days = 30): Promise<Places> {

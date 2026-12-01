@@ -271,6 +271,7 @@ export function LogBody({
             className="pt-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:pt-0"
           >
             <SiftSidebar
+              rule={days?.rule}
               sift={sift}
               onSift={setSift}
               companies={companies}

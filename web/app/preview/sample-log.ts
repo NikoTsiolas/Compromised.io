@@ -25,7 +25,12 @@ const place = (
   incidents: IncidentRef[],
 ) => ({ country, name, lat, lon, count: incidents.length, incidents });
 
+/** The API's sentence for what is counted (#21, scope.HIT_RULE), as the real page shows it. */
+const SAMPLE_RULE =
+  "Counts incidents in which a named organisation was itself hit: a breach, a leak, a ransomware or supply-chain attack or another attack on it, reported by a news outlet or an official source. A security flaw in a product is not counted as its maker being hit.";
+
 export const SAMPLE_PLACES: Places = {
+  rule: SAMPLE_RULE,
   days: 90,
   since: at(90),
   until: SAMPLE_NOW.toISOString(),
@@ -91,7 +96,7 @@ export const SAMPLE_DAYS: Days = (() => {
       })),
     });
   }
-  return { first_tracked_day: days[91 - tracked].date, days };
+  return { first_tracked_day: days[days.length - tracked].date, days, rule: SAMPLE_RULE };
 })();
 
 /** The sample events' names, as the API's fixed template would give them (organisation plus

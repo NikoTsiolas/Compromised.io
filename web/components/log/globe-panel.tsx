@@ -159,6 +159,12 @@ export function GlobePanel({ places }: { places: Places | null }) {
               Open the map
             </Button>
           </div>
+          {places?.rule && (
+            // What counts (#21), as the API says it.
+            <p className="mt-2 text-[12px] leading-4 text-ink-3" data-slot="rule">
+              {places.rule}
+            </p>
+          )}
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden bg-background p-0 sm:max-w-[960px]">

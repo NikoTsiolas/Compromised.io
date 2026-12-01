@@ -41,7 +41,10 @@ export function SiftSidebar({
   onSift,
   companies,
   sources,
+  rule,
 }: {
+  /** What the companies' counts count (#21), as the API says it. */
+  rule?: string | null;
   sift: Sifting;
   onSift: (next: Sifting) => void;
   /** The companies named in the most incidents, for each period. */
@@ -85,6 +88,12 @@ export function SiftSidebar({
         <p className="mt-0.5 mb-2.5 text-[13px] leading-[18px] text-ink-3">
           A longer, deeper bar is more incidents. Choose one to see them.
         </p>
+        {rule && (
+          // What counts (#21), as the API says it.
+          <p className="mb-2.5 text-[12px] leading-4 text-ink-3" data-slot="rule">
+            {rule}
+          </p>
+        )}
         <CompanyRace
           companies={companies}
           period={period}

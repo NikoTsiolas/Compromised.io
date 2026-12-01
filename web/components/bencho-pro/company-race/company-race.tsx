@@ -72,8 +72,10 @@ export function CompanyRace({
   const names = [...all.keys()].sort();
   const rank = new Map(now.map((c, i) => [c.name, i]));
   const count = new Map(now.map((c) => [c.name, c.count]));
+  // (Compromised: never less than 5, so with little data, every company at 1, the bars read as
+  // short rather than all at full length.)
   const high = Math.max(
-    1,
+    5,
     ...RACE_PERIODS.flatMap((p) => (companies[p] ?? []).map((c) => c.count)),
   );
 

@@ -659,3 +659,14 @@ test("the sample preview shows the same log with its banner", async ({ page }) =
   // The test clock is only for the API; the preview's figures are its own.
   expect(LOG_NOW).toBe("2026-11-28T12:00:00Z");
 });
+
+test("the globe, the calendar and Companies hit most each say what they count (#21)", async ({ page }) => {
+  const days = await api<{ rule: string }>("/v1/days?days=30");
+  expect(days.rule).toMatch(/^Counts incidents in which a named organisation was itself hit/);
+  await page.goto("/");
+  await expect(globe(page).locator("[data-slot=rule]")).toHaveText(days.rule);
+  await expect(calendar(page).locator("[data-slot=tracking]")).toContainText(days.rule);
+  await expect(page.getByRole("region", { name: "Companies hit most" }).locator("[data-slot=rule]")).toHaveText(
+    days.rule,
+  );
+});
