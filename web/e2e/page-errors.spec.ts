@@ -39,8 +39,6 @@ test("the first page's controls run without an uncaught error", async ({ page })
   await page.goto("/");
   await page.getByRole("switch", { name: "Dark theme" }).click();
   await page.getByRole("switch", { name: "Dark theme" }).click();
-  await page.getByRole("button", { name: "Stand the days up as bars" }).click();
-  await page.getByRole("button", { name: "Flat calendar" }).click();
   await page.getByRole("button", { name: "Open the map", exact: true }).click();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });

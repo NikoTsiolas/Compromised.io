@@ -363,18 +363,23 @@ test("the calendar counts stored incidents per day; choosing a day filters the c
   expect(await cards(page).count()).toBeGreaterThan(n);
 });
 
-test("the calendar's key tells days with no data from days with nothing recorded, and it stands up", async ({
+test("the calendar's key tells days with no data from days with nothing recorded", async ({
   page,
 }) => {
   await page.goto("/");
   const key = calendar(page).getByRole("list", { name: "Key" });
   await expect(key.getByRole("listitem")).toHaveText(["No data", "None", "1", "2", "3", "4+"]);
+});
 
-  const stand = calendar(page).getByRole("button", { name: "Stand the days up as bars" });
-  await stand.click();
-  await expect(stand).toHaveAttribute("aria-pressed", "true");
-  await calendar(page).getByRole("button", { name: "Flat calendar" }).click();
-  await expect(stand).toHaveAttribute("aria-pressed", "false");
+// The owner, 2026-12-01: standing the days up "makes the graph very short and only shows the
+// month of november". Stood up, a year's 53 weeks turn into a sliver too thin to read, so the
+// calendar has one behaviour: the flat year, whatever the reader does.
+test("the calendar is one view, the flat year: there is no switch that changes its period", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(calendar(page).getByRole("button", { name: /stand|flat calendar/i })).toHaveCount(0);
+  await expect(calendar(page).getByRole("group", { name: "Calendar view" })).toHaveCount(0);
 });
 
 test("the calendar has no frame and spans the centre column, flush with the cards", async ({ page }) => {

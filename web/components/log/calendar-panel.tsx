@@ -18,9 +18,13 @@
 // shows the recent weeks that fit at a choosable size, ending this week; a sideways scroller is
 // ruled out on this page.
 //
+// The owner, 2026-12-01, of standing the days up as bars: "it makes the graph very short and only
+// shows the month of november". Stood up across the whole year, the turned grid is a diagonal
+// sliver whose bars are a few pixels tall, so the switch is gone: the calendar is the flat year,
+// one behaviour, and the period never changes with the view.
+//
 // Mobbin references: Atoms and Brick (a "since <date>" line under a day grid), Bevel (a key that
 // names each step), Finch (days with no data drawn differently from days with a zero).
-import { ChartNoAxesColumn, Grip } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -29,12 +33,9 @@ import {
   dayLabel,
   IncidentCalendar,
 } from "@/components/bencho-pro/incident-calendar/incident-calendar";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { incidents, longDay, type Days } from "@/lib/incident-log";
 import { cn } from "@/lib/utils";
 
-const pressed =
-  "rounded-full text-ink-3 hover:bg-transparent hover:text-ink aria-pressed:bg-transparent aria-pressed:border-ink aria-pressed:text-ink data-[pressed]:border-ink data-[pressed]:text-ink";
 /** A week's width and the day grid's height (with its month names) in the calendar's own units. */
 const WEEK_PX = 15;
 const GRID_PX = 7 * WEEK_PX + 20;
@@ -78,7 +79,6 @@ export function CalendarPanel({
 
   // The calendar year on a desktop, the recent weeks on a phone; then the height that makes the
   // grid exactly as wide as the column.
-  const [standing, setStanding] = useState(false);
   const narrow = width !== null && width < PHONE;
   const flat = useMemo(
     () =>
@@ -89,13 +89,7 @@ export function CalendarPanel({
           : year(days),
     [days, width, narrow],
   );
-  // Standing, a year's 53 weeks of bars would shrink into a sliver in a strip this thin, so the
-  // bars stand for the weeks we track only (from the first tracked week to today); the strip
-  // keeps the flat year's height, so nothing below it moves.
-  const shown = useMemo(
-    () => (standing && days ? tracked(days) : flat),
-    [standing, days, flat],
-  );
+  const shown = flat;
   const weeks = Math.ceil(
     (flat.length +
       (flat.length
@@ -127,39 +121,6 @@ export function CalendarPanel({
         >
           Incidents each day
         </h2>
-        {days && (
-          <ToggleGroup
-            aria-label="Calendar view"
-            value={[standing ? "standing" : "flat"]}
-            onValueChange={(v: string[]) =>
-              v[0] && setStanding(v[0] === "standing")
-            }
-            size="sm"
-          >
-            <ToggleGroupItem
-              value="flat"
-              variant="outline"
-              className={pressed}
-              aria-label="Flat calendar"
-              title="Flat calendar"
-            >
-              <Grip aria-hidden className="size-3.5" strokeWidth={2} />
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              value="standing"
-              variant="outline"
-              className={pressed}
-              aria-label="Stand the days up as bars"
-              title="Stand the days up as bars"
-            >
-              <ChartNoAxesColumn
-                aria-hidden
-                className="size-3.5"
-                strokeWidth={2}
-              />
-            </ToggleGroupItem>
-          </ToggleGroup>
-        )}
       </div>
       <p className="mt-0.5 text-[14px] leading-5 text-ink-2">
         Darker is busier. Choose a day to see only its incidents.
@@ -177,7 +138,7 @@ export function CalendarPanel({
                 days={shown}
                 selected={chosen}
                 onSelect={(d) => onChoose(d === chosen ? null : d)}
-                standing={standing}
+                standing={false}
                 width={width}
                 height={height}
                 label={`Incidents recorded each day, ${span}, ${incidents(total)} in all`}
@@ -266,16 +227,5 @@ function recent(days: Days, weeks: number): CalendarDay[] {
   const lead = (last.getUTCDay() + 6) % 7;
   return all
     .slice(Math.max(0, all.length - ((weeks - 1) * 7 + lead + 1)))
-    .map((d) => ({ date: d.date, tracked: d.tracked, count: d.count }));
-}
-
-/** From the Monday of the first tracked week to today (the standing view). */
-function tracked(days: Days): CalendarDay[] {
-  const all = days.days;
-  const first = all.findIndex((d) => d.tracked);
-  if (first < 0) return recent(days, 8);
-  const lead = (new Date(`${all[first].date}T00:00:00Z`).getUTCDay() + 6) % 7;
-  return all
-    .slice(Math.max(0, first - lead))
     .map((d) => ({ date: d.date, tracked: d.tracked, count: d.count }));
 }
