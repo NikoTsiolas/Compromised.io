@@ -6,6 +6,7 @@ the event's facts derived from all of its records).
 """
 
 import json
+from dataclasses import replace
 from datetime import datetime
 
 from compromised import regroup, sources, storage
@@ -152,3 +153,84 @@ def test_the_regroup_command_merges_a_campaign_stored_as_two_incidents_and_redir
     assert campaign.id == kept
     assert storage.event_redirect(conn, split) == kept
     assert regroup.regroup(conn).merged == []  # repeatable: a second run moves nothing
+
+
+# --- the model's proposals (#22, pipeline.enricher) -------------------------------------------
+
+
+def enrich(conn, reply):
+    """Enrich every stored event with one fake-model reply (synthetic reply text)."""
+    from compromised.pipeline import enricher
+    from tests.pipeline.test_enrichment import FakeModel, valid_reply
+
+    model = FakeModel(lambda item: valid_reply(**reply))
+    enricher.Enricher(model).enrich_pending(conn)
+
+
+def test_the_model_cannot_make_a_reporter_a_victim(conn):
+    store(conn, OKTA)
+
+    # The model asserts a breach at Okta; nothing in the record says Okta was breached.
+    enrich(conn, {"event_type": "breach", "victim": "Okta", "category": "data_breach"})
+
+    report = event(conn, OKTA)
+    assert report.enrichment == "ai"  # the reply was accepted; only its victim was dropped
+    assert report.roles.victims == ()
+    # Research stays research: the model never turns a non-incident into an incident.
+    assert (report.event_type, report.is_incident) == ("research", False)
+    assert report.organization_hit is False
+
+
+def test_the_model_cannot_make_an_announcement_a_breach_at_its_vendor(conn):
+    store(conn, OPENAI_CISCO)
+
+    enrich(conn, {"event_type": "breach", "victim": "OpenAI", "category": "data_breach"})
+
+    launch = event(conn, OPENAI_CISCO)
+    assert launch.enrichment == "ai"
+    assert (launch.event_type, launch.is_incident, launch.roles.victims) == (
+        "announcement",
+        False,
+        (),
+    )
+    assert launch.tabs == ()
+
+
+def test_a_model_victim_the_words_do_not_bind_to_a_breach_is_dropped(conn):
+    # A real incident whose excerpt names Equinor and Skagerak Energi as affected by a flaw:
+    # "affected" by a flaw is not wording that says they were breached or attacked.
+    store(
+        conn, "Microsoft Fixes Azure API Management Classic Flaw as Actor Targets Customer Secrets"
+    )
+
+    enrich(conn, {"event_type": "exploitation", "victim": "Equinor"})
+
+    flaw = event(
+        conn, "Microsoft Fixes Azure API Management Classic Flaw as Actor Targets Customer Secrets"
+    )
+    assert flaw.enrichment == "ai"
+    assert flaw.roles.victims == ()
+    assert flaw.organization_hit is False
+
+
+def test_a_model_victim_is_kept_only_with_the_words_that_bind_it(conn, tmp_path):
+    # Synthetic: a title-case headline whose capitalised name the rules alone do not trust.
+    headline = "[Synthetic test item] Contoso Pharmacy Hacked, Prescriptions Exposed"
+    record = replace(
+        records(COLLEGE_BOARD)[0],
+        guid="synthetic-contoso",
+        canonical_url="https://example.com/synthetic-contoso",
+        original_url="https://example.com/synthetic-contoso",
+        headline=headline,
+        excerpt="[Synthetic test item] A synthetic excerpt with no names.",
+    )
+    for source in sources.REGISTRY:
+        storage.upsert_source(conn, source)
+    scope.refresh_event(conn, deduplicator.assign(conn, record).event_id)
+    assert event(conn, headline).roles.victims == ()
+
+    enrich(conn, {"event_type": "breach", "victim": "Contoso Pharmacy"})
+
+    [victim] = event(conn, headline).roles.victims
+    assert (victim.name, victim.evidence) == ("Contoso Pharmacy", "Contoso Pharmacy Hacked")
+    assert event(conn, headline).organization_hit is True

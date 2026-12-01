@@ -107,8 +107,9 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
     assert {
         k: event[k]
         for k in event
-        if k not in {"id", "sources", "source_count", "published_at", "trust", "image"}
+        if k not in {"id", "sources", "source_count", "published_at", "trust", "image", "roles"}
     } == {
+        "headline": ONEPASSWORD_BC,
         "title": ONEPASSWORD_BC,
         "first_seen_at": "2026-11-26T14:54:07Z",
         "category": "data_breach",
@@ -130,7 +131,14 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         "organization_confidence": "strong",
         "organization_hit": True,
         "release": None,
+        # Incident truth (#22).
+        "event_type": "breach",
+        "event_type_label": "Breach",
+        "is_incident": True,
     }
+    assert [(v["name"], v["evidence"]) for v in event["roles"]["victims"]] == [
+        ("1Password", "1Password customer data stolen")
+    ]
 
     claim = client.get("/v1/events", params={"tab": "ransomware", "limit": 1}).json()["events"][0]
     assert (claim["affected_organization"], claim["organization_key"], claim["logo_key"]) == (

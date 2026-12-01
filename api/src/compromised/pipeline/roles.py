@@ -678,6 +678,11 @@ def victim_evidence(record: SourceRecord, name: str | None = None) -> list[Role]
                 if candidate is None:
                     continue
                 if name is not None:
+                    # The model's name passes the same refusals (never a country, region,
+                    # reporter, agency, threat actor or description), and the wording matched
+                    # here is what binds it to being hit.
+                    if not _valid_victim(name, record, in_headline=False):
+                        return []
                     candidate = name
                 elif re.fullmatch(INSTITUTION, candidate) and _is_generic(candidate):
                     # "British government": a national body named by its country. Kept only

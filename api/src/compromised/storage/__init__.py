@@ -547,8 +547,8 @@ def save_enrichment(conn: psycopg.Connection, event_id: int, enrichment, *, at: 
     """Store a checked model reply (pipeline.enricher.Enrichment). Touches enrichment columns only."""
     conn.execute(
         "update events set enrichment_state = 'enriched', enriched_at = %s, summary = %s,"
-        " ai_category = %s, ai_commentary = %s, ai_organization = %s, ai_action_line = %s"
-        " where id = %s",
+        " ai_category = %s, ai_commentary = %s, ai_organization = %s, ai_action_line = %s,"
+        " ai_event_type = %s, ai_victim = %s where id = %s",
         (
             at,
             enrichment.summary,
@@ -556,6 +556,8 @@ def save_enrichment(conn: psycopg.Connection, event_id: int, enrichment, *, at: 
             enrichment.commentary,
             enrichment.organization,
             enrichment.action_line,
+            enrichment.event_type,
+            enrichment.victim,
             event_id,
         ),
     )
