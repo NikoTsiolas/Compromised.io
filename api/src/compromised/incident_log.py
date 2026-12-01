@@ -53,9 +53,21 @@ UNKNOWN_ORGANISATION = "organisation not named"
 READ_BACK_DAYS = max(s.backfill_days or 0 for s in REGISTRY)
 
 
-def incident_name(organization: str | None, category: str, status: str | None) -> str:
+def incident_name(
+    organization: str | None,
+    category: str,
+    status: str | None,
+    *,
+    title: str | None = None,
+    release_kind: str | None = None,
+    organization_confidence: str | None = "strong",
+) -> str:
     """'<Organisation> <plain category>'. An attacker's unconfirmed claim says so ("... ransomware
-    claim"); with no organisation, '<Category>, organisation not named'."""
+    claim"); with no organisation, '<Category>, organisation not named'. Since #21 a release, or
+    an incident whose organisation is named only weakly, is named by its own title (a release's
+    fixed title, or the publisher's headline): the template would claim more than is known."""
+    if title and (release_kind or organization_confidence != "strong"):
+        return title
     noun = CATEGORY_NOUNS.get(category, CATEGORY_NOUNS["other"])
     if status == "claimed" and category == "ransomware":
         noun = "ransomware claim"
@@ -119,7 +131,14 @@ class Places:
 def _ref(row: dict) -> IncidentRef:
     return IncidentRef(
         id=row["id"],
-        name=incident_name(row["organization"], row["category"], row["status"]),
+        name=incident_name(
+            row["organization"],
+            row["category"],
+            row["status"],
+            title=row.get("title"),
+            release_kind=row.get("release_kind"),
+            organization_confidence=row.get("organization_confidence"),
+        ),
         published_at=row["published_at"],
     )
 

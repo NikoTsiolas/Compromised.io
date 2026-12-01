@@ -858,19 +858,21 @@ def log_incidents(conn: psycopg.Connection, *, since: datetime, until: datetime)
     """The incident log's incidents published in [since, until), newest first (#18).
 
     The log is the All tab: incidents with a named organisation, without commentary, research,
-    flaws outside the "people use" list or attacker claims nobody else reported. Each row carries
-    the country a source states for the victim in a structured field (Ransomware.live), if any.
+    flaws outside the "people use" list or attacker claims nobody else reported, and since #21
+    only organisations actually hit (``pipeline.scope.HIT_RULE``: a flaw in a product is not its
+    maker being hit). Each row carries the country a source states for the victim in a
+    structured field (Ransomware.live), if any, and what naming the incident needs.
     """
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute(
             "select e.id, e.title, e.published_at, e.category, e.organization,"
-            " e.organization_key, e.status,"
+            " e.organization_key, e.status, e.organization_confidence, e.release_kind,"
             " (select nullif(r.metadata->>'country', '') from source_records r"
             "   where r.event_id = e.id and r.metadata ? 'country'"
             "   and nullif(r.metadata->>'country', '') is not null"
             "   order by r.published_at, r.id limit 1) as source_country"
             " from events e"
-            " where e.tabs @> array['all']::text[] and not e.commentary"
+            " where e.tabs @> array['all']::text[] and not e.commentary and e.organization_hit"
             " and e.published_at >= %s and e.published_at < %s"
             " order by e.published_at desc, e.id desc",
             (since, until),

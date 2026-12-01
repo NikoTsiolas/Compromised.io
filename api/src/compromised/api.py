@@ -275,6 +275,8 @@ class PlacesOut(BaseModel):
     places: list[PlaceOut]  # most incidents first
     unplaced: int  # incidents with no known location: counted, never guessed
     unplaced_incidents: list[IncidentRefOut]
+    # What is counted, in one sentence (#21, scope.HIT_RULE).
+    rule: str
 
 
 class DayOut(BaseModel):
@@ -289,6 +291,8 @@ class DaysOut(BaseModel):
 
     first_tracked_day: date | None  # the first check's day, less the 30 days it reads back
     days: list[DayOut]  # oldest first, ending today
+    # What is counted, in one sentence (#21, scope.HIT_RULE).
+    rule: str
 
 
 class MostReportedOut(BaseModel):
@@ -728,6 +732,7 @@ def create_app(
             places=[PlaceOut.model_validate(asdict(p)) for p in found.places],
             unplaced=len(found.unplaced),
             unplaced_incidents=[IncidentRefOut.model_validate(asdict(i)) for i in found.unplaced],
+            rule=scope.HIT_RULE,
         )
 
     @app.get("/v1/days", response_model=DaysOut)
@@ -742,6 +747,7 @@ def create_app(
         return DaysOut(
             first_tracked_day=found.first_tracked_day,
             days=[DayOut.model_validate(asdict(d)) for d in found.days],
+            rule=scope.HIT_RULE,
         )
 
     @app.get("/healthz")
@@ -766,7 +772,12 @@ def _event_fields(event, settings: config.Settings) -> dict:
     return {
         **asdict(event),
         "name": incident_log.incident_name(
-            event.affected_organization, event.category, event.status
+            event.affected_organization,
+            event.category,
+            event.status,
+            title=event.title,
+            release_kind=event.release_kind,
+            organization_confidence=event.organization_confidence,
         ),
         "category_label": CATEGORIES[event.category],
         "source_count": len(event.sources),

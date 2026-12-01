@@ -14,7 +14,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from compromised.api import create_app
-from compromised.pipeline import ingest
+from compromised.pipeline import ingest, msrc
+from compromised.pipeline.scope import HIT_RULE
 from compromised.sources import by_id
 from tests.samples import real_sample, synthetic_sample
 
@@ -192,3 +193,69 @@ def test_a_fixed_test_clock_is_honoured_only_in_the_test_environment(
 
     assert pinned[-1]["date"] == "2026-11-23"
     assert ignored[-1]["date"] != "2026-11-23"
+
+
+# --- only organisations actually hit (#21) ----------------------------------------------------
+
+HIT_FETCH = datetime(2026, 11, 28, 19, 54, 32, tzinfo=UTC)
+
+
+@pytest.fixture
+def mixed(conn):
+    """Real samples (#21): a month of Microsoft and CISA KEV flaws, the misnamed stories, and
+    BleepingComputer's capture. Of these, only the 1Password breach is an organisation hit."""
+    ingest(
+        conn,
+        by_id("msrc-update-guide"),
+        real_sample("msrc-month-2026-11.xml"),
+        fetched_at=HIT_FETCH,
+        ratings=msrc.parse_ratings(real_sample("msrc-month-2026-11-sug.json")),
+    )
+    ingest(
+        conn, by_id("cisa-kev"), real_sample("cisa-kev-month-2026-11.json"), fetched_at=HIT_FETCH
+    )
+    for source_id in ("bleepingcomputer", "securityaffairs", "securityweek"):
+        ingest(
+            conn, by_id(source_id), real_sample(f"{source_id}-misnamed.xml"), fetched_at=HIT_FETCH
+        )
+    ingest(
+        conn, by_id("bleepingcomputer"), real_sample("bleepingcomputer.xml"), fetched_at=HIT_FETCH
+    )
+
+
+def test_the_globe_counts_only_organisations_actually_hit_and_says_so(mixed, database_url):
+    with client_at(database_url, HIT_FETCH) as client:
+        body = client.get("/v1/places", params={"days": 30}).json()
+    named = [i["name"] for p in body["places"] for i in p["incidents"]] + [
+        i["name"] for i in body["unplaced_incidents"]
+    ]
+    # Windows, Office or PAN-OS flaws are not their makers being hit; the misnamed stories name
+    # their organisation only weakly.
+    assert named == ["1Password data breach"]
+    assert body["total"] == 1
+    assert body["rule"] == HIT_RULE
+
+
+def test_the_calendar_counts_only_organisations_actually_hit_and_says_so(mixed, database_url):
+    with client_at(database_url, HIT_FETCH) as client:
+        body = client.get("/v1/days", params={"days": 30}).json()
+    assert sum(d["count"] for d in body["days"]) == 1
+    assert [i["name"] for d in body["days"] for i in d["incidents"]] == ["1Password data breach"]
+    assert body["rule"] == HIT_RULE
+
+
+def test_a_release_or_a_weakly_named_organisation_is_named_by_its_title(mixed, database_url):
+    with client_at(database_url, HIT_FETCH) as client:
+        events = client.get("/v1/events", params={"limit": 100}).json()["events"]
+    by_title = {e["title"]: e for e in events}
+    release = by_title[
+        "Microsoft's security updates for Windows, 10 November 2026: 33 critical flaws"
+    ]
+    assert release["name"] == release["title"]
+    weak = by_title["Q-Dir and DesktopOK Windows utilities compromised to push Python RAT"]
+    assert weak["organization_confidence"] == "weak"
+    assert weak["name"] == weak["title"]
+    # A strongly named organisation keeps the template.
+    assert by_title["1Password customer data stolen after employee GitHub account breach"][
+        "name"
+    ] == ("1Password data breach")
