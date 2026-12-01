@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from compromised.api import create_app
-from compromised.pipeline import ingest
+from compromised.pipeline import ingest, msrc
 from compromised.sources import by_id
 from tests.samples import real_sample, synthetic_sample
 
@@ -158,7 +158,38 @@ def test_most_reported_counts_reported_events_and_leaves_out_attacker_claims(con
 
 def test_most_reported_is_empty_with_no_events(conn, database_url):
     with client_at(database_url, FEED_FETCH) as client:
-        assert client.get("/v1/widgets/most-reported").json() == {"window_days": 30, "items": []}
+        body = client.get("/v1/widgets/most-reported").json()
+        assert (body["window_days"], body["items"]) == (30, [])
+
+
+def test_most_reported_counts_only_organisations_actually_hit(conn, database_url):
+    # Real samples (#21): a month of Microsoft and CISA KEV flaws, the four misnamed stories,
+    # and BleepingComputer's capture (the 1Password breach, a Palo Alto flaw exploited, malware).
+    fetched = datetime(2026, 11, 28, 19, 54, 32, tzinfo=UTC)
+    ingest(
+        conn,
+        by_id("msrc-update-guide"),
+        real_sample("msrc-month-2026-11.xml"),
+        fetched_at=fetched,
+        ratings=msrc.parse_ratings(real_sample("msrc-month-2026-11-sug.json")),
+    )
+    ingest(conn, by_id("cisa-kev"), real_sample("cisa-kev-month-2026-11.json"), fetched_at=fetched)
+    for source_id in ("bleepingcomputer", "securityaffairs", "securityweek"):
+        ingest(conn, by_id(source_id), real_sample(f"{source_id}-misnamed.xml"), fetched_at=fetched)
+    ingest(conn, by_id("bleepingcomputer"), real_sample("bleepingcomputer.xml"), fetched_at=fetched)
+
+    with client_at(database_url, fetched) as client:
+        body = client.get("/v1/widgets/most-reported").json()
+
+    # Flaws in Windows, Office, Mitel MiCollab or PAN-OS are not those companies being hit; the
+    # Q-Dir, Air Force and Colorado stories name their organisation only weakly.
+    assert [(i["name"], i["count"]) for i in body["items"]] == [("1Password", 1)]
+    assert body["rule"] == (
+        "Counts incidents in which a named organisation was itself hit: a breach, a leak, a"
+        " ransomware or supply-chain attack or another attack on it, reported by a news outlet"
+        " or an official source. A security flaw in a product is not counted as its maker being"
+        " hit."
+    )
 
 
 def test_most_reported_takes_the_period_of_the_page_7_30_or_90_days(conn, database_url):
@@ -176,7 +207,7 @@ def test_most_reported_takes_the_period_of_the_page_7_30_or_90_days(conn, databa
         ninety = client.get("/v1/widgets/most-reported?days=90").json()
         odd = client.get("/v1/widgets/most-reported?days=12")
 
-    assert thirty == {"window_days": 30, "items": []}
+    assert (thirty["window_days"], thirty["items"]) == (30, [])
     assert ninety["window_days"] == 90
     assert [o["name"] for o in ninety["items"]][:1] == ["Contoso Pharmacy"]
     assert odd.status_code == 422

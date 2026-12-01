@@ -6,7 +6,8 @@ when it is asked for, so it can never drift from what it counts.
   events, which hold only the last 30 days.
 - The spike rule (``SPIKE_RULE``), applied here so the API and the chart agree.
 - Recently exploited: the newest catalog entries in a product on the "people use" list.
-- Most reported organisations: distinct feed events per organisation over the last 30 days.
+- Most reported organisations ("Companies hit most"): distinct feed events per organisation over
+  the last 30 days in which that organisation was actually hit (pipeline.scope.HIT_RULE, #21).
 
 Trending belongs to ticket #10. The sector and service-outage chart views wait for the owner's
 confirmation and are not built.
@@ -172,9 +173,10 @@ def most_reported(
 ) -> list[OrganisationCount]:
     """Organisations named in the most distinct events published in the last ``days`` days.
 
-    Only events on the main feed count (the All tab): an incident naming the organisation that
-    a source other than an attacker reported. So commentary, research, flaws outside the
-    "people use" list and attacker claims that no one else reported never count. A claim that
+    Only events in which the organisation was actually hit count (pipeline.scope.HIT_RULE, #21):
+    an incident on the main feed (the All tab) that a source other than an attacker reported,
+    naming the organisation surely, that is a breach, leak or attack on it. So commentary,
+    research, flaws in its products and attacker claims that no one else reported never count. A claim that
     a news outlet or official source also reported counts once, as a reported event.
     Ties go to the organisation with the more recent event.
     """

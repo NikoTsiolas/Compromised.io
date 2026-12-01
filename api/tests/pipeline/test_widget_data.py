@@ -303,12 +303,13 @@ def test_most_reported_counts_distinct_feed_events_per_organisation(conn):
     # commentary; research (Gmail, Optimizely); and flaws in products outside the "people use"
     # list (Drupal twice, Juniper, Palo Alto Networks, HPE), which appear in no feed tab.
     # Exceptional Healthcare counts: a press outlet reported the attack the group claimed.
+    # Since #21 ".NET" no longer counts: "Attackers Target .NET Developers With Poisoned Job
+    # Assessments" names .NET as the developers' platform, a weak match, not .NET being hit.
     assert [(o.name, o.count) for o in top] == [
         ("Exceptional Healthcare Inc.", 1),
         ("Flight Centre", 1),
         ("1Password", 1),
         ("FIFA", 1),
-        (".NET", 1),
     ]
     assert [(o.key, o.logo_key) for o in top][2] == ("1password", "1password")
 
@@ -325,7 +326,7 @@ def test_most_reported_ranks_by_count_inside_the_last_thirty_days(conn):
     top = widgets.most_reported(conn, now=AFTER_THE_SAMPLES)
 
     # Contoso Pharmacy: 2 events inside the window (10 and 20 November); the 1 October one is
-    # older than 30 days. Five places, so .NET (the oldest single event) drops off.
+    # older than 30 days. .NET is a weak match and not counted (#21).
     assert [(o.name, o.count) for o in top] == [
         ("Contoso Pharmacy", 2),
         ("Exceptional Healthcare Inc.", 1),

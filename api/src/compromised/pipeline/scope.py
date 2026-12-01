@@ -16,15 +16,17 @@ verification status and score (#7, pipeline.verifier).
 Trending is ranked by a query (#10), so it is never stored as a tab.
 """
 
+import re
 from dataclasses import dataclass, replace
 
 import psycopg
 
 from compromised import catalog, storage
-from compromised.pipeline import search_terms, verifier
+from compromised.pipeline import batches, classifier, search_terms, verifier
 from compromised.pipeline.actions import required_action_line
 from compromised.pipeline.classifier import VULNERABILITY_CATEGORIES, classify
 from compromised.pipeline.extractor import extract
+from compromised.pipeline.extractor import judged as extract_judged
 from compromised.sources import Tier
 
 # Tab ids double as URL slugs. Labels are the reader-facing names.
@@ -40,6 +42,26 @@ TABS: dict[str, str] = {
 RESEARCH_CATEGORIES = frozenset({"research", "malware", "espionage"})
 BREACH_CATEGORIES = frozenset({"data_breach", "credential_leak"})
 
+# What "an organisation was actually hit" means (#21), the one rule behind the globe's places,
+# "Companies hit most" and the per-day calendar. See ``organisation_hit``.
+# Categories that are in themselves something done to the organisation named.
+HIT_CATEGORIES = frozenset({"data_breach", "credential_leak", "ransomware"})
+# Categories that count only when a headline says the organisation was attacked
+# (``ATTACK_WORDING``): a supply-chain story may be about poisoned packages in a registry that
+# was not itself hit, and "other" also holds announcements and policy news.
+HIT_IF_ATTACKED = frozenset({"supply_chain", "cloud_security", "ai_security", "other"})
+ATTACK_WORDING = re.compile(
+    r"\b(?:hack(?:ed|s)?|breach(?:ed|es)?|compromis(?:e|ed|es)|attack(?:ed|s)?|cyberattacks?"
+    r"|cyber-attacks?|stole|stolen|steal(?:s|ing)?|leak(?:ed|s)?|ransomware|hijack(?:ed|s)?"
+    r"|intrusions?|victim|extort(?:ed|ion))\b",
+    re.IGNORECASE,
+)
+HIT_RULE = (
+    "Counts incidents in which a named organisation was itself hit: a breach, a leak, a"
+    " ransomware or supply-chain attack or another attack on it, reported by a news outlet or an"
+    " official source. A security flaw in a product is not counted as its maker being hit."
+)
+
 
 @dataclass(frozen=True)
 class EventFacts:
@@ -48,6 +70,10 @@ class EventFacts:
     organization: str | None  # None means unknown
     organization_key: str | None
     logo: str | None
+    # How surely the organisation is the one hit (extractor.Affected.confidence); None if unknown.
+    organization_confidence: str | None
+    # A source's headline says something was attacked (``ATTACK_WORDING``, #21).
+    attack_named: bool
     people_use: bool
     exploited: bool
     critical: bool
@@ -75,6 +101,30 @@ def tabs_for(facts: EventFacts) -> frozenset[str]:
     return frozenset(tabs)
 
 
+def organisation_hit(facts: EventFacts, tabs: frozenset[str] | None = None) -> bool:
+    """Whether an event is an organisation actually being hit (``HIT_RULE``), the only events
+    the globe, "Companies hit most" and the per-day calendar count:
+    - it is on the main feed (the All tab): an incident, not commentary or research, naming an
+      organisation, not an attacker's claim that nobody else reported;
+    - the organisation was named surely (confidence "strong"), not by a weak or incidental
+      match such as a product mentioned as a platform ("Windows utilities");
+    - it is something that happened to that organisation: a breach, a leak or ransomware
+      (``HIT_CATEGORIES``), or a supply-chain, cloud, AI or other incident whose headline says
+      something was attacked (``HIT_IF_ATTACKED``, ``ATTACK_WORDING``); never a flaw in a
+      product (vulnerability, zero-day, active exploitation), which is counted where flaws
+      belong: the exploited-flaws chart and the Update now and Under attack views.
+    """
+    tabs = tabs_for(facts) if tabs is None else tabs
+    return (
+        "all" in tabs
+        and facts.organization_confidence == "strong"
+        and (
+            facts.category in HIT_CATEGORIES
+            or (facts.category in HIT_IF_ATTACKED and facts.attack_named)
+        )
+    )
+
+
 def facts_for(records) -> EventFacts:
     """Facts for an event from its source records, earliest first.
 
@@ -84,13 +134,17 @@ def facts_for(records) -> EventFacts:
     """
     classified = [classify(r) for r in records]
     lead = classified[0]
-    affected = next((a for a in map(extract, records) if a is not None), None)
+    found = [a for a in map(extract, records) if a is not None]
+    # A sure match in any record beats a weak one in an earlier record.
+    affected = next((a for a in found if a.confidence == "strong"), found[0] if found else None)
     return EventFacts(
         category=lead.category,
         commentary=lead.commentary,
         organization=affected.name if affected else None,
         organization_key=affected.key if affected else None,
         logo=affected.logo if affected else None,
+        organization_confidence=affected.confidence if affected else None,
+        attack_named=any(ATTACK_WORDING.search(r.headline) for r in records),
         people_use=affected.people_use if affected else False,
         exploited=any(c.exploited for c in classified),
         critical=any(c.critical for c in classified),
@@ -98,20 +152,27 @@ def facts_for(records) -> EventFacts:
     )
 
 
-def with_enrichment(facts: EventFacts, ai: dict | None) -> EventFacts:
-    """Facts with the model's checked output laid over the rules' (see pipeline.enricher)."""
+def with_enrichment(facts: EventFacts, ai: dict | None, records=()) -> EventFacts:
+    """Facts with the model's checked output laid over the rules' (see pipeline.enricher).
+
+    The model's organisation fills only an unknown one and passes the extractor's guards
+    (extractor.judged, #21): refused for a round-up or a reporter, agency, country or threat
+    actor, and always a weak match. A round-up stays commentary whatever the model says."""
     if not ai:
         return facts
-    facts = replace(facts, category=ai["category"], commentary=ai["commentary"])
-    if facts.organization is None and ai["organization"]:
-        entry = catalog.load().by_name(ai["organization"])
-        facts = replace(
-            facts,
-            organization=entry.name if entry else ai["organization"],
-            organization_key=entry.key if entry else None,
-            logo=entry.logo if entry else None,
-            people_use=entry.people_use if entry else False,
-        )
+    roundup = bool(records) and classifier.is_roundup(records[0])
+    facts = replace(facts, category=ai["category"], commentary=ai["commentary"] or roundup)
+    if facts.organization is None and ai["organization"] and records:
+        proposed = extract_judged(ai["organization"], records[0])
+        if proposed is not None:
+            facts = replace(
+                facts,
+                organization=proposed.name,
+                organization_key=proposed.key,
+                logo=proposed.logo,
+                people_use=proposed.people_use,
+                organization_confidence=proposed.confidence,
+            )
     return facts
 
 
@@ -133,8 +194,12 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     records = storage.event_records(conn, event_id)
     ai = storage.enrichment_of(conn, event_id)
     rules = facts_for(records)
-    facts = with_enrichment(rules, ai)
-    storage.save_classification(conn, event_id, facts, tabs_for(facts))
+    facts = with_enrichment(rules, ai, records)
+    tabs = tabs_for(facts)
+    storage.save_classification(conn, event_id, facts, tabs, hit=organisation_hit(facts, tabs))
+    storage.save_release(
+        conn, event_id, batches.describe(records, storage.event_batch_key(conn, event_id))
+    )
     storage.save_action_line(conn, event_id, action_line_for(records, facts, ai))
     save_search_terms(conn, event_id, records, facts)
     # Commentary (newsletters, podcasts, opinion) is not an incident: no label and no score.
