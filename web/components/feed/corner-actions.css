@@ -1,5 +1,6 @@
 /* ══ Action node (MIT, see corner-actions.tsx) ══════════════
-   A zero-sized box pinned to the post's top-right corner. Every
+   A zero-sized box pinned to the post's top-right corner; the buttons ride the top edge to its
+   left, above the card (inside the centre column). Every
    button is absolutely placed against it and carries its own
    translate, so they all share one origin and the arc is the only
    thing that separates them. Under the card while folded: the
@@ -41,7 +42,23 @@
   color: var(--c-bg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: translate var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1);
+  /* ── two writers, one scale ──────────────────────────────
+     The spring owns how far out of the corner a button is and
+     the hover owns whether it is being pointed at, and both
+     want to scale it. The component writes --pop and the hover
+     --zoom; they are multiplied here. Only --zoom is eased: the
+     spring writes every frame and must not be smoothed. */
+  scale: calc(var(--pop, 1) * var(--zoom, 1));
+  transition: --zoom var(--motion-fast) ease-out;
+}
+
+/* the hover is the size, and nothing else */
+.cact-act:hover { --zoom: 1.1; }
+
+@property --zoom {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
 }
 
 .cact-act[aria-pressed="true"] { background: var(--c-surface); color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
@@ -50,4 +67,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cact-act { transition: none; }
+  .cact-act:hover { --zoom: 1; }
 }

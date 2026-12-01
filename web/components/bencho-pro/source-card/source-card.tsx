@@ -50,7 +50,8 @@ import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { LogoMark } from "@/components/feed/logo-mark";
 import { CornerActions, type CornerAction } from "@/components/feed/corner-actions";
 import { LocalTime } from "@/components/feed/local-time";
-import { shareOrCopy, type Outcome } from "@/components/feed/post-actions";
+import { copyWithSelection, shareOrCopy, type Outcome } from "@/components/feed/post-actions";
+import { useCompanySift } from "@/components/log/company-sift";
 import { lettermark } from "@/components/feed/event-tile";
 import { ActionLine, AiLabel, categoryName, MediaMorph, summaryText } from "@/components/feed/story-parts";
 import { Trust } from "@/components/feed/trust";
@@ -132,6 +133,25 @@ export function SourceCard({
   /* touch: a sideways swipe on the picture steps; an up or down one scrolls the page */
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
+  // The corner's actions are only what the card's face does not already offer (Watch, Share,
+  // the incident's page behind its name, each report behind the centre button): Details, Show
+  // only this company, Copy link.
+  const sift = useCompanySift();
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  const copyLink = async () => {
+    const url = new URL(page ?? item.url, window.location.href).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      setCopied(copyWithSelection(url));
+    }
+  };
   const actions: CornerAction[] = [
     // On its own page the details are laid out below, so the corner keeps only what is not.
     ...(onPage
@@ -147,14 +167,27 @@ export function SourceCard({
         ]),
     ...(item.organization
       ? [
-          {
-            id: "more",
-            label: `More about ${item.organization}`,
-            icon: "search" as const,
-            href: `/search?q=${encodeURIComponent(item.organization)}`,
-          },
+          sift
+            ? {
+                id: "company",
+                label: `Show only ${item.organization}`,
+                icon: "company" as const,
+                onSelect: () => sift(item.organization!),
+              }
+            : {
+                id: "company",
+                label: `Show only ${item.organization}`,
+                icon: "company" as const,
+                href: `/?company=${encodeURIComponent(item.organization)}`,
+              },
         ]
       : []),
+    {
+      id: "link",
+      label: copied ? "Link copied" : "Copy link",
+      icon: "link" as const,
+      onSelect: () => void copyLink(),
+    },
   ];
 
   return (
@@ -368,6 +401,9 @@ export function SourceCard({
             </div>
             <span className="sr-only" aria-live="polite">
               {many ? `Report ${at + 1} of ${sources.length}: ${source.publisher}` : ""}
+            </span>
+            <span className="sr-only" role="status" data-slot="copied">
+              {copied ? "Link copied" : ""}
             </span>
           </div>
         </div>

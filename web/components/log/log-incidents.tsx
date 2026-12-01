@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CalendarPanel } from "@/components/log/calendar-panel";
 import { GroupedIncidents } from "@/components/log/globe-panel";
 import { IncidentCard } from "@/components/log/incident-card";
+import { CompanySift } from "@/components/log/company-sift";
 import { HoldInView } from "@/components/log/hold-in-view";
 import { PlaceChoice, type ChosenPlace } from "@/components/log/place-choice";
 import {
@@ -49,8 +50,9 @@ export function LogBody({
   lead?: ReactNode;
   /** Each kind's own list from the API (by tab id), shown in place when chosen. */
   views?: Record<string, FeedItem[]>;
-  /** Where the page opens, from its address (`?tab=`, `?watching=1`; old Feed links land here). */
-  initial?: { kind: string; watching: boolean };
+  /** Where the page opens, from its address (`?tab=`, `?watching=1`, `?company=`; old Feed
+   * links land here). */
+  initial?: { kind: string; watching: boolean; company?: string | null };
   /** The companies named most, per period (GET /v1/widgets/most-reported?days=). */
   companies: CompaniesByPeriod;
   /** The sources' status list (components/ingestion-status.tsx). */
@@ -71,8 +73,19 @@ export function LogBody({
         ? initial.kind
         : "all",
     watching: initial?.watching ?? false,
-    company: null,
+    company: initial?.company ?? null,
   });
+  // A post's "Show only <company>" (its corner actions) narrows the posts here, and brings the
+  // heading into view so the change is seen.
+  const siftCompany = useMemo(
+    () => (company: string) => {
+      setSift({ kind: "all", watching: false, company });
+      document
+        .getElementById("incidents-title")
+        ?.scrollIntoView({ block: "start" });
+    },
+    [],
+  );
   const [shownLimit, setShownLimit] = useState(limit);
   // A place chosen on the globe (#19).
   const [place, setPlace] = useState<ChosenPlace | null>(null);
@@ -82,13 +95,15 @@ export function LogBody({
     const q = new URLSearchParams(window.location.search);
     q.delete("tab");
     q.delete("watching");
+    q.delete("company");
     if (sift.kind !== "all") q.set("tab", sift.kind);
     if (sift.watching) q.set("watching", "1");
+    if (sift.company) q.set("company", sift.company);
     const next = `${window.location.pathname}${q.size ? `?${q}` : ""}`;
     if (next !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(window.history.state, "", next);
     }
-  }, [sift.kind, sift.watching]);
+  }, [sift.kind, sift.watching, sift.company]);
   // A kind is the API's own list for it (the sample preview, which has none, cuts its list).
   const own = sift.kind !== "all" && Boolean(views?.[sift.kind]);
   const base = own ? views![sift.kind] : items;
@@ -136,130 +151,135 @@ export function LogBody({
   const rest = shown.slice(BEFORE_RAIL);
 
   return (
-    <PlaceChoice.Provider value={placeChoice}>
-      {/* Three columns from 1024px (the owner, 2026-11-28: "the incidents each day should be above
+    <CompanySift.Provider value={siftCompany}>
+      <PlaceChoice.Provider value={placeChoice}>
+        {/* Three columns from 1024px (the owner, 2026-11-28: "the incidents each day should be above
       the main feed, thin but not too thin. And also the companies hacked and the sources should
       still be on the left"); below that one column: the calendar, the first incidents, the
       globe and the chart, the rest of the incidents, then the left column's widgets. */}
-      <div className="grid grid-cols-1 gap-x-8 gap-y-4 pt-2 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
-        {/* No frame (the owner, 2026-11-28: "get rid of the box around the incidents each day
+        <div className="grid grid-cols-1 gap-x-8 gap-y-4 pt-2 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10">
+          {/* No frame (the owner, 2026-11-28: "get rid of the box around the incidents each day
           section"): the heading and the space around it make it a section of its own. */}
-        <div
-          className="pt-6 lg:col-start-2 lg:row-start-1 lg:pt-0"
-          data-slot="calendar-band"
-        >
-          {lead}
-          <CalendarPanel days={days} chosen={day} onChoose={setDay} />
-        </div>
-
-        <section
-          aria-labelledby="incidents-title"
-          className="min-w-0 pt-8 lg:col-start-2 lg:row-start-2"
-        >
-          <h2
-            id="incidents-title"
-            tabIndex={-1}
-            className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink"
+          <div
+            className="pt-6 lg:col-start-2 lg:row-start-1 lg:pt-0"
+            data-slot="calendar-band"
           >
-            {place && !chosen
-              ? `Incidents at organisations based in ${place.name}`
-              : heading(sift, chosen?.date ?? null)}
-          </h2>
-          {own && (sift.kind === "research" || sift.kind === "trending") && (
-            <p className="mt-1 text-[14px] leading-5 text-ink-2">
-              {sift.kind === "trending"
-                ? "Ranked by how many independent sources covered each event in the last 72 hours."
-                : "Security research and analysis: how attacks work, not incidents at a named organisation."}
-            </p>
-          )}
-          <div className="mt-3 lg:hidden">
-            <SiftRow sift={sift} onSift={setSift} />
+            {lead}
+            <CalendarPanel days={days} chosen={day} onChoose={setDay} />
           </div>
-          {(chosen || sift.company || place) && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {place && (
-                <Chip onClear={() => setPlace(null)} clear="show every place">
-                  {place.name}
-                </Chip>
-              )}
-              {chosen && (
-                <Chip onClear={() => setDay(null)} clear="show every day">
-                  {dayLabel(chosen.date)}
-                </Chip>
-              )}
-              {sift.company && (
-                <Chip
-                  onClear={() => setSift({ ...sift, company: null })}
-                  clear="show every company"
-                >
-                  {sift.company}
-                </Chip>
-              )}
-            </div>
-          )}
-          <Cards items={first} now={now} label="Incidents" />
-          {shown.length === 0 && (
-            <Nothing
-              watching={sift.watching}
-              day={chosen?.date ?? null}
-              known={list.length}
-            />
-          )}
-        </section>
 
-        {/* The right column holds in view like the sidebar (the owner: "the left side column stays
-          but the right doesn't"); see components/log/hold-in-view.tsx. */}
-        <HoldInView slot="rail" className="lg:col-start-3 lg:row-span-3 lg:row-start-1">
-          {rail}
-        </HoldInView>
-
-        <section
-          aria-label="More incidents"
-          className="min-w-0 lg:col-start-2 lg:row-start-3"
-        >
-          {rest.length > 0 && (
-            <div className="pt-8">
-              <Cards items={rest} now={now} label="More incidents" />
-            </div>
-          )}
-          {elsewhere.length > 0 && (
-            // A compact line, not a panel: the day's other incidents, further back in the log.
-            <div className="mt-4 text-[14px] leading-5">
-              <p className="text-ink-3">
-                Also recorded that day, further back in the log:
+          <section
+            aria-labelledby="incidents-title"
+            className="min-w-0 pt-8 lg:col-start-2 lg:row-start-2"
+          >
+            <h2
+              id="incidents-title"
+              tabIndex={-1}
+              className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink"
+            >
+              {place && !chosen
+                ? `Incidents at organisations based in ${place.name}`
+                : heading(sift, chosen?.date ?? null)}
+            </h2>
+            {own && (sift.kind === "research" || sift.kind === "trending") && (
+              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                {sift.kind === "trending"
+                  ? "Ranked by how many independent sources covered each event in the last 72 hours."
+                  : "Security research and analysis: how attacks work, not incidents at a named organisation."}
               </p>
-              <GroupedIncidents items={elsewhere} />
+            )}
+            <div className="mt-3 lg:hidden">
+              <SiftRow sift={sift} onSift={setSift} />
             </div>
-          )}
-          {more > 0 && (
-            <p className="mt-8 text-center">
-              <button
-                type="button"
-                onClick={() => setShownLimit((n) => n + limit)}
-                className="inline-flex h-10 items-center rounded-full border border-rule px-5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:border-ink"
-              >
-                Show {Math.min(limit, more)} more
-              </button>
-            </p>
-          )}
-        </section>
+            {(chosen || sift.company || place) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {place && (
+                  <Chip onClear={() => setPlace(null)} clear="show every place">
+                    {place.name}
+                  </Chip>
+                )}
+                {chosen && (
+                  <Chip onClear={() => setDay(null)} clear="show every day">
+                    {dayLabel(chosen.date)}
+                  </Chip>
+                )}
+                {sift.company && (
+                  <Chip
+                    onClear={() => setSift({ ...sift, company: null })}
+                    clear="show every company"
+                  >
+                    {sift.company}
+                  </Chip>
+                )}
+              </div>
+            )}
+            <Cards items={first} now={now} label="Incidents" />
+            {shown.length === 0 && (
+              <Nothing
+                watching={sift.watching}
+                day={chosen?.date ?? null}
+                known={list.length}
+              />
+            )}
+          </section>
 
-        {/* The sidebar: sifting, the companies hit most and the sources. It stays in view while
+          {/* The right column holds in view like the sidebar (the owner: "the left side column stays
+          but the right doesn't"); see components/log/hold-in-view.tsx. */}
+          <HoldInView
+            slot="rail"
+            className="lg:col-start-3 lg:row-span-3 lg:row-start-1"
+          >
+            {rail}
+          </HoldInView>
+
+          <section
+            aria-label="More incidents"
+            className="min-w-0 lg:col-start-2 lg:row-start-3"
+          >
+            {rest.length > 0 && (
+              <div className="pt-8">
+                <Cards items={rest} now={now} label="More incidents" />
+              </div>
+            )}
+            {elsewhere.length > 0 && (
+              // A compact line, not a panel: the day's other incidents, further back in the log.
+              <div className="mt-4 text-[14px] leading-5">
+                <p className="text-ink-3">
+                  Also recorded that day, further back in the log:
+                </p>
+                <GroupedIncidents items={elsewhere} />
+              </div>
+            )}
+            {more > 0 && (
+              <p className="mt-8 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShownLimit((n) => n + limit)}
+                  className="inline-flex h-10 items-center rounded-full border border-rule px-5 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:border-ink"
+                >
+                  Show {Math.min(limit, more)} more
+                </button>
+              </p>
+            )}
+          </section>
+
+          {/* The sidebar: sifting, the companies hit most and the sources. It stays in view while
           the cards scroll on a desktop; below 1024px the kinds are the row above the cards and
           the companies and sources come after the incidents. */}
-        <HoldInView
-          slot="sidebar"
-          className="pt-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:pt-0"
-        >
-          <SiftSidebar
-            sift={sift}
-            onSift={setSift}
-            companies={companies}
-            sources={sources}
-          />
-        </HoldInView>
-      </div>
-    </PlaceChoice.Provider>
+          <HoldInView
+            slot="sidebar"
+            className="pt-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:pt-0"
+          >
+            <SiftSidebar
+              sift={sift}
+              onSift={setSift}
+              companies={companies}
+              sources={sources}
+            />
+          </HoldInView>
+        </div>
+      </PlaceChoice.Provider>
+    </CompanySift.Provider>
   );
 }
 

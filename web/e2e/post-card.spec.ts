@@ -149,10 +149,67 @@ test("corner actions come out on hover and on keyboard focus, and fold away agai
   await details.focus();
   await page.keyboard.press("Enter");
   await expect(post.getByText("CVE identifiers")).toBeVisible();
-  await expect(corner.getByRole("link", { name: "More about 1Password" })).toHaveAttribute(
-    "href",
-    "/search?q=1Password",
-  );
+});
+
+test("the corner's actions sit above the post, inside its column, clear of Watch and Share", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const post = card(page, "1Password data breach");
+  const picture = (await post.locator(".scard").boundingBox())!;
+  await post.locator(".scard").hover();
+  const corner = post.getByRole("group", { name: "More for 1Password data breach" });
+  // Only what the card's face does not already offer.
+  const labels = await corner.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(labels).toEqual(["Details", "Show only 1Password", "Copy link"]);
+  // Settled on their springs: above the picture's top edge, within its width (so inside the
+  // centre column, never under the right column), and clear of the round buttons in its corner.
+  await page.waitForTimeout(800);
+  const round = [
+    (await post.getByRole("button", { name: "Watch 1Password" }).boundingBox())!,
+    (await post.getByRole("button", { name: "Share" }).boundingBox())!,
+  ];
+  for (const b of await corner.getByRole("button").all()) {
+    const box = (await b.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(picture.y + 1);
+    expect(box.x).toBeGreaterThanOrEqual(picture.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(picture.x + picture.width + 1);
+    for (const r of round) expect(box.y + box.height <= r.y || box.x + box.width <= r.x).toBe(true);
+  }
+});
+
+test("Show only narrows the log to the company; Copy link copies the incident's page", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const post = card(page, "1Password data breach");
+  await post.locator(".scard").hover();
+  const corner = post.getByRole("group", { name: "More for 1Password data breach" });
+  await corner.getByRole("button", { name: "Copy link" }).click();
+  await expect(post.locator("[data-slot=copied]")).toHaveText("Link copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/events\/\d+$/);
+  await corner.getByRole("button", { name: "Show only 1Password" }).click();
+  await expect(page.getByRole("heading", { name: "Incidents at 1Password", level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\?company=1Password$/);
+});
+
+test.describe("with reduced motion, the corner", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("opens at once, with no spring", async ({ page }) => {
+    await page.goto("/");
+    const post = card(page, "1Password data breach");
+    await post.locator(".scard").hover();
+    const details = post.getByRole("group", { name: "More for 1Password data breach" }).getByRole("button", { name: "Details" });
+    // A spring takes about half a second to settle; without one the disc is in place at once.
+    await page.waitForTimeout(150);
+    const early = (await details.boundingBox())!;
+    await page.waitForTimeout(800);
+    const late = (await details.boundingBox())!;
+    expect([early.x, early.y]).toEqual([late.x, late.y]);
+  });
 });
 
 test.describe("on a touch phone", () => {
@@ -164,7 +221,7 @@ test.describe("on a touch phone", () => {
     await expect(post.getByRole("group", { name: /^More for / })).toBeHidden();
     await post.getByRole("button", { name: "More for 1Password data breach" }).tap();
     const menu = post.getByRole("list", { name: "More for 1Password data breach" });
-    await expect(menu.getByRole("link", { name: "More about 1Password" })).toBeVisible();
+    await expect(menu.getByRole("button", { name: "Show only 1Password" })).toBeVisible();
     // Focus moves into it, and Escape closes it.
     await expect(menu.getByRole("button", { name: "Details" })).toBeFocused();
     await page.keyboard.press("Escape");
@@ -284,7 +341,7 @@ test("without a share sheet, Share copies the link and says so, and nothing move
     });
   const before = await row();
   await post.getByRole("button", { name: "Share" }).click();
-  await expect(post.getByRole("status")).toHaveText("Link copied");
+  await expect(post.locator(".scard-top").getByRole("status")).toHaveText("Link copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/events\/\d+$/);
   expect(await row()).toEqual(before);
 });

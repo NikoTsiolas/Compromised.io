@@ -64,7 +64,7 @@ export function LogView({
   /** Each kind's own list from the API, shown in place when the sidebar chooses it. */
   views?: Record<string, FeedItem[]>;
   /** Where the page opens, from its address. */
-  initial?: { kind: string; watching: boolean };
+  initial?: { kind: string; watching: boolean; company?: string | null };
   recentlyExploited: ExploitedFlaw[] | null;
   /** The companies named most, per period, for the sidebar. */
   mostReported: CompaniesByPeriod;

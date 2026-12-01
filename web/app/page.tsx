@@ -63,7 +63,7 @@ const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   // Always the latest incidents, read per request.
   await connection();
-  const { tab, watching } = await searchParams;
+  const { tab, watching, company } = await searchParams;
   // Started before the events are awaited, so they all load side by side; none of them throws.
   // The globe loads its longest period once and narrows it in the browser.
   const figures = Promise.all([
@@ -98,7 +98,11 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
       recentlyExploited={widgets.recentlyExploited}
       mostReported={companies}
       views={views}
-      initial={{ kind: typeof tab === "string" ? tab : "all", watching: watching === "1" }}
+      initial={{
+        kind: typeof tab === "string" ? tab : "all",
+        watching: watching === "1",
+        company: typeof company === "string" && company.length <= 120 ? company : null,
+      }}
       sourceStatus={
         <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
           <SourceStatus />

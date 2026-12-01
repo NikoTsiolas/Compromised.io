@@ -98,7 +98,7 @@ export function PostActions({
 
 export type Outcome = "shared" | "copied" | "failed" | null;
 
-function copyWithSelection(text: string): boolean {
+export function copyWithSelection(text: string): boolean {
   try {
     const field = document.createElement("textarea");
     field.value = text;
