@@ -9,18 +9,13 @@
 // Mobbin references: Vercel's CDN overview (a dotted world beside a plain list of locations
 // with figures), Squarespace's visits by country (a sorted location table under the map) and
 // sweetgreen's location finder (choosing from the list moves the map).
-//
-// 2026-12-01, the owner: "we could make blue dots on the map locations affected. and red
-// locations as to where there are hackers from or suspicious activity from", and "get rid of the
-// fucking pills like the one behind the Open the map". Beside the places, apart from them, the
-// attacker links: a state a government has publicly linked a named attacker group to (the API's
-// `origins`), as red rings; a key says what each mark means. No source says where attacks come
-// from on a network, so nothing here claims that. "Open the map" and the period are plain text.
+// (2026-12-01, the owner: "get rid of the fucking pills like the one behind the Open the map":
+// "Open the map" and the map's periods are plain text, the chosen period underlined.)
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { IncidentGlobe, originCode } from "@/components/bencho-pro/incident-globe/incident-globe";
+import { IncidentGlobe } from "@/components/bencho-pro/incident-globe/incident-globe";
 import { usePlaceChoice } from "@/components/log/place-choice";
 import {
   Dialog,
@@ -36,44 +31,14 @@ import {
   inPlace,
   PERIODS,
   type IncidentRef,
-  type Origin,
   type Period,
   type Places,
 } from "@/lib/incident-log";
 import { cn } from "@/lib/utils";
 
 const UNPLACED = "unplaced";
-const UNATTRIBUTED = "unattributed";
-const TITLE = "The incident map";
 
-/** The marks' key, the same on the compact globe and the map. */
-function Key({ period, origins }: { period: Period; origins: number }) {
-  return (
-    <ul aria-label="Key" className="mt-2 flex flex-col gap-1.5 text-[13px] leading-[18px] text-ink-2">
-      <li className="flex items-start gap-2" data-slot="key-hit">
-        <span aria-hidden className="mt-[4px] size-2.5 flex-none rounded-full bg-(--c-globe-hit)" />
-        <span>
-          Blue dot: where organisations hit in the last {period} days are based. Bigger, more
-          incidents.
-        </span>
-      </li>
-      <li className="flex items-start gap-2" data-slot="key-origin">
-        <span
-          aria-hidden
-          className="mt-[3px] size-3 flex-none rounded-full border-2 border-(--c-globe-origin)"
-        />
-        <span>
-          Red ring: a country a government has linked a named attacker group to.{" "}
-          {origins === 0
-            ? `None named in the last ${period} days.`
-            : "Not where an attack came from on the network: that is rarely known."}
-        </span>
-      </li>
-    </ul>
-  );
-}
-
-/** Keyboard focus in a list holds the globe still; a mouse press there does not (it would hold
+/** Keyboard focus in the list holds the globe still; a mouse press there does not (it would hold
  * the globe until the reader clicked somewhere else). */
 const holdOnKeyboard = (hold: (v: boolean) => void) => ({
   onFocus: (e: React.FocusEvent) => hold((e.target as HTMLElement).matches(":focus-visible")),
@@ -95,11 +60,6 @@ export function GlobePanel({ places }: { places: Places | null }) {
   const here = shared ? (shared.place?.code ?? null) : own;
   const [paused, setPaused] = useState(false);
   const choose = (code: string) => {
-    // An attacker link opens the map at it: the posts beside the globe are organisations hit.
-    if (code.startsWith("origin:")) {
-      openAt(code);
-      return;
-    }
     const p = view?.places.find((x) => x.country === code);
     const next = !p || here === code ? null : p;
     if (shared) {
@@ -127,9 +87,12 @@ export function GlobePanel({ places }: { places: Places | null }) {
       className="flex w-full min-w-0 flex-col"
     >
       <h2 id="globe-title" className="text-[15px] leading-5 font-bold text-ink">
-        {TITLE}
+        Where the organisations hit are based
       </h2>
-      <Key period={period} origins={view?.origins.length ?? 0} />
+      <p className="mt-1 max-w-[42ch] text-[14px] leading-5 text-ink-2">
+        A dot for each country where organisations hit in the last {period} days
+        are based. Bigger dot, more incidents.
+      </p>
 
       {!view ? (
         <p className="mt-6 text-[13px] leading-[18px] text-ink-3">
@@ -143,7 +106,6 @@ export function GlobePanel({ places }: { places: Places | null }) {
           <div className="mt-3 self-center">
             <IncidentGlobe
               places={view.places}
-              origins={view.origins}
               size={220}
               selected={here}
               onSelect={choose}
@@ -183,29 +145,6 @@ export function GlobePanel({ places }: { places: Places | null }) {
               </li>
             ))}
           </ol>
-          {view.origins.length > 0 && (
-            <ol className="flex flex-col" aria-label="Attacker links" {...holdOnKeyboard(setPaused)}>
-              {view.origins.slice(0, 2).map((o, i) => (
-                // Phones list only the first; the map lists them all.
-                <li key={o.country} className={i > 0 ? "max-sm:hidden" : undefined}>
-                  <button
-                    type="button"
-                    onClick={() => openAt(originCode(o.country))}
-                    className="flex min-h-9 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[14px] leading-5 text-ink underline-offset-4 hover:underline"
-                  >
-                    <span>
-                      {o.name}
-                      <span className="text-ink-3">: {o.actors.map((a) => a.name).join(", ")}</span>
-                    </span>
-                    <span className="flex-none text-[13px] text-ink-2">
-                      <span className="font-mono text-xs tabular">{o.count}</span>{" "}
-                      {o.count === 1 ? "report" : "reports"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-3">
             <p
               className="text-[13px] leading-[18px] text-ink-3"
@@ -273,60 +212,35 @@ function MapView({
   useEffect(() => {
     const el = column.current;
     if (!el) return;
-    // From 768px the dialog's height is capped and the column beside the list must not grow
-    // past it (the key made it taller than a 720px screen), so the globe fits its height too.
-    const wide = window.matchMedia("(min-width: 768px)");
     const fit = () =>
-      setSize(
-        Math.max(
-          240,
-          Math.min(
-            440,
-            Math.floor(el.clientWidth),
-            wide.matches ? Math.floor(el.clientHeight) - 16 : Infinity,
-          ),
-        ),
-      );
+      setSize(Math.max(240, Math.min(440, Math.floor(el.clientWidth))));
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
   const place = view.places.find((p) => p.country === chosen) ?? null;
-  const origin: Origin | null = view.origins.find((o) => originCode(o.country) === chosen) ?? null;
   const list: IncidentRef[] =
-    chosen === UNPLACED
-      ? view.unplaced
-      : chosen === UNATTRIBUTED
-        ? view.unattributed
-        : place
-          ? place.incidents
-          : origin
-            ? origin.incidents
-            : [];
+    chosen === UNPLACED ? view.unplaced : place ? place.incidents : [];
   const listTitle =
     chosen === UNPLACED
       ? "Not placed"
-      : chosen === UNATTRIBUTED
-        ? "Reports naming a group no government has linked to a country"
-        : place
-          ? `Incidents at organisations based in ${inPlace(place.name)}`
-          : origin
-            ? `Reports naming a group linked to ${inPlace(origin.name)}`
-            : null;
+      : place
+        ? `Incidents at organisations based in ${inPlace(place.name)}`
+        : null;
 
   return (
     <div className="grid max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] overflow-y-auto md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-1 md:overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-rule p-5 md:min-h-0 md:border-r md:border-b-0">
+      <div className="flex flex-col gap-3 border-b border-rule p-5 md:border-r md:border-b-0">
         <DialogTitle className="pr-8 text-[18px] leading-6 font-bold text-ink">
-          {TITLE}
+          Where the organisations hit are based
         </DialogTitle>
         <DialogDescription className="max-w-[52ch] text-[14px] leading-5 text-ink-2">
-          Places come from an organisation&apos;s listing or a source&apos;s own record. No source
-          says where an attack came from on the network, so the map never shows that. Choose a
-          place to see its incidents. Drag to turn the globe.
+          A dot marks the country where an affected organisation is based, from
+          its listing or a source&apos;s own record. It never shows where an
+          attack came from: that is rarely known. Choose a place to see its
+          incidents. Drag to turn the globe.
         </DialogDescription>
-        <Key period={period} origins={view.origins.length} />
         {/* The period as plain text, the chosen one underlined (no pills, as the nav). */}
         <div role="group" aria-label="Period" className="flex gap-4 self-start">
           {PERIODS.map((p) => (
@@ -344,13 +258,12 @@ function MapView({
             </button>
           ))}
         </div>
-        <div ref={column} className="grid min-h-0 flex-1 place-items-center overflow-hidden py-2">
+        <div ref={column} className="grid flex-1 place-items-center py-2">
           <IncidentGlobe
             key={size}
             places={view.places}
-            origins={view.origins}
             size={size}
-            selected={chosen === UNPLACED || chosen === UNATTRIBUTED ? null : chosen}
+            selected={chosen === UNPLACED ? null : chosen}
             onSelect={(code) => onChoose(code)}
           />
         </div>
@@ -387,39 +300,6 @@ function MapView({
             </li>
           )}
         </ul>
-        <h3 className="px-5 pt-5 text-[13px] leading-[18px] text-ink-3">Attacker links</h3>
-        <ul aria-label="Attacker links" className="mt-2 flex flex-col px-5">
-          {view.origins.map((o) => (
-            <PlaceRow
-              key={o.country}
-              label={`${o.name}: ${o.actors.map((a) => a.name).join(", ")}`}
-              count={o.count}
-              on={chosen === originCode(o.country)}
-              onChoose={() =>
-                onChoose(chosen === originCode(o.country) ? null : originCode(o.country))
-              }
-            />
-          ))}
-          {view.unattributed.length > 0 && (
-            <PlaceRow
-              label="A group with no known country"
-              count={view.unattributed.length}
-              on={chosen === UNATTRIBUTED}
-              onChoose={() => onChoose(chosen === UNATTRIBUTED ? null : UNATTRIBUTED)}
-              muted
-            />
-          )}
-          {view.origins.length === 0 && (
-            <li className="border-t border-rule py-3 text-[14px] leading-5 text-ink-3">
-              No report in this period names a group a government has linked to a country.
-            </li>
-          )}
-        </ul>
-        {places.origin_rule && (
-          <p className="px-5 pt-2 text-[12px] leading-4 text-ink-3" data-slot="origin-rule">
-            {places.origin_rule}
-          </p>
-        )}
         <div
           aria-live="polite"
           className="mt-auto border-t border-rule px-5 pt-4 pb-5"
@@ -429,11 +309,6 @@ function MapView({
               <h4 className="text-[14px] leading-5 font-bold text-ink">
                 {listTitle}
               </h4>
-              {origin && (
-                <p className="mt-1 text-[13px] leading-[18px] text-ink-2" data-slot="attributed-by">
-                  {origin.actors.map((a) => `${a.name}, linked by ${a.attributed_by}`).join("; ")}.
-                </p>
-              )}
               <GroupedIncidents key={chosen ?? ""} items={list} />
             </>
           ) : (

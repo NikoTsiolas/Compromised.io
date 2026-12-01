@@ -879,22 +879,6 @@ def log_incidents(conn: psycopg.Connection, *, since: datetime, until: datetime)
         ).fetchall()
 
 
-def actor_incidents(conn: psycopg.Connection, *, since: datetime, until: datetime) -> list[dict]:
-    """Events published in [since, until) that a source names an attacker group in, newest first
-    (the globe's attacker links). Commentary never counts, nor an attacker's own claim that
-    nobody else reported: a group naming itself is not a report about it."""
-    with conn.cursor(row_factory=dict_row) as cur:
-        return cur.execute(
-            "select e.id, e.title, e.published_at, e.category, e.organization, e.status,"
-            " e.organization_confidence, e.release_kind, e.threat_actors"
-            " from events e"
-            " where cardinality(e.threat_actors) > 0 and not e.commentary and not e.claim_only"
-            " and e.published_at >= %s and e.published_at < %s"
-            " order by e.published_at desc, e.id desc",
-            (since, until),
-        ).fetchall()
-
-
 def first_fetch_at(conn: psycopg.Connection) -> datetime | None:
     """When the first report we hold was fetched: when Compromised began checking sources."""
     row = conn.execute("select min(fetched_at) from source_records").fetchone()

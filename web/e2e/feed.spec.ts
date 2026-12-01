@@ -255,8 +255,8 @@ test.describe("at phone width", () => {
       (await page.getByRole("region", { name }).boundingBox())!.y;
     // The calendar first, then the first incidents, then the globe and the chart (#18).
     expect(await top("Incidents each day")).toBeLessThan(await top("Latest incidents"));
-    expect(await top("Latest incidents")).toBeLessThan(await top("The incident map"));
-    expect(await top("The incident map")).toBeLessThan(await top("Flaws attackers are using"));
+    expect(await top("Latest incidents")).toBeLessThan(await top("Where the organisations hit are based"));
+    expect(await top("Where the organisations hit are based")).toBeLessThan(await top("Flaws attackers are using"));
 
     await expect(page.getByRole("banner").getByRole("link", { name: "Search", exact: true })).toBeVisible();
     await expect(page.getByRole("switch", { name: "Dark theme" })).toBeVisible();

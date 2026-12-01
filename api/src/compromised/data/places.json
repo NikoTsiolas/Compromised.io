@@ -48,7 +48,6 @@
     "JO": {"name": "Jordan", "lat": 31.2, "lon": 36.5},
     "JP": {"name": "Japan", "lat": 36.6, "lon": 138.3},
     "KE": {"name": "Kenya", "lat": 0.2, "lon": 37.9},
-    "KP": {"name": "North Korea", "lat": 40.2, "lon": 127.2},
     "KR": {"name": "South Korea", "lat": 36.4, "lon": 127.9},
     "KW": {"name": "Kuwait", "lat": 29.3, "lon": 47.6},
     "KZ": {"name": "Kazakhstan", "lat": 48.2, "lon": 67.3},

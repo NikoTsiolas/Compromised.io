@@ -71,32 +71,6 @@ export const SAMPLE_PLACES: Places = {
   ],
   unplaced: 2,
   unplaced_incidents: [ref("Blue Yonder Airlines data breach", 4), ref("Southridge Video malware attack", 21)],
-  // Attacker links: the groups and who attributed them are the catalog's (real attributions);
-  // the reports naming them are invented.
-  origins: [
-    {
-      country: "CN",
-      name: "China",
-      lat: 35.0,
-      lon: 103.8,
-      count: 2,
-      actors: [{ name: "Salt Typhoon", attributed_by: "the US government and its allies (2024)" }],
-      incidents: [ref("Sample report: Salt Typhoon in a telecom network", 3), ref("Sample report: Salt Typhoon campaign", 17)],
-    },
-    {
-      country: "RU",
-      name: "Russia",
-      lat: 56.0,
-      lon: 45.0,
-      count: 1,
-      actors: [{ name: "APT29", attributed_by: "the US and UK governments (2021)" }],
-      incidents: [ref("Sample report: APT29 targets cloud email", 9)],
-    },
-  ],
-  unattributed: 1,
-  unattributed_incidents: [ref("Sample report: a ransomware group with no known country", 6)],
-  origin_rule:
-    "A red ring marks a country that a government has publicly linked a named attacker group to, for each report naming that group. Most reports name no group, and criminal groups are never given a country.",
 };
 SAMPLE_PLACES.total =
   SAMPLE_PLACES.places.reduce((n, p) => n + p.count, 0) + SAMPLE_PLACES.unplaced;
