@@ -26,13 +26,6 @@ export type OutageFigure = { month: string; count: number };
 
 export type ExploitationView = "frequency" | "sectors" | "outages";
 
-export type ExploitedFlaw = {
-  cve: string;
-  product: string;
-  /** The day CISA added it to the exploited list, "YYYY-MM-DD" (CISA gives no time of day). */
-  addedOn: string;
-};
-
 export type OrganisationFigure = {
   name: string;
   /** Events naming it in the period. */

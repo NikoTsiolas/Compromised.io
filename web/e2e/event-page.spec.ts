@@ -19,43 +19,45 @@ const ADOBE = "[Synthetic test item] Adobe confirms data breach exposing custome
 const story = (page: Page, title: string) =>
   page
     .getByRole("article")
-    .filter({ has: page.getByRole("link", { name: title, exact: true }) });
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
-// The incident log's names for the events these tests open (#18: organisation plus category).
+// The posts and the pages are called by the event itself (2026-12-01: its title, until #22
+// sends a headline), so a page's h1 is the title it was opened by.
 const NAMES: Record<string, string> = {
-  [ONEPASSWORD]: "1Password data breach",
-  [CHROME]: "Chrome security flaw",
-  [ADOBE]: "Adobe data breach",
+  [ONEPASSWORD]: ONEPASSWORD,
+  [CHROME]: CHROME,
+  [ADOBE]: ADOBE,
 };
 
-/** Opens an event's page the way a reader does: its card's name on the first page. */
+/** Opens an event's page the way a reader does: its post's headline, in the view that lists it
+ * (a flaw is in Vulnerabilities, not Incidents). */
 async function openEvent(page: Page, title: string) {
-  await page.goto("/");
+  await page.goto(title === CHROME ? "/?view=vulnerabilities" : "/");
   await page
     .getByRole("list", { name: "Incidents" })
-    .getByRole("link", { name: NAMES[title], exact: true })
+    .getByRole("heading", { name: title, exact: true })
+    .getByRole("link")
     .click();
   await expect(page).toHaveURL(/\/events\/\d+$/);
-  // Named for the incident, as its card is (#19).
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAMES[title]);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 }
 
-test("a card's name opens the event page; the publisher's headline still opens the publisher", async ({
+test("a post's headline opens the event page; each outlet's name opens its report", async ({
   page,
 }) => {
   await page.goto("/");
   const row = story(page, ONEPASSWORD);
-  await expect(row.getByRole("link", { name: ONEPASSWORD, exact: true })).toHaveAttribute(
+  await expect(row.getByRole("group", { name: "Evidence" }).getByRole("link", { name: "BleepingComputer" })).toHaveAttribute(
     "href",
     ONEPASSWORD_URL,
   );
 
   await openEvent(page, ONEPASSWORD);
 
-  // On the page, the showing report's headline (the earliest first) opens the publisher too.
-  const headline = page.getByRole("main").getByRole("link", { name: ONEPASSWORD, exact: true }).first();
-  await expect(headline).toHaveAttribute("href", ONEPASSWORD_URL);
-  await expect(headline).toHaveAttribute("target", "_blank");
+  // On the page, the evidence links to each report too, and the timeline lists their headlines.
+  const outlet = page.getByRole("main").getByRole("group", { name: "Evidence" }).getByRole("link", { name: "BleepingComputer" });
+  await expect(outlet).toHaveAttribute("href", ONEPASSWORD_URL);
+  await expect(outlet).toHaveAttribute("target", "_blank");
 });
 
 test("an event's address is stable: opening it directly shows the same event", async ({
@@ -77,6 +79,9 @@ test("the page shows the organization, trust label with score and sources", asyn
   const trust = event.getByLabel("Trust");
   await expect(trust).toContainText("Reported by 3 news outlets");
   await expect(trust).toContainText("70/100");
+  // Named for what it is, with how it is worked out a click away.
+  await expect(event.getByRole("group", { name: "Evidence" })).toContainText("Evidence confidence 70/100");
+  await expect(event.getByRole("link", { name: "How we score" }).first()).toHaveAttribute("href", "/how-we-score");
   await expect(trust).toContainText("Sources: BleepingComputer, Security Affairs, The Hacker News");
 });
 
@@ -140,7 +145,7 @@ test("the publisher's picture is shown with its credit; without one, the logo ti
   await expect(page.getByRole("img", { name: "Picture from SecurityWeek" })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("Image: SecurityWeek");
 
-  // The Hacker News's picture is not served in the suite, so the 1Password tile takes its place.
+  // The Hacker News's picture is not served in the suite, so the 1Password mark takes its place.
   await openEvent(page, ONEPASSWORD);
   await expect(page.getByRole("img", { name: /^Picture from/ })).toHaveCount(0);
   await expect(page.getByRole("main")).not.toContainText("Image:");
@@ -222,15 +227,16 @@ for (const [name, path] of [
   });
 }
 
-test("the event page is the card's family: stepping through reports at its head, then the record", async ({
+test("the event page is the post's family: the headline, its evidence, then the record", async ({
   page,
 }) => {
   await openEvent(page, ONEPASSWORD);
   const main = page.getByRole("main");
-  // The head steps through every report, as the posts do.
-  await expect(main.getByText("1 of 3", { exact: true })).toBeVisible();
-  await main.getByRole("button", { name: "Next report" }).click();
-  await expect(main.getByText("2 of 3", { exact: true })).toBeVisible();
+  const evidence = main.getByRole("group", { name: "Evidence" });
+  for (const outlet of ["BleepingComputer", "Security Affairs", "The Hacker News"]) {
+    await expect(evidence.getByRole("link", { name: outlet })).toBeVisible();
+  }
+  await expect(evidence.getByRole("link", { name: "How we score" })).toBeVisible();
   // Then the record, in the order a reader needs it, technical details last.
   const parts = await main.locator("h2").allTextContents();
   expect(parts.slice(-2)).toEqual(["How it happened", "Technical details"]);

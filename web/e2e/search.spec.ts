@@ -13,7 +13,7 @@ const FLIGHT_CENTRE =
 
 const results = (page: Page) => page.getByRole("region", { name: "Search results" });
 // Each result is the incident log's card (#19); its title is the showing report's headline.
-const headlines = (page: Page) => results(page).getByRole("article").locator(".scard-title");
+const headlines = (page: Page) => results(page).getByRole("article").locator(".scard-headline");
 
 test("the header search opens the results for the query", async ({ page }) => {
   await page.goto("/");

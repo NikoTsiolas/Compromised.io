@@ -6,7 +6,10 @@ import {
   type IngestionState,
   type IngestionStatus,
 } from "@/lib/api";
+import { SourceList } from "@/components/source-list";
 import { cn } from "@/lib/utils";
+
+export { SourceList };
 
 const STATUS_LABEL: Record<IngestionState, string> = {
   starting: "Starting",
@@ -73,42 +76,4 @@ export async function SourceStatus() {
     );
   }
   return <SourceList status={current} />;
-}
-
-export function SourceList({ status, now }: { status: IngestionStatus; now?: Date }) {
-  return (
-    <ul aria-label="Sources" className="flex flex-col gap-2.5">
-      {status.sources.map((source) => (
-        // Each source's state in words, not a coloured square (#18): "Checked 18:22", "Late,
-        // last checked 18:22", "Failing" or "Not checked yet"; times in monospace.
-        <li
-          key={source.id}
-          data-state={source.state}
-          className="flex flex-col text-[13px] leading-[18px]"
-        >
-          <span className="min-w-0 text-ink">{source.name}</span>
-          <span className="text-ink-3">
-            {source.state === "failing" && !source.last_success_at ? (
-              <span className="text-red-ink">Failing</span>
-            ) : source.state === "pending" || !source.last_success_at ? (
-              "Not checked yet"
-            ) : (
-              <>
-                {/* Say what the time is (the last good check) and, when late, that it is late,
-                    so "Delayed" never sits beside a time that looks current (#18 review). */}
-                {source.state === "failing" && <span className="text-red-ink">Failing, </span>}
-                {source.state === "stale" ? "Late, last checked " : source.state === "failing" ? "last worked " : "Checked "}
-                <LocalTime
-                  iso={source.last_success_at}
-                  style="short"
-                  now={now}
-                  className="font-mono text-xs"
-                />
-              </>
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
 }

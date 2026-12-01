@@ -23,17 +23,11 @@ test("the preview is labelled as sample data and shows every populated field", a
   await expect(notice).toBeInViewport();
   const rows = page.getByRole("article");
   await expect(rows.first()).toBeVisible();
-  await expect(
-    page.getByText("Claimed by attackers, not confirmed").filter({ visible: true }).first(),
-  ).toBeVisible();
   await expect(page.getByText("AI summary").first()).toBeVisible();
-  await expect(
-    page.getByText("Confirmed by the company").filter({ visible: true }).first(),
-  ).toBeVisible();
-  // The log's cards are named for the incident (#18); sample incidents have no page, so their
-  // names are not links, and the made-up publishers' headlines sit in each card's details.
+  await expect(page.getByText("Reported by 3 news outlets.").filter({ visible: true }).first()).toBeVisible();
+  // Sample incidents have no page, so their headlines are not links; each report is listed in
+  // the card's details.
   await expect(rows.getByRole("heading").getByRole("link")).toHaveCount(0);
-  await rows.first().locator(".scard").hover();
   await rows.first().getByRole("button", { name: "Details" }).click();
   const reports = rows.first().locator("dd ol").getByRole("link");
   expect(await reports.count()).toBeGreaterThan(0);
@@ -44,9 +38,7 @@ test("the preview is labelled as sample data and shows every populated field", a
   await expect(page.getByRole("region", { name: "Where the organisations hit are based" })).toContainText(
     "United States",
   );
-  await expect(page.getByRole("region", { name: "Incidents each day" })).toContainText(
-    "Tracking began",
-  );
+  await expect(page.getByRole("region", { name: "Incidents each day" })).toContainText("Since");
 });
 
 test("the exploitation chart highlights spike months and reads out each month by keyboard", async ({
@@ -88,15 +80,45 @@ test("the chart tooltip also appears on hover", async ({ page }) => {
   await expect(chart.getByRole("tooltip")).toContainText("Notable");
 });
 
-test("on the incident log too, an attacker claim gets the tile even when a source sent a picture", async ({
+test("on the incident log too, an attacker claim is a text post with no picture, even when a source sent one", async ({
   page,
 }) => {
   await serveClaimPicture(page);
   await page.goto("/preview");
+  // An attacker claim nobody else reported is not in Incidents; it is under Ransomware.
+  await page
+    .getByRole("navigation", { name: "Sift incidents" })
+    .getByRole("group", { name: "Type" })
+    .getByRole("button", { name: "Ransomware" })
+    .click();
   const claim = page
     .getByRole("article")
     .filter({ has: page.locator('[data-slot=trust][data-status="claimed"]') })
     .first();
-  await expect(claim.locator(".scard img")).toHaveCount(0);
-  await expect(claim.locator(".scard [data-media]")).toHaveCount(1);
+  await expect(claim.locator("img")).toHaveCount(0);
+  await expect(claim.locator(".scard")).toHaveCount(0);
+  await expect(claim).toHaveAttribute("data-compact", "true");
+});
+
+// The owner, 2026-12-01: "maybe we can have the sources expanded? so show like 3 of them then
+// expand". One line says where the sources stand, the ones in trouble come first, three show, and
+// the rest open on request.
+test("the sources are one line of state, the failing first, three shown and the rest on request", async ({
+  page,
+}) => {
+  await page.goto("/preview");
+  const sources = page.getByRole("region", { name: "Sources" });
+  await expect(sources.locator("[data-slot=sources-state]")).toHaveText(
+    "6 sources checked: 1 failing, 1 late, 1 not checked yet",
+  );
+  const list = sources.getByRole("list", { name: "Sources" });
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+  await expect(list.getByRole("listitem").first()).toContainText("Sample claims tracker");
+  await expect(list.getByRole("listitem").nth(1)).toContainText("Placeholder Daily");
+  const more = sources.getByRole("button", { name: "Show all 6 sources" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(list.getByRole("listitem")).toHaveCount(6);
+  await sources.getByRole("button", { name: "Show fewer sources" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(3);
 });

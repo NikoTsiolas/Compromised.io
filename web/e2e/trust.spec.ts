@@ -15,11 +15,18 @@ const incident = (page: Page, name: string) =>
     has: page.getByRole("heading", { name, exact: true }),
   });
 
-test("an event shows its label, score and the outlets counted, together", async ({
+// Since 2026-12-01 a post leads with the evidence in words and leaves the score to the incident's
+// page, where label, score and outlets stay together.
+test("an event shows its label, score and the outlets counted, together, on its page", async ({
   page,
 }) => {
   await page.goto("/");
-  const row = incident(page, "1Password data breach");
+  await incident(page, "1Password customer data stolen after employee GitHub account breach")
+    .getByRole("heading")
+    .getByRole("link")
+    .click();
+  await page.waitForURL(/\/events\/\d+$/);
+  const row = page.getByRole("main");
 
   await expect(row.getByLabel("Trust")).toHaveText(
     "Reported by 3 news outlets · 70/100 · Sources: BleepingComputer, Security Affairs, The Hacker News",

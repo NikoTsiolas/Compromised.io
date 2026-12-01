@@ -73,7 +73,7 @@ test("several names at once come back grouped per name, with the disclaimer alwa
 
   // Each group uses the feed's rows: headline, trust line and picture.
   const onePassword = group(page, "1Password");
-  await expect(onePassword.getByRole("article").locator(".scard-title")).toHaveText([ONEPASSWORD]);
+  await expect(onePassword.getByRole("article").locator(".scard-headline")).toHaveText([ONEPASSWORD]);
   await expect(onePassword.getByRole("article").getByText(/Reported by|Confirmed by|outlet/).first()).toBeVisible();
   await expect(onePassword.getByRole("article").getByRole("img").first()).toBeVisible();
   await expect(onePassword.getByText("1 public report in the last 90 days")).toBeVisible();

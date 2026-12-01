@@ -1,11 +1,11 @@
-// One event's own page (#11, redesigned for #19 on the owner's "what it looks like when you click
-// into each post"): the same card as the posts at its head (the incident's name, the picture of
-// the showing report, stepping through every report, Watch and Share), the incident's standing
-// beneath it, then what a reader came for, as a record rather than an article: what happened in
-// plain words, what to do if a source says so, every report in the order it was published with
-// each publisher's headline linking out, how it happened, and the technical details last. Each
-// part is a row with its name at the left (above it on phones). Every string from the API is
-// rendered as React text, never as HTML.
+// One event's own page (#11, redesigned for #19, restructured 2026-12-01 with the posts): the
+// same post at its head (the event's headline, one line of metadata, the evidence with every
+// outlet linked and, here only, its evidence confidence with how it is worked out a click away,
+// then the reports' pictures, Watch and Share); then what a reader came for, as a record rather
+// than an article: what happened in plain words, what to do if a source says so, every report in
+// the order it was published with each publisher's headline linking out, how it happened, and
+// the technical details last. Each part is a row with its name at the left (above it on phones).
+// Every string from the API is rendered as React text, never as HTML.
 import type { ReactNode } from "react";
 
 import { SourceCard } from "@/components/bencho-pro/source-card/source-card";

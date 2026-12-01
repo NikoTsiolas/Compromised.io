@@ -1,9 +1,11 @@
 "use client";
 
 // The globe instrument (#18): where the organisations hit in a period are based. A compact
-// globe that opens into a larger map in a dialog, with the list of places beside it. The list is
-// the keyboard and screen-reader way in: choosing a place there (or pressing its dot) turns the
-// globe to it and lists its incidents. Places come only from structured data (the API's
+// globe that opens into a larger map in a dialog, with the list of places beside it. The map's
+// list is the keyboard and screen-reader way in: choosing a place there (or pressing its dot)
+// turns the globe to it and lists its incidents. Since 2026-12-01 the compact globe has no list
+// of its own (it repeated the map's): one line of fact, the globe, whose dots choose in place,
+// and "Open the map". Places come only from structured data (the API's
 // /v1/places); incidents with no known location are counted and said to be not placed.
 //
 // Mobbin references: Vercel's CDN overview (a dotted world beside a plain list of locations
@@ -14,8 +16,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { IncidentGlobe } from "@/components/bencho-pro/incident-globe/incident-globe";
+import { command } from "@/components/log/controls";
 import { usePlaceChoice } from "@/components/log/place-choice";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -51,7 +53,6 @@ export function GlobePanel({ places }: { places: Places | null }) {
   const shared = usePlaceChoice();
   const [own, setOwn] = useState<string | null>(null);
   const here = shared ? (shared.place?.code ?? null) : own;
-  const [paused, setPaused] = useState(false);
   const choose = (code: string) => {
     const p = view?.places.find((x) => x.country === code);
     const next = !p || here === code ? null : p;
@@ -82,10 +83,18 @@ export function GlobePanel({ places }: { places: Places | null }) {
       <h2 id="globe-title" className="text-[15px] leading-5 font-bold text-ink">
         Where the organisations hit are based
       </h2>
-      <p className="mt-1 max-w-[42ch] text-[14px] leading-5 text-ink-2">
-        A dot for each country where organisations hit in the last {period} days
-        are based. Bigger dot, more incidents.
-      </p>
+      {view && (
+        <p className="mt-1 text-[14px] leading-5 text-pretty text-ink-2" data-slot="unplaced">
+          {view.total === 0
+            ? `No incidents in the last ${period} days yet.`
+            : [
+                view.places[0] ? `Most in ${inPlace(view.places[0].name)} in the last ${period} days: ${incidents(view.places[0].count)}.` : "",
+                view.unplaced.length > 0 ? `${incidents(view.unplaced.length)} not placed: no known location.` : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+        </p>
+      )}
 
       {!view ? (
         <p className="mt-6 text-[13px] leading-[18px] text-ink-3">
@@ -93,9 +102,8 @@ export function GlobePanel({ places }: { places: Places | null }) {
         </p>
       ) : (
         <>
-          {/* Drawn at 220 and shown at 180 on phones (in CSS, so nothing moves on load), so the
-              first incident is not two screens down. A picture: the list under it is the way in
-              for keyboards and screen readers. */}
+          {/* Drawn at 220 and shown at 180 on phones (in CSS, so nothing moves on load). A
+              picture: the map's list is the way in for keyboards and screen readers. */}
           <div className="mt-3 self-center">
             <IncidentGlobe
               places={view.places}
@@ -103,68 +111,15 @@ export function GlobePanel({ places }: { places: Places | null }) {
               selected={here}
               onSelect={choose}
               reach={18}
-              paused={paused}
+              paused={false}
               className="max-sm:!size-[180px]"
             />
           </div>
-          <ol
-            className="mt-3 flex flex-col"
-            aria-label="Most incidents"
-            onFocus={() => setPaused(true)}
-            onBlur={() => setPaused(false)}
-          >
-            {view.places.slice(0, 3).map((p, i) => (
-              // Phones list only the busiest place (and the chosen one); the map lists them all.
-              <li
-                key={p.country}
-                className={
-                  i > 0 && p.country !== here ? "max-sm:hidden" : undefined
-                }
-              >
-                <button
-                  type="button"
-                  aria-pressed={p.country === here}
-                  onClick={() => choose(p.country)}
-                  className={cn(
-                    "flex min-h-9 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[14px] leading-5 text-ink underline-offset-4 hover:underline",
-                    p.country === here && "font-bold",
-                  )}
-                >
-                  <span>{p.name}</span>
-                  <span className="text-[13px] text-ink-2">
-                    <span className="font-mono text-xs tabular">{p.count}</span>{" "}
-                    {p.count === 1 ? "incident" : "incidents"}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-3">
-            <p
-              className="text-[13px] leading-[18px] text-ink-3"
-              data-slot="unplaced"
-            >
-              {view.unplaced.length > 0
-                ? `${incidents(view.unplaced.length)} not placed: no known location.`
-                : view.total === 0
-                  ? "No incidents in this period yet."
-                  : "Every incident in this period is placed."}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full px-3.5"
-              onClick={() => openAt(null)}
-            >
+          <div className="mt-3">
+            <button type="button" className={command} onClick={() => openAt(null)}>
               Open the map
-            </Button>
+            </button>
           </div>
-          {places?.rule && (
-            // What counts (#21), as the API says it.
-            <p className="mt-2 text-[12px] leading-4 text-ink-3" data-slot="rule">
-              {places.rule}
-            </p>
-          )}
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden bg-background p-0 sm:max-w-[960px]">

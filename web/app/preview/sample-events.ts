@@ -180,18 +180,25 @@ export const SAMPLE_ITEMS: FeedItem[] = [
     cves: [],
     attackVector: null,
     sources: [
-      source(
-        "Example Wire",
-        "adatum-leak",
-        "Adatum Messaging chats appear on leak forum, researcher says",
-        "2026-11-25T21:30:00Z",
-      ),
-      source(
-        "Sample Times",
-        "adatum-disputed",
-        "Adatum Messaging denies report that user chats were leaked",
-        "2026-11-26T09:02:00Z",
-      ),
+      // Two reports with pictures of their own, so the preview shows a post stepping through them.
+      {
+        ...source(
+          "Example Wire",
+          "adatum-leak",
+          "Adatum Messaging chats appear on leak forum, researcher says",
+          "2026-11-25T21:30:00Z",
+        ),
+        image: { url: "https://images.example.com/sample/adatum-wire.png", publisher: "Example Wire" },
+      },
+      {
+        ...source(
+          "Sample Times",
+          "adatum-disputed",
+          "Adatum Messaging denies report that user chats were leaked",
+          "2026-11-26T09:02:00Z",
+        ),
+        image: { url: "https://images.example.com/sample/adatum-times.png", publisher: "Sample Times" },
+      },
     ],
   },
   {

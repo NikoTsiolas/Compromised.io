@@ -1,9 +1,7 @@
-// One incident as a post (#18, rebuilt for #19): the incident log and the Feed share one card,
-// components/bencho-pro/source-card (a large version of Bencho's Cover player, with the corner
-// actions from Action node). Publishers' headlines never name the incident: the card's name is
-// the API's template ("1Password data breach"), linking to its page; each report's headline is
-// shown as that report's title while it is the one showing. Every string from the API is
-// rendered as React text.
+// One incident as a post (#18, rebuilt for #19, restructured 2026-12-01): the first page, search
+// and the lookup share one post, components/bencho-pro/source-card. It is called by the event
+// itself (its title until #22 sends a headline); each outlet is a link to its own report. Every
+// string from the API is rendered as React text.
 import { SourceCard } from "@/components/bencho-pro/source-card/source-card";
 import { TechnicalFacts } from "@/components/feed/story-parts";
 import type { FeedItem } from "@/lib/feed";

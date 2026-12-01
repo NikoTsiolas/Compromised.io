@@ -4,7 +4,6 @@
 import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
 import type { IngestionStatus } from "@/lib/api";
 import type {
-  ExploitedFlaw,
   MonthFigure,
   OrganisationFigure,
 } from "@/components/widgets/types";
@@ -38,13 +37,6 @@ export const SAMPLE_FREQUENCY: MonthFigure[] = [
   { month: "2026-09", count: 17, spike: false },
   { month: "2026-10", count: 22, spike: false },
   { month: "2026-11", count: 19, spike: false },
-];
-
-export const SAMPLE_RECENTLY_EXPLOITED: ExploitedFlaw[] = [
-  { cve: "CVE-0000-00001", product: "Fabrikam home routers", addedOn: "2026-11-26" },
-  { cve: "CVE-0000-00007", product: "Litware Office Suite", addedOn: "2026-11-25" },
-  { cve: "CVE-0000-00011", product: "Contoso Mail", addedOn: "2026-11-24" },
-  { cve: "CVE-0000-00014", product: "Adatum Messaging", addedOn: "2026-11-22" },
 ];
 
 export const SAMPLE_MOST_REPORTED: OrganisationFigure[] = [

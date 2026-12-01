@@ -33,8 +33,7 @@ import {
   dayLabel,
   IncidentCalendar,
 } from "@/components/bencho-pro/incident-calendar/incident-calendar";
-import { incidents, longDay, type Days } from "@/lib/incident-log";
-import { cn } from "@/lib/utils";
+import { incidents, type Days } from "@/lib/incident-log";
 
 /** A week's width and the day grid's height (with its month names) in the calendar's own units. */
 const WEEK_PX = 15;
@@ -114,19 +113,26 @@ export function CalendarPanel({
 
   return (
     <section aria-labelledby="calendar-title" className="flex min-w-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      {/* The heading, and beside it one quiet line in place of a caption, a six-step key and a
+          note (2026-12-01: "the calendar's legend, caption and tracking note are furniture"):
+          since when it counts, and which way is busier. A day's own label says the rest. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2
           id="calendar-title"
-          className="text-[16px] leading-[21px] font-bold text-ink"
+          className="text-[15px] leading-5 font-bold text-ink"
         >
           Incidents each day
         </h2>
+        {days && (
+          <p className="flex items-center gap-2 text-[13px] leading-[18px] text-ink-3" data-slot="tracking">
+            {days.first_tracked_day ? `Since ${shortDay(days.first_tracked_day)}` : "Not tracking yet"}
+            <span aria-hidden>·</span>
+            <Scale />
+          </p>
+        )}
       </div>
-      <p className="mt-0.5 text-[14px] leading-5 text-ink-2">
-        Darker is busier. Choose a day to see only its incidents.
-      </p>
 
-      <div ref={column} className="@container mt-3 min-w-0">
+      <div ref={column} className="@container mt-2 min-w-0">
         {!days ? (
           <p className="text-[13px] leading-[18px] text-ink-3">
             The calendar could not be loaded. Please try again in a minute.
@@ -150,53 +156,28 @@ export function CalendarPanel({
           {day ? `Showing ${dayLabel(day.date)}: ${countLabel(day)}` : ""}
         </p>
       </div>
-      {days && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
-          <Key />
-          <p className="text-[12px] leading-4 text-ink-3" data-slot="tracking">
-            {days.first_tracked_day
-              ? `Tracking began ${longDay(days.first_tracked_day)}; empty days come before that or are still to come.`
-              : "Tracking has not begun yet: no reports are stored."}{" "}
-            {/* What counts (#21), as the API says it; the attacker-claims rule before it otherwise. */}
-            {days.rule ?? "Attacker claims nobody else has reported are not counted."}
-          </p>
-        </div>
-      )}
     </section>
   );
 }
 
-/** The key: what each shade means, in words as well as squares. Numbers in monospace only. */
-function Key() {
-  const swatch = "inline-block size-3 flex-none rounded-[3px]";
+/** Which way is busier, in words at both ends; the four shades between them. */
+function Scale() {
   return (
-    <ul
-      aria-label="Key"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] leading-4 text-ink-3"
-    >
-      <li className="flex items-center gap-1.5">
-        <span aria-hidden className={cn(swatch, "bg-(--c-heat-untracked)")} />
-        No data
-      </li>
-      <li className="flex items-center gap-1.5">
-        <span aria-hidden className={cn(swatch, "bg-(--c-heat-0)")} />
-        None
-      </li>
-      {[1, 2, 3, 4].map((n) => (
-        <li key={n} className="flex items-center gap-1.5">
-          <span
-            aria-hidden
-            className={swatch}
-            style={{ background: `var(--c-heat-${n})` }}
-          />
-          <span className="font-mono text-[11px] tabular">
-            {n === 4 ? "4+" : n}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <span className="flex items-center gap-1.5">
+      Fewer
+      <span aria-hidden className="flex gap-[3px]">
+        {[1, 2, 3, 4].map((n) => (
+          <span key={n} className="size-2.5 rounded-[2px]" style={{ background: `var(--c-heat-${n})` }} />
+        ))}
+      </span>
+      More
+    </span>
   );
 }
+
+/** "29 Oct", a UTC calendar day. */
+const shortDay = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 const DAY_MS = 86_400_000;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);

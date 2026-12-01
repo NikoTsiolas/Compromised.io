@@ -14,16 +14,17 @@ offline();
 // Both tests add events and watch for them, so they run one after the other.
 test.describe.configure({ mode: "serial" });
 
-// The newest real incident on the All tab, as the incident log names it (#18).
-const NEWEST_REAL = "Flight Centre data breach";
-// Names a catalogued product and an attack, so the scope rules put it on the All tab.
+// The newest real incident on the All tab, called by its headline (2026-12-01).
+const NEWEST_REAL = "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details";
+// Names a catalogued company that was itself hit, so the scope rules put it on the All tab and
+// the Incidents view lists it (a flaw would be in Vulnerabilities).
 // The arrivals are dated just after the newest seeded story (Flight Centre, 26 Nov 2026 at
 // 11:51 UTC), not at the wall-clock time. Featured keeps a pictured lead (1Password, 25 Nov at
 // 21:33 UTC) only within 24 hours of the newest story (lib/featured.ts), so an arrival dated
 // "now" takes the lead once the seeded stories are more than a day old.
 const FIRST_ARRIVAL = new Date("2026-11-26T12:00:00Z");
 const SYNTHETIC_HEADLINE =
-  "[Synthetic test item] Windows zero-day exploited in attacks while the page is open";
+  "[Synthetic test item] Dropbox data breach exposes customer emails while the page is open";
 
 function syntheticFeed(
   id: string,
@@ -69,7 +70,7 @@ test("new events wait behind the bar until the reader asks for them", async ({
     return !!canvas && canvas.width !== 300;
   });
 
-  // The incident log's cards (#18), newest first, each named for its incident.
+  // The incident log's posts (#18), newest first.
   const cards = page.getByRole("list", { name: "Incidents" }).getByRole("article");
   const topHeading = cards.first().getByRole("heading");
   await expect(topHeading).toHaveText(NEWEST_REAL);
@@ -89,8 +90,8 @@ test("new events wait behind the bar until the reader asks for them", async ({
   expect((await cards.first().boundingBox())!.y).toBe(topBefore);
 
   await bar.click();
-  // The arrival is the newest incident, so it is the first card, named by the template.
-  await expect(topHeading).toHaveText("Windows zero-day flaw");
+  // The arrival is the newest incident, so it is the first post, called by its headline.
+  await expect(topHeading).toHaveText(SYNTHETIC_HEADLINE);
   await expect(cards.nth(1).getByRole("heading")).toHaveText(NEWEST_REAL);
   await expect(bar).toHaveCount(0);
 });

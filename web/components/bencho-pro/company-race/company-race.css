@@ -3,20 +3,20 @@
    absolutely placed at their rank and sliding there, the round mark, the bar and the figure.
    Changed: our tokens; the block's overshooting spring is our ease-out curve (no bounce); no
    play button or track. */
+/* the page's one choosing style (components/log/sift.tsx): words, the chosen one underlined */
 .crace-periods {
   display: flex;
-  gap: 4px;
+  gap: 16px;
 }
 
 .crace-period {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--c-rule);
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--c-ink-3);
-  transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  min-height: 32px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--c-ink-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: color var(--motion-fast) ease;
 }
 
 .crace-period:hover {
@@ -24,8 +24,8 @@
 }
 
 .crace-period[aria-pressed="true"] {
-  border-color: var(--c-ink);
   color: var(--c-ink);
+  text-decoration-line: underline;
 }
 
 /* a row sits at its rank; an overtake is the two rows sliding past */

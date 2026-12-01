@@ -67,8 +67,8 @@ test("a picture fades in over a box reserved before it arrives", async ({ page }
   expect(await image.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain("opacity");
 
   release();
-  // Broken: the tile takes the same box, so nothing around it moves.
-  await expect(media.locator("[data-media]")).toBeVisible();
+  // Broken: the organisation's mark takes the same box, so nothing around it moves.
+  await expect(media).toHaveAttribute("data-media", "tile");
   expect((await media.boundingBox())!.height).toBe(box!.height);
 });
 

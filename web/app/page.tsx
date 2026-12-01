@@ -1,7 +1,7 @@
 // The first page is the incident log (#18): the globe, the calendar and the exploited-flaws
 // chart first, then the latest incidents as cards. Since #19 it is the only feed: its sidebar
-// sifts by category (`?tab=`), shows Research and Trending in place and the reader's Watching
-// list (`?watching=1`); old /feed addresses redirect here with their query. Everything from the
+// sifts by view, type, date, organisation and sort (lib/sifting.ts), with the reader's Watching
+// list; old /feed and `?tab=` addresses land on their view. Everything from the
 // API is rendered as React text, never as HTML.
 // Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
 import type { Metadata } from "next";
@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getDays, getPlaces, listEvents, type EventPage } from "@/lib/api";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
+import { fromQuery } from "@/lib/sifting";
 import { PERIODS } from "@/lib/incident-log";
 import { BRAND } from "@/lib/brand";
 import { withLogo } from "@/lib/logos";
@@ -63,7 +64,6 @@ const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   // Always the latest incidents, read per request.
   await connection();
-  const { tab, watching, company } = await searchParams;
   // Started before the events are awaited, so they all load side by side; none of them throws.
   // The globe loads its longest period once and narrows it in the browser.
   const figures = Promise.all([
@@ -96,14 +96,9 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
       places={places}
       days={days}
       frequency={widgets.frequency}
-      recentlyExploited={widgets.recentlyExploited}
       mostReported={companies}
       views={views}
-      initial={{
-        kind: typeof tab === "string" ? tab : "all",
-        watching: watching === "1",
-        company: typeof company === "string" && company.length <= 120 ? company : null,
-      }}
+      initial={fromQuery(await searchParams)}
       sourceStatus={
         <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
           <SourceStatus />

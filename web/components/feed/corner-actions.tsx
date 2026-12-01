@@ -10,9 +10,10 @@
 // card's own outline, each on its own spring (the block's springOf and useSpring), opening one
 // after another and folding back in reverse; a hit pad over the air between the card and the
 // buttons, so they can be reached; out of the tab order while folded. Changed for Compromised:
-//  - the path runs along the card's top edge to the left of the corner, above the card, rather
-//    than round the corner and down the right edge, so the fan stays inside the centre column
-//    (never under the right column) and clear of Watch and Share, which sit inside that corner;
+//  - the path runs along the post's top edge to the left of the corner, above the post's headline,
+//    rather than round the corner and down the right edge, so the fan stays inside the centre
+//    column (never under the right column); since 2026-12-01 it holds Show only and Copy link,
+//    Watch, Share and Details being words at the post's foot;
 //  - keyboard focus anywhere in the post opens it too;
 //  - only from 1024px on a pointer that hovers: on touch and narrow screens the post's "more"
 //    disc opens the same actions as a menu (components/bencho-pro/source-card), and every action
@@ -288,6 +289,9 @@ export function CornerActions({
                pushed out arrives at its full size a moment after
                it arrives at its place */
             "--pop": 0.82 + 0.18 * Math.min(u, 1),
+            /* (Compromised, 2026-12-01: the post's words have no ground to hide the folded
+               buttons behind, so a button wholly folded in is not drawn at all) */
+            visibility: progress[i] <= 0.5 ? "hidden" : undefined,
           } as React.CSSProperties;
           const common = {
             className: "cact-act",

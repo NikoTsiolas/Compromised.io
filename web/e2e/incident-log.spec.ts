@@ -34,7 +34,7 @@ const calendar = (page: Page) => page.getByRole("region", { name: "Incidents eac
 const map = (page: Page) =>
   page.getByRole("dialog", { name: "Where the organisations hit are based" });
 
-test("the first page is the incident log: three instruments, each said in one sentence, then cards", async ({
+test("the first page is the incident log: the filters, the calendar over the feed, one quiet overview", async ({
   page,
 }) => {
   await page.goto("/");
@@ -48,108 +48,114 @@ test("the first page is the incident log: three instruments, each said in one se
   );
   // The first page is the feed: there is no Feed destination (#19).
   await expect(nav.getByRole("link", { name: "Feed" })).toHaveCount(0);
-  for (const name of ["Where the organisations hit are based", "Incidents each day", "Flaws attackers are using"]) {
-    const region = page.getByRole("region", { name });
-    await expect(region).toBeVisible();
-    // One plain sentence (or two) under the title, before the instrument.
-    await expect(region.locator("p").first()).toHaveText(/\w.+\./);
+  // Three columns on a desktop: the filters on the left, the calendar strip above the cards in
+  // the middle, the overview on the right (the globe, the chart, the companies, the sources), with
+  // no frame round any part of it. The first card is in the first screen.
+  const rail = page.locator("[data-slot=rail]");
+  for (const name of ["Where the organisations hit are based", "Flaws attackers are using", "Companies hit most", "Sources"]) {
+    await expect(rail.getByRole("region", { name })).toBeVisible();
   }
-  // Three columns on a desktop: the sidebar that sifts (with the companies hit most and the
-  // sources) on the left, the calendar strip above the cards in the middle, the globe and the
-  // chart on the right. The first card is in the first screen.
+  const framed = await rail.locator("section").evaluateAll((els) =>
+    els.filter((el) => parseFloat(getComputedStyle(el).borderTopWidth) > 0 || parseFloat(getComputedStyle(el).borderLeftWidth) > 0).length,
+  );
+  expect(framed).toBe(0);
+  await expect(page.locator("[data-slot=instruments]")).not.toContainText("Recently exploited");
   const cal = (await page.locator("[data-slot=calendar-band]").boundingBox())!;
-  const rail = (await globe(page).boundingBox())!;
+  const right = (await rail.boundingBox())!;
   const first = (await cards(page).first().boundingBox())!;
-  const sidebar = page.getByRole("navigation", { name: "Sift incidents" });
-  const left = (await sidebar.boundingBox())!;
-  await expect(sidebar.getByRole("region", { name: "Companies hit most" })).toBeVisible();
-  await expect(sidebar.getByRole("region", { name: "Sources" })).toBeVisible();
+  const left = (await page.getByRole("navigation", { name: "Sift incidents" }).boundingBox())!;
   expect(cal.y + cal.height).toBeLessThan(first.y);
   expect(Math.abs(cal.x - first.x)).toBeLessThan(2);
-  expect(rail.x).toBeGreaterThan(first.x + first.width);
+  expect(right.x).toBeGreaterThan(first.x + first.width);
   expect(left.x + left.width).toBeLessThan(first.x);
   expect(first.y).toBeLessThan(900);
-  // No publisher headline leads anywhere on the page.
-  await expect(page.getByRole("heading", { name: /1Password customer data stolen/ })).toHaveCount(0);
 });
 
-test("cards are named for the incident and link to its page; headlines sit in its reports", async ({
+// The outside review the owner passed on (2026-12-01): the post leads with the specific event,
+// then one line of metadata, one sentence, the evidence with each outlet as a link, an action only
+// when a source gives one, then Watch, Share and Details; nothing said twice.
+test("a post leads with the event's headline, then one meta line, a sentence and the evidence, each outlet a link", async ({
   page,
 }) => {
-  const { events } = await api<{ events: { id: number; name: string; title: string }[] }>(
-    "/v1/events?limit=24",
+  const { events } = await api<{ events: { id: number; title: string; organization_hit: boolean }[] }>(
+    "/v1/events?limit=100",
   );
-  await page.goto("/");
-
-  await expect(cards(page).getByRole("heading")).toHaveText(events.map((e) => e.name));
-  await expect(cards(page).getByRole("heading", { name: "1Password data breach" })).toBeVisible();
-
-  const card = cards(page).filter({ hasText: "1Password data breach" });
-  const event = events.find((e) => e.name === "1Password data breach")!;
-  await expect(card.getByRole("link", { name: "1Password data breach" })).toHaveAttribute(
-    "href",
-    `/events/${event.id}`,
-  );
-  // Three outlets reported it: the card steps through their reports, the earliest first, each
-  // headline linking to its publisher (#19).
-  const headline = card.getByRole("link", { name: event.title });
-  await expect(headline).toBeVisible();
-  await expect(headline).toHaveAttribute("target", "_blank");
-  await expect(headline).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
-  await expect(card.getByText("1 of 3", { exact: true })).toBeVisible();
-  // The technical details, from the corner, lead to the event page too.
-  await card.locator(".scard").hover();
-  await card.getByRole("button", { name: "Details" }).click();
-  await expect(card.getByRole("link", { name: "Open the event page" })).toHaveAttribute(
-    "href",
-    `/events/${event.id}`,
-  );
-  await expect(card.getByRole("button", { name: "Watch 1Password" })).toBeVisible();
-});
-
-test("every card has a picture or a tile of exactly the same size", async ({ page }) => {
   await page.goto("/");
   await expect(cards(page).first()).toBeVisible();
+  const titles = new Set(events.map((e) => e.title));
+  const headings = await cards(page).getByRole("heading").allTextContents();
+  expect(headings.length).toBeGreaterThan(0);
+  for (const h of headings) expect(titles.has(h)).toBe(true);
 
-  const boxes = await cards(page).evaluateAll((articles) =>
+  const event = events.find((e) => e.title === "1Password customer data stolen after employee GitHub account breach")!;
+  const card = cards(page).filter({ has: page.getByRole("heading", { name: event.title }) });
+  await expect(card.getByRole("heading").getByRole("link")).toHaveAttribute("href", `/events/${event.id}`);
+  const meta = card.locator("[data-slot=meta]");
+  await expect(meta).toContainText("1Password");
+  await expect(meta).toContainText("Data breach");
+  await expect(meta).toContainText("First reported");
+  const evidence = card.getByRole("group", { name: "Evidence" });
+  await expect(evidence).toContainText("Reported by 3 news outlets.");
+  await expect(evidence.getByRole("link")).toHaveText(["BleepingComputer", "Security Affairs", "The Hacker News"]);
+  await expect(evidence.getByRole("link").first()).toHaveAttribute("href", /^https:\/\/www\.bleepingcomputer\.com\//);
+  await expect(evidence.getByRole("link").first()).toHaveAttribute("target", "_blank");
+
+  // The reading order on screen: headline, meta, evidence, picture, then the post's own actions.
+  const y = async (l: import("@playwright/test").Locator) => (await l.boundingBox())!.y;
+  const order = [
+    await y(card.getByRole("heading")),
+    await y(meta),
+    await y(evidence),
+    await y(card.locator(".scard")),
+    await y(card.getByRole("button", { name: "Watch 1Password" })),
+  ];
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+
+  // Details lead to the incident's page, where the score is.
+  await card.getByRole("button", { name: "Details" }).click();
+  await expect(card.getByRole("link", { name: /Open the incident’s page/ })).toHaveAttribute(
+    "href",
+    `/events/${event.id}`,
+  );
+});
+
+test("a photo and an organisation's mark look like different things; claims and releases are text posts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(cards(page).first()).toBeVisible();
+  const media = await cards(page).evaluateAll((articles) =>
     articles.map((a) => {
-      const media = a.querySelector(".scard") ?? a.firstElementChild!;
-      const r = media.getBoundingClientRect();
-      return [r.width, r.height];
+      const m = a.querySelector<HTMLElement>(".scard");
+      if (!m) return { kind: "none", ratio: 0, compact: a.hasAttribute("data-compact"), reserved: false };
+      const r = m.getBoundingClientRect();
+      return {
+        kind: m.dataset.media!,
+        ratio: r.width / r.height,
+        compact: a.hasAttribute("data-compact"),
+        reserved: m.hasAttribute("data-reserved"),
+      };
     }),
   );
-  expect(boxes.length).toBeGreaterThan(3);
-  // Equal within a pixel: three columns of a fractional width round apart by at most one.
-  for (const [w, h] of boxes) {
-    expect(Math.abs(w - boxes[0][0])).toBeLessThanOrEqual(1);
-    expect(Math.abs(h - boxes[0][1])).toBeLessThanOrEqual(1);
+  expect(media.some((m) => m.kind === "photo")).toBe(true);
+  for (const m of media) {
+    if (m.compact) expect(m.kind).toBe("none");
+    // A photo, or the mark keeping a photo's box when the photo did not load: 3:2.
+    else if (m.kind === "photo" || m.reserved) expect(Math.abs(m.ratio - 1.5)).toBeLessThan(0.02);
+    // No photo at all: the mark on a short band.
+    else expect(Math.abs(m.ratio - 4)).toBeLessThan(0.05);
   }
-  // Some are publisher photos, some are tiles (the seeded Adobe item has a photo that loads).
-  await expect(cards(page).locator("img").first()).toBeAttached();
 });
 
-test("a card never shows a score without its label and its sources", async ({ page }) => {
+test("a post shows its evidence in words and no score; the score is on the incident's page", async ({ page }) => {
   await page.goto("/");
   await expect(cards(page).first()).toBeVisible();
-
-  const scores = cards(page).getByLabel(/^Confidence score \d+ out of 100$/);
-  const count = await scores.count();
-  expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i++) {
-    const trust = scores.nth(i).locator("xpath=ancestor::*[@data-slot='trust'][1]");
-    await expect(trust).toContainText(/(Confirmed|Reported|Claimed|Flaw confirmed|Disputed)/);
-    await expect(trust).toContainText("Sources:");
-  }
-  // And no "/100" anywhere on a card outside a trust line.
-  const loose = await cards(page).evaluateAll(
-    (articles) =>
-      articles.filter((a) => {
-        const copy = a.cloneNode(true) as HTMLElement;
-        copy.querySelectorAll("[data-slot=trust]").forEach((t) => t.remove());
-        return copy.textContent?.includes("/100");
-      }).length,
+  const scored = await cards(page).evaluateAll((articles) => articles.filter((a) => a.textContent?.includes("/100")).length);
+  expect(scored).toBe(0);
+  const withEvidence = await cards(page).evaluateAll(
+    (articles) => articles.filter((a) => a.querySelector("[data-slot=evidence]")).length,
   );
-  expect(loose).toBe(0);
+  expect(withEvidence).toBe(await cards(page).count());
 });
 
 test("the globe counts what it places and says how many incidents are not placed", async ({
@@ -159,12 +165,13 @@ test("the globe counts what it places and says how many incidents are not placed
   expect(places.unplaced).toBeGreaterThan(0);
   await page.goto("/");
 
-  const top = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button");
-  await expect(top.first()).toContainText(places.places[0].name);
-  await expect(top.first()).toContainText(`${places.places[0].count} incident`);
-  await expect(globe(page).locator("[data-slot=unplaced]")).toHaveText(
+  // One line of fact in place of the list the map already holds (2026-12-01).
+  const line = globe(page).locator("[data-slot=unplaced]");
+  await expect(line).toContainText(`in the last 30 days: ${places.places[0].count} incident`);
+  await expect(line).toContainText(
     `${places.unplaced} ${places.unplaced === 1 ? "incident" : "incidents"} not placed: no known location.`,
   );
+  await expect(globe(page).getByRole("list")).toHaveCount(0);
 });
 
 test("the globe opens into a map; choosing a place by keyboard lists its incidents", async ({
@@ -211,56 +218,44 @@ test("the globe opens into a map; choosing a place by keyboard lists its inciden
   await expect(open).toBeFocused();
 });
 
-test("the compact globe chooses a place in place and narrows the posts to it, by keyboard too", async ({
+test("a dot on the compact globe chooses its place in place, even while it turns, and narrows the posts", async ({
   page,
 }) => {
   const places = await api<PlacesBody>("/v1/places?days=30");
-  const busiest = places.places[0];
   await page.goto("/");
-  const row = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button").first();
-  await row.focus();
-  await page.keyboard.press("Enter");
-  await expect(row).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("heading", { name: `Incidents at organisations based in ${busiest.name === "United States" ? "the United States" : busiest.name}`, level: 2 }),
-  ).toBeVisible();
+  // The globe stops turning under the pointer, so the dot is still there to press: point at
+  // the centre, wait, press, and whichever place is under it is chosen.
+  // Search the face for a dot: point, let the turn stop under the pointer, press.
+  test.setTimeout(90_000);
+  const box = (await globe(page).locator("canvas").boundingBox())!;
+  const heading = page.getByRole("heading", { name: /^Incidents at organisations based in /, level: 2 });
+  const steps = 9;
+  search: for (let i = 1; i < steps; i++) {
+    for (let j = 1; j < steps; j++) {
+      const x = box.x + (box.width * i) / steps;
+      const y = box.y + (box.height * j) / steps;
+      // Only points on the globe's face.
+      if (Math.hypot(x - (box.x + box.width / 2), y - (box.y + box.height / 2)) > box.width * 0.42) continue;
+      await page.mouse.move(x, y);
+      await page.waitForTimeout(250);
+      await page.mouse.down();
+      await page.mouse.up();
+      if (await heading.count()) break search;
+    }
+  }
+  await expect(heading).toBeVisible();
   // Only that place's incidents, as the API lists them.
-  const names = busiest.incidents.map((i) => i.name);
-  const shown = page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading");
-  await expect(shown.first()).toBeVisible();
-  for (const h of await shown.allTextContents()) expect(names).toContain(h);
-  // The map stays closed: the compact globe chooses in place.
+  const name = (await heading.textContent())!.replace(/^Incidents at organisations based in (the )?/, "");
+  const place = places.places.find((p) => p.name === name)!;
+  const ids = new Set(place.incidents.map((i) => String(i.id)));
+  const shown = await cards(page).evaluateAll((els) =>
+    els.map((el) => el.getAttribute("aria-labelledby")?.match(/-(\d+)-/)?.[1] ?? ""),
+  );
+  for (const id of shown) expect(ids.has(id)).toBe(true);
+  // The map stays closed: the compact globe chooses in place. A clear way back.
   await expect(map(page)).toBeHidden();
-  // A clear way back.
   await page.getByRole("button", { name: /show every place/ }).click();
   await expect(page.getByRole("heading", { name: "Latest incidents", level: 2 })).toBeVisible();
-  await expect(row).toHaveAttribute("aria-pressed", "false");
-});
-
-test("a dot on the compact globe can be caught while it turns: the turn waits under the pointer", async ({
-  page,
-}) => {
-  const places = await api<PlacesBody>("/v1/places?days=30");
-  await page.goto("/");
-  const row = globe(page).getByRole("list", { name: "Most incidents" }).getByRole("button").first();
-  // Turn the busiest place to the front, let it go, then point at the centre at once: the globe
-  // stops turning under the pointer, so the dot is still there to press.
-  await row.focus();
-  await page.keyboard.press("Enter");
-  await expect(row).toHaveAttribute("aria-pressed", "true");
-  await page.waitForTimeout(1500);
-  await page.keyboard.press("Enter");
-  await expect(row).toHaveAttribute("aria-pressed", "false");
-  // The canvas never stops drawing, so press it by its coordinates rather than wait for it to
-  // be "stable".
-  const box = (await globe(page).locator("canvas").boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForTimeout(800);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(row).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("heading", { name: `Incidents at organisations based in ${places.places[0].name === "United States" ? "the United States" : places.places[0].name}`, level: 2 }),
-  ).toBeVisible();
 });
 
 test("a place with many incidents lists them grouped by name with a count, the first few, then Show all", async ({
@@ -316,9 +311,7 @@ test("the calendar counts stored incidents per day; choosing a day filters the c
 
   // 30 days before the first check at LOG_NOW.
   expect(first_tracked_day).toBe("2026-10-29");
-  await expect(calendar(page).locator("[data-slot=tracking]")).toContainText(
-    "Tracking began 29 Oct 2026",
-  );
+  await expect(calendar(page).locator("[data-slot=tracking]")).toContainText("Since 29 Oct");
   // Every day to start with.
   await expect(page.getByRole("heading", { name: "Latest incidents" })).toBeVisible();
 
@@ -356,19 +349,23 @@ test("the calendar counts stored incidents per day; choosing a day filters the c
 
   // The cards below are that day's incidents, under a heading that says so, with a way back.
   await expect(page.getByRole("heading", { name: /^Incidents on / })).toBeVisible();
-  await expect(cards(page).getByRole("heading")).toHaveText(days[busy].incidents.map((i) => i.name));
+  await expect
+    .poll(() =>
+      cards(page).evaluateAll((els) => els.map((el) => el.getAttribute("aria-labelledby")?.match(/-(\d+)-/)?.[1] ?? "")),
+    )
+    .toEqual(days[busy].incidents.map((i) => String(i.id)));
   const back = page.getByRole("button", { name: /show every day/ });
   await back.click();
   await expect(page.getByRole("heading", { name: "Latest incidents" })).toBeVisible();
   expect(await cards(page).count()).toBeGreaterThan(n);
 });
 
-test("the calendar's key tells days with no data from days with nothing recorded", async ({
-  page,
-}) => {
+// 2026-12-01: the six-step key, the caption and the tracking note were furniture; one line says
+// since when the calendar counts and which way is busier, and a day's own label says the rest.
+test("the calendar says since when it counts and which way is busier, in one line", async ({ page }) => {
   await page.goto("/");
-  const key = calendar(page).getByRole("list", { name: "Key" });
-  await expect(key.getByRole("listitem")).toHaveText(["No data", "None", "1", "2", "3", "4+"]);
+  await expect(calendar(page).locator("[data-slot=tracking]")).toHaveText(/^Since \d{1,2} \w{3}·FewerMore$/);
+  await expect(calendar(page).getByRole("list", { name: "Key" })).toHaveCount(0);
 });
 
 // The owner, 2026-12-01: standing the days up "makes the graph very short and only shows the
@@ -513,33 +510,99 @@ test("the sidebar's Watching shows only incidents about the organisations this r
   await expect(cards(page)).toHaveCount(0);
   await expect(page.getByText("You are not watching any organisation yet")).toBeVisible();
 
-  await sift.getByRole("button", { name: "All incidents" }).click();
+  await sift.getByRole("group", { name: "View" }).getByRole("button", { name: "Incidents" }).click();
   await cards(page)
-    .filter({ hasText: "1Password data breach" })
+    .filter({ has: page.getByRole("heading", { name: "1Password customer data stolen after employee GitHub account breach" }) })
     .getByRole("button", { name: "Watch 1Password" })
     .click();
   await sift.getByRole("button", { name: "Watching" }).click();
-  await expect(cards(page).getByRole("heading")).toHaveText(["1Password data breach"]);
+  await expect(cards(page).getByRole("heading")).toHaveText(["1Password customer data stolen after employee GitHub account breach"]);
 });
 
-test("the sidebar narrows the cards to one kind of incident, by the API's own tabs", async ({ page }) => {
-  const { events } = await api<{ events: { name: string }[] }>("/v1/events?tab=ransomware&limit=100");
+type Listed = { events: { id: number; title: string; organization_hit: boolean }[] };
+
+// The outside review the owner passed on (2026-12-01): one main view (Incidents, Vulnerabilities,
+// Research), filters (type, date, organisation, known exploitation where it applies), a sort
+// (Latest, Trending) and Watching as the personal view, all in one control style.
+test("the sidebar holds a view, the filters, a sort and Watching, and nothing else", async ({ page }) => {
   await page.goto("/");
   const sift = page.getByRole("navigation", { name: "Sift incidents" });
-  await sift.getByRole("button", { name: "Ransomware" }).click();
-  await expect(sift.getByRole("button", { name: "Ransomware" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sift.getByRole("group", { name: "View" }).getByRole("button")).toHaveText([
+    "Incidents",
+    "Vulnerabilities",
+    "Research",
+  ]);
+  await expect(sift.getByRole("group", { name: "Type" }).getByRole("button")).toHaveText([
+    "Any type",
+    "Breaches",
+    "Ransomware",
+  ]);
+  await expect(sift.getByRole("group", { name: "Date" }).getByRole("button")).toHaveText([
+    "Any time",
+    "Past 7 days",
+    "Past 30 days",
+  ]);
+  await expect(sift.getByRole("combobox", { name: "Organisation" })).toBeVisible();
+  await expect(sift.getByRole("group", { name: "Sort" }).getByRole("button")).toHaveText(["Latest", "Trending"]);
+  await expect(sift.getByRole("button", { name: "Watching" })).toBeVisible();
+  // The companies and the sources are the overview's, not the sidebar's.
+  await expect(sift.getByRole("region")).toHaveCount(0);
+});
+
+test("Incidents lists only incidents in which an organisation was itself hit", async ({ page }) => {
+  const { events } = await api<Listed>("/v1/events?limit=100");
+  const hit = new Set(events.filter((e) => e.organization_hit).map((e) => String(e.id)));
+  const not = events.filter((e) => !e.organization_hit);
+  expect(not.length).toBeGreaterThan(0);
+  await page.goto("/");
+  await expect(cards(page).first()).toBeVisible();
+  const ids = await cards(page).evaluateAll((els) =>
+    els.map((el) => el.getAttribute("aria-labelledby")?.match(/-(\d+)-/)?.[1] ?? ""),
+  );
+  expect(ids.length).toBeGreaterThan(0);
+  for (const id of ids) expect(hit.has(id)).toBe(true);
+});
+
+test("a type, Vulnerabilities and known exploitation each narrow the cards to the API's own list", async ({
+  page,
+}) => {
+  const ransomware = await api<Listed>("/v1/events?tab=ransomware&limit=100");
+  const exploited = await api<Listed>("/v1/events?tab=under-attack&limit=100");
+  const shownIds = () =>
+    cards(page).evaluateAll((els) =>
+      els.map((el) => el.getAttribute("aria-labelledby")?.match(/-(\d+)-/)?.[1] ?? ""),
+    );
+  await page.goto("/");
+  const sift = page.getByRole("navigation", { name: "Sift incidents" });
+
+  await sift.getByRole("group", { name: "Type" }).getByRole("button", { name: "Ransomware" }).click();
+  await expect(page).toHaveURL(/\?type=ransomware$/);
   await expect(page.getByRole("heading", { name: "Ransomware", level: 2 })).toBeVisible();
-  const names = events.map((e) => e.name);
-  const shown = page.getByRole("list", { name: /incidents/i }).getByRole("article").getByRole("heading");
-  if (names.length === 0) {
-    await expect(shown).toHaveCount(0);
-  } else {
-    await expect(shown.first()).toBeVisible();
-    for (const h of await shown.allTextContents()) expect(names).toContain(h);
-  }
-  // Research and Trending are lists of their own, shown in place (the Feed went in #19).
-  await sift.getByRole("button", { name: "Research" }).click();
-  await expect(sift.getByRole("button", { name: "Research" })).toHaveAttribute("aria-pressed", "true");
+  const ids = new Set(ransomware.events.map((e) => String(e.id)));
+  for (const id of await shownIds()) expect(ids.has(id)).toBe(true);
+
+  await sift.getByRole("group", { name: "View" }).getByRole("button", { name: "Vulnerabilities" }).click();
+  await expect(page).toHaveURL(/\?view=vulnerabilities$/);
+  const type = sift.getByRole("group", { name: "Type" }).getByRole("button");
+  await expect(type).toHaveText(["Any vulnerability", "Known to be exploited"]);
+  await type.filter({ hasText: "Known to be exploited" }).click();
+  await expect(page).toHaveURL(/\?view=vulnerabilities&exploited=1$/);
+  const known = new Set(exploited.events.map((e) => String(e.id)));
+  const shown = await shownIds();
+  expect(shown.length).toBe(Math.min(known.size, shown.length));
+  for (const id of shown) expect(known.has(id)).toBe(true);
+
+  // An old address still lands on its view.
+  await page.goto("/?tab=ransomware");
+  await expect(sift.getByRole("group", { name: "Type" }).getByRole("button", { name: "Ransomware" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.goto("/?tab=research");
+  await expect(sift.getByRole("group", { name: "View" }).getByRole("button", { name: "Research" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("choosing a company the sidebar lists narrows the cards to it, and its chip shows every company again", async ({
@@ -616,7 +679,14 @@ for (const [width, height] of [
     await page.goto("/");
     await expect(cards(page).first()).toBeVisible();
     const columns = [page.locator("[data-slot=sidebar]"), page.locator("[data-slot=rail]")];
-    for (const y of [1200, 3000]) {
+    // Two places inside the feed's own length (the Incidents view holds only what is counted, so
+    // the page's length follows the data).
+    const end = await page.locator("section[aria-labelledby=incidents-title]").evaluate(
+      (el) => el.getBoundingClientRect().bottom + window.scrollY,
+    );
+    const reach = Math.max(0, end - height);
+    expect(reach).toBeGreaterThan(400);
+    for (const y of [Math.round(reach * 0.4), Math.round(reach * 0.9)]) {
       await page.evaluate((y) => window.scrollTo(0, y), y);
       for (const column of columns) {
         await expect
@@ -638,27 +708,39 @@ for (const [width, height] of [
   });
 }
 
-test("below 1024px the kinds are one row above the cards, and nothing scrolls sideways", async ({
+test("below 1024px the views and Watching are one row above the cards, the filters behind one button, and nothing scrolls sideways", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const row = page.getByRole("group", { name: "Sift incidents" });
+  const row = page.getByRole("navigation", { name: "Sift incidents" });
   await expect(row).toBeVisible();
-  await expect(row.getByRole("button")).toHaveText([
-    "All",
-    "Breaches",
-    "Ransomware",
-    "Under attack",
-    "Update now",
+  await expect(row.getByRole("group", { name: "View" }).getByRole("button")).toHaveText([
+    "Incidents",
+    "Vulnerabilities",
     "Research",
-    "Trending",
-    "Watching",
   ]);
+  await expect(row.getByRole("button", { name: "Watching" })).toBeVisible();
+  const filters = row.getByRole("button", { name: "Filters" });
+  await expect(row.getByRole("group", { name: "Date" })).toHaveCount(0);
+  await filters.click();
+  await expect(filters).toHaveAttribute("aria-expanded", "true");
+  await expect(row.getByRole("group", { name: "Date" })).toBeVisible();
+  await expect(row.getByRole("group", { name: "Sort" })).toBeVisible();
   const r = (await row.boundingBox())!;
   const first = (await cards(page).first().boundingBox())!;
   expect(r.y).toBeLessThan(first.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+// The outside review: "the right-side widgets must not interrupt the feed after the first three
+// posts". On a phone the overview comes after the last post.
+test("on a phone the overview follows the whole feed", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const last = (await cards(page).last().boundingBox())!;
+  const overview = (await page.locator("[data-slot=rail]").boundingBox())!;
+  expect(overview.y).toBeGreaterThan(last.y + last.height);
 });
 
 test("the sample preview shows the same log with its banner", async ({ page }) => {
@@ -666,20 +748,20 @@ test("the sample preview shows the same log with its banner", async ({ page }) =
   await expect(page.getByText("Sample data", { exact: true })).toBeVisible();
   await expect(globe(page)).toBeVisible();
   await expect(calendar(page)).toBeVisible();
+  // The Incidents view: an organisation itself hit, newest first (the router flaw is a
+  // vulnerability, in its own view).
   await expect(cards(page).getByRole("heading").first()).toHaveText(
-    "Fabrikam home routers flaw under attack",
+    "Northwind Pharmacy says customer names and prescriptions were exposed in breach",
   );
   // The test clock is only for the API; the preview's figures are its own.
   expect(LOG_NOW).toBe("2026-11-28T12:00:00Z");
 });
 
-test("the globe, the calendar and Companies hit most each say what they count (#21)", async ({ page }) => {
+// What the counts count (#21), said once, under the page's line of fact (it was said three times).
+test("what the counts count is said once, as the API says it", async ({ page }) => {
   const days = await api<{ rule: string }>("/v1/days?days=30");
   expect(days.rule).toMatch(/^Counts incidents in which a named organisation was itself hit/);
   await page.goto("/");
-  await expect(globe(page).locator("[data-slot=rule]")).toHaveText(days.rule);
-  await expect(calendar(page).locator("[data-slot=tracking]")).toContainText(days.rule);
-  await expect(page.getByRole("region", { name: "Companies hit most" }).locator("[data-slot=rule]")).toHaveText(
-    days.rule,
-  );
+  await expect(page.locator("[data-slot=rule]")).toHaveText(days.rule);
+  await expect(page.getByText(days.rule, { exact: true })).toHaveCount(1);
 });

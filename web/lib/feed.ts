@@ -64,6 +64,8 @@ export type FeedItem = {
   investigating?: boolean;
   /** A vendor's release of several flaws on one day, with its one-line summary (#21). */
   release?: { kind: "patch_release" | "exploited_list"; summary: string } | null;
+  /** The organisation was itself hit (#21): what the Incidents view lists. */
+  hit?: boolean;
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
@@ -101,6 +103,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     actionLine: event.action_line,
     inFeed: event.tabs.length > 0,
     tabs: event.tabs,
+    hit: event.organization_hit,
     investigating: event.investigating ?? false,
     release: event.release ?? null,
   };

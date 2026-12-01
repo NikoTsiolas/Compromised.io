@@ -1,152 +1,224 @@
 "use client";
 
-// Sifting the incident log (#18; the owner, 2026-11-28: "have a side bar on the left as well for
-// options to sift through similar to that higgsfield screenshot"). One way to do each thing: the
-// kinds of incident and Watching are a quiet vertical list in the left sidebar from 1024px, and a
-// horizontal row above the cards below that; choosing a company in "Hit most" narrows to that
-// company. Research and Trending show their own lists in place (#19: the Feed that had them is
-// gone). State reads from words,
-// weight and one ink highlight, never from a marker glyph.
-import { useState, type ReactNode } from "react";
+// Sifting the incident log (#18; restructured 2026-12-01). The owner, 2026-11-28: "have a side bar
+// on the left as well for options to sift through similar to that higgsfield screenshot"; the
+// outside review he passed on, 2026-12-01: the sidebar holds only the filters and Watching. So:
+// the view (Incidents, Vulnerabilities, Research), the type within it (known exploitation for
+// Vulnerabilities), the date, one organisation, the sort (Latest, Trending), and Watching below a
+// hairline, being the reader's own. The companies hit most and the sources moved to the overview.
+//
+// One control style for every choice on the page (Impeccable's critique counted eleven): words in
+// ink-2, the chosen one in ink and underlined; no fill, no pill, no border. A group's name is a
+// small label in ink-3. After Linear's sidebar (Mobbin: views and filters as quiet text rows, the
+// state in weight and ink rather than a box).
+import { ChevronDown, ListFilter } from "lucide-react";
+import { useId, useState } from "react";
 
-import { CompanyRace } from "@/components/bencho-pro/company-race/company-race";
-import type { CompaniesByPeriod, RacePeriod } from "@/components/bencho-pro/company-race/periods";
+import { choice } from "@/components/log/controls";
+import { DATES, TYPES, VIEWS, type Sifting } from "@/lib/sifting";
 import { cn } from "@/lib/utils";
 
-/** The kinds a reader can narrow the log to, by the API's tab ids. */
-export const KINDS: { id: string; label: string }[] = [
-  { id: "all", label: "All incidents" },
-  { id: "breaches", label: "Breaches" },
-  { id: "ransomware", label: "Ransomware" },
-  { id: "under-attack", label: "Under attack" },
-  { id: "update-now", label: "Update now" },
-  // Not incidents in the log's own list: the page loads them as views of their own (#19, the
-  // Feed that held them is gone). Research is not an incident; Trending is a ranking.
-  { id: "research", label: "Research" },
-  { id: "trending", label: "Trending" },
-];
-
-export type Sifting = {
-  kind: string;
-  watching: boolean;
-  company: string | null;
-};
-
-const row =
-  "flex min-h-10 w-full items-center justify-between gap-3 rounded-full px-3.5 text-left text-[15px] leading-5 text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink";
-const on = "bg-surface font-medium text-ink";
+const label = "text-[13px] leading-[18px] font-bold text-ink-3";
 
 export function SiftSidebar({
   sift,
   onSift,
-  companies,
-  sources,
-  rule,
+  organisations,
 }: {
-  /** What the companies' counts count (#21), as the API says it. */
-  rule?: string | null;
   sift: Sifting;
   onSift: (next: Sifting) => void;
-  /** The companies named in the most incidents, for each period. */
-  companies: CompaniesByPeriod;
-  /** The sources' status list (components/ingestion-status.tsx). */
-  sources: ReactNode;
+  /** Every organisation the current view names, for the organisation filter. */
+  organisations: string[];
 }) {
-  const kindOn = (id: string) => sift.kind === id && !sift.watching && !sift.company;
-  const [period, setPeriod] = useState<RacePeriod>(30);
   return (
-    <nav aria-label="Sift incidents" className="flex flex-col gap-6">
-      <ul className="flex flex-col gap-0.5 max-lg:hidden">
-        {KINDS.map((k) => (
-          <li key={k.id}>
-            <button
-              type="button"
-              aria-pressed={kindOn(k.id)}
-              onClick={() => onSift({ kind: k.id, watching: false, company: null })}
-              className={cn(row, kindOn(k.id) && on)}
-            >
-              {k.label}
-            </button>
-          </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            aria-pressed={sift.watching}
-            onClick={() => onSift({ kind: "all", watching: !sift.watching, company: null })}
-            className={cn(row, sift.watching && on)}
-          >
-            Watching
-          </button>
-        </li>
-      </ul>
-
-      <section aria-labelledby="companies-title" className="px-3.5">
-        <h2 id="companies-title" className="text-[15px] leading-5 font-bold text-ink">
-          Companies hit most
-        </h2>
-        <p className="mt-0.5 mb-2.5 text-[13px] leading-[18px] text-ink-3">
-          A longer, deeper bar is more incidents. Choose one to see them.
-        </p>
-        {rule && (
-          // What counts (#21), as the API says it.
-          <p className="mb-2.5 text-[12px] leading-4 text-ink-3" data-slot="rule">
-            {rule}
-          </p>
-        )}
-        <CompanyRace
-          companies={companies}
-          period={period}
-          onPeriod={setPeriod}
-          chosen={sift.company}
-          onChoose={(company) => onSift({ kind: "all", watching: false, company })}
-        />
-      </section>
-
-      <section aria-labelledby="sources-title" className="px-3.5">
-        <h2 id="sources-title" className="text-[15px] leading-5 font-bold text-ink">
-          Sources
-        </h2>
-        <div className="mt-2">{sources}</div>
-      </section>
+    <nav aria-label="Sift incidents" className="flex flex-col gap-6 max-lg:hidden">
+      <Groups sift={sift} onSift={onSift} organisations={organisations} layout="column" />
     </nav>
   );
 }
 
-/** Below 1024px: the kinds and Watching as one horizontal row above the cards. */
-export function SiftRow({ sift, onSift }: { sift: Sifting; onSift: (next: Sifting) => void }) {
-  const pill =
-    "inline-flex h-9 flex-none items-center rounded-full px-4 text-[14px] font-medium whitespace-nowrap transition-colors duration-(--motion-fast)";
-  const item = (active: boolean) =>
-    cn(pill, active ? "bg-ink text-background" : "text-ink-2 hover:bg-surface hover:text-ink");
+/** Below 1024px: the views and Watching in one row above the cards, the rest behind "Filters". */
+export function SiftRow({
+  sift,
+  onSift,
+  organisations,
+}: {
+  sift: Sifting;
+  onSift: (next: Sifting) => void;
+  organisations: string[];
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <div
-      role="group"
-      aria-label="Sift incidents"
-      className="flex flex-wrap gap-1"
-    >
-      {KINDS.map((k) => {
-        const active = sift.kind === k.id && !sift.watching && !sift.company;
+    <nav aria-label="Sift incidents" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <ViewChoices sift={sift} onSift={onSift} />
+        <WatchingChoice sift={sift} onSift={onSift} />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          className={cn(choice(open), "ml-auto inline-flex items-center gap-1.5")}
+        >
+          <ListFilter aria-hidden className="size-4" strokeWidth={2} />
+          Filters
+        </button>
+      </div>
+      {open && (
+        <div id={id} className="flex flex-col gap-4 border-t border-rule pt-3">
+          <Groups sift={sift} onSift={onSift} organisations={organisations} layout="row" />
+        </div>
+      )}
+    </nav>
+  );
+}
+
+function ViewChoices({ sift, onSift, column = false }: { sift: Sifting; onSift: (s: Sifting) => void; column?: boolean }) {
+  return (
+    <div role="group" aria-label="View" className={cn("flex gap-x-5", column ? "flex-col" : "flex-wrap")}>
+      {VIEWS.map((v) => {
+        const on = sift.view === v.id && !sift.watching;
         return (
           <button
-            key={k.id}
+            key={v.id}
             type="button"
-            aria-pressed={active}
-            onClick={() => onSift({ kind: k.id, watching: false, company: null })}
-            className={item(active)}
+            aria-pressed={on}
+            onClick={() => onSift({ ...sift, view: v.id, type: null, exploited: false, watching: false })}
+            className={choice(on)}
           >
-            {k.id === "all" ? "All" : k.label}
+            {v.label}
           </button>
         );
       })}
-      <button
-        type="button"
-        aria-pressed={sift.watching}
-        onClick={() => onSift({ kind: "all", watching: !sift.watching, company: null })}
-        className={item(sift.watching)}
-      >
-        Watching
-      </button>
+    </div>
+  );
+}
+
+function WatchingChoice({ sift, onSift }: { sift: Sifting; onSift: (s: Sifting) => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={sift.watching}
+      onClick={() => onSift({ ...sift, watching: !sift.watching })}
+      className={choice(sift.watching)}
+    >
+      Watching
+    </button>
+  );
+}
+
+function Groups({
+  sift,
+  onSift,
+  organisations,
+  layout,
+}: {
+  sift: Sifting;
+  onSift: (s: Sifting) => void;
+  organisations: string[];
+  layout: "column" | "row";
+}) {
+  const column = layout === "column";
+  const row = cn("flex gap-x-5", column ? "flex-col" : "flex-wrap");
+  const types =
+    sift.view === "incidents"
+      ? [{ on: !sift.type, text: "Any type", to: { type: null } }, ...TYPES.map((t) => ({ on: sift.type === t.id, text: t.label, to: { type: t.id } }))]
+      : sift.view === "vulnerabilities"
+        ? [
+            { on: !sift.exploited, text: "Any vulnerability", to: { exploited: false } },
+            { on: sift.exploited, text: "Known to be exploited", to: { exploited: true } },
+          ]
+        : [];
+  const orgId = useId();
+  return (
+    <>
+      {column && (
+        <div className="flex flex-col gap-1">
+          <ViewChoices sift={sift} onSift={onSift} column />
+          {/* the reader's own view, apart from the site's */}
+          <div className="mt-2 border-t border-rule pt-2">
+            <WatchingChoice sift={sift} onSift={onSift} />
+          </div>
+        </div>
+      )}
+      {types.length > 0 && (
+        <Group name="Type" className={row}>
+          {types.map((t) => (
+            <button
+              key={t.text}
+              type="button"
+              aria-pressed={t.on}
+              onClick={() => onSift({ ...sift, ...t.to })}
+              className={choice(t.on)}
+            >
+              {t.text}
+            </button>
+          ))}
+        </Group>
+      )}
+      <Group name="Date" className={row}>
+        {DATES.map((d) => (
+          <button
+            key={d.label}
+            type="button"
+            aria-pressed={sift.days === d.days}
+            onClick={() => onSift({ ...sift, days: d.days })}
+            className={choice(sift.days === d.days)}
+          >
+            {d.label}
+          </button>
+        ))}
+      </Group>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={orgId} className={label}>
+          Organisation
+        </label>
+        <span className="relative">
+        <select
+          id={orgId}
+          value={sift.company ?? ""}
+          onChange={(e) => onSift({ ...sift, company: e.target.value || null })}
+          className={cn(choice(Boolean(sift.company)), "w-full cursor-pointer appearance-none truncate bg-transparent pr-6")}
+        >
+          <option value="">Any organisation</option>
+          {sift.company && !organisations.includes(sift.company) && <option value={sift.company}>{sift.company}</option>}
+          {organisations.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-ink-3" strokeWidth={2} />
+        </span>
+      </div>
+      <Group name="Sort" className={row}>
+        {(["latest", "trending"] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={sift.sort === s}
+            onClick={() => onSift({ ...sift, sort: s })}
+            className={choice(sift.sort === s)}
+          >
+            {s === "latest" ? "Latest" : "Trending"}
+          </button>
+        ))}
+      </Group>
+    </>
+  );
+}
+
+function Group({ name, className, children }: { name: string; className: string; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <span id={id} className={label}>
+        {name}
+      </span>
+      <div role="group" aria-labelledby={id} className={className}>
+        {children}
+      </div>
     </div>
   );
 }

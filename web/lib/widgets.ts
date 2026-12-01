@@ -2,7 +2,6 @@
 // take. Server-only (logos resolve on the server). A figure that cannot be loaded becomes null,
 // so its widget shows its quiet empty state and the rest of the page is unaffected.
 import type {
-  ExploitedFlaw,
   MonthFigure,
   OrganisationFigure,
 } from "@/components/widgets/types";
@@ -14,30 +13,24 @@ import {
   type ExploitedByMonth,
   getExploitedByMonth,
   getMostReported,
-  getRecentlyExploited,
   type MostReported,
 } from "@/lib/api";
 import { resolveLogo } from "@/lib/logos";
 
 export type WidgetFigures = {
   frequency: MonthFigure[] | null;
-  recentlyExploited: ExploitedFlaw[] | null;
   mostReported: OrganisationFigure[] | null;
 };
 
 const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 
 export async function loadWidgetFigures(): Promise<WidgetFigures> {
-  const [history, recent, reported] = await Promise.all([
+  const [history, reported] = await Promise.all([
     orNull(getExploitedByMonth()),
-    orNull(getRecentlyExploited()),
     orNull(getMostReported()),
   ]);
   return {
     frequency: monthFigures(history),
-    recentlyExploited:
-      recent?.items.map((f) => ({ cve: f.cve, product: f.product, addedOn: f.added_on })) ??
-      null,
     mostReported:
       reported?.items.map((o) => ({
         name: o.name,

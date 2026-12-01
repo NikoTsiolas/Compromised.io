@@ -17,7 +17,6 @@ import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES, SAMPLE_TABS_OF } from "./samp
 import {
   SAMPLE_FREQUENCY,
   SAMPLE_COMPANIES,
-  SAMPLE_RECENTLY_EXPLOITED,
   SAMPLE_STATUS,
 } from "./sample-widgets";
 
@@ -43,7 +42,6 @@ export default function SamplePreview() {
           places={SAMPLE_PLACES}
           days={SAMPLE_DAYS}
           frequency={SAMPLE_FREQUENCY}
-          recentlyExploited={SAMPLE_RECENTLY_EXPLOITED}
           mostReported={SAMPLE_COMPANIES}
           sourceStatus={<SourceList status={SAMPLE_STATUS} now={SAMPLE_NOW} />}
           now={SAMPLE_NOW}
