@@ -288,23 +288,24 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
   await page.goto("/");
   await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
   const placeList = map(page).getByRole("list", { name: "Places" });
-  // Choosing a place turns the globe to it and holds it at the centre (from the keyboard: the
+  // The busiest place, whichever it is in the data (the first row).
+  const busiest = placeList.getByRole("button").first();
+  // Choosing it turns the globe to it and holds it at the centre (from the keyboard: the
   // dialog's rows can still be settling for a pointer).
-  await placeList.getByRole("button", { name: /United States/ }).focus();
+  await busiest.focus();
   await page.keyboard.press("Enter");
+  await expect(busiest).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(1500);
-  // Rest the pointer on the globe (which holds it still), let the place go (choose the
-  // not-placed group, which has no dot), then press the centre.
+  // Rest the pointer on the globe (which holds it still), let the place go (press its row
+  // again), then press the centre, where its dot is.
   const box = (await map(page).locator("canvas").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2);
-  await placeList.getByRole("button", { name: /Not placed/ }).focus();
+  await busiest.focus();
   await page.keyboard.press("Enter");
+  await expect(busiest).toHaveAttribute("aria-pressed", "false");
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(placeList.getByRole("button", { name: /United States/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(busiest).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the calendar counts stored incidents per day; choosing a day filters the cards", async ({
