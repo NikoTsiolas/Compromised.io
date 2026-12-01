@@ -293,10 +293,13 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
   await placeList.getByRole("button", { name: /United States/ }).focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1500);
-  // Let it go (choose the not-placed group, which has no dot), then press the centre at once.
+  // Rest the pointer on the globe (which holds it still), let the place go (choose the
+  // not-placed group, which has no dot), then press the centre.
+  const box = (await map(page).locator("canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2);
   await placeList.getByRole("button", { name: /Not placed/ }).focus();
   await page.keyboard.press("Enter");
-  const box = (await map(page).locator("canvas").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(placeList.getByRole("button", { name: /United States/ })).toHaveAttribute(
     "aria-pressed",
@@ -540,8 +543,12 @@ test("choosing a company the sidebar lists narrows the cards to it, and its chip
   const name = items[0].name;
   await page.goto("/");
   const companies = page.getByRole("region", { name: "Companies hit most" });
-  const button = companies.getByRole("button", { name: new RegExp(`^${name} `) });
-  await button.click();
+  // The row whose name it is (escaped: a company's name may hold regex characters); pressed
+  // from the keyboard, as the sticky sidebar may still be measuring under a pointer.
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const button = companies.getByRole("button", { name: new RegExp(`^${escaped} `) });
+  await button.focus();
+  await page.keyboard.press("Enter");
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: `Incidents at ${name}`, level: 2 })).toBeVisible();
   const cardsShown = page.getByRole("list", { name: /incidents/i }).getByRole("article");
