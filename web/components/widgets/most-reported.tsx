@@ -1,4 +1,4 @@
-// Most reported organisations: who appears in the most events over the last 30 days, by count
+// Most reported organisations: who was hit (breached, leaked, attacked) in the most events over the last 30 days, by count
 // of events, never by clicks or engagement. Attacker claims nobody else reported never count
 // (compromised.widgets.most_reported).
 import { lettermark } from "@/components/feed/event-tile";

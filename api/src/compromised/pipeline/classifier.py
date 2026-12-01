@@ -148,6 +148,17 @@ PROMOTIONAL = re.compile(
     # A vendor speaking for itself: "At Push Security, we measure..."
     r"|\b[Aa]t [A-Z][\w.-]*(?: [A-Z][\w.-]*){0,3}, we\b"
 )
+# Round-ups and newsletters gather several stories under one headline (#21): not an incident.
+# Real: SecurityWeek's "In Other News: ...", The Hacker News's "Weekly Recap: ...", Talos's
+# "A quiet week in infosec".
+ROUNDUP = _rx(
+    r"^in other news\b|\bweekly (?:recap|round-?up|digest|update|bulletin)\b"
+    r"|\bweek in (?:review|ransomware|security|infosec)\b|\bthis week in (?:security|cyber)"
+    r"|\bthreatsday bulletin\b|\bnewsletter\b|\bround-?up\b|\bquiet week in\b"
+)
+ROUNDUP_TAGS = frozenset(
+    t.casefold() for t in ("In Other News", "Week in Review", "Weekly Recap", "Newsletter")
+)
 BUSINESS_NEWS = _rx(r"\braises \$|\bfunding round\b|\bacquires\b|\bacquisition of\b|\bto acquire\b")
 # Feed categories publishers use for columns, newsletters and profiles.
 COMMENTARY_TAGS = frozenset(
@@ -240,11 +251,19 @@ def _rule_category(text: str) -> str | None:
     return None
 
 
+def is_roundup(record: SourceRecord) -> bool:
+    """A round-up or newsletter post: several stories under one headline, never an incident."""
+    if source_prior(record.source_id) in {"claim", "exploited"}:
+        return False
+    tags = {str(t).casefold() for t in (record.metadata or {}).get("categories", [])}
+    return bool(ROUNDUP.search(record.headline) or tags & ROUNDUP_TAGS)
+
+
 def _commentary(headline: str, excerpt: str, metadata: dict, prior: str) -> bool:
     if prior in {"claim", "exploited"}:
         return False
     tags = {str(t).casefold() for t in metadata.get("categories", [])}
-    if tags & COMMENTARY_TAGS:
+    if tags & COMMENTARY_TAGS or tags & ROUNDUP_TAGS or ROUNDUP.search(headline):
         return True
     if PROMOTIONAL.search(f"{headline}\n{excerpt}") or BUSINESS_NEWS.search(headline):
         return True

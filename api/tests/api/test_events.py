@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from compromised import sources
 from compromised.api import create_app
-from compromised.pipeline import ingest
+from compromised.pipeline import ingest, msrc
 from tests.samples import real_sample, sample_source, synthetic_sample
 
 FETCHED_AT = datetime(2026, 11, 26, 14, 54, 7, tzinfo=UTC)
@@ -127,6 +127,9 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         "cves": [],
         "threat_actors": [],
         "attack_vector": "Compromised account",
+        "organization_confidence": "strong",
+        "organization_hit": True,
+        "release": None,
     }
 
     claim = client.get("/v1/events", params={"tab": "ransomware", "limit": 1}).json()["events"][0]
@@ -314,3 +317,39 @@ def test_an_event_about_a_product_names_its_vendor_so_watching_the_vendor_finds_
         "Microsoft",
     )
     assert onepassword["organization_vendor"] is None
+
+
+def test_a_release_and_an_organisation_hit_carry_their_new_fields(conn, database_url):
+    # Real samples (#21): a month of Microsoft entries and the misnamed Q-Dir story.
+    fetched = datetime(2026, 11, 28, 19, 54, 32, tzinfo=UTC)
+    ingest(
+        conn,
+        sources.by_id("msrc-update-guide"),
+        real_sample("msrc-month-2026-11.xml"),
+        fetched_at=fetched,
+        ratings=msrc.parse_ratings(real_sample("msrc-month-2026-11-sug.json")),
+    )
+    ingest(
+        conn,
+        sample_source("bleepingcomputer"),
+        real_sample("bleepingcomputer-misnamed.xml"),
+        fetched_at=fetched,
+    )
+    with TestClient(create_app(database_url=database_url)) as client:
+        events = client.get("/v1/events", params={"limit": 100}).json()["events"]
+        by_title = {e["title"]: e for e in events}
+        windows = by_title[
+            "Microsoft's security updates for Windows, 10 November 2026: 33 critical flaws"
+        ]
+        assert windows["release"]["kind"] == "patch_release"
+        assert windows["release"]["summary"].startswith("33 flaws rated critical by Microsoft")
+        assert len(windows["cves"]) == windows["source_count"] == 33
+        assert (windows["organization_confidence"], windows["organization_hit"]) == (
+            "strong",
+            False,
+        )
+        qdir = by_title["Q-Dir and DesktopOK Windows utilities compromised to push Python RAT"]
+        assert qdir["release"] is None
+        assert (qdir["organization_confidence"], qdir["organization_hit"]) == ("weak", False)
+        page = client.get(f"/v1/events/{windows['id']}").json()
+        assert page["release"] == windows["release"]

@@ -222,13 +222,78 @@ def delete_event_if_empty(conn: psycopg.Connection, event_id: int) -> bool:
     return deleted > 0
 
 
-def create_event(conn: psycopg.Connection, record: SourceRecord) -> int:
+def create_event(
+    conn: psycopg.Connection, record: SourceRecord, *, batch_key: str | None = None
+) -> int:
     row = conn.execute(
-        "insert into events (title, published_at, first_seen_at, last_updated_at)"
-        " values (%s, %s, %s, %s) returning id",
-        (record.headline, record.published_at, record.fetched_at, record.fetched_at),
+        "insert into events (title, published_at, first_seen_at, last_updated_at, batch_key)"
+        " values (%s, %s, %s, %s, %s) returning id",
+        (record.headline, record.published_at, record.fetched_at, record.fetched_at, batch_key),
     ).fetchone()
     return row[0]
+
+
+# --- patch releases and exploited-flaw batches (#21, pipeline.batches) --------------------------
+
+
+def event_with_batch_key(conn: psycopg.Connection, key: str) -> int | None:
+    row = conn.execute("select id from events where batch_key = %s", (key,)).fetchone()
+    return row[0] if row else None
+
+
+def event_batch_key(conn: psycopg.Connection, event_id: int) -> str | None:
+    row = conn.execute("select batch_key from events where id = %s", (event_id,)).fetchone()
+    return row[0] if row else None
+
+
+def set_event_batch_key(conn: psycopg.Connection, event_id: int, key: str | None) -> None:
+    conn.execute("update events set batch_key = %s where id = %s", (key, event_id))
+
+
+def event_source_ids(conn: psycopg.Connection, event_id: int) -> set[str]:
+    rows = conn.execute(
+        "select distinct source_id from source_records where event_id = %s", (event_id,)
+    ).fetchall()
+    return {r[0] for r in rows}
+
+
+def event_record_count(conn: psycopg.Connection, event_id: int) -> int:
+    row = conn.execute(
+        "select count(*) from source_records where event_id = %s", (event_id,)
+    ).fetchone()
+    return row[0]
+
+
+def record_ids_of_sources(conn: psycopg.Connection, source_ids) -> list[int]:
+    """Stored records of these sources, oldest published first."""
+    rows = conn.execute(
+        "select id from source_records where source_id = any(%s) order by published_at, id",
+        (list(source_ids),),
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def record_id(conn: psycopg.Connection, source_id: str, guid: str | None) -> int | None:
+    row = conn.execute(
+        "select id from source_records where source_id = %s and guid = %s", (source_id, guid)
+    ).fetchone()
+    return row[0] if row else None
+
+
+def save_release(conn: psycopg.Connection, event_id: int, release) -> None:
+    """Store a batch event's templated title and summary line (pipeline.batches.Release), or
+    clear the summary when the event is not (or no longer) a release of several flaws; its
+    title is then the earliest record's headline, as ``refresh_event_header`` set it."""
+    if release is None:
+        conn.execute(
+            "update events set release_kind = null, release_summary = null where id = %s",
+            (event_id,),
+        )
+        return
+    conn.execute(
+        "update events set title = %s, release_kind = %s, release_summary = %s where id = %s",
+        (release.title, release.kind, release.summary, event_id),
+    )
 
 
 def refresh_event_header(conn: psycopg.Connection, event_id: int) -> None:
@@ -306,17 +371,23 @@ def record_revisions(conn: psycopg.Connection, record_id: int) -> list[dict]:
         ).fetchall()
 
 
-def save_classification(conn: psycopg.Connection, event_id: int, facts, tabs) -> None:
-    """Store an event's classification facts (pipeline.scope.EventFacts) and its tabs."""
+def save_classification(
+    conn: psycopg.Connection, event_id: int, facts, tabs, *, hit: bool = False
+) -> None:
+    """Store an event's classification facts (pipeline.scope.EventFacts), its tabs and whether it
+    is an organisation actually being hit (pipeline.scope.organisation_hit)."""
     conn.execute(
         "update events set category = %s, commentary = %s, organization = %s,"
-        " organization_key = %s, logo_key = %s, people_use = %s, exploited = %s,"
+        " organization_key = %s, organization_confidence = %s, organization_hit = %s,"
+        " logo_key = %s, people_use = %s, exploited = %s,"
         " critical = %s, claim_only = %s, tabs = %s where id = %s",
         (
             facts.category,
             facts.commentary,
             facts.organization,
             facts.organization_key,
+            facts.organization_confidence,
+            hit,
             facts.logo,
             facts.people_use,
             facts.exploited,
@@ -580,7 +651,8 @@ def list_events(
 EVENT_COLUMNS = (
     "id, title, published_at, first_seen_at, category, commentary, organization,"
     " organization_key, logo_key, tabs, summary, action_line, enrichment_state,"
-    " status, status_label, score, score_sources, cves, threat_actors, attack_vector"
+    " status, status_label, score, score_sources, cves, threat_actors, attack_vector,"
+    " organization_confidence, organization_hit, release_kind, release_summary"
 )
 
 
@@ -610,6 +682,10 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
             cves=tuple(r["cves"]),
             threat_actors=tuple(r["threat_actors"]),
             attack_vector=r["attack_vector"],
+            organization_confidence=r["organization_confidence"],
+            organization_hit=r["organization_hit"],
+            release_kind=r["release_kind"],
+            release_summary=r["release_summary"],
         )
         for r in rows
     ]
@@ -754,11 +830,13 @@ def kev_entries(
 def events_per_organisation(
     conn: psycopg.Connection, *, since: datetime, until: datetime, limit: int
 ) -> list[dict]:
-    """Distinct All-tab events per organisation published in [since, until], most first.
+    """Distinct events per organisation published in [since, until], most first, counting only
+    events in which the organisation was actually hit (``organization_hit``, set by
+    pipeline.scope.organisation_hit, #21): never a flaw in its product, never a weak match.
 
     Grouped by catalog key, else by the name case-folded; the name shown is the one on the most
-    recent event. All-tab events exclude commentary, research and claim-only events by the
-    scope rules (pipeline.scope.tabs_for); ``not claim_only`` restates the claims rule here.
+    recent event. Hit events are All-tab events, which exclude commentary, research and
+    claim-only events (pipeline.scope.tabs_for); the other conditions restate those rules here.
     """
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute(
@@ -767,7 +845,8 @@ def events_per_organisation(
             " (array_agg(logo_key order by published_at desc, id desc))[1] as logo_key,"
             " count(*)::int as count"
             " from events"
-            " where tabs @> array['all']::text[] and not commentary and not claim_only"
+            " where organization_hit and tabs @> array['all']::text[] and not commentary"
+            " and not claim_only"
             " and organization is not null and published_at >= %s and published_at <= %s"
             " group by coalesce(organization_key, lower(organization))"
             " order by count(*) desc, max(published_at) desc, 1 limit %s",

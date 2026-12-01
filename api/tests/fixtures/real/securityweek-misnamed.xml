@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>SecurityWeek</title>
+    <link>https://www.securityweek.com/</link>
+    <item>
+      <title>100,000 Potentially Impacted by Colorado Data Breach</title>
+      <link>https://www.securityweek.com/100000-potentially-impacted-by-colorado-data-breach/</link>
+      <guid isPermaLink="false">https://www.securityweek.com/?p=51104</guid>
+      <pubDate>Fri, 27 Nov 2026 09:30:54 GMT</pubDate>
+      <category><![CDATA[Data Breaches]]></category>
+      <category><![CDATA[Colorado]]></category>
+      <category><![CDATA[data breach]]></category>
+      <description><![CDATA[Hackers breached the digital identification and document storage application myColorado and accessed user-uploaded data.]]></description>
+    </item>
+    <item>
+      <title>In Other News: Tanker Cyberattacks, EU Quantum Act, New VirusTotal Capabilities</title>
+      <link>https://www.securityweek.com/in-other-news-tanker-cyberattacks-eu-quantum-act-new-virustotal-capabilities/</link>
+      <guid isPermaLink="false">https://www.securityweek.com/?p=51100</guid>
+      <pubDate>Fri, 27 Nov 2026 11:00:00 GMT</pubDate>
+      <category><![CDATA[Malware & Threats]]></category>
+      <category><![CDATA[In Other News]]></category>
+      <description><![CDATA[Noteworthy stories that might have slipped under the radar: RansomwareHelp accused of profiting from ransom payments, USDA payment systems breach, cybersecurity firm Radware hacked.]]></description>
+    </item>
+  </channel>
+</rss>

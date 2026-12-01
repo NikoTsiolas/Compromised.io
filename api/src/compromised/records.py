@@ -75,6 +75,11 @@ class Event:
     cves: tuple[str, ...] = ()  # every CVE the records name, sorted
     threat_actors: tuple[str, ...] = ()
     attack_vector: str | None = None  # a label from search_terms.ATTACK_VECTORS
+    # Incident quality (#21).
+    organization_confidence: str | None = None  # "strong" | "weak"; None when unknown
+    organization_hit: bool = False  # counted by the globe, companies and calendar (scope.HIT_RULE)
+    release_kind: str | None = None  # "patch_release" | "exploited_list" (pipeline.batches)
+    release_summary: str | None = None  # the release's summary line, from counts
 
 
 @dataclass(frozen=True)

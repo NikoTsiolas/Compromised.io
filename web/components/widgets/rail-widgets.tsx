@@ -36,7 +36,7 @@ export function railWidgets({
     {
       id: "most-reported",
       title: "Most reported organisations",
-      description: "Named in the most events, last 30 days",
+      description: "Hit by a breach, leak or attack in the last 30 days. Flaws in their products are not counted.",
       body: <MostReported items={mostReported} />,
     },
     {
