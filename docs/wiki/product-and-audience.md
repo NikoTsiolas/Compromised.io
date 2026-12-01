@@ -46,3 +46,13 @@ Niko asked "where is the novelty? where is the actual product differentiation", 
 - The first page's visuals (globe, calendar, charts) are "too much": "I'm thinking more of a newsletter feed sort of thing", with a left-hand menu like Perplexity's Discover, "beautiful posts, dynamic, modern, and using the whole screen". Reference image: a blog layout (Essos) with one large featured post carrying its headline over the picture, a "Latest" list of small rows beside it, and a row of cards beneath.
 - Attacker dots on the globe: dropped ("it just looks too tacky").
 - Open after round 1: app or website (he asked Claude to decide), what "curated" versus "general" means, the header, and what happens to work in flight.
+- 2026-12-01, round 2 of the rethink, settled:
+  - A website first, phone-first and installable to the home screen, with a native iPhone app later (Claude's recommendation, accepted: "Yes, website first").
+  - Accounts without passwords; the site stays readable signed out.
+  - AI fallback for "what to do" draws on a reviewed set of standard steps per kind of incident, labelled general guidance and, in his words, marked as "AI generated and AI advice, so ... take it with a grain of salt and verify before using it"; generated once per incident for all readers.
+  - A "Scams and warnings" kind of post from official consumer-protection sources.
+  - Curated is incidents involving the reader's chosen services; General is everything; signed-out readers see General with a prompt to choose services.
+  - The incident's own page must be "very detailed and nothing overly verbose", "easy to act on and share", with "an actions menu".
+  - First page follows the Essos reference (one large featured incident with its headline over the picture, a Latest list beside it, rows of cards), and must not look like Security Affairs.
+  - A left menu like Perplexity's, with the Compromised logo centred at the top, over the feed.
+  - Globe, calendar and charts move to a Trends page. Colour is decided on the new layout. Every incident gets a clean share link.
