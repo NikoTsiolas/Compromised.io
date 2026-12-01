@@ -392,7 +392,7 @@ Every incident, on the first page, in search and lookup results and at the head 
 - **Motion:** stepping is a 220ms crossfade of the picture and headline; a new post's first headline fades in word by word. Nothing advances on its own, nothing drifts, pops or blooms, and there is no shader. Under reduced motion it simply changes.
 
 ### Corner Actions
-What is not already on the card's face (Details, and "More about <company>" into Search) folds into the post's top-right corner (Bencho's Action node). From 1024px on a pointer that hovers, hovering the post or moving keyboard focus into it brings two 32px ink discs with white 15px line icons out of the corner, riding an arc struck from the card's 20px corner 8px outside it, 44px apart, one after another 60ms apart over 320ms on the ease-out curve, and folding back in reverse; an invisible pad bridges the air so they can be reached. Folded, they sit behind the card and out of the tab order. Pressed (Details open) is a Surface disc with ink icon and an ink inset edge. No shadow: the fill separates it. On touch and narrow screens the card's "more" disc opens the same actions as a menu.
+What is not already on the card's face folds into the post's top-right corner (Bencho's Action node, MIT): **Details** (the technical facts, in place), **Show only <company>** (narrows the log in place; elsewhere a link to `/?company=`) and **Copy link** (the incident's page). Watch and Share are on the face, the incident's page is its name and each report is the centre button, so none is repeated. From 1024px on a pointer that hovers, hovering the post or moving keyboard focus into it brings 32px ink discs with white 15px line icons out of the corner on the block's springs (bounce 20), one after another about 50ms apart, folding back in reverse. They ride the card's top edge to the left of the corner, 6px above the picture, 40px apart: inside the centre column, clear of Watch and Share. An invisible pad bridges the air so they can be reached. Folded, they sit behind the card and out of the tab order. On touch and narrow screens the post's "more" disc opens the same actions as a glass menu (focus moves into it; Escape or a tap elsewhere closes it). Under reduced motion they appear at once. A hover grows a disc by a tenth; nothing else changes.
 
 ### Pills and Toggles
 - **Sidebar rows:** at least 40px, round, 15px ink-2; the chosen one Surface with medium ink.
@@ -434,7 +434,7 @@ The one full-width filled button: ink ground, white 13px type, "N new events · 
 - **Do** set every figure, time, date, count, score and identifier in monospace with tabular figures, and only those.
 - **Do** encode counts with the teal ramp and always pair it with a key or a line that names what the steps mean.
 - **Do** draw unknowns honestly: days with no data as the faintest empty cell, unplaced incidents counted, a missing photo as the company's mark on the card ground.
-- **Do** use the motion tokens: 140ms for hover and focus colour, 220ms for state changes and crossfades, 320ms for arrivals and the corner actions, on the ease-out curve, and zero them under reduced motion.
+- **Do** use the motion tokens: 140ms for hover and focus colour, 220ms for state changes and crossfades, 320ms for arrivals, on the ease-out curve (the corner actions alone ride springs), and zero them under reduced motion.
 
 ### Don't:
 - **Don't** use Claim Red for anything but attacker claims, live state and failing sources.

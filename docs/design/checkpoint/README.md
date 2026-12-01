@@ -27,8 +27,9 @@ the map are grouped by name; the event page is the card's family.
 | A place chosen on the compact globe | [globe-place-1440](posts/globe-place-1440.png) | |
 | A place's incidents grouped in the map (sample data) | [map-grouped-1440](posts/map-grouped-1440.png) | |
 | The event page | [event-1440](posts/event-1440.png) | |
+| A vendor's release with 18 reports (sample; #21's shape) | [release-1440](posts/release-1440.png) | |
 
-Phone (390px at 2x): [a post](posts/phone.png), [its corner actions as a menu](posts/phone-menu.png)
+Phone (390px at 2x): [a post](posts/phone.png), [its corner actions as a menu](posts/phone-menu.png) ([another](posts/corner-touch-menu.png))
 and [the event page](posts/event-phone.png). The full-page images below were retaken in this
 round; the Feed's images are gone with the Feed.
 
