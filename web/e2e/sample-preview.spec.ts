@@ -41,7 +41,7 @@ test("the preview is labelled as sample data and shows every populated field", a
     expect(await link.getAttribute("href")).toMatch(/^https:\/\/example\.com\//);
   }
   // The globe and the calendar show their sample figures under the same banner.
-  await expect(page.getByRole("region", { name: "Where the organisations hit are based" })).toContainText(
+  await expect(page.getByRole("region", { name: "The incident map" })).toContainText(
     "United States",
   );
   await expect(page.getByRole("region", { name: "Incidents each day" })).toContainText(

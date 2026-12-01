@@ -264,9 +264,25 @@ class PlaceOut(BaseModel):
     incidents: list[IncidentRefOut]  # newest first
 
 
+class ActorOut(BaseModel):
+    name: str
+    attributed_by: str  # who publicly attributed the group to the state ("the US government")
+
+
+class OriginOut(BaseModel):
+    country: str  # ISO 3166-1 alpha-2: the state a government attributed a named group to
+    name: str
+    lat: float
+    lon: float
+    count: int  # reports naming one of its groups
+    actors: list[ActorOut]
+    incidents: list[IncidentRefOut]  # newest first
+
+
 class PlacesOut(BaseModel):
     """Where the log's incidents in a period are placed: by where the affected organisation is
-    based, from structured data only. Never where an attack came from."""
+    based, from structured data only. Never where an attack came from. Beside them, apart, the
+    attacker links: states governments have attributed a named group to (incident_log.origins)."""
 
     days: int
     since: UtcTimestamp
@@ -277,6 +293,11 @@ class PlacesOut(BaseModel):
     unplaced_incidents: list[IncidentRefOut]
     # What is counted, in one sentence (#21, scope.HIT_RULE).
     rule: str
+    origins: list[OriginOut]  # most reports first
+    # Reports naming only groups no government has attributed: counted, never placed.
+    unattributed: int
+    unattributed_incidents: list[IncidentRefOut]
+    origin_rule: str
 
 
 class DayOut(BaseModel):
@@ -723,6 +744,7 @@ def create_app(
     ):
         with request.app.state.pool.connection() as conn:
             found = incident_log.places(conn, now=now(), days=days)
+            linked = incident_log.origins(conn, now=now(), days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
         return PlacesOut(
             days=found.days,
@@ -733,6 +755,12 @@ def create_app(
             unplaced=len(found.unplaced),
             unplaced_incidents=[IncidentRefOut.model_validate(asdict(i)) for i in found.unplaced],
             rule=scope.HIT_RULE,
+            origins=[OriginOut.model_validate(asdict(o)) for o in linked.origins],
+            unattributed=len(linked.unattributed),
+            unattributed_incidents=[
+                IncidentRefOut.model_validate(asdict(i)) for i in linked.unattributed
+            ],
+            origin_rule=incident_log.ORIGIN_RULE,
         )
 
     @app.get("/v1/days", response_model=DaysOut)

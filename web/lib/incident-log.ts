@@ -11,6 +11,7 @@ export type Period = (typeof PERIODS)[number];
 export const DEFAULT_PERIOD: Period = 30;
 
 export type Place = Places["places"][number];
+export type Origin = NonNullable<Places["origins"]>[number];
 
 /** The places and the not-placed incidents published in the last `days` days of `places`. */
 export function inPeriod(places: Places, days: number) {
@@ -25,7 +26,16 @@ export function inPeriod(places: Places, days: number) {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const unplaced = places.unplaced_incidents.filter(recent);
   const placed = list.reduce((n, p) => n + p.count, 0);
-  return { places: list, unplaced, total: placed + unplaced.length };
+  // The attacker links narrow the same way; they are never part of the places' total.
+  const origins = (places.origins ?? [])
+    .map((o) => {
+      const incidents = o.incidents.filter(recent);
+      return { ...o, incidents, count: incidents.length };
+    })
+    .filter((o) => o.count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const unattributed = (places.unattributed_incidents ?? []).filter(recent);
+  return { places: list, unplaced, total: placed + unplaced.length, origins, unattributed };
 }
 
 /** The incident's name as the API sends it; sample items without one fall back to the same

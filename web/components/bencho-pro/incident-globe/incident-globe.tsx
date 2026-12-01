@@ -20,6 +20,13 @@
 // (#19, the owner: "have it to where the users can click on the dots while the globe is spinning
 // in the minimized version": the turn stops while the pointer is over the globe, and a press
 // lands on a dot within `reach` px of its edge, so a moving dot can be caught.)
+// (2026-12-01, the owner: "if i touch and drag the map ... when i let go it never resumes
+// rotating": the hold under the pointer is for a mouse resting on the globe only, never a touch,
+// and it lets go after a drag until the pointer leaves, so a released globe coasts back to its
+// own turn. And "blue dots on the map locations affected. and red locations as to where there
+// are hackers from": places are solid dots in --c-globe-hit; attacker links, states a
+// government has linked a named group to, are rings in --c-globe-origin, so the two differ in
+// shape as well as colour. An attacker link's code is `origin:` and its country.)
 
 /* ══ Orders globe ═════════════════════════════════════════
    Where the orders come from, as a card — today, this week or this month, from the pill: the Globe block's
@@ -111,9 +118,14 @@ export type GlobePlace = {
 };
 
 const countLabel = (n: number) => `${n} ${n === 1 ? "incident" : "incidents"}`;
+const reportLabel = (n: number) => `${n} ${n === 1 ? "report names" : "reports name"} its groups`;
+
+/** The code a press on an attacker link reports: `origin:` and its country. */
+export const originCode = (country: string) => `origin:${country}`;
 
 export function IncidentGlobe({
   places,
+  origins = [],
   size = 220,
   selected = null,
   onSelect,
@@ -128,6 +140,8 @@ export function IncidentGlobe({
   /** How far outside a dot's edge a press still lands on it, in the canvas's px. */
   reach?: number;
   places: GlobePlace[];
+  /** Attacker links: states a government has linked a named group to, drawn as rings. */
+  origins?: GlobePlace[];
   /** The canvas's width and height in CSS pixels. */
   size?: number;
   /** The chosen place's code: the globe turns to it and holds there. */
@@ -144,10 +158,10 @@ export function IncidentGlobe({
   /* the field: a little sparser on a small disc */
   const gap = size >= 300 ? 2.6 : 3.2;
   const pts = useMemo(() => field(gap), [gap]);
-  const live = useRef({ places, selected, onSelect, interactive, speed, reach, paused });
+  const live = useRef({ places, origins, selected, onSelect, interactive, speed, reach, paused });
   /* the loop reads the latest props from here; kept current after every render */
   useLayoutEffect(() => {
-    live.current = { places, selected, onSelect, interactive, speed, reach, paused };
+    live.current = { places, origins, selected, onSelect, interactive, speed, reach, paused };
   });
 
   useEffect(() => {
@@ -187,17 +201,24 @@ export function IncidentGlobe({
     let ink = "#111111";
     let onLight = true;
     let font = "system-ui, sans-serif";
-    /* (Compromised: the places' dots wear the calendar's count colour, --c-heat-3) */
+    /* (Compromised: places' dots wear --c-globe-hit, attacker links' rings --c-globe-origin) */
     let dotInk = ink;
+    let ringInk = ink;
     let inkAt = 0;
     let hover: string | null = null;
-    /* (Compromised: the pointer is over the globe; its own turn waits, so a dot can be caught) */
+    /* (Compromised: a mouse rests over the globe; its own turn waits, so a dot can be caught.
+       After a drag it does not wait again until the pointer has left: let go, and it turns.) */
     let over = false;
-    const spots: { code: string; x: number; y: number; r: number }[] = [];
+    let dragged = false;
+    const spots: { code: string; x: number; y: number; r: number; ring: boolean }[] = [];
 
     const aimAt = (code: string | null) => {
       aimed = code;
-      const place = code ? live.current.places.find((p) => p.country === code) : null;
+      const place = !code
+        ? null
+        : code.startsWith("origin:")
+          ? live.current.origins.find((p) => originCode(p.country) === code)
+          : live.current.places.find((p) => p.country === code);
       if (!place) {
         aim = null;
         return;
@@ -220,12 +241,23 @@ export function IncidentGlobe({
       const still = motion.matches;
       const { speed: sp, places: list, selected: chosen } = live.current;
       if (chosen !== aimed) aimAt(chosen);
+      /* what the turn is doing, on the canvas for tests and debugging */
+      const state = held
+        ? "dragging"
+        : aim
+          ? "aimed"
+          : (over && !dragged) || live.current.paused
+            ? "held"
+            : still
+              ? "still"
+              : "turning";
+      if (el.dataset.motion !== state) el.dataset.motion = state;
       if (aim && !held) {
         const e = still ? 1 : 1 - Math.exp(-dt * 4.5);
         spin += (aim.spin - spin) * e;
         tilt += (aim.tilt - tilt) * e;
         vel = 0;
-      } else if (over || live.current.paused) {
+      } else if ((over && !dragged) || live.current.paused) {
         /* (Compromised: held still, turn and lean, while it is being pointed at or the keyboard
            is in its place list, so a dot stays where the reader is aiming) */
         vel = 0;
@@ -239,7 +271,8 @@ export function IncidentGlobe({
         const cs = getComputedStyle(el);
         ink = cs.color;
         font = cs.fontFamily || font;
-        dotInk = cs.getPropertyValue("--c-heat-3").trim() || ink;
+        dotInk = cs.getPropertyValue("--c-globe-hit").trim() || ink;
+        ringInk = cs.getPropertyValue("--c-globe-origin").trim() || ink;
         const ch = ink.match(/\d+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
         onLight = ch[0] + ch[1] + ch[2] < 384;
         inkAt = now;
@@ -280,7 +313,7 @@ export function IncidentGlobe({
          Area grows with the count, so the radius with its square root. */
       const max = Math.max(1, ...list.map((c) => c.count));
       spots.length = 0;
-      let tagged: { c: GlobePlace; x: number; y: number; r: number } | null = null;
+      let tagged: { c: GlobePlace; x: number; y: number; r: number; ring: boolean } | null = null;
       const drawn = list
         .map((c) => ({ c, v: view(toSphere(c.lat, c.lon)) }))
         .filter((d) => d.v.z > 0.04)
@@ -306,18 +339,46 @@ export function IncidentGlobe({
           ctx.stroke();
         }
         ctx.fillStyle = ctx.strokeStyle = ink;
-        spots.push({ code: c.country, x, y, r });
-        if (isHover || (isChosen && !hover)) tagged = { c, x, y, r };
+        spots.push({ code: c.country, x, y, r, ring: false });
+        if (isHover || (isChosen && !hover)) tagged = { c, x, y, r, ring: false };
       }
+
+      /* the attacker links: a ring, over any place's dot in the same country, larger the more
+         reports name its groups */
+      const links = live.current.origins;
+      const most = Math.max(1, ...links.map((c) => c.count));
+      const rings = links
+        .map((c) => ({ c, v: view(toSphere(c.lat, c.lon)) }))
+        .filter((d) => d.v.z > 0.04)
+        .sort((a, b) => a.v.z - b.v.z);
+      for (const { c, v } of rings) {
+        const code = originCode(c.country);
+        const share = Math.sqrt(c.count / most);
+        const depth = Math.min(1, v.z * 1.6);
+        const x = cx + v.x * R,
+          y = cy - v.y * R;
+        const isChosen = chosen === code;
+        const isHover = hover === code;
+        const r = Math.max(4, (DOT * (0.7 + 0.6 * share) + (isHover ? 1 : 0)) * (0.6 + 0.4 * depth));
+        ctx.globalAlpha = isHover || isChosen ? 1 : 0.6 + 0.4 * depth;
+        ctx.strokeStyle = ringInk;
+        ctx.lineWidth = isChosen ? 3 : 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        spots.push({ code, x, y, r, ring: true });
+        if (isHover || (isChosen && !hover)) tagged = { c, x, y, r, ring: true };
+      }
+      ctx.strokeStyle = ink;
 
       /* the pointed-at pin's tag: its city and its orders
          (Compromised: its country and its incidents, in the card's own
          colours turned over, the site's sans) */
       if (tagged && live.current.interactive) {
-        const { c, x, y, r } = tagged;
+        const { c, x, y, r, ring } = tagged;
         ctx.globalAlpha = 1;
-        const name = c.name;
-        const sub = countLabel(c.count);
+        const name = ring ? `${c.name}: attacker link` : c.name;
+        const sub = ring ? reportLabel(c.count) : countLabel(c.count);
         ctx.font = `700 12px ${font}`;
         const wName = ctx.measureText(name).width;
         ctx.font = `400 12px ${font}`;
@@ -363,7 +424,9 @@ export function IncidentGlobe({
       let best: string | null = null;
       let near = live.current.reach;
       for (const s of spots) {
-        const d = Math.hypot(s.x - px, s.y - py) - s.r;
+        /* inside a ring counts as on it, a hair behind a place's own dot in the same country */
+        const e = Math.hypot(s.x - px, s.y - py) - s.r;
+        const d = s.ring ? Math.max(0, e) + 1 : e;
         if (d < near) {
           near = d;
           best = s.code;
@@ -385,7 +448,8 @@ export function IncidentGlobe({
     };
     const move = (e: PointerEvent) => {
       if (!live.current.interactive) return;
-      over = true;
+      /* a touch has no resting pointer: only a mouse holds the turn */
+      over = e.pointerType === "mouse";
       if (!held) {
         const over = at(e);
         hover = over;
@@ -411,11 +475,14 @@ export function IncidentGlobe({
       } catch {
         /* never captured */
       }
-      vel = Math.max(-8, Math.min(8, vel));
+      vel = motion.matches ? 0 : Math.max(-8, Math.min(8, vel));
       /* a press that hardly moved, on a city: a click */
       const code = press?.on ?? null;
       const moved = press ? Math.hypot(e.clientX - press.x, e.clientY - press.y) : 99;
       press = null;
+      /* a drag: let it go back to its own turn, even with the mouse still on it */
+      if (moved >= 5) dragged = true;
+      if (e.pointerType !== "mouse") over = false;
       if (code && moved < 5) {
         vel = 0;
         live.current.onSelect?.(code);
@@ -423,6 +490,7 @@ export function IncidentGlobe({
     };
     const leave = () => {
       over = false;
+      dragged = false;
       hover = null;
       el.dataset.hover = "";
     };

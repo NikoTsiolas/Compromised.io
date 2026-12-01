@@ -39,6 +39,14 @@
   --c-heat-3: #1d6d65;
   --c-heat-4: #0e4743;
   --c-heat-untracked: #f3f3f1;
+  /* The globe's two marks (2026-12-01, the owner: "blue dots on the map locations affected. and
+     red locations as to where there are hackers from"): blue for where organisations hit are
+     based, the claim red for a state a government has linked a named attacker group to. Blue is
+     outside the palette and red stretches the One Red Rule by one job; both are the owner's
+     words, set here only so the choice is one line while the palette is being chosen.
+     #2563eb is 5.17:1 on white. */
+  --c-globe-hit: #2563eb;
+  --c-globe-origin: var(--c-accent);
 
   /* Motion: one small set of durations and one curve for every interaction. */
   --motion-fast: 140ms; /* hover, focus, colour */
@@ -89,6 +97,9 @@
   --c-heat-3: #62b8ae;
   --c-heat-4: #a9e3dc;
   --c-heat-untracked: #141417;
+  /* #60a5fa is 7.9:1 on the night ground. */
+  --c-globe-hit: #60a5fa;
+  --c-globe-origin: var(--c-accent);
 }
 
 @theme inline {

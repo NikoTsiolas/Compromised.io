@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC TEST DATA, hand-written for the globe's attacker links. Not a real capture, not a real incident. -->
+<rss version="2.0">
+<channel>
+  <title>Synthetic test feed</title>
+  <link>https://example.com/</link>
+  <description>Synthetic test data</description>
+  <item>
+    <title>[Synthetic test item] Salt Typhoon hackers breach Contoso Telecom network</title>
+    <link>https://example.com/synthetic-links-salt-typhoon</link>
+    <guid>https://example.com/synthetic-links-salt-typhoon</guid>
+    <pubDate>Mon, 23 Nov 2026 09:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: a group a government has attributed to a state, named by a source.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] APT29 and Volt Typhoon target cloud email accounts in espionage campaign</title>
+    <link>https://example.com/synthetic-links-two-states</link>
+    <guid>https://example.com/synthetic-links-two-states</guid>
+    <pubDate>Tue, 24 Nov 2026 09:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: one report naming groups attributed to two different states.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] LockBit ransomware attack hits Tailspin Toys</title>
+    <link>https://example.com/synthetic-links-lockbit</link>
+    <guid>https://example.com/synthetic-links-lockbit</guid>
+    <pubDate>Wed, 25 Nov 2026 09:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: a criminal group, never given a country.</description>
+  </item>
+  <item>
+    <title>[Synthetic test item] Salt Typhoon campaign seen in older telecom intrusions</title>
+    <link>https://example.com/synthetic-links-old</link>
+    <guid>https://example.com/synthetic-links-old</guid>
+    <pubDate>Mon, 12 Oct 2026 09:00:00 +0000</pubDate>
+    <description>Synthetic excerpt: outside the last 30 days, inside the last 90.</description>
+  </item>
+</channel>
+</rss>

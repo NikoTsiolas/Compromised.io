@@ -10,6 +10,11 @@ Rules (docs/wiki/design-direction.md, "Fifth direction: incident log"):
   (its headquarters; for a product, its vendor's), else a country a source states in its own
   structured field (Ransomware.live's victim country). Headline text is never read for a place.
   Anything else is counted as not placed.
+- Separately, an attacker link marks a state that a government has publicly attributed a named
+  attacker group to (the catalog's threat actor ``country`` and ``attributed_by``), for every
+  report in the period that names that group. It is not where an attack came from on a network,
+  and a criminal group is never given a country: reports naming only such groups are counted as
+  having no known origin.
 - The log's incidents are the All tab's (storage.log_incidents): commentary never counts, and an
   attacker claim nobody else reported is not in it.
 - Days are UTC calendar days of an incident's ``published_at``, the time its earliest source
@@ -168,6 +173,75 @@ def places(conn: psycopg.Connection, *, now: datetime, days: int) -> Places:
     ]
     out.sort(key=lambda p: (-p.count, p.name))
     return Places(days=days, since=since, until=now, total=len(rows), places=out, unplaced=unplaced)
+
+
+# What the attacker links count, in one sentence, sent with them.
+ORIGIN_RULE = (
+    "A red ring marks a country that a government has publicly linked a named attacker group to,"
+    " for each report naming that group. Most reports name no group, and criminal groups are"
+    " never given a country."
+)
+
+
+@dataclass(frozen=True)
+class Actor:
+    name: str
+    attributed_by: str
+
+
+@dataclass(frozen=True)
+class Origin:
+    country: str
+    name: str
+    lat: float
+    lon: float
+    count: int
+    actors: list[Actor]  # by name
+    incidents: list[IncidentRef]  # newest first
+
+
+@dataclass(frozen=True)
+class Origins:
+    origins: list[Origin]  # most reports first, then by name
+    unattributed: list[IncidentRef]  # reports naming only groups with no attributed state
+
+
+def origins(conn: psycopg.Connection, *, now: datetime, days: int) -> Origins:
+    """Reports published in the last ``days`` days that name an attacker group, grouped by the
+    state a government has attributed the group to (module doc)."""
+    since = now - timedelta(days=days)
+    known = {
+        a.name.casefold(): a
+        for a in catalog.load().threat_actors
+        if a.country and a.country in countries()
+    }
+    by_country: dict[str, tuple[list[IncidentRef], dict[str, Actor]]] = {}
+    unattributed = []
+    for row in storage.actor_incidents(conn, since=since, until=now):
+        linked = [known[n.casefold()] for n in row["threat_actors"] if n.casefold() in known]
+        if not linked:
+            unattributed.append(_ref(row))
+            continue
+        for code in dict.fromkeys(a.country for a in linked):
+            refs, actors = by_country.setdefault(code, ([], {}))
+            refs.append(_ref(row))
+            for a in linked:
+                if a.country == code:
+                    actors[a.name] = Actor(name=a.name, attributed_by=a.attributed_by)
+    out = [
+        Origin(
+            country=c.code,
+            name=c.name,
+            lat=c.lat,
+            lon=c.lon,
+            count=len(refs),
+            actors=sorted(actors.values(), key=lambda a: a.name),
+            incidents=refs,
+        )
+        for c, (refs, actors) in ((countries()[k], v) for k, v in by_country.items())
+    ]
+    out.sort(key=lambda o: (-o.count, o.name))
+    return Origins(origins=out, unattributed=unattributed)
 
 
 @dataclass(frozen=True)

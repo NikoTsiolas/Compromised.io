@@ -32,6 +32,11 @@ class Organization:
 class ThreatActor:
     name: str
     state_linked: bool
+    # ISO 3166-1 alpha-2 code of the state a government has publicly attributed the group to, and
+    # who did ("the US and UK governments (2021)"); "" for every criminal group and any group not
+    # so attributed. Used only for the globe's attacker links.
+    country: str = ""
+    attributed_by: str = ""
 
 
 @dataclass(frozen=True)
@@ -128,7 +133,12 @@ def load() -> Catalog:
             for o in raw["organizations"]
         ),
         threat_actors=tuple(
-            ThreatActor(name=a["name"], state_linked=a["state_linked"])
+            ThreatActor(
+                name=a["name"],
+                state_linked=a["state_linked"],
+                country=a.get("country", ""),
+                attributed_by=a.get("attributed_by", ""),
+            )
             for a in raw["threat_actors"]
         ),
         not_organizations=frozenset(raw["not_organizations"]),

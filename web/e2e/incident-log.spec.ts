@@ -29,10 +29,10 @@ type DaysBody = {
 
 const cards = (page: Page) =>
   page.getByRole("list", { name: "Incidents" }).getByRole("article");
-const globe = (page: Page) => page.getByRole("region", { name: "Where the organisations hit are based" });
+const globe = (page: Page) => page.getByRole("region", { name: "The incident map" });
 const calendar = (page: Page) => page.getByRole("region", { name: "Incidents each day" });
 const map = (page: Page) =>
-  page.getByRole("dialog", { name: "Where the organisations hit are based" });
+  page.getByRole("dialog", { name: "The incident map" });
 
 test("the first page is the incident log: three instruments, each said in one sentence, then cards", async ({
   page,
@@ -48,7 +48,7 @@ test("the first page is the incident log: three instruments, each said in one se
   );
   // The first page is the feed: there is no Feed destination (#19).
   await expect(nav.getByRole("link", { name: "Feed" })).toHaveCount(0);
-  for (const name of ["Where the organisations hit are based", "Incidents each day", "Flaws attackers are using"]) {
+  for (const name of ["The incident map", "Incidents each day", "Flaws attackers are using"]) {
     const region = page.getByRole("region", { name });
     await expect(region).toBeVisible();
     // One plain sentence (or two) under the title, before the instrument.
@@ -179,7 +179,7 @@ test("the globe opens into a map; choosing a place by keyboard lists its inciden
   await page.keyboard.press("Enter");
   await expect(map(page)).toBeVisible();
   // Where the organisation is based, never where an attack came from.
-  await expect(map(page)).toContainText("It never shows where an attack came from");
+  await expect(map(page)).toContainText("No source says where an attack came from on the network");
 
   const placeList = map(page).getByRole("list", { name: "Places" });
   await expect(placeList.getByRole("button")).toHaveCount(
@@ -306,6 +306,232 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
   await expect(busiest).toHaveAttribute("aria-pressed", "false");
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(busiest).toHaveAttribute("aria-pressed", "true");
+});
+
+// 2026-12-01, the owner: "blue dots on the map locations affected. and red locations as to where
+// there are hackers from". Red rings are attacker links: a country a government has linked a
+// named group to (the API's origins). /preview carries sample links (China: Salt Typhoon, two
+// reports; Russia: APT29, one); the seeded API's reports name no attributed group.
+test("a key says what the blue dots and the red rings mean, in both themes", async ({ browser }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    const context = await browser.newContext({ colorScheme });
+    const page = await context.newPage();
+    await page.goto("/preview");
+    const key = globe(page).getByRole("list", { name: "Key" });
+    await expect(key.locator("[data-slot=key-hit]")).toContainText(
+      "Blue dot: where organisations hit in the last 30 days are based.",
+    );
+    await expect(key.locator("[data-slot=key-origin]")).toContainText(
+      "Red ring: a country a government has linked a named attacker group to.",
+    );
+    // The swatches wear the globe's own two colours, which differ from each other.
+    const colours = await key.locator("[data-slot] > span[aria-hidden]").evaluateAll((els) =>
+      els.map((el) => {
+        const cs = getComputedStyle(el);
+        return { fill: cs.backgroundColor, ring: cs.borderTopColor, radius: cs.borderTopLeftRadius };
+      }),
+    );
+    const want = await page.evaluate(() => {
+      const probe = document.createElement("i");
+      document.body.append(probe);
+      probe.style.color = "var(--c-globe-hit)";
+      const hit = getComputedStyle(probe).color;
+      probe.style.color = "var(--c-globe-origin)";
+      const origin = getComputedStyle(probe).color;
+      probe.remove();
+      return { hit, origin };
+    });
+    expect(colours[0].fill).toBe(want.hit);
+    expect(colours[1].ring).toBe(want.origin);
+    expect(want.hit).not.toBe(want.origin);
+    await context.close();
+  }
+});
+
+test("attacker links list their groups and who linked them, apart from the places", async ({ page }) => {
+  await page.goto("/preview");
+  // The compact globe lists the busiest link; pressing it opens the map at it.
+  const link = globe(page).getByRole("list", { name: "Attacker links" }).getByRole("button").first();
+  await expect(link).toContainText("China: Salt Typhoon");
+  await expect(link).toContainText("2 reports");
+  // (From the keyboard: the rail can still be settling for a pointer.)
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(map(page)).toBeVisible();
+  await expect(
+    map(page).getByRole("heading", { name: "Reports naming a group linked to China" }),
+  ).toBeVisible();
+  await expect(map(page).locator("[data-slot=attributed-by]")).toHaveText(
+    "Salt Typhoon, linked by the US government and its allies (2024).",
+  );
+  const links = map(page).getByRole("list", { name: "Attacker links" });
+  await expect(links.getByRole("button", { name: /China/ })).toHaveAttribute("aria-pressed", "true");
+  // A group no government has linked to a country is counted, never placed.
+  await links.getByRole("button", { name: /A group with no known country/ }).click();
+  await expect(
+    map(page).getByRole("heading", {
+      name: "Reports naming a group no government has linked to a country",
+    }),
+  ).toBeVisible();
+  // Attacker links are never counted among the places.
+  await expect(map(page).getByRole("list", { name: "Places" })).not.toContainText("China");
+  await expect(map(page).locator("[data-slot=origin-rule]")).toContainText(
+    "criminal groups are never given a country",
+  );
+});
+
+test("with no attributed group named, the key and the map say so", async ({ page }) => {
+  const places = await api<{ origins: unknown[]; origin_rule: string }>("/v1/places?days=30");
+  expect(places.origins).toEqual([]);
+  await page.goto("/");
+  await expect(globe(page).locator("[data-slot=key-origin]")).toContainText(
+    "None named in the last 30 days.",
+  );
+  await expect(globe(page).getByRole("list", { name: "Attacker links" })).toHaveCount(0);
+  await globe(page).getByRole("button", { name: "Open the map", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(map(page)).toContainText(
+    "No report in this period names a group a government has linked to a country.",
+  );
+  await expect(map(page).locator("[data-slot=origin-rule]")).toHaveText(places.origin_rule);
+});
+
+// 2026-12-01, the owner: "if i touch and drag the map on the home screen ... when i let go it
+// never resumes rotating".
+/** Rests the mouse on the compact globe at `x` (a share of its width) across its middle, by the
+ * canvas itself (scrolled into view and measured as the pointer arrives, so a late layout shift
+ * cannot make the press miss), and returns where the canvas is. */
+const pointAt = async (page: Page, x: number) => {
+  const canvas = globe(page).locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const size = (await canvas.boundingBox())!;
+  await canvas.hover({ position: { x: size.width * x, y: size.height / 2 }, force: true });
+  const box = (await canvas.boundingBox())!;
+  return { box, y: box.y + box.height / 2 };
+};
+/** Presses the compact globe at `from` and drags across to `to` (shares of its width), holding
+ * on: tried again if the press landed while the rail was still settling and the globe did not
+ * take it. Returns where the canvas is. */
+const dragAcross = async (page: Page, from: number, to: number) => {
+  const canvas = globe(page).locator("canvas");
+  let at = { box: { x: 0, y: 0, width: 0, height: 0 }, y: 0 };
+  await expect(async () => {
+    at = await pointAt(page, from);
+    await page.mouse.down();
+    await page.mouse.move(at.box.x + at.box.width * to, at.y, { steps: 8 });
+    try {
+      await expect(canvas).toHaveAttribute("data-motion", "dragging", { timeout: 500 });
+    } catch (e) {
+      await page.mouse.up();
+      throw e;
+    }
+  }).toPass({ timeout: 15_000 });
+  return at;
+};
+const frame = (page: Page) =>
+  globe(page).locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+test("after a drag the compact globe turns again on release, the mouse still resting on it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // The globe is drawing (its loop starts once it is on screen).
+  await expect(globe(page).locator("canvas")).toHaveAttribute("data-motion", "turning");
+  const { box, y } = await dragAcross(page, 0.3, 0.6);
+  await page.mouse.up();
+  // A hand moves a little after letting go; the pointer stays on the globe throughout. (The
+  // turn used to hold from that move on, for as long as the pointer stayed.)
+  await page.mouse.move(box.x + box.width * 0.62, y + 4, { steps: 3 });
+  const canvas = globe(page).locator("canvas");
+  await expect(canvas).toHaveAttribute("data-motion", "turning");
+  // And it is drawn turning: two frames apart differ.
+  await page.waitForTimeout(1500);
+  const a = await frame(page);
+  await page.waitForTimeout(700);
+  expect(await frame(page)).not.toBe(a);
+  await expect(canvas).toHaveAttribute("data-motion", "turning");
+  // Resting the mouse on it without a drag still holds it, once the pointer has left and
+  // come back (so a dot can be caught).
+  await page.mouse.move(box.x - 40, y);
+  await page.mouse.move(box.x + box.width / 2, y, { steps: 3 });
+  await expect(canvas).toHaveAttribute("data-motion", "held");
+});
+
+test("a touch drag never holds the compact globe: it turns again when the finger lifts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const canvas = globe(page).locator("canvas");
+  await expect(canvas).toHaveAttribute("data-motion", "turning");
+  // A finger: pointer events of type "touch", which have no resting pointer and, with the
+  // canvas holding the capture, no leave to rely on.
+  await canvas.evaluate((el: HTMLCanvasElement) => {
+    const r = el.getBoundingClientRect();
+    const y = r.top + r.height / 2;
+    const at = (type: string, x: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, { pointerType: "touch", pointerId: 7, clientX: x, clientY: y, bubbles: true }),
+      );
+    at("pointerdown", r.left + r.width * 0.3);
+    for (let k = 1; k <= 6; k++) at("pointermove", r.left + r.width * (0.3 + k * 0.05));
+    at("pointerup", r.left + r.width * 0.6);
+  });
+  await expect(canvas).toHaveAttribute("data-motion", "turning");
+});
+
+test("with reduced motion a dragged globe stays where it was let go", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(globe(page).locator("canvas")).toHaveAttribute("data-motion", "still");
+  const { box, y } = await dragAcross(page, 0.3, 0.7);
+  await page.mouse.up();
+  await page.mouse.move(box.x - 40, y);
+  await expect(globe(page).locator("canvas")).toHaveAttribute("data-motion", "still");
+  await page.waitForTimeout(400);
+  const a = await frame(page);
+  await page.waitForTimeout(800);
+  expect(await frame(page)).toBe(a);
+  await context.close();
+});
+
+test("Open the map and the map's periods are plain text, not pills", async ({ page }) => {
+  await page.goto("/");
+  const open = globe(page).getByRole("button", { name: "Open the map", exact: true });
+  const look = (el: Element) => {
+    const cs = getComputedStyle(el);
+    return {
+      radius: cs.borderTopLeftRadius,
+      border: cs.borderTopWidth,
+      ground: cs.backgroundColor,
+      underline: cs.textDecorationLine,
+    };
+  };
+  expect(await open.evaluate(look)).toEqual({
+    radius: "0px",
+    border: "0px",
+    ground: "rgba(0, 0, 0, 0)",
+    underline: "underline",
+  });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  const periods = map(page).getByRole("group", { name: "Period" }).getByRole("button");
+  await expect(periods).toHaveCount(3);
+  // With the key above it, the map's globe still fits a 720px-high screen, whole.
+  await expect(async () => {
+    const g = (await map(page).locator("canvas").boundingBox())!;
+    const d = (await map(page).boundingBox())!;
+    expect(g.y + g.height).toBeLessThanOrEqual(Math.min(d.y + d.height, page.viewportSize()!.height));
+  }).toPass();
+  for (const p of await periods.all()) {
+    const l = await p.evaluate(look);
+    expect([l.radius, l.border, l.ground]).toEqual(["0px", "0px", "rgba(0, 0, 0, 0)"]);
+  }
+  const chosen = periods.filter({ hasText: "30 days" });
+  await expect(chosen).toHaveAttribute("aria-pressed", "true");
+  expect((await chosen.evaluate(look)).underline).toBe("underline");
+  await periods.filter({ hasText: "7 days" }).click();
+  await expect(periods.filter({ hasText: "7 days" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the calendar counts stored incidents per day; choosing a day filters the cards", async ({

@@ -223,6 +223,22 @@ export type Places = {
   unplaced_incidents: IncidentRef[];
   /** What is counted, in one sentence (#21: only organisations actually hit). */
   rule?: string;
+  /** Attacker links, apart from the places: each a state a government has publicly linked a
+   * named attacker group to, with the reports in the period that name one of its groups. Never
+   * where an attack came from on a network. Optional: an older API sends none. */
+  origins?: {
+    country: string;
+    name: string;
+    lat: number;
+    lon: number;
+    count: number;
+    actors: { name: string; attributed_by: string }[];
+    incidents: IncidentRef[];
+  }[];
+  /** Reports naming only groups no government has linked to a state: counted, never placed. */
+  unattributed?: number;
+  unattributed_incidents?: IncidentRef[];
+  origin_rule?: string;
 };
 
 /** GET /v1/days: the log's incidents per UTC day of first publication, oldest first. */

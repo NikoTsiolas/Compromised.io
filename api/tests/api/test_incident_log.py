@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 import pytest
 from fastapi.testclient import TestClient
 
+from compromised import incident_log
 from compromised.api import create_app
 from compromised.pipeline import ingest, msrc
 from compromised.pipeline.scope import HIT_RULE
@@ -259,3 +260,61 @@ def test_a_release_or_a_weakly_named_organisation_is_named_by_its_title(mixed, d
     assert by_title["1Password customer data stolen after employee GitHub account breach"][
         "name"
     ] == ("1Password data breach")
+
+
+# The globe's attacker links: tests/fixtures/synthetic/attacker-links.xml names Salt Typhoon (the
+# catalog: attributed to China) on 23 November, APT29 (Russia) and Volt Typhoon (China) in one
+# report on 24 November, LockBit (a criminal group, never given a country) on 25 November, and
+# Salt Typhoon again on 12 October.
+
+
+@pytest.fixture
+def links(conn):
+    fetched = datetime(2026, 11, 26, 16, 5, tzinfo=UTC)
+    ingest(conn, by_id("securityweek"), synthetic_sample("attacker-links.xml"), fetched_at=fetched)
+
+
+def test_attacker_links_mark_states_governments_attributed_a_named_group_to(links, database_url):
+    with client_at(database_url) as client:
+        body = client.get("/v1/places").json()
+
+    origins = {o["country"]: o for o in body["origins"]}
+    # Most reports first: China has two (Salt Typhoon, and the report naming Volt Typhoon).
+    assert [(o["country"], o["name"], o["count"]) for o in body["origins"]] == [
+        ("CN", "China", 2),
+        ("RU", "Russia", 1),
+    ]
+    assert [a["name"] for a in origins["CN"]["actors"]] == ["Salt Typhoon", "Volt Typhoon"]
+    # Who attributed it travels with every group, so the page can say so.
+    assert origins["RU"]["actors"] == [
+        {"name": "APT29", "attributed_by": "the US and UK governments (2021)"}
+    ]
+    # One report naming groups of two states is listed under both.
+    assert origins["RU"]["incidents"][0]["id"] == origins["CN"]["incidents"][0]["id"]
+    # LockBit is never placed: counted as having no known origin.
+    assert body["unattributed"] == 1
+    assert "LockBit" in body["unattributed_incidents"][0]["name"]
+    assert "never given a country" in body["origin_rule"]
+
+
+def test_attacker_links_keep_to_the_period_and_never_touch_the_places(links, database_url):
+    with client_at(database_url) as client:
+        month = client.get("/v1/places", params={"days": 30}).json()
+        quarter = client.get("/v1/places", params={"days": 90}).json()
+
+    assert ("CN", 2) in [(o["country"], o["count"]) for o in month["origins"]]
+    assert ("CN", 3) in [(o["country"], o["count"]) for o in quarter["origins"]]
+    # Where an attacker group is linked is never where an organisation hit is placed.
+    placed = {p["country"] for p in month["places"]}
+    assert "CN" not in placed and "RU" not in placed
+
+
+def test_no_criminal_group_carries_a_country_and_every_attribution_says_who():
+    from compromised import catalog
+
+    for actor in catalog.load().threat_actors:
+        if not actor.state_linked:
+            assert actor.country == "", actor.name
+        if actor.country:
+            assert actor.attributed_by, actor.name
+            assert actor.country in incident_log.countries(), actor.name
