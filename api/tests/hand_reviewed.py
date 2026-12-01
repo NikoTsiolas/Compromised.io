@@ -47,7 +47,9 @@ def load() -> list[Case]:
             metadata=r["metadata"],
             cves=tuple(r["cves"]),
         )
-        cases.append(Case(item["record_id"], item["held_out"], record, item["expected"], item["note"]))
+        cases.append(
+            Case(item["record_id"], item["held_out"], record, item["expected"], item["note"])
+        )
     return cases
 
 
@@ -109,7 +111,11 @@ def figures(outcomes: list[Outcome]) -> dict:
     return out
 
 
-def report(outcomes: list[Outcome]) -> str:
+def report(outcomes: list[Outcome], *, development_only: bool = False) -> str:
+    """Figures and disagreements. ``development_only`` hides the held-out records entirely, for
+    use while rules are being written."""
+    if development_only:
+        outcomes = [o for o in outcomes if not o.case.held_out]
     lines = []
     for label, row in figures(outcomes).items():
         lines.append(f"{label}: " + ", ".join(f"{k} {v}" for k, v in row.items()))
@@ -131,10 +137,10 @@ def pipeline_predict(record: SourceRecord):
     from compromised.pipeline import roles
 
     found = roles.for_record(record)
-    return found.event_type, {
-        role: [r.name for r in getattr(found, role)] for role in ROLES
-    }
+    return found.event_type, {role: [r.name for r in getattr(found, role)] for role in ROLES}
 
 
 if __name__ == "__main__":
-    print(report(run(pipeline_predict)))
+    import sys
+
+    print(report(run(pipeline_predict), development_only="--development" in sys.argv))

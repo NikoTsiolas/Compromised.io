@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from compromised.api import create_app
-from compromised.pipeline import ingest, msrc
+from compromised.pipeline import ingest, msrc, scope
 from compromised.sources import by_id
 from tests.samples import real_sample, synthetic_sample
 
@@ -182,11 +182,9 @@ def test_most_reported_counts_only_organisations_actually_hit(conn, database_url
         body = client.get("/v1/widgets/most-reported").json()
 
     # Flaws in Windows, Office, Mitel MiCollab or PAN-OS are not those companies being hit; the
-    # Q-Dir, Air Force and Colorado stories name their organisation only weakly.
-    assert [(i["name"], i["count"]) for i in body["items"]] == [("1Password", 1)]
-    assert body["rule"] == (
-        "Counts incidents in which a named organisation was itself hit: a breach, a leak, a"
-        " ransomware or supply-chain attack or another attack on it, reported by a news outlet"
-        " or an official source. A security flaw in a product is not counted as its maker being"
-        " hit."
-    )
+    # Q-Dir and Air Force stories name no organisation as breached. Since #22 the Colorado story
+    # counts under myColorado, the app its excerpt says hackers breached ("Hackers breached the
+    # ... application myColorado"); the state of Colorado still never counts.
+    assert [(i["name"], i["count"]) for i in body["items"]] == [("myColorado", 1), ("1Password", 1)]
+    assert body["rule"] == scope.HIT_RULE
+    assert "merely mentioned are not counted" in body["rule"]

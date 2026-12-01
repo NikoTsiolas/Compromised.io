@@ -1,0 +1,1212 @@
+"""Roles and event types (#22): who was affected, what was involved, who said so, and what kind of
+event a report is, each with the evidence that supports it.
+
+Roles, stored per incident with the source record and the words or structured field behind them
+(no evidence, no role):
+- victim: the organisation actually affected. Only wording or structure that says it was
+  breached, attacked, hit, hacked, leaked from, compromised, took systems offline after an
+  intrusion, said it was a victim, and the like, bound to that organisation as the object, makes
+  a victim. Being named is never enough. The common inversions make a reporter or vendor
+  instead: "<X> links / warns / finds / tracks / shows / unveils / patches ...".
+- product: the software or service involved (a structured product field, a catalog product, or
+  a product named as the thing compromised: "Q-Dir and DesktopOK Windows utilities compromised").
+- vendor: who maintains the product (a structured vendor field, the catalog's vendor of a named
+  product, or the subject of "<X> patches / fixes / unveils / launches ...").
+- reporter: who discovered or described it ("according to Okta's Threat Intelligence team",
+  "tracked by GreyNoise", "Accenture says ..."); not the publisher of the record.
+
+Victim names are checked before they are kept (``_valid_victim``): never a country, region,
+reporter, agency or threat actor; never a generic description ("Second Norwegian Energy
+Company", "10 Organizations"); in a headline written in title case, a name the catalog, the
+publisher's tags or the excerpt does not also give is not trusted.
+
+Event types (``EVENT_TYPES``): breach, ransomware, attacker_claim, attack, supply_chain,
+vulnerability, exploitation, patch_release are incidents; research, announcement, legal_policy
+and commentary are not (``NOT_INCIDENTS``). Victims are kept only for incidents. The topic
+(``classifier.CATEGORIES``) stays as it was and is a separate fact.
+
+Everything here reads one record's own headline, excerpt and metadata; ``for_event`` combines an
+event's records. The enricher's proposed victim is held to the same check through
+``victim_evidence`` (#22, pipeline.enricher).
+"""
+
+import re
+from dataclasses import dataclass, field, replace
+
+from compromised import catalog
+from compromised.pipeline import classifier, extractor
+from compromised.records import Role, SourceRecord
+
+EVENT_TYPES: dict[str, str] = {
+    "breach": "Breach",
+    "ransomware": "Ransomware attack",
+    "attacker_claim": "Attacker claim",
+    "attack": "Cyberattack",
+    "supply_chain": "Supply-chain compromise",
+    "vulnerability": "Vulnerability disclosure",
+    "exploitation": "Exploitation in the wild",
+    "patch_release": "Patch release",
+    "research": "Research",
+    "announcement": "Announcement",
+    "legal_policy": "Legal or policy news",
+    "commentary": "Commentary",
+    "other": "Other incident",
+}
+NOT_INCIDENTS = frozenset({"research", "announcement", "legal_policy", "commentary"})
+ROLE_NAMES = ("victim", "product", "vendor", "reporter")
+
+
+@dataclass(frozen=True)
+class Found:
+    """Roles and event type of one record or one event."""
+
+    event_type: str
+    victims: tuple[Role, ...] = ()
+    products: tuple[Role, ...] = ()
+    vendors: tuple[Role, ...] = ()
+    reporters: tuple[Role, ...] = ()
+    is_incident: bool = field(init=False)
+
+    def __post_init__(self):
+        object.__setattr__(self, "is_incident", self.event_type not in NOT_INCIDENTS)
+
+    def all(self) -> tuple[Role, ...]:
+        return self.victims + self.products + self.vendors + self.reporters
+
+
+# --- names ------------------------------------------------------------------------------------
+
+# One word of a name: capitalised or a number ("Boston", "1Password", "U.S."), or a lower-case
+# brand with a capital inside or a domain ("pCloud", "eMudhra", "watchTowr", "hex.pm").
+_WORD = r"(?:[A-Z0-9][\w.&'’-]*|[a-z]+[A-Z][\w.&'’-]*|[a-z][\w-]*\.(?:[a-z]{2,6})\b)"
+# A name: words, joined by "of", "for", "and" or "&" only between capitalised words.
+NAME = rf"{_WORD}(?:\s+(?:(?:of|for|de|du|and|&)\s+)?{_WORD}){{0,6}}"
+_CAP = re.compile(_WORD)
+
+# Words that describe rather than name. A candidate made only of these (with numbers, countries
+# and nationality words) names no organisation.
+# Words that may open a description without being part of a name.
+LEADING = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "new",
+        "second",
+        "third",
+        "first",
+        "another",
+        "latest",
+        "major",
+        "massive",
+        "huge",
+        "recent",
+        "alleged",
+        "suspected",
+        "potential",
+        "possible",
+        "reported",
+        "several",
+        "some",
+        "many",
+        "multiple",
+        "top",
+        "popular",
+        "critical",
+        "unpatched",
+        "severe",
+        "high-severity",
+    ]
+)
+GENERIC = LEADING | frozenset(
+    [
+        "company",
+        "companies",
+        "firm",
+        "firms",
+        "organization",
+        "organizations",
+        "organisation",
+        "organisations",
+        "operator",
+        "operators",
+        "provider",
+        "providers",
+        "vendor",
+        "vendors",
+        "agency",
+        "agencies",
+        "bank",
+        "banks",
+        "hospital",
+        "hospitals",
+        "school",
+        "schools",
+        "university",
+        "universities",
+        "retailer",
+        "retailers",
+        "energy",
+        "water",
+        "utility",
+        "utilities",
+        "plant",
+        "plants",
+        "government",
+        "governments",
+        "city",
+        "county",
+        "state",
+        "council",
+        "ministry",
+        "department",
+        "platform",
+        "platforms",
+        "server",
+        "servers",
+        "system",
+        "systems",
+        "network",
+        "networks",
+        "app",
+        "apps",
+        "application",
+        "applications",
+        "service",
+        "services",
+        "data",
+        "customer",
+        "customers",
+        "user",
+        "users",
+        "client",
+        "clients",
+        "cloud",
+        "site",
+        "sites",
+        "website",
+        "websites",
+        "account",
+        "accounts",
+        "infrastructure",
+        "critical",
+        "manager",
+        "managers",
+        "password",
+        "passwords",
+        "package",
+        "packages",
+        "registry",
+        "repositories",
+        "repository",
+        "management",
+        "security",
+        "team",
+        "teams",
+        "researcher",
+        "researchers",
+        "group",
+        "groups",
+        "actor",
+        "actors",
+        "intermediate",
+        "ca",
+        "certificate",
+        "certificates",
+        "key",
+        "keys",
+        "business",
+        "businesses",
+        "industry",
+        "sector",
+        "sectors",
+        "maker",
+        "makers",
+        "giant",
+        "giants",
+        "startup",
+        "startups",
+        "exchange",
+        "exchanges",
+        "developer",
+        "developers",
+        "hackers",
+        "attackers",
+        "cybercriminals",
+        "criminals",
+        "gang",
+        "gangs",
+        "operators",
+        "victims",
+        "victim",
+        "office",
+        "offices",
+        "store",
+        "stores",
+        "software",
+        "tool",
+        "tools",
+        "device",
+        "devices",
+        "cybersecurity",
+        "cyber",
+    ]
+)
+DEMONYMS = frozenset(
+    [
+        "american",
+        "british",
+        "english",
+        "french",
+        "german",
+        "japanese",
+        "chinese",
+        "russian",
+        "iranian",
+        "korean",
+        "north",
+        "south",
+        "australian",
+        "canadian",
+        "indian",
+        "israeli",
+        "italian",
+        "spanish",
+        "dutch",
+        "brazilian",
+        "european",
+        "swiss",
+        "swedish",
+        "danish",
+        "finnish",
+        "norwegian",
+        "polish",
+        "ukrainian",
+        "taiwanese",
+        "vietnamese",
+        "mexican",
+        "turkish",
+        "saudi",
+        "emirati",
+        "irish",
+        "scottish",
+        "belgian",
+        "austrian",
+        "portuguese",
+        "greek",
+        "czech",
+        "romanian",
+        "hungarian",
+        "us",
+        "u.s.",
+        "uk",
+        "u.k.",
+        "eu",
+    ]
+)
+# Words after an organisation's name that make the phrase about one of its products or
+# assets: the name before them is still the organisation ("pCloud Password Manager").
+ASSET_WORDS = frozenset(
+    [
+        "password",
+        "manager",
+        "pass",
+        "platform",
+        "app",
+        "apps",
+        "cloud",
+        "servers",
+        "server",
+        "systems",
+        "system",
+        "network",
+        "accounts",
+        "account",
+        "website",
+        "site",
+        "store",
+        "registry",
+        "package",
+        "manager",
+        "intermediate",
+        "ca",
+        "certificates",
+        "certificate",
+        "keys",
+        "key",
+        "infrastructure",
+        "portal",
+        "service",
+        "services",
+        "database",
+        "databases",
+        "data",
+        "security",
+        "cyber",
+    ]
+)
+# Product-like things compromised: the name before them is a product, not a victim.
+PRODUCT_THINGS = frozenset(
+    [
+        "utility",
+        "utilities",
+        "app",
+        "apps",
+        "extension",
+        "extensions",
+        "plugin",
+        "plugins",
+        "add-on",
+        "add-ons",
+        "package",
+        "packages",
+        "library",
+        "libraries",
+        "installer",
+        "installers",
+        "download",
+        "downloads",
+        "update",
+        "updates",
+        "repositories",
+        "repository",
+        "repos",
+        "repo",
+        "servers",
+        "server",
+        "appliances",
+        "appliances",
+        "devices",
+        "device",
+        "routers",
+        "router",
+        "instances",
+    ]
+)
+ROLE_WORDS = frozenset(
+    [
+        "researcher",
+        "researchers",
+        "team",
+        "security",
+        "threat",
+        "intelligence",
+        "unit",
+        "lab",
+        "labs",
+        "research",
+        "analysts",
+        "analyst",
+        "experts",
+        "expert",
+    ]
+)
+_POSSESSIVE = re.compile(r"['’]s?\s+")
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.replace("’", "'").split())
+
+
+def _words(name: str) -> list[str]:
+    return name.replace("’", "'").split()
+
+
+def _strip_owner(name: str, keep_role_owner: bool = False) -> str:
+    """ "France's AFP" is AFP; "U.S. Treasury's Financial Crimes Agency" is the agency. For a
+    reporter, "Okta's Threat Intelligence team" is Okta (``keep_role_owner``)."""
+    parts = _POSSESSIVE.split(name.replace("’", "'"))
+    if len(parts) < 2:
+        return name
+    owner, rest = " ".join(parts[:-1]), parts[-1]
+    rest_words = [w.casefold() for w in rest.split()]
+    if keep_role_owner and all(w in ROLE_WORDS or w in GENERIC for w in rest_words):
+        return owner
+    if not rest or not _CAP.match(rest):
+        return name  # "Japan's education ministry": the whole phrase names it
+    return rest
+
+
+def _trim(name: str, drop: frozenset[str]) -> str:
+    """Drop describing words from both ends: "New Boston Scientific" is Boston Scientific,
+    "Hex Package Manager" is Hex, "Google Researcher" is Google."""
+    words = _words(name)
+    while words and (words[0].casefold() in LEADING or words[0].casefold() in DEMONYMS):
+        words = words[1:]
+    while words and words[-1].casefold() in drop:
+        words = words[:-1]
+    while words and words[-1].casefold() in {"and", "of", "for", "&", "the"}:
+        words = words[:-1]
+    return " ".join(words)
+
+
+def _is_generic(name: str) -> bool:
+    return all(
+        w.casefold().strip(".,") in GENERIC
+        or w.casefold().strip(".,") in DEMONYMS
+        or re.fullmatch(r"[\d.,]+[kKmM]?", w)
+        or w.casefold() in {"and", "of", "for", "&", "the"}
+        for w in _words(name)
+    )
+
+
+def _title_case(headline: str) -> bool:
+    """A headline whose ordinary words are capitalised, so capitals do not mark names."""
+    words = [w for w in re.findall(r"[A-Za-z][\w'’-]*", headline) if len(w) > 3]
+    return bool(words) and sum(w[0].isupper() for w in words) / len(words) > 0.6
+
+
+def _known(name: str, record: SourceRecord) -> bool:
+    cat = catalog.load()
+    if cat.by_name(name) or cat.resolve(name):
+        return True
+    tags = {str(t).casefold() for t in (record.metadata or {}).get("categories", [])}
+    if name.casefold() in tags:
+        return True
+    return bool(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", record.excerpt))
+
+
+def _valid_victim(name: str, record: SourceRecord, *, in_headline: bool) -> bool:
+    cat = catalog.load()
+    if not name or len(name) < 2 or _is_generic(name):
+        return False
+    if cat.is_not_organization(name) or cat.is_region(name):
+        return False
+    if any(a.name.casefold() == name.casefold() for a in cat.threat_actors):
+        return False
+    if in_headline and _title_case(record.headline) and not _known(name, record):
+        # "Attackers in Binance Breach": a title-case headline capitalises every word, so a
+        # name is trusted only when something else gives it too.
+        return _distinctive(name)
+    return True
+
+
+def _distinctive(name: str) -> bool:
+    """A word no headline would capitalise by accident: inner capitals or digits ("1Password",
+    "pCloud"), a domain, an acronym, or a single word that is no common English noun."""
+    for w in _words(name):
+        if re.search(r"\d", w) or re.search(r"[a-z][A-Z]", w) or re.fullmatch(r"[A-Z]{2,}\w*", w):
+            return True
+        if "." in w.strip("."):
+            return True
+    return len(_words(name)) == 1 and _words(name)[0].casefold() not in COMMON_TITLE_WORDS
+
+
+# Capitalised headline words that are ordinary English, not names.
+COMMON_TITLE_WORDS = frozenset(
+    [
+        "attackers",
+        "hackers",
+        "breach",
+        "breached",
+        "data",
+        "cyber",
+        "cyberattack",
+        "attack",
+        "attacks",
+        "new",
+        "second",
+        "weakness",
+        "controls",
+        "missing",
+        "known",
+        "targeted",
+        "target",
+        "malware",
+        "ransomware",
+        "security",
+        "flaw",
+        "flaws",
+        "critical",
+        "zero",
+        "day",
+        "exposes",
+        "exposed",
+        "stolen",
+        "leak",
+        "leaked",
+        "report",
+        "reports",
+    ]
+)
+
+
+def _entry(name: str):
+    cat = catalog.load()
+    return cat.by_name(name) or cat.resolve(name)
+
+
+def _role(role: str, name: str, evidence: str, record: SourceRecord, field=None) -> Role:
+    entry = _entry(name)
+    return Role(
+        role=role,
+        name=entry.name if entry and entry.name.casefold() == name.casefold() else name,
+        key=entry.key if entry else None,
+        record_id=record.record_id,
+        evidence=_norm(evidence),
+        field=field,
+    )
+
+
+# --- victim wording ---------------------------------------------------------------------------
+
+_I = "(?i:{})".format
+
+
+def _C(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern, re.IGNORECASE)
+
+
+BREACH_NOUN = _I(
+    r"(?:a |an |the )?(?:potential |possible |major |massive |new )?(?:data |security |cyber ?security )?"
+    r"(?:breach(?:es)?|cyber[- ]?attacks?|cyber[- ]?incidents?|security incidents?|incidents?"
+    r"|intrusions?|hack\b|ransomware attack|attack|compromise)"
+)
+SELF_REPORT_VERB = _I(
+    r"(?:confirms?|confirmed|discloses?|disclosed|says|said|reports?|reported|admits?|admitted"
+    r"|notifies|notified|warns of|warned of|investigates|investigating|suffers|suffered"
+    r"|announces|announced|probes|is investigating)"
+)
+DESCRIPTOR = r"(?:[A-Z][a-z]+ (?:giant|firm|maker|company|provider|vendor|platform|operator|retailer|startup|chain) )?"
+INSTITUTION = (
+    rf"(?:(?:{_WORD}['’]s|[A-Z][a-z]+) (?:[a-z]+ ){{0,3}}(?:ministry|department|government|agency"
+    r"|council|parliament|police|regulator|health service|hospital|university|airline|bank))"
+)
+SUBJECT = rf"(?P<name>{INSTITUTION}|{NAME})"
+ASSET = r"(?P<asset>(?: [a-z][\w-]*){0,3})"
+HIT_VERB = _I(
+    r"(?:(?:was|were|has been|had been|is|have been) )?(?:reportedly |allegedly |likely )?"
+    r"(?:hacked|breached|compromised|hit by|targeted by|struck by|attacked|infiltrated)"
+)
+
+HEADLINE_VICTIM = [
+    # "College Board confirms data breach", "Software giant SAP confirms cyber incident",
+    # "FIFA Says It Has Been Victim of a Cyberattack", "Japan's education ministry discloses
+    # breach of government procurement system", "pCloud confirms password manager hack".
+    re.compile(
+        rf"^(?:{DESCRIPTOR}){SUBJECT} {SELF_REPORT_VERB}"
+        rf"(?: (?i:it|that it|it has|it was|it had))?(?: (?i:has been|was|had been|been))?"
+        rf"(?i: (?:the |a )?victim of)?(?: [a-z][\w-]*){{0,2}} {BREACH_NOUN}"
+    ),
+    # "FIFA says hackers accessed 'limited set of personal and business information'".
+    re.compile(
+        rf"^(?:{DESCRIPTOR}){SUBJECT} {SELF_REPORT_VERB}(?: that)? (?i:hackers|attackers|threat actors"
+        r"|an attacker|cybercriminals|a hacker) (?i:accessed|breached|stole|compromised|gained access"
+        r"|infiltrated|hacked|obtained)"
+    ),
+    # "New Boston Scientific data breach", "1Password Breach Exposes", "Attackers in Binance
+    # Breach", "Australia's Flight Centre Data Breach".
+    re.compile(rf"{SUBJECT} (?i:data |security )?(?i:breach(?:es)?)\b(?! (?i:of|at|in) [A-Z])"),
+    # "1Password Hacked", "pCloud Password Manager Hit by Cyber Attack", "US Air Force cloud
+    # platform reportedly hacked".
+    re.compile(rf"{SUBJECT}{ASSET} {HIT_VERB}\b"),
+    # "1Password customer data stolen", "<X> data leaked".
+    re.compile(
+        rf"{SUBJECT} (?i:customer |user |employee |patient |internal )?(?i:data|records|information"
+        r"|files|source code|emails) (?i:stolen|leaked|exposed|dumped)"
+    ),
+    # "British government takes services offline following 'cyber incident'", "U.S. Treasury's
+    # Financial Crimes Agency Takes Some Systems Offline After Cyber Intrusion".
+    re.compile(
+        rf"^{SUBJECT} (?i:takes|took|taking|knocks|pulls) (?i:(?:some|several|its|key|main) )?"
+        r"(?i:services|systems|platforms?|websites?|operations|networks?)(?: \w+)? (?i:offline|down)"
+        rf" (?i:following|after|amid|due to|in response to) .{{0,12}}{BREACH_NOUN}"
+    ),
+    # "Cyberattack disrupts global news distribution platform at France's AFP", "Hackers
+    # breach Example Corp", "ransomware attack on Example Corp".
+    re.compile(
+        _I(
+            r"(?:cyber[- ]?attacks?|ransomware(?: attacks?)?|hackers|attackers|threat actors"
+            r"|breach|intrusion)"
+        )
+        + r" "
+        + _I(
+            r"(?:disrupts?|disrupted|breach(?:es|ed)?|hacks?|hacked|hits?|compromise[sd]?|cripples?"
+            r"|crippled|on|at|against)"
+        )
+        + rf"(?: [a-z][\w-]*){{0,5}}(?: (?i:at|of|on))? {SUBJECT}"
+    ),
+]
+EXCERPT_VICTIM = [
+    # "College Board has confirmed it suffered a data breach", "FIFA confirmed it was the
+    # victim of a cyberattack", "The Department for Work and Pensions said Friday that it had
+    # experienced a cyber incident".
+    re.compile(
+        rf"{SUBJECT}(?: \([A-Z][\w.]*\))? (?:has |had )?(?:confirmed|disclosed|said|says|announced"
+        r"|reported|admitted|notified)(?: [A-Z][a-z]+day| on [A-Z][a-z]+day| this week| today)?"
+        r"(?: that)? (?:it|they) (?:has |had |was |were )?(?:suffered|experienced|been hit by|was hit"
+        r"|hit by|the victim of|a victim of|victim of|detected|identified|targeted by|been targeted)"
+        rf"(?: [a-z][\w-]*){{0,3}} {BREACH_NOUN}"
+    ),
+    # "Agence France-Presse was hit by a cyberattack", "FinCEN has been hit by a cybersecurity
+    # incident".
+    re.compile(
+        rf"{SUBJECT}(?: \((?P<abbr>[A-Z][\w.]*)\))? (?:was|has been|had been|were) (?:hit|breached"
+        r"|hacked|compromised|attacked) by"
+    ),
+    # "Hackers breached the digital identification and document storage application myColorado".
+    re.compile(
+        r"(?:[Hh]ackers|[Aa]ttackers|[Tt]hreat actors|[Aa]n attacker) (?:breached|hacked"
+        rf"|compromised|infiltrated|broke into)(?: the)?(?: [a-z][\w-]*){{0,6}} {SUBJECT}"
+    ),
+    # "An attacker ran ... commands ... on six production servers of Hex.pm".
+    re.compile(
+        r"(?:[Hh]ackers|[Aa]ttackers?|[Tt]hreat actors?|[Aa]n attacker)\b.{0,80}?"
+        rf"(?:servers|systems|network|infrastructure|accounts|databases?) of {SUBJECT}"
+    ),
+]
+
+
+def victim_evidence(record: SourceRecord, name: str | None = None) -> list[Role]:
+    """Victims the record's own words support, each with those words. With ``name``, only that
+    organisation, matched in the same wording (the check a model's proposal must pass)."""
+    found: list[Role] = []
+    institutions: list[Role] = []
+    for text, patterns, in_headline in (
+        (record.headline, HEADLINE_VICTIM, True),
+        (record.excerpt, EXCERPT_VICTIM, False),
+    ):
+        for pattern in patterns:
+            if name is not None:
+                pattern = re.compile(
+                    pattern.pattern.replace(
+                        "(?P<name>" + _SUBJECT_INNER + ")", f"(?P<name>{re.escape(name)})"
+                    )
+                )
+            for match in pattern.finditer(_norm(text)):
+                candidate = _victim_name(match)
+                if candidate is None:
+                    continue
+                if name is not None:
+                    candidate = name
+                elif re.fullmatch(INSTITUTION, candidate) and _is_generic(candidate):
+                    # "British government": a national body named by its country. Kept only
+                    # when nothing in the record names the body more precisely.
+                    institutions.append(_role("victim", candidate, match.group(0), record))
+                    continue
+                elif not _valid_victim(candidate, record, in_headline=in_headline) or _platform_use(
+                    match
+                ):
+                    continue
+                found.append((match.start(), _role("victim", candidate, match.group(0), record)))
+        if found and in_headline:
+            # The headline's claim is the incident's; the excerpt is read only when the
+            # headline names no victim.
+            break
+    ordered = [role for _, role in sorted(found, key=lambda f: f[0])]
+    if not ordered and institutions:
+        ordered = institutions[:1]
+    return _dedupe_victims(ordered)
+
+
+_SUBJECT_INNER = f"{INSTITUTION}|{NAME}"
+
+
+def _victim_name(match: re.Match) -> str | None:
+    name = match.group("name")
+    groups = match.groupdict()
+    if groups.get("abbr") and len(name.split()) > 3:
+        name = groups["abbr"]
+    if re.match(INSTITUTION, name) and not _POSSESSIVE.search(name.split()[0] + " "):
+        return name
+    if re.fullmatch(INSTITUTION, name):
+        return name
+    name = _strip_owner(name)
+    return _trim(name, ASSET_WORDS) or None
+
+
+def _platform_use(match: re.Match) -> bool:
+    """ "Q-Dir and DesktopOK Windows utilities compromised": the thing compromised is a product.
+    "GitHub Account Breach": an account on a platform, whose holder (not the platform) was hit."""
+    asset = (match.groupdict().get("asset") or "").split()
+    name_words = match.group("name").split()
+    last = (asset[-1] if asset else name_words[-1]).casefold()
+    return last in PRODUCT_THINGS or last in {"account", "accounts"}
+
+
+def _dedupe_victims(found: list[Role]) -> list[Role]:
+    """One role per organisation: "pCloud" and "pCloud Pass" are one; the shorter name (the
+    organisation over its product) and the first evidence are kept."""
+    out: list[Role] = []
+    for role in found:
+        n = role.name.casefold()
+        same = next(
+            (
+                o
+                for o in out
+                if o.name.casefold() == n
+                or _prefix(o.name, role.name)
+                or _prefix(role.name, o.name)
+            ),
+            None,
+        )
+        if same is None:
+            out.append(role)
+        elif len(role.name) < len(same.name):
+            out[out.index(same)] = replace(role, evidence=same.evidence)
+    return out
+
+
+def _prefix(short: str, long: str) -> bool:
+    s, l = _words(short.casefold()), _words(long.casefold())
+    return len(s) < len(l) and l[: len(s)] == s
+
+
+# --- reporters, vendors and products ----------------------------------------------------------
+
+REPORTER_VERB = _I(
+    r"(?:links|ties|attributes|tracks|finds|found|uncovers|discovers|details|shows|demonstrates"
+    r"|reveals|identifies|exposes|traces|catches|warns|says|reports|confirms|analy[sz]es"
+    r"|explores|examines|flags|spots|observes|adds)"
+)
+VENDOR_VERB = _I(
+    r"(?:patches|fixes|addresses|removes|blocks|releases|unveils?|launch(?:es)?|debuts|announces"
+    r"|introduces|rolls out|open-sources|ships|updates|expands|adds|drops|makes)"
+)
+HEADLINE_SPEAKER = re.compile(
+    rf"^(?:{DESCRIPTOR})(?P<name>{NAME})(?: (?i:researchers?|security team|threat intelligence(?: team)?))?"
+    rf" (?P<verb>{REPORTER_VERB}|{VENDOR_VERB})\b"
+)
+EXCERPT_REPORTER = [
+    re.compile(rf"(?:according to|per) (?:the )?(?P<name>{NAME})"),
+    re.compile(
+        rf"(?:tracked|discovered|observed|reported|identified|uncovered|disclosed|found|flagged)"
+        rf" by (?:the )?(?P<name>{NAME})"
+    ),
+    re.compile(rf"(?P<name>{NAME}) (?:security )?researchers?\b"),
+    re.compile(
+        rf"(?:^|[.!?] |, |company |firm |vendor |agency |team )(?:The )?(?P<name>{NAME})"
+        r"(?: \([A-Z][\w.]*\))? (?:said|says|discovered|found|observed|reported|is tracking"
+        r"|identified|uncovered|disclosed|detailed|explores|analy[sz]es|examines|published"
+        r"|have identified|has identified|has disclosed|traced)\b"
+    ),
+]
+# Speakers whose own incident the headline reports: a victim, not a reporter.
+NOT_REPORTERS = frozenset(
+    {"hackers", "attackers", "researchers", "experts", "officials", "threat actors"}
+)
+
+
+SELF_CLAUSE = re.compile(
+    r"^(?: [A-Z][a-z]+day| on [A-Z][a-z]+day| this week| today)?(?: that)? (?:it|they)"
+    r" (?:had|has|have|was|were|suffered|experienced|is|detected|fixed)\b"
+)
+
+
+def _split_names(raw: str) -> list[str]:
+    """ "Mandiant and Google Threat Intelligence Group" is two; "Department for Work and
+    Pensions" is one."""
+    parts = re.split(r" (?:and|&) ", raw)
+    if len(parts) > 1 and re.search(r" (?:for|of) ", parts[0]):
+        return [raw]
+    return parts
+
+
+def _reporter_names(match: re.Match) -> list[str]:
+    if SELF_CLAUSE.match(match.string[match.end() :]):
+        return []  # "<X> said that it had experienced a cyber incident": a victim's own report
+    raw = _strip_owner(match.group("name"), keep_role_owner=True)
+    names = _split_names(raw)
+    out = []
+    for n in names:
+        n = _trim(n, ROLE_WORDS | frozenset({"u.s.", "us"}))
+        actor = any(a.name.casefold() == n.casefold() for a in catalog.load().threat_actors)
+        if n and n.casefold() not in NOT_REPORTERS and not _is_generic(n) and not actor:
+            out.append(n)
+    return out
+
+
+INCIDENT_NOUN = re.compile(r"(?i)\b(?:breach|hack|attack|leak|incident)\w*\b")
+
+
+def _names_victim(name: str, victims) -> bool:
+    n = name.casefold()
+    return any(
+        v.name.casefold() == n or _prefix(v.name, name) or _prefix(name, v.name) for v in victims
+    )
+
+
+def reporters_and_vendors(record: SourceRecord, victims: list[Role]):
+    reporters: list[Role] = []
+    vendors: list[Role] = []
+    headline = _norm(record.headline)
+    speaker = HEADLINE_SPEAKER.match(headline)
+    if speaker:
+        names = _split_names(speaker["name"])
+        verb = speaker["verb"].casefold()
+        for raw in names:
+            name = _trim(_strip_owner(raw, keep_role_owner=True), ROLE_WORDS | {"u.s.", "us"})
+            if not name or name.casefold() in NOT_REPORTERS or _is_generic(name):
+                continue
+            if _names_victim(name, victims) or INCIDENT_NOUN.search(name):
+                continue  # "1Password Breach Exposes", "Hex Package Manager Warns of ... Breach"
+            if verb == "adds" and _C(r"\bcatalog\b").search(headline):
+                reporters.append(_role("reporter", name, speaker.group(0), record))
+            elif re.fullmatch(VENDOR_VERB, verb):
+                vendors.append(_role("vendor", name, speaker.group(0), record))
+            elif re.fullmatch(REPORTER_VERB, verb):
+                reporters.append(_role("reporter", name, speaker.group(0), record))
+    for pattern in EXCERPT_REPORTER:
+        for match in pattern.finditer(_norm(record.excerpt)):
+            for name in _reporter_names(match):
+                if _names_victim(name, victims):
+                    continue
+                if catalog.load().is_region(name):
+                    continue
+                reporters.append(_role("reporter", name, match.group(0), record))
+    return _unique(reporters), _unique(vendors)
+
+
+def products(record: SourceRecord, victims, reporters, vendors) -> tuple[list[Role], list[Role]]:
+    """Products from structured fields, else catalog products the headline names; and the
+    vendor of each, from the structured vendor field or the catalog."""
+    metadata = record.metadata or {}
+    found: list[Role] = []
+    makers: list[Role] = []
+    product = metadata.get("product")
+    vendor = metadata.get("vendor")
+    if isinstance(product, str) and product.strip() and product.casefold() != "multiple products":
+        found.append(_role("product", product.strip(), product.strip(), record, field="product"))
+    if isinstance(vendor, str) and vendor.strip():
+        makers.append(_role("vendor", vendor.strip(), vendor.strip(), record, field="vendor"))
+    if found or makers or classifier.source_prior(record.source_id) == "claim":
+        return found, makers
+    taken = {r.name.casefold() for r in [*victims, *reporters, *vendors]}
+    cat = catalog.load()
+    for name, phrase in _flawed_products(record):
+        if name.casefold() not in taken:
+            found.append(_role("product", name, phrase, record))
+    for entry, start, end in cat.matches_in(record.headline):
+        if entry.name.casefold() in taken or entry.vendor is None:
+            continue
+        if any(
+            _prefix(entry.name, f.name) or f.name.startswith(record.headline[start:end])
+            for f in found
+        ):
+            continue  # already named more precisely ("Juniper Session Smart Conductor")
+        if extractor._as_platform(record.headline, start, end):
+            continue  # "Windows utilities", "malware for Android": where it runs, not what it is
+        found.append(_role("product", entry.name, record.headline[start:end], record))
+        maker = cat.by_key(entry.vendor)
+        if maker is not None and maker.name.casefold() not in taken:
+            makers.append(
+                Role(
+                    role="vendor",
+                    name=maker.name,
+                    key=maker.key,
+                    record_id=record.record_id,
+                    evidence=f"{record.headline[start:end]} (catalog: made by {maker.name})",
+                )
+            )
+    return _unique(found), _unique(makers)
+
+
+FLAWED = [
+    # "Unpatched Cacti zero-day", "Critical ScreenConnect Flaw", "NGINX HTTP/2 Use-After-Free".
+    re.compile(
+        rf"(?P<name>{NAME}) (?i:(?:remote code execution |rce |auth bypass |authentication bypass )?"
+        r"(?:zero-days?|0-days?|flaws?|vulnerabilit(?:y|ies)|bugs?))\b"
+    ),
+    # "Critical vulnerability in OpenJDK Java", "flaw in Example Router".
+    re.compile(rf"(?i:vulnerabilit(?:y|ies)|flaws?|zero-days?|bugs?) in (?P<name>{NAME})"),
+]
+
+
+# Title-case headline words that end a clause: the product's name is what follows the last one.
+CLAUSE_WORDS = frozenset(
+    [
+        "hackers",
+        "attackers",
+        "exploit",
+        "exploits",
+        "exploited",
+        "exploiting",
+        "patches",
+        "patch",
+        "patched",
+        "fixes",
+        "fix",
+        "fixed",
+        "including",
+        "known",
+        "cvss",
+        "security",
+        "new",
+        "unpatched",
+        "critical",
+        "two",
+        "three",
+        "four",
+        "five",
+        "actively",
+        "warns",
+        "warn",
+        "adds",
+        "add",
+        "disclosed",
+        "discloses",
+    ]
+)
+
+
+def _after_verbs(name: str) -> str:
+    words = _words(name)
+    for i in range(len(words) - 1, -1, -1):
+        if words[i].casefold().strip(",") in CLAUSE_WORDS or re.fullmatch(r"[\d.,]+", words[i]):
+            return " ".join(words[i + 1 :])
+    return name
+
+
+def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
+    out = []
+    for pattern in FLAWED:
+        for match in pattern.finditer(_norm(record.headline)):
+            name = _trim(_after_verbs(match.group("name")), frozenset({"rce", "http/2"}))
+            if (
+                name
+                and not _is_generic(name)
+                and not catalog.load().is_not_organization(name)
+                and not re.fullmatch(
+                    r"(?i)cve-[\d-]+|security|exploit\w*|hackers?|attackers?", name
+                )
+            ):
+                out.append((name, match.group(0)))
+    return out
+
+
+def _unique(roles: list[Role]) -> list[Role]:
+    seen, out = set(), []
+    for r in roles:
+        k = r.key or r.name.casefold()
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    return out
+
+
+# --- event types ------------------------------------------------------------------------------
+
+LEGAL = _C(
+    r"\b(?:indicted|indictment|arrested|arrests?|charged|charges|sentenced|extradited"
+    r"|pleads? guilty|convicted|bail|court|judge|lawsuit|sues|sued|fined|sanctions?|sanctioned"
+    r"|seized|takedown|dismantles?|dismantled|regulators?|legislation|law|bill|act\b|feds|doj"
+    r"|prosecutors?|accused|action plan|strategy|policy|guidance|delayed)\b"
+)
+ANNOUNCE = _C(
+    r"\b(?:unveils?|launch(?:es|ed)?|debuts?|announces?|introduces?|rolls? out|open-sources?"
+    r"|lands .{0,40}round|series [a-f]\b|pre-series|funding|raises \$|acquires|acquisition"
+    r"|deal\b|% off|black friday|cyber monday|webinar|partners? with|teams? up)"
+)
+RESEARCH_LEAD = _C(
+    r"\b(?:links|ties|attributes|tracks|uncovers|discovers|details|shows|demonstrates|reveals"
+    r"|traces|catches|explores|examines|analy[sz]es|unmask(?:s|ed)?)\b"
+)
+STRONG_INCIDENT = _C(
+    r"\b(?:hack(?:s|ed|ers?)?|breach(?:ed|es)?|attack(?:s|ed|ers?)?|cyber[- ]?attacks?|stol(?:en|e)"
+    r"|steal\w*|leak(?:s|ed)?|ransomware|malware|exploit\w*|vulnerab\w*|flaws?|zero[- ]days?"
+    r"|cve-\d|compromis\w*|intrusions?|backdoor\w*|botnets?|phishing|scams?|incident|poison\w*"
+    r"|rat\b|trojan\w*|espionage|spy\w*|threats?)\b"
+)
+SUPPLY_CHAIN = _C(
+    r"\bsupply[- ]chain\b|\bmalicious (?:\w+ )?(?:packages?|extensions?|libraries|plugins?|npm|pypi|nuget)"
+    r"|\bpoison(?:s|ed|ing)? (?:\w+ ){0,3}(?:packages?|repositor\w+|updates?|extensions?|plugins?|job)"
+    r"|\bbackdoored (?:\w+ ){0,3}(?:packages?|plugins?|extensions?|updates?|versions?|releases?)"
+    r"|\btrojani[sz]ed? (?:\w+ )?(?:updates?|installers?|downloads?|apps?)"
+    r"|\bcompromised to (?:push|deliver|distribute|spread)"
+)
+EXPLOITED = _C(
+    r"\bexploited\b|\bexploiting\b|\bexploits?\b(?! details| chain)|\bunder (?:active )?exploitation\b"
+    r"|\bactively (?:exploited|attacked)\b|\bin the wild\b|\bused in attacks\b|\bsuspected of use\b"
+    r"|\bactors? targets?\b"
+)
+PATCHES = _C(
+    r"\b(?:patch(?:es|ed)?|fix(?:es|ed)?|addresses|plugs|releases updates for)\b(?: [\w,.]+){0,4}?"
+    r" (?:security )?(?:flaws|vulnerabilities|bugs|zero-days)\b|patch tuesday"
+)
+BREACH_WORDS = _C(
+    r"\bbreach(?:ed|es)?\b|\bhacked\b|\bhack\b|\bstolen\b|\bstole\b|\bleak(?:ed|s)?\b(?! site)"
+    r"|\bdata (?:theft|exposure)\b|\bexposes? (?:\w+ )?(?:data|records|details|information)\b"
+    r"|\bprompt theft\b|\bcompromised\b"
+)
+ATTACK_WORDS = _C(
+    r"\bcyber[- ]?attacks?\b|\bcyber[- ]?incident\b|\bsecurity incident\b|\bintrusion\b"
+    r"|\bhit by\b|\bdisrupts?\b|\boffline\b|\bvictim of\b|\bunauthori[sz]ed payments\b"
+    r"|\bhijack\w*\b|\bcompromise\b"
+)
+FLAW_WORDS = _C(
+    r"\bvulnerabilit(?:y|ies)\b|\bflaws?\b|\bcve-\d{4}-\d+|\bbugs?\b|\bzero[- ]days?\b|\b0[- ]day\b"
+    r"|\brce\b|\bremote code execution\b|\buse-after-free\b|\bsandbox[- ]escape\b"
+)
+THREAT_TOPIC = _C(
+    r"\b(?:malware|rat|trojan\w*|backdoor\w*|botnet|spyware|infostealer|stealer|apt\b|espionage"
+    r"|phishing kits?|c2\b|command-and-control|threat actors?|threat group|threat cluster)\b"
+)
+ACTOR_LEAD = _C(
+    r"^(?:[\w-]+[- ](?:linked|nexus|aligned|backed|sponsored)\b|(?:russia|china|iran|north korea)['’]s"
+    r"|state[- ]sponsored)"
+)
+VICTIM_VERB_AFTER_ACTOR = _C(
+    r"\b(?:breach(?:es|ed)?|hack(?:s|ed)?|compromise[sd]?|hit|steal|stole)\b"
+)
+
+
+def record_type(record: SourceRecord, victims: list[Role], reporters: list[Role]) -> str:
+    """The kind of event one record reports (``EVENT_TYPES``), from its source and its words."""
+    prior = classifier.source_prior(record.source_id)
+    metadata = record.metadata or {}
+    headline = _norm(record.headline)
+    if prior == "claim":
+        return "attacker_claim"
+    if prior == "exploited":
+        return "exploitation"
+    if record.source_id == "msrc-update-guide":
+        return "exploitation" if metadata.get("exploited") is True else "vulnerability"
+    if classifier.is_roundup(record) or classifier.commentary_tagged(metadata):
+        return "commentary"
+    if classifier.PROMOTIONAL.search(f"{headline}\n{record.excerpt}") and not victims:
+        return "commentary" if _C(r"webinar").search(headline) is None else "announcement"
+    if LEGAL.search(headline) and not victims:
+        return "legal_policy"
+    if ANNOUNCE.search(headline) and not victims:
+        return "announcement"
+    if prior == "research":
+        # Vendor research blogs are research whatever they cover (as the classifier files
+        # them), unless the headline itself says a named organisation was hit.
+        headline_victims = [v for v in victims if v.evidence and v.evidence in headline]
+        return "breach" if headline_victims else "research"
+    if prior == "advisory":
+        return (
+            "exploitation" if EXPLOITED.search(f"{headline} {record.excerpt}") else "vulnerability"
+        )
+    speaker = HEADLINE_SPEAKER.match(headline)
+    if speaker and not victims:
+        verb = speaker["verb"].casefold()
+        if RESEARCH_LEAD.fullmatch(verb) or (
+            verb in {"says", "warns", "reports", "confirms", "finds", "found"}
+            and not STRONG_INCIDENT.search(headline[speaker.end() :])
+        ):
+            if RESEARCH_LEAD.fullmatch(verb) or STRONG_INCIDENT.search(headline):
+                return "research"
+            return "announcement"
+        if re.fullmatch(VENDOR_VERB, verb) and not STRONG_INCIDENT.search(headline):
+            return "announcement"
+    researchers_lead = re.match(r"(?i)^researchers?\b", headline) or _C(
+        r"\blet researchers\b|\bresearchers? (?:show|demonstrate|find|found|catch|uncover)"
+    ).search(headline)
+    if researchers_lead and not victims and not _C(r"\bprompt theft|stole\b").search(headline):
+        return "research"
+    if _C(r"\bransomware\b").search(headline) and not LEGAL.search(headline):
+        return "ransomware"
+    if SUPPLY_CHAIN.search(headline) or (
+        SUPPLY_CHAIN.search(record.excerpt)
+        and not FLAW_WORDS.search(headline)
+        and not victims
+        and _C(r"\bpackages?|repositor|plugins?|extensions?\b").search(headline)
+    ):
+        return "supply_chain"
+    if PATCHES.search(headline):
+        return "patch_release"
+    if ACTOR_LEAD.search(headline) or (
+        _actor_named(headline) and not VICTIM_VERB_AFTER_ACTOR.search(headline)
+    ):
+        after = ACTOR_LEAD.sub("", headline)
+        if not victims and not VICTIM_VERB_AFTER_ACTOR.search(
+            after.split(" ", 3)[-1] if after else ""
+        ):
+            return "research"
+    if EXPLOITED.search(headline) and (
+        FLAW_WORDS.search(headline) or not BREACH_WORDS.search(headline)
+    ):
+        return "exploitation"
+    if BREACH_WORDS.search(headline) or (victims and BREACH_WORDS.search(record.excerpt)):
+        if not ATTACK_WORDS.search(headline) or _C(
+            r"\bbreach|stolen|stole|leak|exposes?|theft|hack\b|accessing"
+        ).search(headline):
+            return "breach"
+        return "attack"
+    if ATTACK_WORDS.search(headline):
+        return "attack"
+    if THREAT_TOPIC.search(headline) and not victims:
+        return "research"
+    if FLAW_WORDS.search(headline):
+        return "vulnerability"
+    if not classifier.INCIDENT_SIGNALS.search(headline) and not victims:
+        # A headline with no incident words: an excerpt about a threat actor makes it research.
+        return "research" if THREAT_TOPIC.search(record.excerpt) else "commentary"
+    return "other"
+
+
+def _actor_named(headline: str) -> bool:
+    return any(headline.startswith(a.name) for a in catalog.load().threat_actors)
+
+
+# --- records and events -----------------------------------------------------------------------
+
+
+def for_record(record: SourceRecord) -> Found:
+    """The roles and event type one record supports."""
+    metadata = record.metadata or {}
+    victims: list[Role] = []
+    claimed = metadata.get("victim")
+    if isinstance(claimed, str) and claimed.strip():
+        name = claimed.strip()
+        victims.append(_role("victim", name, name, record, field="victim"))
+    elif (
+        classifier.source_prior(record.source_id) not in {"exploited"}
+        and record.source_id != "msrc-update-guide"
+    ):
+        victims = victim_evidence(record)
+    reporters, vendors = reporters_and_vendors(record, victims)
+    kind = record_type(record, victims, reporters)
+    if kind in NOT_INCIDENTS:
+        # Not an incident: whoever it names was not hit by it.
+        victims = []
+    product_roles, makers = products(record, victims, reporters, vendors)
+    vendors = _unique(vendors + makers)
+    return Found(
+        event_type=kind,
+        victims=tuple(victims),
+        products=tuple(product_roles),
+        vendors=tuple(vendors),
+        reporters=tuple(
+            r
+            for r in reporters
+            if r.name.casefold()
+            not in {v.name.casefold() for v in vendors if r.evidence == v.evidence}
+        ),
+    )
+
+
+# Which record decides an event's type: a news or official report over a structured entry, and
+# a structured entry over an attacker's claim; the earliest of the best kind.
+_RANK = {"press": 0, "advisory": 1, "research": 1, "exploited": 2, "claim": 3}
+
+
+def for_event(records, *, release_kind: str | None = None) -> Found:
+    """Roles of all of an event's records, and the event's type."""
+    found = [for_record(r) for r in records]
+    if not found:
+        return Found(event_type="other")
+    lead = min(
+        range(len(records)),
+        key=lambda i: (_RANK.get(classifier.source_prior(records[i].source_id), 0), i),
+    )
+    kind = found[lead].event_type
+    if release_kind == "patch_release":
+        kind = "patch_release"
+    elif release_kind == "exploited_list":
+        kind = "exploitation"
+    if kind not in NOT_INCIDENTS and kind == "attacker_claim":
+        pass
+    victims: list[Role] = []
+    if kind not in NOT_INCIDENTS:
+        for f in found:
+            if f.is_incident:
+                victims.extend(f.victims)
+    return Found(
+        event_type=kind,
+        victims=tuple(_unique(_dedupe_victims(victims))),
+        products=tuple(_unique([r for f in found for r in f.products])),
+        vendors=tuple(_unique([r for f in found for r in f.vendors])),
+        reporters=tuple(_unique([r for f in found for r in f.reporters])),
+    )
