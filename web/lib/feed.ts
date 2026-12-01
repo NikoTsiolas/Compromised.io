@@ -62,6 +62,8 @@ export type FeedItem = {
   tabs?: string[];
   /** A press or official source says the incident is being investigated (#19). */
   investigating?: boolean;
+  /** A vendor's release of several flaws on one day, with its one-line summary (#21). */
+  release?: { kind: "patch_release" | "exploited_list"; summary: string } | null;
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
@@ -100,6 +102,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     inFeed: event.tabs.length > 0,
     tabs: event.tabs,
     investigating: event.investigating ?? false,
+    release: event.release ?? null,
   };
 }
 

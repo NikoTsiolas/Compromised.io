@@ -104,6 +104,7 @@ export const SAMPLE_NAMES: Record<string, string> = {
   "sample-5": "Adatum Messaging data breach",
   "sample-6": "Litware Office Suite security flaw",
   "sample-7": "Security research, organisation not named",
+  "sample-8": "Fabrikam's security updates for Fabrikam OS, 10 November 2026: 18 flaws",
 };
 
 /** The feed tabs the sample events would be in under the API's scope rules (for the sidebar). */
@@ -115,4 +116,5 @@ export const SAMPLE_TABS_OF: Record<string, string[]> = {
   "sample-5": ["all", "breaches"],
   "sample-6": ["all", "update-now"],
   "sample-7": ["research"],
+  "sample-8": ["all", "update-now"],
 };

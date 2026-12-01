@@ -14,7 +14,8 @@ import { AiLabel, summaryText, TechnicalFacts } from "@/components/feed/story-pa
 import type { FeedItem } from "@/lib/feed";
 
 export function EventView({ item }: { item: FeedItem }) {
-  const summary = summaryText(item);
+  // A release (#21) says what it holds first, then its summary.
+  const summary = item.release ? { text: item.release.summary, ai: false } : summaryText(item);
   const how = Boolean(item.attackVector) || Boolean(item.threatActors?.length);
 
   return (

@@ -249,6 +249,36 @@ export const SAMPLE_ITEMS: FeedItem[] = [
       ),
     ],
   },
+  // A vendor's monthly updates (#21): one incident for the release, named by its title, with a
+  // report per flaw advisory; more reports than a segment each can show.
+  {
+    id: "sample-8",
+    headline: "Fabrikam's security updates for Fabrikam OS, 10 November 2026: 18 flaws",
+    url: "https://example.com/sample/fabrikam-os-november",
+    publisher: "Fabrikam security advisory",
+    publishedAt: "2026-11-10T18:00:00Z",
+    organization: "Fabrikam OS",
+    category: "vulnerability",
+    release: {
+      kind: "patch_release",
+      summary: "Fabrikam fixed 18 flaws in Fabrikam OS on 10 November 2026; 3 are critical and none is known to be used in attacks.",
+    },
+    trust: {
+      status: "confirmed",
+      label: "Flaw confirmed by the company",
+      score: 100,
+      sources: ["Fabrikam security advisory"],
+    },
+    cves: Array.from({ length: 18 }, (_, k) => `CVE-0000-${String(10 + k).padStart(5, "0")}`),
+    sources: Array.from({ length: 18 }, (_, k) =>
+      source(
+        "Fabrikam security advisory",
+        `fabrikam-os-cve-${k}`,
+        `Fabrikam OS security update: CVE-0000-${String(10 + k).padStart(5, "0")}`,
+        `2026-11-10T18:${String(k).padStart(2, "0")}:00Z`,
+      ),
+    ),
+  },
 ];
 
 /** The tab list the API serves (GET /v1/tabs), so the preview needs no API. */

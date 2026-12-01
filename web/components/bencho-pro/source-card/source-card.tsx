@@ -125,7 +125,18 @@ export function SourceCard({
   // An attacker claim never shows a photo, whatever a source sent (a tracker's images are
   // leak-site screenshots).
   const photo = !claimed && !source.claim && !failed[at] ? (source.image ?? null) : null;
-  const synopsis = at === 0 ? summaryText(item) : source.excerpt ? { text: source.excerpt, ai: false } : null;
+  // A release (#21: a vendor's flaws of one day, one incident) says what it holds in one plain
+  // line; otherwise the incident's summary, then each report's own excerpt as it shows.
+  const synopsis =
+    at === 0
+      ? item.release
+        ? { text: item.release.summary, ai: false }
+        : summaryText(item)
+      : source.excerpt
+        ? { text: source.excerpt, ai: false }
+        : null;
+  // Past a dozen reports a segment each is too thin to read: one track, filled to the place.
+  const segmented = sources.length <= 12;
   const category = categoryName(item);
 
   const step = (d: 1 | -1) => setAt((i) => (i + d + sources.length) % sources.length);
@@ -196,6 +207,7 @@ export function SourceCard({
       data-slot="incident-card"
       data-organization={item.organization ?? undefined}
       className="flex w-full min-w-0 flex-col"
+      data-release={item.release ? item.release.kind : undefined}
     >
       <CornerActions actions={actions} label={`More for ${name}`}>
         <div
@@ -360,11 +372,16 @@ export function SourceCard({
                 </span>
               )}
             </p>
-            {many && (
+            {many && segmented && (
               <div className="scard-bar" aria-hidden>
                 {sources.map((s, i) => (
                   <i key={`${s.url}${i}`} data-on={i === at || undefined} />
                 ))}
+              </div>
+            )}
+            {many && !segmented && (
+              <div className="scard-track" aria-hidden>
+                <i style={{ width: `${((at + 1) / sources.length) * 100}%` }} />
               </div>
             )}
             <div className="scard-transport" data-many={many || undefined}>

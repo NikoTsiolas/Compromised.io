@@ -374,3 +374,22 @@ test("the old Feed's addresses land on the first page with their view, and the a
     "How we score",
   ]);
 });
+
+test("a release (#21) is named by its title, says what it holds, and steps through many reports on one track", async ({
+  page,
+}) => {
+  await page.goto("/preview");
+  const name = "Fabrikam's security updates for Fabrikam OS, 10 November 2026: 18 flaws";
+  const post = card(page, name);
+  await expect(post).toHaveAttribute("data-release", "patch_release");
+  // Its one plain line, beneath the picture.
+  await expect(post.locator("[data-slot=what-happened]")).toHaveText(
+    "Fabrikam fixed 18 flaws in Fabrikam OS on 10 November 2026; 3 are critical and none is known to be used in attacks.",
+  );
+  // Eighteen reports: one track filled to the place, not eighteen slivers.
+  await expect(post.getByText("1 of 18", { exact: true })).toBeVisible();
+  await expect(post.locator(".scard-bar")).toHaveCount(0);
+  await expect(post.locator(".scard-track")).toHaveCount(1);
+  await post.getByRole("button", { name: "Next report" }).click();
+  await expect(post.getByText("2 of 18", { exact: true })).toBeVisible();
+});

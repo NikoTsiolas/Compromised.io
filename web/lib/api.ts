@@ -67,6 +67,12 @@ export type FeedEvent = {
   image?: PublisherImage | null;
   /** A press or official source says, in its own words, it is being investigated (#19). */
   investigating?: boolean;
+  /** How surely the organisation was named ("strong" from a catalog match) (#21). */
+  organization_confidence?: "strong" | "weak" | null;
+  /** The organisation was itself hit, not only a maker of a flawed product (#21). */
+  organization_hit?: boolean;
+  /** A vendor's release of several flaws on one day, with its one-line summary (#21). */
+  release?: { kind: "patch_release" | "exploited_list"; summary: string } | null;
   /** Every CVE identifier the sources name, sorted (#10). */
   cves?: string[];
   /** How the attack worked, when a source says; null when not identified (#10). */

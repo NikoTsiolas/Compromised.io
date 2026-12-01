@@ -282,6 +282,19 @@
 
 .scard-bar i[data-on] { background: #fff; }
 
+/* many reports (a release can carry dozens): one track, filled to the showing one */
+.scard-track { position: relative; height: 4px; margin-top: 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.32); }
+
+.scard-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #fff; transition: width var(--motion-base) var(--ease-out, ease-out); }
+
+/* a release is named by its own long title (#21): the pill's name may take two lines */
+[data-release] .scard-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
 .scard-transport {
   display: flex;
   justify-content: center;
@@ -309,7 +322,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scard-img, .scard-tile, .scard-title { animation: none; }
-  .scard-round, .scard-bar i, .scard-img { transition: none; }
+  .scard-round, .scard-bar i, .scard-img, .scard-track i { transition: none; }
 }
 
 @keyframes scard-in { from { opacity: 0; } to { opacity: 1; } }
