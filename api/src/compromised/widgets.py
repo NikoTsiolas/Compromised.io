@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta
 
 import psycopg
 
-from compromised import storage
+from compromised import catalog, storage
 from compromised.pipeline.extractor import from_structured
 
 SPIKE_RULE = (
@@ -133,6 +133,7 @@ class ExploitedFlaw:
     cve: str
     product: str  # as the feed names it (the catalog's name)
     logo_key: str | None
+    domain: str | None  # the catalog's web address for its logo (#20); None when not known
     added_on: date  # dateAdded: when CISA listed it as exploited
 
 
@@ -148,6 +149,7 @@ def recently_exploited(conn: psycopg.Connection, limit: int = RECENTLY_EXPLOITED
                 cve=e["cve"],
                 product=affected.name,
                 logo_key=affected.logo,
+                domain=catalog.load().domain_for(affected.key),
                 added_on=e["date_added"],
             )
         )

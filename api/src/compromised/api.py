@@ -104,6 +104,10 @@ class EventOut(BaseModel):
     # The vendor of the affected product (Microsoft for Windows), from the alias catalog; None
     # when the organization is not a vendor's product. Watching a vendor matches its products.
     organization_vendor: str | None
+    # The web address whose logo readers know for the organisation, from the alias catalog
+    # (#20): a bare hostname the web app asks the logo service for. None when not in the catalog
+    # or not known with confidence.
+    organization_domain: str | None
     logo_key: str | None
     tabs: list[str]
     summary: str | None  # plain-language summary written by the model; show as "AI summary"
@@ -235,6 +239,7 @@ class ExploitedFlawOut(BaseModel):
     cve: str
     product: str
     logo_key: str | None
+    domain: str | None  # the product's web address for its logo (#20), from the catalog
     added_on: date  # the day CISA listed it as exploited
 
 
@@ -246,6 +251,7 @@ class OrganisationOut(BaseModel):
     name: str
     key: str | None
     logo_key: str | None
+    domain: str | None  # its web address for its logo (#20), from the catalog
     count: int  # distinct reported events naming it in the window
 
 
@@ -709,7 +715,12 @@ def create_app(
         response.headers["Cache-Control"] = "public, max-age=60"
         return MostReportedOut(
             window_days=days,
-            items=[OrganisationOut.model_validate(asdict(o)) for o in top],
+            items=[
+                OrganisationOut.model_validate(
+                    {**asdict(o), "domain": catalog.load().domain_for(o.key)}
+                )
+                for o in top
+            ],
             rule=scope.HIT_RULE,
         )
 
@@ -793,6 +804,7 @@ def _event_fields(event, settings: config.Settings) -> dict:
             for s in event.sources
         ],
         "organization_vendor": _vendor(event.organization_key),
+        "organization_domain": catalog.load().domain_for(event.organization_key),
         "release": (
             {"kind": event.release_kind, "summary": event.release_summary}
             if event.release_kind
