@@ -9,6 +9,28 @@ import { servePublisherImages } from "./images";
 export function offline() {
   test.beforeEach(async ({ page }) => {
     await servePublisherImages(page);
+    // Wait, after every navigation, until React has attached its handlers (components/site/
+    // hydrated.tsx), so no test presses a control the page cannot answer yet. A page that never
+    // hydrates (a 404 with no scripts) simply goes on after the wait.
+    const settle = async () => {
+      await page
+        .waitForFunction(() => document.documentElement.dataset.hydrated !== undefined, undefined, {
+          timeout: 15_000,
+        })
+        .catch(() => {});
+    };
+    const goto = page.goto.bind(page);
+    page.goto = async (...args: Parameters<typeof page.goto>) => {
+      const response = await goto(...args);
+      await settle();
+      return response;
+    };
+    const reload = page.reload.bind(page);
+    page.reload = async (...args: Parameters<typeof page.reload>) => {
+      const response = await reload(...args);
+      await settle();
+      return response;
+    };
   });
 }
 

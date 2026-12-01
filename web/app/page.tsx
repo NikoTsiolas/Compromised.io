@@ -73,7 +73,8 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
     loadCompaniesByPeriod(),
     // Every kind is the API's own list (#19: an attacker claim nobody else reported is in
     // Ransomware but never in All, so the kinds cannot be cut from All), shown in place.
-    Promise.all(SIFT_TABS.map((tab) => orNull(listEvents(tab, undefined, LOG_HOLD)))),
+    // (48 each: two "Show more" steps, without making the page heavy to hydrate.)
+    Promise.all(SIFT_TABS.map((tab) => orNull(listEvents(tab, undefined, 48)))),
   ]);
   let page: EventPage;
   try {

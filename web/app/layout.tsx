@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 
+import { Hydrated } from "@/components/site/hydrated";
+
 import { BRAND } from "@/lib/brand";
 
 import "./globals.css";
@@ -34,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </ThemeProvider>
+        <Hydrated />
       </body>
     </html>
   );
