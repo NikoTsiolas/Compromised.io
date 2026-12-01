@@ -222,7 +222,7 @@ test("the compact globe chooses a place in place and narrows the posts to it, by
   await page.keyboard.press("Enter");
   await expect(row).toHaveAttribute("aria-pressed", "true");
   await expect(
-    page.getByRole("heading", { name: `Incidents at organisations based in ${busiest.name}`, level: 2 }),
+    page.getByRole("heading", { name: `Incidents at organisations based in ${busiest.name === "United States" ? "the United States" : busiest.name}`, level: 2 }),
   ).toBeVisible();
   // Only that place's incidents, as the API lists them.
   const names = busiest.incidents.map((i) => i.name);
@@ -259,7 +259,7 @@ test("a dot on the compact globe can be caught while it turns: the turn waits un
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(row).toHaveAttribute("aria-pressed", "true");
   await expect(
-    page.getByRole("heading", { name: `Incidents at organisations based in ${places.places[0].name}`, level: 2 }),
+    page.getByRole("heading", { name: `Incidents at organisations based in ${places.places[0].name === "United States" ? "the United States" : places.places[0].name}`, level: 2 }),
   ).toBeVisible();
 });
 
@@ -288,11 +288,14 @@ test("pressing a place's dot on the map's globe chooses that place", async ({ pa
   await page.goto("/");
   await globe(page).getByRole("button", { name: "Open the map", exact: true }).click();
   const placeList = map(page).getByRole("list", { name: "Places" });
-  // Choosing a place turns the globe to it and holds it at the centre.
-  await placeList.getByRole("button", { name: /United States/ }).click();
+  // Choosing a place turns the globe to it and holds it at the centre (from the keyboard: the
+  // dialog's rows can still be settling for a pointer).
+  await placeList.getByRole("button", { name: /United States/ }).focus();
+  await page.keyboard.press("Enter");
   await page.waitForTimeout(1500);
   // Let it go (choose the not-placed group, which has no dot), then press the centre at once.
-  await placeList.getByRole("button", { name: /Not placed/ }).click();
+  await placeList.getByRole("button", { name: /Not placed/ }).focus();
+  await page.keyboard.press("Enter");
   const box = (await map(page).locator("canvas").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(placeList.getByRole("button", { name: /United States/ })).toHaveAttribute(

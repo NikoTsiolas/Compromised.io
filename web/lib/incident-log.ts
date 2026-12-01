@@ -55,3 +55,31 @@ export function longDay(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** Places whose English name takes "the" in running text ("based in the United States"). */
+const WITH_THE = new Set([
+  "United States",
+  "United Kingdom",
+  "Netherlands",
+  "Philippines",
+  "United Arab Emirates",
+  "Czech Republic",
+  "Bahamas",
+  "Gambia",
+  "Maldives",
+  "Dominican Republic",
+  "Central African Republic",
+  "Democratic Republic of the Congo",
+  "Republic of the Congo",
+  "Ivory Coast",
+  "Marshall Islands",
+  "Solomon Islands",
+  "Comoros",
+  "Seychelles",
+]);
+
+/** A place's name as it reads in a sentence: "the United States", "Canada". */
+export function inPlace(name: string): string {
+  return WITH_THE.has(name) ? `the ${name}` : name;
+}
+

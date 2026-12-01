@@ -28,6 +28,7 @@ import {
   DEFAULT_PERIOD,
   inPeriod,
   incidents,
+  inPlace,
   PERIODS,
   type IncidentRef,
   type Period,
@@ -213,7 +214,7 @@ function MapView({
     chosen === UNPLACED
       ? "Not placed"
       : place
-        ? `Incidents at organisations based in ${place.name}`
+        ? `Incidents at organisations based in ${inPlace(place.name)}`
         : null;
 
   return (

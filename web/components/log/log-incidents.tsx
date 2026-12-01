@@ -28,7 +28,7 @@ import {
 import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
 import { dayLabel } from "@/components/bencho-pro/incident-calendar/incident-calendar";
 import type { FeedItem } from "@/lib/feed";
-import type { Days } from "@/lib/incident-log";
+import { inPlace, type Days } from "@/lib/incident-log";
 import { useWatchlist, watchesSubject } from "@/lib/watchlist";
 
 /** Cards before the rail on phones and tablets. */
@@ -178,7 +178,7 @@ export function LogBody({
               className="scroll-mt-4 text-[20px] leading-6 font-bold tracking-[-0.01em] text-ink"
             >
               {place && !chosen
-                ? `Incidents at organisations based in ${place.name}`
+                ? `Incidents at organisations based in ${inPlace(place.name)}`
                 : heading(sift, chosen?.date ?? null)}
             </h2>
             {own && (sift.kind === "research" || sift.kind === "trending") && (

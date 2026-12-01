@@ -1,5 +1,6 @@
-// The event page while it loads: the same column, line heights and picture box as the page, in
-// the homepage skeleton's breathing bars, so nothing jumps when the content arrives.
+// The event page while it loads: the same column and boxes as the page (the post card at its
+// head, 3:2 or 4:5 on phones, then the record's rows), in the first page's still bars, so nothing
+// jumps when the content arrives.
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -9,14 +10,14 @@ function Bar({ className }: { className?: string }) {
 
 export function EventSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading the event" className="max-w-[720px]">
-      <Bar className="mb-2 h-3.5 w-40" />
-      <Bar className="h-7 w-full sm:h-8" />
-      <Bar className="mt-1.5 h-7 w-2/3 sm:h-8" />
-      <Bar className="mt-3 h-3 w-56" />
-      <Bar className="mt-5 aspect-[16/10] w-full" />
-      <Bar className="mt-5 h-4 w-full" />
-      <Bar className="mt-2 h-4 w-5/6" />
+    <div aria-busy="true" aria-label="Loading the event" className="mx-auto max-w-[880px]">
+      <Bar className="aspect-[4/5] w-full rounded-[20px] sm:aspect-[3/2]" />
+      <Bar className="mt-3 h-3.5 w-1/2" />
+      <Bar className="mt-2 h-3.5 w-1/3" />
+      <div className="mt-10 flex flex-col gap-3 border-t border-rule pt-6 md:pl-[220px]">
+        <Bar className="h-4 w-full" />
+        <Bar className="h-4 w-5/6" />
+      </div>
     </div>
   );
 }

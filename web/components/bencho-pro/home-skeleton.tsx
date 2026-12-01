@@ -1,5 +1,5 @@
 // The first page while it loads: the same grid and boxes as the real page (the incident log's
-// cards and its instruments), so when the content arrives nothing jumps. On shadcn Skeleton.
+// posts and its instruments), so when the content arrives nothing jumps. On shadcn Skeleton.
 //
 // The bars breathe in colour, not opacity, after the Bencho "Skeleton morph" block (Bencho Pro
 // licence, see README.md): "the breath is in the COLOUR, not the opacity, so it can keep going
@@ -14,62 +14,59 @@ function Bar({ className, style }: { className?: string; style?: React.CSSProper
 }
 
 export function HomeSkeleton() {
-  // The incident log (#18): a column of image-first cards with the instruments as a rail beside
-  // it on desktop and above it on smaller screens, as the page lays them out.
-  const card = "rounded-[16px] border border-rule p-4 sm:p-5";
+  // The incident log (#18, #19): the same shell as the page (the sidebar, the centre column with
+  // the title, the calendar and the posts at the card's own 3:2, 4:5 on phones, and the
+  // instruments), so nothing jumps when the content arrives.
+  const widget = "rounded-[16px] border border-rule p-5";
   return (
-    <div aria-busy="true" aria-label="Loading incidents">
-      <div className="h-11" />
-      <div className="mt-2 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,680px)_340px] lg:justify-center">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col">
-          {[0, 1].map((i) => (
-            <div key={i} className={`${card} flex flex-col gap-2`}>
-              <Bar className="h-4 w-1/2" />
-              <Bar className="h-3.5 w-5/6" />
-              <Bar className="mt-4 h-[220px] w-full" />
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
-          <Bar className="h-5 w-48" />
-          {[0, 1].map((i) => (
-            <div key={i} className={`${card} flex flex-col gap-3`}>
-              <div className="flex items-center gap-3">
-                <Bar className="size-10 rounded-full" />
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <Bar className="h-4 w-1/2" />
-                  <Bar className="h-3 w-1/3" />
-                </div>
-              </div>
-              <Bar className="aspect-video w-full" />
-              <Bar className="h-3.5 w-full" />
-              <Bar className="h-3.5 w-5/6" />
-            </div>
-          ))}
-        </div>
+    <div
+      aria-busy="true"
+      aria-label="Loading incidents"
+      className="grid grid-cols-1 gap-x-8 gap-y-4 pt-8 lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_340px] xl:gap-x-10"
+    >
+      <div className="hidden flex-col gap-2 lg:flex">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Bar key={i} className="h-9 w-full rounded-full" />
+        ))}
+      </div>
+      <div className="flex min-w-0 flex-col gap-3">
+        <Bar className="h-9 w-3/4" />
+        <Bar className="h-4 w-5/6" />
+        <Bar className="mt-8 h-4 w-40" />
+        <Bar className="h-[140px] w-full" />
+        <Bar className="mt-8 h-5 w-48" />
+        {[0, 1].map((i) => (
+          <div key={i} className="mt-4 flex flex-col gap-3">
+            <Bar className="aspect-[4/5] w-full rounded-[20px] sm:aspect-[3/2]" />
+            <Bar className="h-3.5 w-1/2" />
+            <Bar className="h-3.5 w-5/6" />
+          </div>
+        ))}
+      </div>
+      <div className="hidden flex-col gap-4 lg:flex">
+        {[0, 1].map((i) => (
+          <div key={i} className={`${widget} flex flex-col gap-2`}>
+            <Bar className="h-4 w-1/2" />
+            <Bar className="h-3.5 w-5/6" />
+            <Bar className="mt-4 h-[200px] w-full" />
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-/** Results while they load, on search and lookup. */
-export function FeedRowsSkeleton({ count = 3 }: { count?: number }) {
+/** Results while they load, on search and lookup: the post card's own boxes (#19). */
+export function FeedRowsSkeleton({ count = 2 }: { count?: number }) {
   return (
-    <>
+    <div className="flex flex-col gap-12">
       {Array.from({ length: count }, (_, i) => i).map((i) => (
-        <div
-          key={i}
-          className="grid grid-cols-[minmax(0,1fr)_96px] gap-x-4 border-b border-rule py-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-x-6 sm:py-5"
-        >
-          <Bar className="col-start-2 aspect-[4/3] w-full sm:col-start-1" />
-          <div className="col-start-1 row-start-1 flex flex-col gap-2 sm:col-start-2">
-            <Bar className="h-3 w-1/4" />
-            <Bar className="h-5 w-4/5" />
-            <Bar className="h-3 w-1/5" />
-            <Bar className="mt-2 h-4 w-full" />
-          </div>
+        <div key={i} className="flex flex-col gap-3">
+          <Bar className="aspect-[4/5] w-full rounded-[20px] sm:aspect-[3/2]" />
+          <Bar className="h-3.5 w-1/2" />
+          <Bar className="h-3.5 w-5/6" />
         </div>
       ))}
-    </>
+    </div>
   );
 }
