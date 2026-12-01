@@ -1,6 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { apiPort, databaseUrl, directBudget, suiteNow, webPort, webServerToken } from "./e2e/env";
+import {
+  apiPort,
+  brandfetchClientId,
+  databaseUrl,
+  directBudget,
+  logoWebPort,
+  suiteNow,
+  webPort,
+  webServerToken,
+} from "./e2e/env";
 
 // The browser suite starts its own API and web app against a test database seeded from captured
 // samples, so it never touches the dev servers or dev data. Ports and database: see e2e/env.ts.
@@ -17,14 +26,21 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: /(new-events|widget-data|event-regrouped)\.spec\.ts/,
+      testIgnore: /(new-events|widget-data|event-regrouped|logos)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Company logos from Brandfetch (#20), on the web server started with a client ID. Every
+      // other spec runs without one, as the site does when the variable is unset.
+      name: "chromium-logos",
+      testMatch: /logos\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${logoWebPort}` },
     },
     {
       // Adds events to the shared test database, so it runs only after every read-only test.
       name: "chromium-writes",
       testMatch: /(new-events|event-regrouped)\.spec\.ts/,
-      dependencies: ["chromium"],
+      dependencies: ["chromium", "chromium-logos"],
       use: { ...devices["Desktop Chrome"] },
     },
     {
@@ -76,6 +92,21 @@ export default defineConfig({
       url: `http://127.0.0.1:${webPort}`,
       reuseExistingServer: false,
       timeout: 180_000,
+    },
+    {
+      // The build above, started again with a Brandfetch client ID (#20); the ID is read when a
+      // page renders, so one build serves both. Web servers start one after another, so the
+      // build has finished by now.
+      command: `pnpm start --port ${logoWebPort}`,
+      env: {
+        API_URL: `http://127.0.0.1:${apiPort}`,
+        SAMPLE_PREVIEW: "1",
+        WEB_SERVER_TOKEN: webServerToken,
+        NEXT_PUBLIC_BRANDFETCH_CLIENT_ID: brandfetchClientId,
+      },
+      url: `http://127.0.0.1:${logoWebPort}`,
+      reuseExistingServer: false,
+      timeout: 60_000,
     },
   ],
 });

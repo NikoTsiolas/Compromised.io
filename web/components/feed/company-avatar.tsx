@@ -1,10 +1,10 @@
-// The affected company as a post's avatar (Option A): its logo from Simple Icons when the
-// catalog resolves one, otherwise its lettermark, on the same tinted ground its picture tile
+// The affected company as a post's avatar (Option A): its logo (Brandfetch's square icon filling
+// the disc, else Simple Icons' mark, #20) when one resolves, otherwise its lettermark, on the same tinted ground its picture tile
 // uses (so one company always looks the same). With no named organisation, a quiet dashed
 // circle: the post is still from somewhere, but we do not know whom. Decorative: the company's
 // name is always written beside it. One mark for a company everywhere (#18): 40px in a post's
-// header, 26px (`size="sm"`) in the sidebar's "Companies hit most"; a logo service (#20) can fill
-// `logo` later without changing the callers.
+// header, 26px (`size="sm"`) in the sidebar's "Companies hit most". If the logo fails to load,
+// the lettermark takes its place in the same disc.
 import { LogoMark } from "@/components/feed/logo-mark";
 import { lettermark, tintFor } from "@/components/feed/event-tile";
 import type { Logo } from "@/lib/feed";
@@ -35,6 +35,11 @@ export function CompanyAvatar({
       />
     );
   }
+  const letter = (
+    <span className={cn("font-bold text-ink", size === "sm" ? "text-[11px] leading-none" : "text-[15px] leading-5")}>
+      {lettermark(organization)}
+    </span>
+  );
   return (
     <span
       aria-hidden
@@ -49,13 +54,13 @@ export function CompanyAvatar({
       {logo ? (
         <LogoMark
           logo={logo}
+          use="mark"
           label={false}
           className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : "size-[18px]")}
+          fallback={letter}
         />
       ) : (
-        <span className={cn("font-bold text-ink", size === "sm" ? "text-[11px] leading-none" : "text-[15px] leading-5")}>
-          {lettermark(organization)}
-        </span>
+        letter
       )}
     </span>
   );

@@ -119,7 +119,9 @@ pnpm --filter web lint && pnpm --filter web typecheck
   configuration checks. They use the `compromised_test` database.
 - `pnpm test:e2e` is the browser suite (Playwright, `web/e2e/`). It seeds `compromised_test`
   itself and starts its own API and website on ports 8100 and 3100 (`E2E_API_PORT`,
-  `E2E_WEB_PORT` move them).
+  `E2E_WEB_PORT` move them), plus the same website again on 3101 with a made-up Brandfetch
+  client ID for the logo tests (`E2E_LOGO_WEB_PORT`); those answer every request to Brandfetch
+  themselves.
 - The tests **empty** `compromised_test`. Never point `TEST_DATABASE_URL` or `E2E_DATABASE_URL` at
   real data.
 - No test depends on today's date: the browser suite holds the API's clock at 28 November 2026

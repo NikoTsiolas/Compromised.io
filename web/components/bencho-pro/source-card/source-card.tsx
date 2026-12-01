@@ -138,6 +138,12 @@ export function SourceCard({
   // Past a dozen reports a segment each is too thin to read: one track, filled to the place.
   const segmented = sources.length <= 12;
   const category = categoryName(item);
+  // The tile's lettermark: when there is no logo, and when the logo fails to load (#20).
+  const letter = (
+    <span className="scard-tile-letter" aria-hidden>
+      {lettermark(item.organization ?? category ?? "Security incident")}
+    </span>
+  );
 
   const step = (d: 1 | -1) => setAt((i) => (i + d + sources.length) % sources.length);
 
@@ -265,11 +271,15 @@ export function SourceCard({
               ) : (
                 <span key={`t${at}`} className="scard-tile" data-slot="tile">
                   {item.logo ? (
-                    <LogoMark logo={item.logo} className="scard-tile-logo" />
+                    <LogoMark
+                      logo={item.logo}
+                      use="tile"
+                      className="scard-tile-logo"
+                      imageClassName="scard-tile-image"
+                      fallback={letter}
+                    />
                   ) : (
-                    <span className="scard-tile-letter" aria-hidden>
-                      {lettermark(item.organization ?? category ?? "Security incident")}
-                    </span>
+                    letter
                   )}
                 </span>
               )}

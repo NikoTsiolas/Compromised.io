@@ -4,6 +4,10 @@ export const databaseUrl =
   process.env.E2E_DATABASE_URL ?? "postgresql:///compromised_test";
 export const apiPort = Number(process.env.E2E_API_PORT ?? 8100);
 export const webPort = Number(process.env.E2E_WEB_PORT ?? 3100);
+// The same build started a second time with a Brandfetch client ID (#20), for logos.spec.ts.
+export const logoWebPort = Number(process.env.E2E_LOGO_WEB_PORT ?? webPort + 1);
+/** A made-up client ID: logos.spec.ts answers every cdn.brandfetch.io request itself. */
+export const brandfetchClientId = "e2e-test-client";
 // The API's budget for a direct client in the suite (requests per minute), and the secret its
 // server shares with the web app's server. Test values only.
 export const directBudget = 30;

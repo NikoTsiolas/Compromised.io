@@ -6,10 +6,23 @@ import type { EventDetail, FeedEvent, PublisherImage, Trust, VerificationStatus 
 export type { PublisherImage, Trust, VerificationStatus };
 
 /**
- * A company's logo: today a Simple Icons path on a 24x24 grid; from a logo service (#20) an image
- * `url` instead. Drawn through components/feed/logo-mark.tsx wherever a logo appears.
+ * A company's logo, drawn through components/feed/logo-mark.tsx wherever a logo appears. In order
+ * of preference: `brand`, Brandfetch's images (#20), hotlinked by the reader's browser; `path`, a
+ * Simple Icons path on a 24x24 grid; and, when neither draws, the caller's lettermark.
  */
-export type Logo = { title: string; path?: string; url?: string };
+export type Logo = {
+  title: string;
+  path?: string;
+  brand?: {
+    /** The brand's square icon, for the round mark. */
+    mark: string;
+    /** Its full logo in the light version, for the picture tile's dark ground. */
+    onDark: string;
+    /** Its square icon at the tile's size: the tile's second choice, for a brand that has no
+     *  light version of its full logo (an icon carries its own ground, so it reads on dark). */
+    tileIcon: string;
+  };
+};
 
 export type FeedSource = {
   publisher: string;
@@ -43,7 +56,10 @@ export type FeedItem = {
   /** The API's plain-language name for the category, when it sends one. */
   categoryName?: string;
   logoKey?: string | null;
-  /** Filled on the server from logoKey (lib/logos.ts); null when the catalog has no logo. */
+  /** The organisation's web address, for the logo service (#20); from the catalog. */
+  domain?: string | null;
+  /** Filled on the server (lib/logos.ts); null when nothing can draw a logo, or for an attacker
+   *  claim nobody else reported, which never wears the company's brand. */
   logo?: Logo | null;
   /** Loaded by the browser straight from the publisher, with credit; never by our server. */
   image?: PublisherImage | null;
@@ -83,6 +99,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     category: event.category,
     categoryName: event.category_label,
     logoKey: event.logo_key,
+    domain: event.organization_domain ?? null,
     image: event.image ?? null,
     // Shown exactly as the API sends it: its label, score and source names (#7).
     trust: event.trust,

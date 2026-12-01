@@ -110,6 +110,9 @@ export const SAMPLE_ITEMS: FeedItem[] = [
     publisher: "Sample Claims Tracker",
     publishedAt: "2026-11-26T11:40:00Z",
     organization: "Tailspin Logistics",
+    // A web address on purpose (a reserved, made-up one): an attacker claim never wears the
+    // company's logo, so no page may ask the logo service for it (#20).
+    domain: "tailspin.example",
     category: "ransomware",
     // Present on purpose: attacker claims never show a photo, so every page must draw the tile.
     image: { url: "https://images.example.com/sample/claim-screenshot.png", publisher: "Sample Claims Tracker" },
@@ -139,6 +142,7 @@ export const SAMPLE_ITEMS: FeedItem[] = [
     publisher: "Placeholder Post",
     publishedAt: "2026-11-26T10:15:00Z",
     organization: "Woodgrove Hospital",
+    domain: "woodgrove.example",
     category: "ransomware",
     summary:
       "Woodgrove Hospital is sending ambulances elsewhere while its computer systems are down. The hospital says it is investigating the cause.",

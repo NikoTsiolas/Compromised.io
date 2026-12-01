@@ -1,7 +1,7 @@
 // The designed tile an event shows when it has no usable publisher image, which is most events.
 // It must look intentional: one mark, centred, on a restrained tinted ground with a hairline.
-// The mark is the affected company's logo from Simple Icons when the catalog can resolve it,
-// otherwise a lettermark; with no organisation at all, the category's name. The tint is picked
+// The mark is the affected company's logo (Brandfetch's square icon, else Simple Icons, #20) when
+// one resolves, otherwise a lettermark; with no organisation at all, the category's name. The tint is picked
 // from five muted grounds by the organisation's name, so one company always gets the same one.
 import { LogoMark } from "@/components/feed/logo-mark";
 import type { Logo } from "@/lib/feed";
@@ -50,6 +50,16 @@ export function EventTile({
         <div data-media="logo" className="grid place-items-center">
           <LogoMark
             logo={logo!}
+            use="mark"
+            imageClassName={cn(
+              "rounded-[22%]",
+              size === "thumb" ? "size-[38cqmin]" : size === "post" ? "size-[18cqmin]" : "size-[26cqmin]",
+            )}
+            fallback={
+              <div aria-hidden className="leading-none font-bold tracking-[-0.04em] text-ink text-[30cqmin]">
+                {lettermark(organization ?? fallbackLabel)}
+              </div>
+            }
             className={cn(
               "fill-current object-contain text-ink",
               size === "thumb" ? "size-[38cqmin]" : size === "post" ? "size-[18cqmin]" : "size-[26cqmin]",

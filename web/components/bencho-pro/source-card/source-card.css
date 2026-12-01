@@ -50,6 +50,26 @@
 
 .scard-tile-logo { width: 22%; max-width: 132px; fill: #f5f5f4; opacity: 0.92; }
 
+/* Brandfetch's logo (#20), the light version on the dark ground: shapes vary from a 6:1 wordmark
+   to a square symbol, so each is sized to the same area (a 16% square of the card's width),
+   capped so a wide one keeps clear space at the sides and a tall one clear of the foot. Never
+   stretched or cropped; it fades in once loaded (its shape is known then), so nothing jumps. */
+.scard-tile { container-type: size; }
+.scard-tile-image {
+  width: 30cqw;
+  height: 16cqh;
+  width: min(46cqw, calc(16cqw * sqrt(var(--logo-ar, 1))));
+  height: min(42cqh, calc(16cqw / sqrt(var(--logo-ar, 1))));
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out, ease-out);
+}
+.scard-tile-image[data-loaded] { opacity: 0.92; }
+/* the brand's square icon, when it has no light full logo: an app icon's corners, a step smaller
+   than the area rule so its solid ground does not outweigh a wordmark */
+.scard-tile-image[data-shape="icon"] { width: 13cqw; height: 13cqw; border-radius: 22%; }
+.scard-tile-image[data-shape="icon"][data-loaded] { opacity: 1; }
+
 .scard-tile-letter {
   font-size: clamp(64px, 14vw, 140px);
   line-height: 1;
