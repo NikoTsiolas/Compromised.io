@@ -30,7 +30,8 @@ export function FeedList({
       {items.length === 0 ? (
         empty && <FeedEmpty {...empty} />
       ) : (
-        <ol className="flex flex-col gap-12">
+        // At the incident log's centre-column width, so a result is a post, not a screen.
+        <ol className="mt-6 flex max-w-[880px] flex-col gap-12">
           {items.map((item) => (
             <ArrivalItem key={item.id} id={item.id}>
               <IncidentCard item={item} now={now} />

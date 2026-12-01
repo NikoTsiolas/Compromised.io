@@ -66,27 +66,23 @@ export function EventView({ item }: { item: FeedItem }) {
         </Part>
 
         {how && (
+          // The values only: the part's own name says what they are.
           <Part id="event-how" title="How it happened">
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[15px] leading-[22px]">
-              {item.attackVector && (
-                <>
-                  <dt className="text-ink-3">How</dt>
-                  <dd className="text-ink">{item.attackVector}</dd>
-                </>
-              )}
+            <div className="flex flex-col gap-1 text-[15px] leading-[22px] text-ink">
+              {item.attackVector && <p>{item.attackVector}</p>}
               {item.threatActors && item.threatActors.length > 0 && (
                 // A source's attribution, as text. Never a place on the globe.
-                <>
-                  <dt className="text-ink-3">Named by a source</dt>
-                  <dd className="text-ink">{item.threatActors.join(", ")}</dd>
-                </>
+                <p>
+                  <span className="text-ink-3">Named by a source: </span>
+                  {item.threatActors.join(", ")}
+                </p>
               )}
-            </dl>
+            </div>
           </Part>
         )}
 
         <Part id="event-technical" title="Technical details" region>
-          <TechnicalFacts item={item} sources={false} className="" />
+          <TechnicalFacts item={item} sources={false} only="technical" className="" />
         </Part>
       </div>
     </div>

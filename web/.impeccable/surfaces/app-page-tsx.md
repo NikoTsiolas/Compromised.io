@@ -29,15 +29,15 @@ from 5 it keeps one idea: below 640px the band becomes a stack, never a sideways
 ## Direction contract
 
 THESIS: The first page is an instrument panel for incidents, not a front page. It refuses the
-news default of a lead story with a big headline: no publisher headline leads anywhere; three
-read-at-a-glance instruments come first, then incidents named for what happened.
+news default of a lead story with a big headline: no publisher headline names an incident or
+leads the page; three read-at-a-glance instruments sit beside the posts, and each incident is
+named for what happened, with each report's headline shown only as that report's title on the
+card (#19).
 
-OWN-WORLD: White ground and the owner's #171717 ink, his ivory #F2F0EB as the surface tint and
-his red #D92727 for claims and live state only; the calendar's days in one teal ramp, with days
-before tracking drawn as small faint squares inside their cells and quiet days as a warm grey
-fill; the globe's dots in the ramp's third step, sized by count, over an ink-dotted world; hairline rules (`--c-rule`), and for the cards and
-widgets 16px-rounded hairline frames (the reference's rounded cards, without its dark slab,
-shadows or engagement counts). State in words, never in square glyphs. Instrument titles in
+OWN-WORLD: White ground and the mark's #111111 ink, one grey surface #F4F4F3 for anything held
+or pressed, and red #D92727 for attacker claims, live state and failing sources only; the calendar's days in one teal ramp, with days
+before tracking drawn as small faint squares inside their cells and quiet days as a grey fill; the globe's dots in the ramp's third step, sized by count, over an ink-dotted world; hairline rules (`--c-rule`); posts as unframed all-picture cards (Bencho's Cover player, dark
+frosted controls), widgets in 16px-rounded hairline frames; no shadows or engagement counts. State in words, never in square glyphs. Instrument titles in
 15-16px bold sans, one plain sentence beneath in ink-2, figures and times in monospace.
 
 STORY: The visitor reads three sentences ("Where the organisations hit are based", "Incidents
@@ -45,18 +45,17 @@ each day", "Flaws attackers are using"), sees the busiest place and day,
 opens the globe or a day, and lands on an incident's page. They believe the figures because the
 page says what is not known (incidents not placed, days not tracked yet).
 
-FIRST VIEWPORT: (Revised again 2026-11-28 on the owner's review and his logo.) Masthead: his
-mark and the wordmark left; Incidents, Feed, Lookup, How we score centred (current in an ivory
-pill); a tinted Search pill and the theme switch right; no rule, status or tagline. Then the
-tagline as the page title. Desktop, three columns: left (220-240px) a sticky sidebar that sifts
-(the kinds of incident, Watching, Research and Trending into the Feed, Companies hit most, Sources);
-centre a thin calendar strip (title, flat/standing switch, as many weeks of teal squares as fill
-it, up to a year, key and tracking caption) above "Latest incidents" (a chip when a day or company
-is chosen) and the image-first cards; right (300-340px) the globe, the
-exploited-flaws chart and Recently exploited. The first card is in the first 900px. Phones:
-masthead, title, calendar, the first three incidents, the globe and the chart, the rest, then the
-companies and sources; below 1024px the kinds are a pill row under the heading; the first incident within a screen. Primary actions: choosing a day,
-"Open the map", a card's name.
+FIRST VIEWPORT: (Revised 2026-12-01 to what ships after #19.) Masthead: the owner's lockup left;
+Incidents, Lookup, How we score centred (the current one underlined); a tinted Search pill and
+the theme switch right; no rule, status or tagline. Desktop, three columns that hold in view
+while the posts scroll: left (220-240px) a sidebar that sifts (the kinds of incident, Research
+and Trending in place, Watching, Companies hit most, Sources); centre the page title with one
+line of fact, then the calendar (unframed, a year across the column), the heading and the posts
+as cards; right (300-340px) the globe (dots chosen in place), the exploited-flaws chart and
+Recently exploited. Each instrument says what it counts. Phones: masthead, title, calendar, the
+first three posts, the globe and the chart, the rest, then the companies and sources; below
+1024px the kinds are a pill row under the heading. Primary actions: a post's name, stepping its
+reports, choosing a day or a place, "Open the map".
 
 FORM: Instrument band over a card grid (position 1 on my ordered list), revised on the owner's reference into a card column with the instruments as a rail on desktop and a band above on smaller screens. Signature move: choosing a place turns the globe to it, slowly, and
 lists its incidents beside it; the calendar stands up into bars on request.

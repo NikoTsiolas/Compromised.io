@@ -289,7 +289,12 @@ export function SourceCard({
                 <small>
                   {category ? `${category} · ` : ""}
                   <span className="max-sm:hidden">First reported </span>
-                  <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[11px]" />
+                  <LocalTime
+                    iso={item.publishedAt}
+                    style="short"
+                    now={now}
+                    className="font-mono text-[11px] whitespace-nowrap"
+                  />
                 </small>
               </span>
             </div>
@@ -364,7 +369,14 @@ export function SourceCard({
                 {source.claim ? "Attacker claim, via " : ""}
                 {source.publisher}
                 {" · "}
-                <LocalTime iso={source.publishedAt} style="short" now={now} className="font-mono text-xs" />
+                <LocalTime
+                  iso={source.publishedAt}
+                  style="short"
+                  now={now}
+                  className="font-mono text-xs whitespace-nowrap"
+                />
+                {/* phones: the picture's credit here, clear of the crowded top band */}
+                {photo && <span className="scard-credit-inline"> · Image: {photo.publisher}</span>}
               </span>
               {many && (
                 <span className="flex-none font-mono tabular">

@@ -38,9 +38,10 @@ breach"), with every publisher's headline in its timeline linking out.
   "AI summary" where used.
 - The database holds roughly the last 30 days; older history does not exist and must not be
   implied.
-- Two top-level views: the incident log at `/` and a social-style Feed at `/feed`; event pages at
-  `/events/<id>`; search at `/search`; a `/preview` route shows invented sample data under a
-  "Sample data" banner and never ships in production.
+- One first page, the incident log at `/`, which is also the feed (its sidebar sifts by kind,
+  Watching or company; `/feed` redirects there with its query since #19); event pages at
+  `/events/<id>`; search at `/search`; lookup at `/lookup`; a `/preview` route shows invented
+  sample data under a "Sample data" banner and never ships in production.
 
 ## Capabilities and Constraints
 

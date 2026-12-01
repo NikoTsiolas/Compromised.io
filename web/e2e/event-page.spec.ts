@@ -117,7 +117,9 @@ test("the page shows the AI summary with its label, the advice from the source a
   );
   const details = page.getByRole("region", { name: "Technical details" });
   await expect(details).toContainText("CVE identifiers");
-  await expect(details).toContainText("Category");
+  // How and what kind are said elsewhere on the page (its own part, the card's pill), not again.
+  await expect(details).not.toContainText("Category");
+  await expect(details).not.toContainText("Named by a source");
 });
 
 test("a rules-only event has no AI label; its technical details say no CVE was named", async ({

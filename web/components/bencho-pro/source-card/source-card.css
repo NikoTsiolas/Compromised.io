@@ -83,11 +83,21 @@
    white: over a white photo that leaves about #727272 behind it, so every word on the glass is
    solid white, 4.8:1 or better) */
 .scard-who,
-.scard-credit,
-.scard-menu {
+.scard-credit {
   background: rgba(12, 12, 12, 0.58);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* the touch menu is nearly solid: blurred over the company's mark it read as a smear */
+.scard-menu { background: rgba(12, 12, 12, 0.94); }
+
+/* the credit: on the picture's top band from 640px; on phones in the foot's line instead */
+.scard-credit-inline { display: none; }
+
+@media (max-width: 639px) {
+  .scard-credit { display: none; }
+  .scard-credit-inline { display: inline; }
 }
 
 .scard-top {

@@ -56,10 +56,8 @@ says 8 are not placed; the calendar says tracking began 29 October 2026.
 | Incident log, real (`/`) | [log-wide-light](log-wide-light.png) | [log-wide-dark](log-wide-dark.png) | [log-light](log-light.png) | [log-dark](log-dark.png) | [log-phone-light](log-phone-light.png) | [log-phone-dark](log-phone-dark.png) | [log-tablet-light](log-tablet-light.png) | [log-tablet-dark](log-tablet-dark.png) |
 | Map open on the busiest place, real | [log-map-wide-light](log-map-wide-light.png) | [log-map-wide-dark](log-map-wide-dark.png) | [log-map-light](log-map-light.png) | [log-map-dark](log-map-dark.png) | [log-map-phone-light](log-map-phone-light.png) | [log-map-phone-dark](log-map-phone-dark.png) | [log-map-tablet-light](log-map-tablet-light.png) | [log-map-tablet-dark](log-map-tablet-dark.png) |
 | Calendar standing, real | [log-standing-wide-light](log-standing-wide-light.png) | [log-standing-wide-dark](log-standing-wide-dark.png) | [log-standing-light](log-standing-light.png) | [log-standing-dark](log-standing-dark.png) | [log-standing-phone-light](log-standing-phone-light.png) | [log-standing-phone-dark](log-standing-phone-dark.png) | [log-standing-tablet-light](log-standing-tablet-light.png) | [log-standing-tablet-dark](log-standing-tablet-dark.png) |
-| Feed, real (`/feed`) | [feed-wide-light](feed-wide-light.png) | [feed-wide-dark](feed-wide-dark.png) | [feed-light](feed-light.png) | [feed-dark](feed-dark.png) | [feed-phone-light](feed-phone-light.png) | [feed-phone-dark](feed-phone-dark.png) | [feed-tablet-light](feed-tablet-light.png) | [feed-tablet-dark](feed-tablet-dark.png) |
 | Search, real (`/search?q=breach`) | [search-wide-light](search-wide-light.png) | [search-wide-dark](search-wide-dark.png) | [search-light](search-light.png) | [search-dark](search-dark.png) | [search-phone-light](search-phone-light.png) | [search-phone-dark](search-phone-dark.png) | [search-tablet-light](search-tablet-light.png) | [search-tablet-dark](search-tablet-dark.png) |
 | Event page, real (`/events/26`) | [event-wide-light](event-wide-light.png) | [event-wide-dark](event-wide-dark.png) | [event-light](event-light.png) | [event-dark](event-dark.png) | [event-phone-light](event-phone-light.png) | [event-phone-dark](event-phone-dark.png) | [event-tablet-light](event-tablet-light.png) | [event-tablet-dark](event-tablet-dark.png) |
-| Feed, sample (`/preview/feed`) | [sample-feed-wide-light](sample-feed-wide-light.png) | [sample-feed-wide-dark](sample-feed-wide-dark.png) | [sample-feed-light](sample-feed-light.png) | [sample-feed-dark](sample-feed-dark.png) | [sample-feed-phone-light](sample-feed-phone-light.png) | [sample-feed-phone-dark](sample-feed-phone-dark.png) | [sample-feed-tablet-light](sample-feed-tablet-light.png) | [sample-feed-tablet-dark](sample-feed-tablet-dark.png) |
 | Incident log, sample (`/preview`) | [sample-log-wide-light](sample-log-wide-light.png) | [sample-log-wide-dark](sample-log-wide-dark.png) | [sample-log-light](sample-log-light.png) | [sample-log-dark](sample-log-dark.png) | [sample-log-phone-light](sample-log-phone-light.png) | [sample-log-phone-dark](sample-log-phone-dark.png) | [sample-log-tablet-light](sample-log-tablet-light.png) | [sample-log-tablet-dark](sample-log-tablet-dark.png) |
 
 Before and after (before: the checkpoint at `8e519ae`, before the owner's review; the sources' "before" is the Feed's old Source status panel, since the log had none then):
@@ -74,7 +72,7 @@ standing the calendar up. To regenerate: run a web build with `SAMPLE_PREVIEW=1`
 with real events, then
 
     BASE_URL=http://localhost:3000 EVENT_PATH=/events/<id> SEARCH_PATH="/search?q=breach" \
-      ONLY=log,log-map,log-standing,feed,search,event,sample-log,sample-feed \
+      ONLY=log,log-map,log-standing,search,event,sample-log \
       node web/scripts/capture-checkpoint.mjs
 
 ### What the design drew on
@@ -126,11 +124,9 @@ invented values under their banner; search and event pages have no sample route.
 | | Light | Dark | Phone light | Phone dark | Tablet light | Tablet dark |
 |---|---|---|---|---|---|---|
 | Featured, real (`/`) | [featured-light](featured-light.png) | [featured-dark](featured-dark.png) | [featured-phone-light](featured-phone-light.png) | [featured-phone-dark](featured-phone-dark.png) | [featured-tablet-light](featured-tablet-light.png) | [featured-tablet-dark](featured-tablet-dark.png) |
-| Feed, real (`/feed`) | [feed-light](feed-light.png) | [feed-dark](feed-dark.png) | [feed-phone-light](feed-phone-light.png) | [feed-phone-dark](feed-phone-dark.png) | [feed-tablet-light](feed-tablet-light.png) | [feed-tablet-dark](feed-tablet-dark.png) |
 | Search, real (`/search?q=breach`) | [search-light](search-light.png) | [search-dark](search-dark.png) | [search-phone-light](search-phone-light.png) | [search-phone-dark](search-phone-dark.png) | [search-tablet-light](search-tablet-light.png) | [search-tablet-dark](search-tablet-dark.png) |
 | Event page, real (`/events/4`) | [event-light](event-light.png) | [event-dark](event-dark.png) | [event-phone-light](event-phone-light.png) | [event-phone-dark](event-phone-dark.png) | [event-tablet-light](event-tablet-light.png) | [event-tablet-dark](event-tablet-dark.png) |
 | Featured, sample (`/preview`) | [sample-featured-light](sample-featured-light.png) | [sample-featured-dark](sample-featured-dark.png) | [sample-featured-phone-light](sample-featured-phone-light.png) | [sample-featured-phone-dark](sample-featured-phone-dark.png) | [sample-featured-tablet-light](sample-featured-tablet-light.png) | [sample-featured-tablet-dark](sample-featured-tablet-dark.png) |
-| Feed, sample (`/preview/feed`) | [sample-feed-light](sample-feed-light.png) | [sample-feed-dark](sample-feed-dark.png) | [sample-feed-phone-light](sample-feed-phone-light.png) | [sample-feed-phone-dark](sample-feed-phone-dark.png) | [sample-feed-tablet-light](sample-feed-tablet-light.png) | [sample-feed-tablet-dark](sample-feed-tablet-dark.png) |
 
 Desktop 1440px, phone 390px at 2x, tablet 820px, full page. In each Featured and Feed image the
 first story's technical details are open (in the Feed the open panel also shows "Open the event
@@ -167,9 +163,7 @@ failing), with article previews from the earlier rounds. The sample-data routes 
 | | Light | Dark | Phone light | Phone dark | Tablet light | Tablet dark |
 |---|---|---|---|---|---|---|
 | Featured, real (`/`) | [featured-light](featured-light.png) | [featured-dark](featured-dark.png) | [featured-phone-light](featured-phone-light.png) | [featured-phone-dark](featured-phone-dark.png) | [featured-tablet-light](featured-tablet-light.png) | [featured-tablet-dark](featured-tablet-dark.png) |
-| Feed, real (`/feed`) | [feed-light](feed-light.png) | [feed-dark](feed-dark.png) | [feed-phone-light](feed-phone-light.png) | [feed-phone-dark](feed-phone-dark.png) | [feed-tablet-light](feed-tablet-light.png) | [feed-tablet-dark](feed-tablet-dark.png) |
 | Featured, sample (`/preview`) | [sample-featured-light](sample-featured-light.png) | [sample-featured-dark](sample-featured-dark.png) | [sample-featured-phone-light](sample-featured-phone-light.png) | [sample-featured-phone-dark](sample-featured-phone-dark.png) | [sample-featured-tablet-light](sample-featured-tablet-light.png) | [sample-featured-tablet-dark](sample-featured-tablet-dark.png) |
-| Feed, sample (`/preview/feed`) | [sample-feed-light](sample-feed-light.png) | [sample-feed-dark](sample-feed-dark.png) | [sample-feed-phone-light](sample-feed-phone-light.png) | [sample-feed-phone-dark](sample-feed-phone-dark.png) | [sample-feed-tablet-light](sample-feed-tablet-light.png) | [sample-feed-tablet-dark](sample-feed-tablet-dark.png) |
 
 Desktop 1440px, phone 390px at 2x, tablet 820px. In each image the first story's technical
 details are open. The images are full-page, so the phone and tablet tab bar sits at the very

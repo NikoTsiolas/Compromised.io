@@ -185,10 +185,13 @@ export function DetailsToggle({ item }: { item: FeedItem }) {
 export function TechnicalFacts({
   item,
   sources = true,
+  only = "all",
   className = "mt-3 mb-1 border-t border-rule pt-3",
 }: {
   item: FeedItem;
   sources?: boolean;
+  /** "technical": the CVEs (and sources) only, where the page says how and what kind elsewhere. */
+  only?: "all" | "technical";
   /** Spacing and rule above the list; the expand inside a story draws a hairline. */
   className?: string;
 }) {
@@ -213,25 +216,25 @@ export function TechnicalFacts({
         )}
       </dd>
 
-      <dt className={term}>How</dt>
-      <dd className={item.attackVector ? "text-ink" : "text-ink-3"}>
-        {item.attackVector ??
-          (item.attackVector === null ? "Not identified" : "Not identified yet")}
-      </dd>
+      {only === "all" && (
+        <>
+          <dt className={term}>How</dt>
+          <dd className={item.attackVector ? "text-ink" : "text-ink-3"}>
+            {item.attackVector ??
+              (item.attackVector === null ? "Not identified" : "Not identified yet")}
+          </dd>
 
-      <dt className={term}>Named by a source</dt>
-      <dd className={item.threatActors?.length ? "text-ink" : "text-ink-3"}>
-        {item.threatActors?.length ? item.threatActors.join(", ") : "None named"}
-      </dd>
+          <dt className={term}>Named by a source</dt>
+          <dd className={item.threatActors?.length ? "text-ink" : "text-ink-3"}>
+            {item.threatActors?.length ? item.threatActors.join(", ") : "None named"}
+          </dd>
 
-      <dt className={term}>Category</dt>
-      <dd className={category ? "text-ink" : "text-ink-3"}>
-        {category ? (
-          category
-        ) : (
-          "Not classified yet"
-        )}
-      </dd>
+          <dt className={term}>Category</dt>
+          <dd className={category ? "text-ink" : "text-ink-3"}>
+            {category ? category : "Not classified yet"}
+          </dd>
+        </>
+      )}
 
       {sources && (
         <>
