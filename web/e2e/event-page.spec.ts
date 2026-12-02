@@ -194,10 +194,12 @@ for (const address of ["/events/999999999", "/events/not-an-event"]) {
 
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Event not found");
-    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute(
-      "content",
-      /noindex/,
+    // Every robots line on the page says noindex (the page's and the not-found page's own).
+    const robots = await page.locator('head meta[name="robots"]').evaluateAll((m) =>
+      m.map((el) => el.getAttribute("content") ?? ""),
     );
+    expect(robots.length).toBeGreaterThan(0);
+    for (const content of robots) expect(content).toMatch(/noindex/);
     await page.getByRole("link", { name: "Back to the feed" }).click();
     await expect(page).toHaveURL(/\/$/);
   });
@@ -248,7 +250,7 @@ test("the event page is the post's family: the headline, its evidence, then the 
 test("the incident page leads with the four answers, in order, then the timeline and the details", async ({ page }) => {
   await openEvent(page, ONEPASSWORD);
   const parts = await page.getByRole("main").locator("h2").allTextContents();
-  expect(parts.slice(0, 5)).toEqual(["What happened", "Who is affected", "How sure we are", "What to do", "Timeline"]);
+  expect(parts.slice(0, 5)).toEqual(["What happened", "Who was hit", "How sure we are", "What to do", "Timeline"]);
   await expect(page.locator("#event-do-part")).toContainText("No source has said yet.");
   await expect(page.getByRole("main")).toContainText("Everything about 1Password");
 });
@@ -271,7 +273,7 @@ test("the actions: Watch, Share, a plain summary, the sources and a report of a 
   await expect(actions.getByRole("status")).toHaveText("Summary copied");
   const summary = await page.evaluate(() => navigator.clipboard.readText());
   expect(summary.split("\n")[0]).toBe(ONEPASSWORD);
-  expect(summary).toContain("Who is affected: 1Password");
+  expect(summary).toContain("Who was hit: 1Password");
   expect(summary).toContain("How sure: Reported by 3 news outlets.");
   expect(summary).toMatch(/\/events\/\d+$/);
 

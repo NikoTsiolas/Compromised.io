@@ -36,11 +36,20 @@ export type Trust = {
 /** One event as the API returns it. */
 export type FeedEvent = {
   id: number;
-  /** The incident's name, organisation plus plain category ("1Password data breach"), from a
-   * fixed template computed by the API so every page agrees (#18). */
-  name?: string;
-  /** The earliest source's headline, as published. */
+  /** The incident's displayed headline (#22): the earliest publisher's own words, or a fixed
+   * template for a structured entry or a release. Never "<organisation> <category>". */
+  headline?: string;
+  /** The same value as `headline`, kept for older clients. */
   title: string;
+  /** What kind of event it is (#22), apart from its topic: "breach", "research", ... */
+  event_type?: string;
+  /** The event type in plain words ("Data breach", "Research"). */
+  event_type_label?: string;
+  /** False for research, announcements, legal or policy news and commentary (#22). */
+  is_incident?: boolean;
+  /** Who was hit, what was involved, who maintains it and who described it (#22), each with
+   * the source's own words or field that says so. A victim is never filled from a mention. */
+  roles?: { victims: Role[]; products: Role[]; vendors: Role[]; reporters: Role[] };
   published_at: string;
   first_seen_at: string;
   category: string;
@@ -81,6 +90,17 @@ export type FeedEvent = {
   attack_vector?: string | null;
   /** Groups a source names or a claim source credits (#10). */
   threat_actors?: string[];
+};
+
+/** One role in an incident (#22) and the evidence for it. */
+export type Role = {
+  name: string;
+  key: string | null;
+  record_id: number | null;
+  publisher: string | null;
+  /** The record's own words, or a structured field's value when `field` is set. */
+  evidence: string;
+  field: string | null;
 };
 
 /** One event for its own page (GET /v1/events/{id}): the feed's shape plus the CVE identifiers

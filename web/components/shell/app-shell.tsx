@@ -15,6 +15,7 @@ import { BottomTabBar } from "@/components/bencho-pro/bottom-tab-bar";
 import { ThemeSwitch } from "@/components/bencho-pro/theme-switch";
 import { CONTENT } from "@/components/shell/content";
 import { PhoneMenu } from "@/components/shell/phone-menu";
+import { Profile } from "@/components/shell/profile";
 import { SideMenu } from "@/components/shell/side-menu";
 import { Brand } from "@/components/site/brand";
 import { SearchField } from "@/components/site/search-field";
@@ -35,7 +36,7 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <SideMenu current={current} />
+      <SideMenu current={current} profile={<Profile current={current} />} />
       <div className="flex min-h-dvh min-w-0 flex-col">
         <ViewTransition name="site-header" default="none">
           <header className={`${CONTENT} grid grid-cols-[1fr_auto_1fr] items-center gap-4 pt-4 pb-2 lg:pt-6`}>
@@ -66,7 +67,7 @@ export function AppShell({
       </div>
       <BottomTabBar
         current={current}
-        menu={<PhoneMenu current={current} />}
+        menu={<PhoneMenu current={current} profile={<Profile current={current} />} />}
       />
     </div>
   );

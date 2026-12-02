@@ -60,6 +60,8 @@ export default defineConfig({
         " bleepingcomputer=tests/fixtures/real/bleepingcomputer.xml" +
         " securityaffairs=tests/fixtures/real/securityaffairs.xml" +
         " thehackernews=tests/fixtures/real/thehackernews.xml" +
+        // The Okta story (#22): research in which Okta is the reporter, never a victim.
+        " thehackernews=tests/fixtures/real/thehackernews-okta.xml" +
         " bleepingcomputer=tests/fixtures/synthetic/text-not-markup.xml" +
         " bleepingcomputer=tests/fixtures/synthetic/vulnerability-gate.xml" +
         " securityweek=tests/fixtures/synthetic/publisher-images.xml" +

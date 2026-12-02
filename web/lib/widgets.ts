@@ -19,6 +19,8 @@ import { resolveLogo } from "@/lib/logos";
 
 export type WidgetFigures = {
   frequency: MonthFigure[] | null;
+  /** What a month of the chart counts by, in the API's words (#22): CISA's date added. */
+  frequencyBasis: string | null;
   mostReported: OrganisationFigure[] | null;
 };
 
@@ -31,6 +33,7 @@ export async function loadWidgetFigures(): Promise<WidgetFigures> {
   ]);
   return {
     frequency: monthFigures(history),
+    frequencyBasis: history?.date_basis_label ?? null,
     mostReported:
       reported?.items.map((o) => ({
         name: o.name,

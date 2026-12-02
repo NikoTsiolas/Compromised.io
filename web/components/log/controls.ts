@@ -11,3 +11,8 @@ export const choice = (on: boolean) =>
 
 export const command =
   "inline-flex h-9 items-center gap-1.5 rounded-full border border-rule px-4 text-[14px] font-medium text-ink transition-colors duration-(--motion-fast) hover:border-ink";
+
+/** A text field (#24's sign-in and My services): a hairline box, the label above it. Not a
+ * third control style: it is where a reader types, and commands stay hairline pills. */
+export const field =
+  "h-11 w-full min-w-0 rounded-[10px] border border-rule bg-transparent px-3.5 text-[16px] leading-6 text-ink outline-none transition-colors duration-(--motion-fast) placeholder:text-ink-3 hover:border-ink-3 focus-visible:border-ink";

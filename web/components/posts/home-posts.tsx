@@ -23,7 +23,7 @@ function Kind({ item, className }: { item: FeedItem; className?: string }) {
   const a = answer(item);
   return (
     <p className={cn("text-[13px] leading-[18px]", className)} data-slot="kind">
-      {[a.kind, a.who].filter(Boolean).join(" · ")}
+      {[a.kind, a.who ?? a.involves].filter(Boolean).join(" · ")}
     </p>
   );
 }

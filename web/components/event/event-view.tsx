@@ -37,8 +37,8 @@ export function EventView({ item }: { item: FeedItem }) {
           {a.headline}
         </h1>
         <p className="mt-3 text-[14px] leading-5 text-ink-3" data-slot="kind">
-          {[a.kind, a.who].filter(Boolean).join(" · ")}
-          {(a.kind || a.who) && " · "}
+          {[a.kind, a.who ?? a.involves].filter(Boolean).join(" · ")}
+          {(a.kind || a.who || a.involves) && " · "}
           First reported <LocalTime iso={item.publishedAt} style="short" className="font-mono text-[13px]" />
           {" · "}
           {item.sources.length} {item.sources.length === 1 ? "report" : "reports"}
@@ -62,8 +62,29 @@ export function EventView({ item }: { item: FeedItem }) {
             )}
           </Part>
 
-          <Part id="event-who" title="Who is affected">
-            <p className="text-[17px] leading-[27px] text-ink">{a.who ? `${a.who}.` : "The reports name no organisation."}</p>
+          <Part id="event-who" title="Who was hit">
+            {/* Only organisations a source's own words or fields say were hit (#22), each with
+                those words and who published them. Never a reporter, a vendor or a mention. */}
+            {item.victims?.length ? (
+              <ul className="flex flex-col gap-3" aria-label="Organisations hit">
+                {item.victims.map((v) => (
+                  <li key={v.name} className="text-[17px] leading-[27px] text-ink">
+                    <span className="font-bold">{v.name}</span>
+                    {a.sure?.claimed && <span className="text-ink-2">, named by the attackers</span>}
+                    <span className="mt-0.5 block text-[15px] leading-[22px] text-ink-2" data-slot="evidence">
+                      {v.field ? `From ${v.publisher ?? "a source"}'s ${v.field} field: ` : `${v.publisher ?? "A source"}: `}
+                      &ldquo;{v.evidence}&rdquo;
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[17px] leading-[27px] text-ink-2">
+                {a.involves
+                  ? `No source says an organisation was hit. The reports concern ${a.involves}.`
+                  : "No source says an organisation was hit."}
+              </p>
+            )}
             {item.organization && (
               <Link
                 href={`/everything?company=${encodeURIComponent(item.organization)}`}

@@ -26,12 +26,15 @@ export function TrendsView({
   places,
   days,
   frequency,
+  frequencyBasis = null,
   companies,
   sources,
 }: {
   places: Places | null;
   days: Days | null;
   frequency: MonthFigure[] | null;
+  /** What a month counts by, in the API's words (#22). */
+  frequencyBasis?: string | null;
   companies: CompaniesByPeriod;
   /** The sources' status (components/source-list.tsx). */
   sources: ReactNode;
@@ -114,7 +117,8 @@ export function TrendsView({
                 Flaws attackers are using
               </h2>
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                Flaws added to the US government&rsquo;s list of exploited vulnerabilities (CISA KEV), by month.
+                Flaws on the US government&rsquo;s list of exploited vulnerabilities (CISA KEV), by month.
+                {frequencyBasis && <> {frequencyBasis}</>}
               </p>
               <div className="mt-4">
                 <ExploitationChart frequency={frequency} />

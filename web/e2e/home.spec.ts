@@ -45,7 +45,7 @@ test("the left menu holds every place, the current one marked, the profile at it
     ["Trends", "/trends"],
     ["Terminology", "/terminology"],
     ["About", "/about"],
-    ["Sign in", "/account"],
+    ["Sign in", "/sign-in"],
   ] as const) {
     await menu(page).getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path.replace("/", "\\/")}$`));

@@ -1,17 +1,23 @@
 // What a post says, in one place (#23). Every post, everywhere, answers the same four questions in
 // the same order, in plain words: what happened, who is affected, how sure we are, what to do.
-// Every component that shows an incident reads them from here, so when #22 sends a `headline`,
-// roles (victim, product, vendor, reporter) and event types, only this file changes.
+// Every component that shows an incident reads them from here. Since #22 the headline is the
+// publisher's own, "who" comes only from the roles' victims (an organisation a source's words or
+// fields say was hit), and the kind is the event type: no post says an organisation was breached
+// unless a source does.
 import type { FeedItem } from "@/lib/feed";
 import { categoryLabel } from "@/lib/feed";
 
 export type Answer = {
-  /** The event itself, in a line (the event's title until #22 sends `headline`). */
+  /** The event itself, in a line: the earliest publisher's own headline (#22). */
   headline: string;
   /** What happened, in one or two plain sentences; null when no source says more. */
   what: { text: string; ai: boolean } | null;
-  /** Who is affected, in words: the organisation and, for a product, its maker. */
+  /** Who was hit, in words: the victims the roles name (#22), never a reporter, a vendor or a
+   * name merely mentioned. An attacker's claim says the attackers named them. null: no one. */
   who: string | null;
+  /** The software or service involved, when no one is named as hit ("Windows, made by
+   * Microsoft"): a product is affected, not breached. */
+  involves: string | null;
   /** How sure we are, in the API's own trust wording; never a bare number on a post. */
   sure: { words: string; claimed: boolean; disputed: boolean } | null;
   /**
@@ -32,15 +38,16 @@ export function answer(item: FeedItem): Answer {
       : item.excerpt
         ? { text: item.excerpt, ai: false }
         : null;
-  const who = item.organization
-    ? item.vendor && item.vendor !== item.organization
-      ? `${item.organization}, made by ${item.vendor}`
-      : item.organization
-    : null;
+  const claimed = item.trust?.status === "claimed";
+  const victims = (item.victims ?? []).map((v) => v.name);
+  const who = victims.length ? `${list(victims)}${claimed ? " (named by the attackers)" : ""}` : null;
+  const product = item.products?.[0];
+  const maker = item.vendors?.find((v) => v !== product);
+  const involves = !who && product ? (maker ? `${product}, made by ${maker}` : product) : null;
   const sure = item.trust
     ? {
         words: item.trust.label,
-        claimed: item.trust.status === "claimed",
+        claimed,
         disputed: item.trust.status === "disputed",
       }
     : null;
@@ -53,10 +60,16 @@ export function answer(item: FeedItem): Answer {
     headline: item.headline,
     what,
     who,
+    involves,
     sure,
     todo,
-    kind: item.categoryName ?? (item.category ? categoryLabel(item.category) : null),
+    kind: item.eventType ?? item.categoryName ?? (item.category ? categoryLabel(item.category) : null),
   };
+}
+
+/** "A", "A and B", "A, B and C". */
+function list(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 /** The label a reader sees over general guidance, and the caution that always goes with it. */

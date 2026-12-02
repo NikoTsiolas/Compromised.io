@@ -37,6 +37,24 @@ export default function About() {
           outlets, claimed by attackers, or disputed. Advice comes from the sources; where none gives
           any, general guidance will be labelled as such.
         </p>
+        {/* What an account keeps (#24): from docs/wiki/accounts-and-privacy.md. Not the privacy
+            notice the owner publishes before sign-in is switched on; a plain summary of it. */}
+        <h2 id="accounts" className="mt-6 scroll-mt-6 text-[17px] leading-[27px] font-bold text-ink">
+          Accounts: what we keep
+        </h2>
+        <p>
+          An account exists only to remember the services you choose. We keep your email address (to
+          send sign-in links), the date you made the account, your services, and a record of each
+          browser you are signed in on, which ends 30 days after you last use it. No password, name,
+          phone number, address or payment details, and never your internet address with your
+          account.
+        </p>
+        <p>
+          Sign-in links and sessions are stored scrambled, so a copy of the database could not sign
+          anyone in. Your address appears in no log. You can see where you are signed in, download
+          everything kept about you, and delete your account from My services. Everything on
+          Compromised stays readable without one.
+        </p>
       </CalmPage>
     </AppShell>
   );

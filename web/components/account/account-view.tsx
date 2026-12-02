@@ -1,0 +1,210 @@
+// My services, signed in (#24, designed for #23): the curated feed. The reader's services as
+// pills they can remove, a field to add one (a catalog name suggested as they type, or any name),
+// then the incidents involving them as the first page's cards, then the account itself: where
+// it is signed in, sign out, download, delete. Every change is a plain form post to
+// /api/account/<action> carrying the page's forgery token, so it works without script.
+import Link from "next/link";
+import { X } from "lucide-react";
+
+import { command, field } from "@/components/log/controls";
+import { PostCard } from "@/components/posts/home-posts";
+import { LocalTime } from "@/components/feed/local-time";
+import type { Account, Service, SessionRow } from "@/lib/account";
+import type { FeedItem } from "@/lib/feed";
+
+import { ImportWatchlist } from "./import-watchlist";
+
+const PROBLEMS: Record<string, string> = {
+  service: "That is not a service we can add. Choose one from the suggestions, or type its name.",
+  import: "The watch list could not be added. Please try again.",
+  fresh: "For this, sign in again first: it needs a sign-in in the last 10 minutes.",
+};
+
+const link = "text-ink underline decoration-rule underline-offset-4 hover:decoration-ink";
+
+export function AccountView({
+  account,
+  services,
+  items,
+  nextCursor,
+  sessions,
+  suggestions,
+  problem,
+  firstVisit,
+  now,
+}: {
+  account: Account;
+  services: Service[];
+  items: FeedItem[];
+  nextCursor: string | null;
+  sessions: SessionRow[];
+  suggestions: string[];
+  problem: string | null;
+  firstVisit: boolean;
+  now?: Date;
+}) {
+  const csrf = account.csrf_token;
+  const said = problem ? PROBLEMS[problem] : undefined;
+  return (
+    <div className="flex flex-col">
+      <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-ink sm:text-[38px] sm:leading-[44px]">
+        My services
+      </h1>
+      <p className="mt-2 max-w-[64ch] text-[16px] leading-6 text-ink-2">
+        Incidents involving the services you use, newest first. A company counts its own products:
+        Microsoft keeps Windows.
+      </p>
+      {said && (
+        <p role="alert" className="mt-4 max-w-[64ch] text-[15px] leading-[22px] text-red-ink">
+          {said}
+        </p>
+      )}
+      <ImportWatchlist csrf={csrf} offered={firstVisit} />
+
+      <section aria-labelledby="services-title" className="mt-8 flex flex-col">
+        <h2 id="services-title" className="text-[15px] leading-5 font-bold text-ink">
+          Your services
+        </h2>
+        {services.length === 0 && (
+          <p className="mt-2 text-[15px] leading-[22px] text-ink-2">None yet. Add the apps, shops and services you use.</p>
+        )}
+        <ul aria-label="Your services" className="mt-3 flex flex-wrap gap-2 empty:hidden">
+          {services.map((s) => (
+            <li key={s.id}>
+              <form method="post" action="/api/account/remove-service">
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="id" value={s.id} />
+                <button type="submit" className={command} aria-label={`Remove ${s.name}`}>
+                  {s.name}
+                  <X aria-hidden className="size-3.5 text-ink-3" strokeWidth={2} />
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+        <form method="post" action="/api/account/add-service" className="mt-5 flex max-w-[520px] flex-col gap-2">
+          <input type="hidden" name="csrf" value={csrf} />
+          <label htmlFor="service-name" className="text-[15px] leading-5 text-ink-2">
+            Add a service
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="service-name"
+              name="name"
+              required
+              maxLength={100}
+              list="service-names"
+              autoComplete="off"
+              placeholder="Microsoft, Ticketmaster, your bank…"
+              className={field}
+            />
+            <button type="submit" className={`${command} h-11 flex-none`}>
+              Add
+            </button>
+          </div>
+          <datalist id="service-names">
+            {suggestions.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        </form>
+      </section>
+
+      <section aria-labelledby="feed-title" className="mt-12 flex flex-col border-t border-rule pt-10">
+        <h2 id="feed-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+          Incidents involving your services
+        </h2>
+        {items.length === 0 ? (
+          <p className="mt-2 max-w-[56ch] text-[16px] leading-6 text-ink-2">
+            {services.length === 0
+              ? "Add a service above and its incidents show here."
+              : "No reported incidents involve your services. They show here as soon as a source reports one."}
+          </p>
+        ) : (
+          <ul
+            aria-label="Incidents involving your services"
+            className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+          >
+            {items.map((item) => (
+              <li key={item.id} className="flex min-w-0">
+                <PostCard item={item} now={now} scope="yours" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {nextCursor && (
+          <Link href={`/my-services?cursor=${encodeURIComponent(nextCursor)}`} className={`${command} mt-8 self-start`}>
+            Older incidents
+          </Link>
+        )}
+      </section>
+
+      <section id="account" aria-labelledby="account-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10">
+        <h2 id="account-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+          Your account
+        </h2>
+        <p className="mt-2 text-[15px] leading-[22px] text-ink-2">
+          Signed in as <span data-testid="account-email" className="text-ink">{account.email}</span>.{" "}
+          <Link href="/about#accounts" className={link}>
+            What we keep
+          </Link>
+        </p>
+
+        <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Where you are signed in</h3>
+        <ul aria-label="Sessions" className="mt-2 flex flex-col">
+          {sessions.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule py-3 text-[15px] leading-[22px]">
+              <span className="text-ink-2">
+                {r.current ? <span className="text-ink">This browser</span> : "Another browser"}
+                {" · signed in "}
+                <LocalTime iso={r.created_at} style="short" className="font-mono text-[13px]" />
+                {" · last used "}
+                <LocalTime iso={r.last_seen_at} style="short" className="font-mono text-[13px]" />
+              </span>
+              {!r.current && (
+                <form method="post" action="/api/account/end-session">
+                  <input type="hidden" name="csrf" value={csrf} />
+                  <input type="hidden" name="id" value={r.id} />
+                  <button type="submit" className={command}>
+                    Sign out there
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <form method="post" action="/api/account/sign-out">
+            <input type="hidden" name="csrf" value={csrf} />
+            <button type="submit" className={command}>
+              Sign out
+            </button>
+          </form>
+          <form method="post" action="/api/account/export">
+            <input type="hidden" name="csrf" value={csrf} />
+            <button type="submit" className={command}>
+              Download my data
+            </button>
+          </form>
+        </div>
+
+        <details className="group mt-8">
+          <summary className="cursor-pointer text-[15px] leading-[22px] text-ink-2 hover:text-ink">Delete my account</summary>
+          <div className="mt-3 flex flex-col gap-3 text-[15px] leading-[22px] text-ink-2">
+            <p>
+              This removes your address, your services and every session at once. It cannot be undone.
+              It needs a sign-in in the last 10 minutes.
+            </p>
+            <form method="post" action="/api/account/delete">
+              <input type="hidden" name="csrf" value={csrf} />
+              <button type="submit" className={`${command} text-red-ink`}>
+                Delete my account for good
+              </button>
+            </form>
+          </div>
+        </details>
+      </section>
+    </div>
+  );
+}

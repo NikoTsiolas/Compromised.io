@@ -96,3 +96,36 @@ An incident's description is its summary, then how sure we are, then what to do 
 - **Ink-3:** 6.2:1 and 5.6:1, and at least 5.0:1 on the menu's ground.
 - **Claim red:** 4.92:1 on white. On the warm ground it is a step darker (#C81F1F), at 5.13:1, and 4.61:1 on the warm surface.
 - **White text on the featured fade** (80% ink or more behind the words): at least 7.5:1.
+
+## Joined with #22, #24 and #20 (2026-12-02)
+The four branches were joined on this one, on the owner's word ("Yes, merge and join").
+
+**Migrations:** `014_incident_truth`, `015_accounts` (numbered 014 on its branch) and `016_reports` (014 on this branch until the join). A database at 013 migrates cleanly to 016. A development database that already applied a branch's own 014 runs it again under the new number; only per-session test databases were in that state.
+
+**Incident truth (#22) on the pages:**
+- An incident is named by its headline everywhere. The API's `incident_name` and `CATEGORY_NOUNS` are gone; the globe's and calendar's lists use the headline.
+- "Who" comes only from the roles' victims. With none, a post says nothing about who was hit; the incident page says "No source says an organisation was hit." and, for a flaw, what the reports concern ("Windows, made by Microsoft").
+- The incident page lists each victim with the source's own words and its publisher. An attacker's claim says the attackers named them.
+- The kind is the event type ("Research", "Data breach").
+- The globe, the calendar and `hit-counts` count `storage.hit_incidents` over `widgets.period`, so every total is the sum of its parts. The compact globe card that dropped places no longer exists (the reduction removed it); the map lists every place.
+- The CISA chart carries the API's date-basis sentence.
+- The Okta story is the browser test case (`e2e/incident-truth.spec.ts`).
+
+**Accounts (#24), designed:**
+- **Sign in:** one field, what the address is for, one button; then "Check your email", which never says whether the address has an account. After Pi's and VEED's email step and Miro's and Netflix's "Check your email" (Mobbin), without their boxes.
+- **My services, signed in:**
+  - the reader's services as pills to remove, and a field that suggests catalog names;
+  - the curated feed as the first page's cards;
+  - the account (where it is signed in, sign out, download, and delete behind a disclosure that says it cannot be undone).
+- **My services, signed out:** this browser's watch list and a calm offer to sign in.
+- **First page:** a signed-in reader with three or more incidents involving their services gets "For your services" in place of "Affects services people use most"; everyone else sees the general rows. The featured incident stays the same for everyone.
+- **Menu:** its foot reads "Your account" while a session cookie is present.
+- **About:** gains "Accounts: what we keep", a plain summary of `docs/wiki/accounts-and-privacy.md`. It is not the privacy notice the owner must publish before sign-in is switched on.
+- `/account` redirects to `/sign-in`.
+
+**Logos (#20) on the light tiles:**
+- A post's tile asks Brandfetch for a logo's dark version (`theme/dark`); the old dark cards keep the light one.
+- Juniper, Office and Windows are never asked for (`WRONG_AT_BRANDFETCH` in `lib/logos.ts`); they show the Simple Icons mark or the name.
+- Attacker claims show the name, never the logo.
+
+**Calls made (each can be overruled):** the curated row's threshold of three; the session-cookie hint in the menu; the summary on About; the dark logo variant.

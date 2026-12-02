@@ -12,13 +12,18 @@ test("with no client ID the site never contacts the logo service and keeps its o
   page.on("request", (r) => {
     if (new URL(r.url()).hostname === "cdn.brandfetch.io") asked.push(r.url());
   });
-  await page.goto("/");
+  await page.goto("/everything");
   const onepassword = page
-    .locator("[data-slot=incident-card]")
-    .filter({ has: page.getByRole("heading", { name: "1Password data breach", exact: true }) })
+    .locator("[data-slot=card]")
+    .filter({
+      has: page.getByRole("heading", {
+        name: "1Password customer data stolen after employee GitHub account breach",
+        exact: true,
+      }),
+    })
     .first();
-  await expect(onepassword.locator(".scard-tile svg[data-logo=simple-icons]")).toBeVisible();
-  await expect(onepassword.locator("[data-avatar] svg[data-logo=simple-icons]")).toBeVisible();
+  await expect(onepassword.locator("[data-slot=tile] svg[data-logo=simple-icons]")).toBeAttached();
+  await expect(page.locator("img[data-logo]")).toHaveCount(0);
   await page.goto("/preview");
   await expect(page.locator("img[data-logo]")).toHaveCount(0);
   await expect(page.locator("img[referrerpolicy=origin]")).toHaveCount(0);

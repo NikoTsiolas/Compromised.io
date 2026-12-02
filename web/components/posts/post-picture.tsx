@@ -63,27 +63,34 @@ export function PostPicture({
     }
   }, []);
   const showPhoto = photo && !failed;
+  // No logo (or one that fails): the organisation's name, set in ink (a single letter read as a
+  // placeholder). An attacker claim nobody else reported always gets this (lib/logos.ts).
+  const name = (
+    <span
+      className={cn(
+        "line-clamp-2 text-center font-bold tracking-[-0.01em] text-balance text-ink",
+        size === "large" ? "text-[28px] leading-[34px]" : "text-[13px] leading-[16px]",
+      )}
+    >
+      {item.organization ?? item.categoryName ?? "Security incident"}
+    </span>
+  );
   const inner = (
     <div className={cn("post-pic relative overflow-hidden bg-surface", className)} data-media={showPhoto ? "photo" : "tile"}>
       {/* the organisation's mark is always underneath, so a photo still on its way (or one
           that never comes) leaves the mark showing, never an empty box */}
-      <span className="absolute inset-0 grid place-items-center p-[8%]" data-slot="tile" aria-hidden={showPhoto ? true : undefined}>
+      <span className="post-pic-tile absolute inset-0 grid place-items-center p-[8%]" data-slot="tile" aria-hidden={showPhoto ? true : undefined}>
         {item.logo ? (
           <LogoMark
             logo={item.logo}
+            use="surface"
             label={!showPhoto}
             className={cn("w-auto fill-ink", size === "large" ? "h-[22%] max-h-14 max-w-[40%]" : "h-[34%] max-w-[60%]")}
+            imageClassName="post-pic-logo"
+            fallback={name}
           />
         ) : (
-          // no logo: the organisation's name, set in ink (a single letter read as a placeholder)
-          <span
-            className={cn(
-              "line-clamp-2 text-center font-bold tracking-[-0.01em] text-balance text-ink",
-              size === "large" ? "text-[28px] leading-[34px]" : "text-[13px] leading-[16px]",
-            )}
-          >
-            {item.organization ?? item.categoryName ?? "Security incident"}
-          </span>
+          name
         )}
       </span>
       {showPhoto && (

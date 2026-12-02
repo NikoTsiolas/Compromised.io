@@ -1,10 +1,9 @@
 "use client";
 
-// My services (#23): the incidents touching the services this reader watches. Until accounts
-// exist (#24, on another branch) the list is the one Watch keeps in this browser
-// (lib/watchlist.ts); when it is empty the page says what it will do and how to start. A watched
-// vendor includes its products ("Microsoft" keeps Windows), as the lookup does. When accounts
-// land, the list comes from the account instead and this view stays as it is.
+// My services, signed out (#23): the incidents touching the services this browser watches (the
+// list Watch keeps, lib/watchlist.ts), and a quiet offer to sign in so the list follows the
+// reader. A watched vendor includes its products ("Microsoft" keeps Windows), as the lookup
+// does. Signed in, components/account/account-view.tsx shows the account's list instead.
 import Link from "next/link";
 
 import { command } from "@/components/log/controls";
@@ -24,7 +23,7 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
             <Link href="/lookup" className={command}>
               Check the services you use
             </Link>
-            <Link href="/account" className={command}>
+            <Link href="/sign-in" className={command}>
               Sign in
             </Link>
           </>
@@ -35,8 +34,8 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
           touch them.
         </p>
         <p>
-          Press Watch on any incident to add its organisation here. The list is kept in this browser
-          until accounts arrive; signing in is coming soon.
+          You are not signed in. Press Watch on any incident to add its organisation here, kept in
+          this browser; sign in to keep your list on every device.
         </p>
       </CalmPage>
     );
@@ -48,8 +47,11 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
         My services
       </h1>
       <p className="mt-2 max-w-[64ch] text-[16px] leading-6 text-ink-2">
-        Incidents touching the services you watch, newest first. Kept in this browser until accounts
-        arrive.
+        Incidents touching the services you watch, newest first. Kept in this browser:{" "}
+        <Link href="/sign-in" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+          sign in
+        </Link>{" "}
+        to keep the list on every device.
       </p>
       <ul aria-label="Services you watch" className="mt-5 flex flex-wrap gap-2">
         {list.map((name) => (

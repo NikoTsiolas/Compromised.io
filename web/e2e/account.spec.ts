@@ -1,4 +1,5 @@
-// Browser seam: accounts (#24), end to end through the bare plumbing pages. A reader asks for a
+// Browser seam: accounts (#24), end to end through the designed sign-in and My services screens
+// (#23). A reader asks for a
 // link, the API's development mail sink writes the email to a file (no email is ever sent), the
 // reader opens the link, signs in, keeps a service and sees the incidents involving it. Checks
 // the session cookie is out of reach of scripts, the page is never cached, and another site
@@ -12,6 +13,9 @@ import { expect, offline, test, type Page } from "./test";
 offline();
 
 const SESSION = "__Host-compromised-session";
+/** Services whose seeded incidents are enough for a row of their own (three or more beyond the
+ * featured incident and Latest). */
+const CURATED = ["Microsoft", "Slack", "Adobe", "Cisco", "Fortinet"];
 
 async function linkFor(address: string): Promise<string> {
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -52,7 +56,7 @@ test("a reader signs in by emailed link, keeps a service and sees its incidents"
   expect(await page.evaluate(() => document.cookie)).not.toContain("compromised-session");
 
   await page.getByLabel("Add a service").fill("Microsoft");
-  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText("Microsoft");
   // Microsoft includes Windows, as in the lookup.
   await expect(
@@ -61,6 +65,9 @@ test("a reader signs in by emailed link, keeps a service and sees its incidents"
   await expect(page.getByRole("list", { name: "Incidents involving your services" })).toContainText(
     "Windows",
   );
+
+  // The menu's foot says the reader is signed in, and the first page reads their feed.
+  await expect(page.getByRole("link", { name: "Your account" }).first()).toBeAttached();
 
   const answer = await page.request.get("/my-services");
   expect(answer.headers()["cache-control"]).toContain("no-store");
@@ -108,4 +115,36 @@ test("a link opened in another browser asks for the address it was sent to", asy
 
   await expect(phone.getByTestId("account-email")).toHaveText(address);
   await other.close();
+});
+
+test("the site stays readable signed out, and the menu offers sign-in calmly", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Latest" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "For your services" })).toHaveCount(0);
+  await page.goto("/my-services");
+  await expect(page.getByText("You are not signed in.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/sign-in");
+  // The old profile address leads to sign-in.
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByText("We use your address only to send sign-in links. No password.")).toBeVisible();
+});
+
+test("signed in with services, the first page leads with the reader's own feed", async ({ page }) => {
+  const address = `curated-${Date.now()}@example.com`;
+  await askForLink(page, address);
+  await page.goto(await linkFor(address));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByTestId("account-email")).toHaveText(address);
+  for (const name of CURATED) {
+    await page.getByLabel("Add a service").fill(name);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText(name);
+  }
+
+  await page.goto("/");
+  const row = page.getByRole("region", { name: "For your services" });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/my-services");
+  await expect(page.getByRole("heading", { name: "Affects services people use most" })).toHaveCount(0);
 });

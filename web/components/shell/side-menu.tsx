@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { THEMES, type Place } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -70,16 +71,21 @@ export function MenuList({ current }: { current?: Place }) {
   );
 }
 
-export function ProfileEntry({ current }: { current?: Place }) {
+export function ProfileEntry({ current, signedIn }: { current?: Place; signedIn: boolean }) {
+  const on = current === "account";
   return (
-    <Link href="/account" aria-current={current === "account" ? "page" : undefined} className={row(current === "account")}>
+    <Link
+      href={signedIn ? "/my-services#account" : "/sign-in"}
+      aria-current={on ? "page" : undefined}
+      className={row(on)}
+    >
       <CircleUserRound aria-hidden className="size-[18px] flex-none" strokeWidth={1.75} />
-      Sign in
+      {signedIn ? "Your account" : "Sign in"}
     </Link>
   );
 }
 
-export function SideMenu({ current }: { current?: Place }) {
+export function SideMenu({ current, profile }: { current?: Place; profile: ReactNode }) {
   return (
     // The ground runs the page's full height; the menu itself holds in view.
     <div className="bg-surface max-lg:hidden">
@@ -89,7 +95,7 @@ export function SideMenu({ current }: { current?: Place }) {
         data-slot="side-menu"
       >
         <MenuList current={current} />
-        <ProfileEntry current={current} />
+        {profile}
       </nav>
     </div>
   );

@@ -320,6 +320,20 @@
    one is opt-in by data-loaded and starts visible when nothing will set it). */
 .post-pic-img { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
 .post-pic-img[data-loaded] { opacity: 1; }
+/* An organisation's Brandfetch logo on a post's light tile (#20, #23): wordmarks and square
+   symbols drawn at the same weight (an equal area, 18% of the tile's width squared), never
+   stretched or cropped, and faded in once loaded so nothing jumps. */
+.post-pic-tile { container-type: size; }
+.post-pic-logo {
+  width: min(60cqw, calc(18cqw * sqrt(var(--logo-ar, 1))));
+  height: min(40cqh, calc(18cqw / sqrt(var(--logo-ar, 1))));
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+.post-pic-logo[data-loaded] { opacity: 1; }
+/* the brand's square icon, when it has no full logo: an app icon's corners, a step smaller */
+.post-pic-logo[data-shape="icon"] { width: 14cqw; height: 14cqw; border-radius: 22%; }
 @media (scripting: none) { .post-pic-img { opacity: 1; } }
 
 /* The featured headline sits on a soft dark fade over the picture's foot, as the direction

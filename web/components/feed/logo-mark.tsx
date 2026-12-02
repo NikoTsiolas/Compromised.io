@@ -26,7 +26,7 @@ export function LogoMark({
   logo: Logo;
   /** "mark": the round mark (the brand's square icon, filling the disc). "tile": the picture
    *  tile's dark ground (the brand's full logo in its light version). */
-  use?: "mark" | "tile";
+  use?: "mark" | "tile" | "surface";
   /** For the Simple Icons drawing. */
   className?: string;
   /** For Brandfetch's image. */
@@ -39,7 +39,9 @@ export function LogoMark({
   const sources = logo.brand
     ? use === "tile"
       ? [logo.brand.onDark, logo.brand.tileIcon]
-      : [logo.brand.mark]
+      : use === "surface"
+        ? [logo.brand.onLight, logo.brand.tileIcon]
+        : [logo.brand.mark]
     : [];
   // How many of the sources have failed to load; the next one is tried.
   const [failed, setFailed] = useState(0);
@@ -77,7 +79,7 @@ export function LogoMark({
         loading="lazy"
         decoding="async"
         data-logo="brandfetch"
-        data-shape={use === "tile" && src === logo.brand?.tileIcon ? "icon" : undefined}
+        data-shape={use !== "mark" && src === logo.brand?.tileIcon ? "icon" : undefined}
         data-loaded={ratio !== null || undefined}
         // Its shape, for the tile's equal-area sizing (a wide wordmark and a square symbol read
         // at the same weight).

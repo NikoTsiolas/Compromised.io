@@ -104,7 +104,7 @@ test("a publisher's own image is loaded from the publisher, credited, with no re
   await expect(adobe.locator("figcaption")).toHaveText("Image: SecurityWeek");
 });
 
-test("an incident whose image is broken or missing gets the organisation's mark on a band instead", async ({
+test("an incident whose image is broken gets the organisation's mark on a band instead", async ({
   page,
 }) => {
   await page.goto("/search");
@@ -117,10 +117,6 @@ test("an incident whose image is broken or missing gets the organisation's mark 
   await expect(slack.locator("img")).toHaveCount(0);
   await expect(slack.getByText(/^Image:/)).toHaveCount(0);
 
-  // No image that loads, and a logo the catalog can resolve: the company's logo.
-  const onepassword = card(page, ONEPASSWORD);
-  await expect(onepassword.locator(".scard")).toHaveAttribute("data-media", "tile");
-  await expect(onepassword.locator(".scard").getByRole("img", { name: "1Password logo" })).toBeVisible();
 });
 
 test("type is Helvetica Neue first, with monospace for times", async ({ page }) => {

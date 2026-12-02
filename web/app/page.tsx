@@ -12,6 +12,7 @@ import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { HomeView } from "@/components/home/home-view";
+import { accountApi, currentSession } from "@/lib/account";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { AppShell } from "@/components/shell/app-shell";
 import { listEvents, type EventPage } from "@/lib/api";
@@ -58,10 +59,21 @@ export default function Home() {
 
 const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 
+/** A signed-in reader's curated feed (#24), or null when signed out or it cannot be read: the
+ * first page then shows the general rows only. Never cached (the API answers no-store). */
+async function yours() {
+  const session = await currentSession();
+  if (!session) return null;
+  const feed = await orNull(accountApi("/v1/account/feed", { session }));
+  if (feed?.status !== 200) return null;
+  return (feed.body as EventPage).events.map(toFeedItem).map(withLogo);
+}
+
 async function FirstPage() {
   // Always the latest incidents, read per request.
   await connection();
   const lists = Promise.all(ROW_TABS.map((tab) => orNull(listEvents(tab, undefined, 24))));
+  const curated = yours();
   let page: EventPage;
   try {
     page = await listEvents(DEFAULT_TAB, undefined, 60);
@@ -86,7 +98,7 @@ async function FirstPage() {
         newestPublishedAt={newest?.publishedAt ?? null}
         quietLine={false}
       />
-      <HomeView items={items} views={views} />
+      <HomeView items={items} views={views} yours={await curated} />
     </>
   );
 }

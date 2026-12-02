@@ -37,6 +37,7 @@ async function TrendsData() {
       places={places}
       days={days}
       frequency={widgets.frequency}
+      frequencyBasis={widgets.frequencyBasis}
       companies={companies}
       sources={
         <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>

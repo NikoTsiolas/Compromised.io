@@ -20,12 +20,16 @@ type Row = { id: string; title: string; purpose: string; href?: string; items: F
 export function HomeView({
   items,
   views,
+  yours = null,
   now,
 }: {
   /** The API's own list of incidents (all tabs' "all"), newest first. */
   items: FeedItem[];
   /** Each kind's own list from the API, by tab id. */
   views?: Record<string, FeedItem[]>;
+  /** A signed-in reader's curated feed (#24: incidents involving their services), newest first;
+   * null when signed out or with no services. Its row leads; the general rows follow. */
+  yours?: FeedItem[] | null;
   now?: Date;
 }) {
   const all = pool(items, views);
@@ -47,15 +51,25 @@ export function HomeView({
     const t = themeById(id)!;
     return { id, title: t.label, purpose: t.purpose, href: `/t/${id}`, items: take(newest(byTab(t.tab!))) };
   };
+  // Only a row of three or more takes the lead; fewer leave the general row in place.
+  const mine = yours ? newest(yours).filter((i) => !shown.has(i.id)) : [];
   const rows: Row[] = [
-    {
-      // Well-known services and apps: the organisations the catalog knows by their mark.
-      id: "popular",
-      title: "Affects services people use most",
-      purpose: "Incidents at well-known apps, shops and services, newest first.",
-      href: "/everything",
-      items: take(incidents.filter((i) => i.logo)),
-    },
+    mine.length >= 3
+      ? {
+          id: "yours",
+          title: "For your services",
+          purpose: "Incidents involving the services you chose, newest first.",
+          href: "/my-services",
+          items: take(mine),
+        }
+      : {
+          // Well-known services and apps: the organisations the catalog knows by their mark.
+          id: "popular",
+          title: "Affects services people use most",
+          purpose: "Incidents at well-known apps, shops and services, newest first.",
+          href: "/everything",
+          items: take(incidents.filter((i) => i.logo)),
+        },
     theme("update-now"),
     theme("being-exploited"),
     // A row is a row of at least three: fewer would leave a hole beside them and nothing to

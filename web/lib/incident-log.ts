@@ -1,7 +1,7 @@
 // The incident log's figures as the page uses them (#18), shared by the real page and the
-// sample preview. The API computes names, places and day counts; nothing here guesses a place.
+// sample preview. The API computes places and day counts; nothing here guesses a place.
 import type { Days, IncidentRef, Places } from "@/lib/api";
-import { categoryLabel, type FeedItem } from "@/lib/feed";
+import type { FeedItem } from "@/lib/feed";
 
 export type { Days, IncidentRef, Places };
 
@@ -26,14 +26,6 @@ export function inPeriod(places: Places, days: number) {
   const unplaced = places.unplaced_incidents.filter(recent);
   const placed = list.reduce((n, p) => n + p.count, 0);
   return { places: list, unplaced, total: placed + unplaced.length };
-}
-
-/** The incident's name as the API sends it; sample items without one fall back to the same
- * template (organisation plus plain category). */
-export function incidentName(item: FeedItem): string {
-  if (item.name) return item.name;
-  const what = (item.categoryName ?? categoryLabel(item.category ?? "other")).toLowerCase();
-  return item.organization ? `${item.organization} ${what}` : `${what[0].toUpperCase()}${what.slice(1)}, organisation not named`;
 }
 
 /** When the incident last changed: its newest report. */

@@ -16,8 +16,9 @@ import { cookies } from "next/headers";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
-export const SESSION_COOKIE = "__Host-compromised-session";
-export const BINDING_COOKIE = "__Host-compromised-sign-in";
+import { BINDING_COOKIE, SESSION_COOKIE } from "@/lib/account-cookies";
+
+export { BINDING_COOKIE, SESSION_COOKIE };
 // The API ends a session 30 days after its last use and 180 days after sign-in; the cookie lasts
 // as long as the longest a session can, and the API decides.
 export const SESSION_MAX_AGE = 180 * 24 * 60 * 60;

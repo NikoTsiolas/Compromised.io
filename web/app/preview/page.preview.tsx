@@ -13,7 +13,7 @@ import { withLogo } from "@/lib/logos";
 
 import { SampleBanner } from "./sample-banner";
 import { SAMPLE_ITEMS, SAMPLE_NOW } from "./sample-events";
-import { SAMPLE_NAMES, SAMPLE_TABS_OF } from "./sample-log";
+import { SAMPLE_ROLES, SAMPLE_TABS_OF } from "./sample-log";
 import { SAMPLE_STATUS } from "./sample-widgets";
 
 export const metadata: Metadata = {
@@ -45,7 +45,14 @@ async function SampleHome() {
   await connection();
   const items = SAMPLE_ITEMS.map((item) => ({
     ...item,
-    name: SAMPLE_NAMES[item.id],
+    victims: SAMPLE_ROLES[item.id].victims.map((name) => ({
+      name,
+      publisher: item.publisher,
+      evidence: item.headline,
+      field: null,
+    })),
+    products: SAMPLE_ROLES[item.id].products,
+    eventType: SAMPLE_ROLES[item.id].type,
     tabs: SAMPLE_TABS_OF[item.id],
   })).map(withLogo);
   return <HomeView items={items} now={SAMPLE_NOW} />;

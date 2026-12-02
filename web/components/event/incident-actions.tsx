@@ -24,7 +24,7 @@ export function plainSummary(item: FeedItem, url: string): string {
   return [
     a.headline,
     a.what && `What happened: ${a.what.text}`,
-    a.who && `Who is affected: ${a.who}`,
+    a.who ? `Who was hit: ${a.who}` : a.involves && `Involves: ${a.involves}`,
     a.sure && `How sure: ${a.sure.words}.`,
     a.todo && `${a.todo.kind === "source" ? "What to do (from the source)" : `${GUIDANCE_LABEL} (AI-assisted, check it)`}: ${a.todo.text}`,
     url,

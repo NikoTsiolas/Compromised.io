@@ -18,6 +18,8 @@ export type Logo = {
     mark: string;
     /** Its full logo in the light version, for the picture tile's dark ground. */
     onDark: string;
+    /** Its full logo in the dark version, for a post's light tile (#23). */
+    onLight: string;
     /** Its square icon at the tile's size: the tile's second choice, for a brand that has no
      *  light version of its full logo (an icon carries its own ground, so it reads on dark). */
     tileIcon: string;
@@ -39,9 +41,18 @@ export type FeedSource = {
 
 export type FeedItem = {
   id: string;
-  /** The incident's name from the API's fixed template (#18); absent on older sample data. */
-  name?: string;
+  /** The incident's headline (#22): the earliest publisher's own words. */
   headline: string;
+  /** Organisations a source's own words or fields say were hit (#22), with that evidence. Empty
+   * when no source says so: a post then names no one as breached. */
+  victims?: { name: string; publisher: string | null; evidence: string; field: string | null }[];
+  /** The software or service involved, and who maintains it (#22): never "hit". */
+  products?: string[];
+  vendors?: string[];
+  /** What kind of event it is, in plain words (#22: "Data breach", "Research"). */
+  eventType?: string;
+  /** False for research, announcements, legal or policy news and commentary (#22). */
+  isIncident?: boolean;
   /** The earliest source's article: the headline links here. */
   url: string;
   publisher: string;
@@ -91,8 +102,17 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
   const [first] = event.sources;
   return {
     id: String(event.id),
-    name: event.name,
-    headline: event.title,
+    headline: event.headline ?? event.title,
+    victims: event.roles?.victims.map((v) => ({
+      name: v.name,
+      publisher: v.publisher,
+      evidence: v.evidence,
+      field: v.field,
+    })),
+    products: event.roles?.products.map((p) => p.name),
+    vendors: event.roles?.vendors.map((v) => v.name),
+    eventType: event.event_type_label,
+    isIncident: event.is_incident,
     url: first?.url ?? "",
     publisher: first?.publisher ?? "",
     publishedAt: event.published_at,

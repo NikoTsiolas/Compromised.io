@@ -4,14 +4,14 @@
 // sheet from the left, on shadcn's Sheet (Base UI dialog: focus moves in, Escape closes, focus
 // returns to Menu).
 import { Menu } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ThemeSwitch } from "@/components/bencho-pro/theme-switch";
-import { MenuList, ProfileEntry } from "@/components/shell/side-menu";
+import { MenuList } from "@/components/shell/side-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Place } from "@/lib/nav";
 
-export function PhoneMenu({ current }: { current?: Place }) {
+export function PhoneMenu({ current, profile }: { current?: Place; profile: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -31,7 +31,7 @@ export function PhoneMenu({ current }: { current?: Place }) {
             <div className="px-3">
               <ThemeSwitch />
             </div>
-            <ProfileEntry current={current} />
+            {profile}
           </div>
         </div>
       </SheetContent>

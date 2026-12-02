@@ -74,6 +74,8 @@ const nextConfig: NextConfig = {
       { source: "/", has: [{ type: "query", key: "view", value: "research" }], destination: "/t/research", permanent: false },
       { source: "/", has: [{ type: "query", key: "company", value: "(?<company>.+)" }], destination: "/everything?company=:company", permanent: false },
       { source: "/feed", destination: "/everything", permanent: false },
+      // The profile entry led here before accounts (#24) gave it a page of its own.
+      { source: "/account", destination: "/sign-in", permanent: false },
       { source: "/preview/feed", destination: "/preview", permanent: false },
     ];
   },

@@ -32,6 +32,11 @@ function brandfetchClientId(): string | null {
   return process.env[CLIENT_ID_VARIABLE]?.trim() || null;
 }
 
+// Brandfetch answers these with another brand's logo (checked 2026-12-01, #20): Juniper's is
+// HPE's, office.com gives Microsoft's four squares, windows.com's reads "Windows 11". A
+// lettermark (or the Simple Icons mark, where it has one) is better than a wrong logo.
+export const WRONG_AT_BRANDFETCH = new Set(["juniper.net", "office.com", "windows.com"]);
+
 const HOSTNAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 /** One Logo API address: https://cdn.brandfetch.io/domain/<domain>/<options>/<type>?c=<id>. */
@@ -46,13 +51,15 @@ function brandfetchUrl(
 
 function brandLogo(domain: string | null | undefined): Logo["brand"] | undefined {
   const clientId = brandfetchClientId();
-  if (!clientId || !domain || !HOSTNAME.test(domain)) return undefined;
+  if (!clientId || !domain || !HOSTNAME.test(domain) || WRONG_AT_BRANDFETCH.has(domain)) return undefined;
   return {
     // The square social icon, at twice the 40px mark's size; icons ignore the theme.
     mark: brandfetchUrl(domain, clientId, "icon", "w/96/h/96"),
     // The horizontal logo in its light version: the picture tile's ground is dark in both of
     // the site's themes. The longer side is 640px, twice the largest it is drawn.
     onDark: brandfetchUrl(domain, clientId, "logo", "w/640/h/640/theme/light"),
+    // The dark version, for a post's light tile (#23).
+    onLight: brandfetchUrl(domain, clientId, "logo", "w/640/h/640/theme/dark"),
     // When it has none (Microsoft, at the time of writing), its icon, which carries its own ground.
     tileIcon: brandfetchUrl(domain, clientId, "icon", "w/256/h/256"),
   };

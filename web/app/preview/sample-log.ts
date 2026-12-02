@@ -37,40 +37,29 @@ export const SAMPLE_PLACES: Places = {
   total: 0, // filled below
   places: [
     place("US", "United States", 39.8, -98.6, [
-      { id: "sample-2", name: "Northwind Pharmacy data breach", published_at: "2026-11-26T13:05:00Z" },
-      { id: "sample-4", name: "Woodgrove Hospital ransomware attack", published_at: "2026-11-26T10:15:00Z" },
-      ref("Contoso Bank data breach", 3),
-      ref("Proseware payroll ransomware attack", 6),
-      ref("Alpine Ski House password leak", 11),
-      ref("Coho Winery data breach", 19),
-      ref("Wingtip Toys security flaw", 40),
-      // A vendor's monthly patches, one incident each (the shape that made a place's list a long
-      // run of near-identical rows before it was grouped, #19).
-      ref("Fabrikam Office security flaw", 2),
-      ref("Fabrikam Office security flaw", 8),
-      ref("Fabrikam Office security flaw", 15),
-      ref("Fabrikam Office security flaw", 22),
-      ref("Fabrikam OS security flaw", 4),
-      ref("Fabrikam OS security flaw", 12),
-      ref("Fabrikam OS security flaw", 26),
+      { id: "sample-2", name: "Northwind Pharmacy says patient prescriptions were exposed in a breach", published_at: "2026-11-26T13:05:00Z" },
+      { id: "sample-4", name: "Woodgrove Hospital diverts ambulances after IT systems go down", published_at: "2026-11-26T10:15:00Z" },
+      ref("Contoso Bank confirms a data breach", 3),
+      ref("Ransomware attack takes Proseware payroll systems offline", 6),
+      ref("Alpine Ski House resets passwords after a leak", 11),
+      ref("Coho Winery confirms a data breach", 19),
     ]),
     place("GB", "United Kingdom", 53.0, -1.8, [
-      { id: "sample-5", name: "Adatum Messaging data breach", published_at: "2026-11-26T09:02:00Z" },
-      ref("Margie's Travel data breach", 5),
-      ref("Lucerne Publishing ransomware attack", 14),
+      { id: "sample-5", name: "Adatum Messaging denies report that user chats were leaked", published_at: "2026-11-26T09:02:00Z" },
+      ref("Margie's Travel confirms a data breach", 5),
+      ref("Ransomware attack takes Lucerne Publishing systems offline", 14),
     ]),
     place("DE", "Germany", 51.2, 10.4, [
-      { id: "sample-1", name: "Fabrikam home routers flaw under attack", published_at: "2026-11-26T14:32:00Z" },
-      ref("Trey Research data breach", 9),
+      ref("Trey Research confirms a data breach", 9),
     ]),
-    place("JP", "Japan", 36.6, 138.3, [ref("Litware Office Suite security flaw", 1)]),
-    place("AU", "Australia", -25.7, 134.5, [ref("Fourth Coffee ransomware attack", 7), ref("Graphic Design Institute data breach", 52)]),
-    place("BR", "Brazil", -10.8, -52.9, [ref("Relecloud data breach", 2)]),
-    place("CA", "Canada", 56.1, -106.3, [ref("Tailwind Traders password leak", 24)]),
-    place("IN", "India", 22.9, 79.6, [ref("VanArsdel data breach", 16)]),
+    place("JP", "Japan", 36.6, 138.3, [ref("Wingtip Toys says attackers reached its order system", 1)]),
+    place("AU", "Australia", -25.7, 134.5, [ref("Ransomware attack takes Fourth Coffee systems offline", 7), ref("Graphic Design Institute confirms a data breach", 52)]),
+    place("BR", "Brazil", -10.8, -52.9, [ref("Relecloud confirms a data breach", 2)]),
+    place("CA", "Canada", 56.1, -106.3, [ref("Tailwind Traders resets passwords after a leak", 24)]),
+    place("IN", "India", 22.9, 79.6, [ref("VanArsdel confirms a data breach", 16)]),
   ],
   unplaced: 2,
-  unplaced_incidents: [ref("Blue Yonder Airlines data breach", 4), ref("Southridge Video malware attack", 21)],
+  unplaced_incidents: [ref("Blue Yonder Airlines confirms a data breach", 4), ref("Southridge Video finds malware on its streaming servers", 21)],
 };
 SAMPLE_PLACES.total =
   SAMPLE_PLACES.places.reduce((n, p) => n + p.count, 0) + SAMPLE_PLACES.unplaced;
@@ -91,7 +80,7 @@ export const SAMPLE_DAYS: Days = (() => {
       count,
       incidents: Array.from({ length: count }, (_, k) => ({
         id: `sample-day-${date}-${k}`,
-        name: ["Contoso Bank data breach", "Proseware payroll ransomware attack", "Margie's Travel data breach", "Trey Research data breach", "Relecloud data breach", "Coho Winery data breach"][(n + k) % 6],
+        name: ["Contoso Bank confirms a data breach", "Ransomware attack takes Proseware payroll systems offline", "Margie's Travel confirms a data breach", "Trey Research confirms a data breach", "Relecloud confirms a data breach", "Coho Winery confirms a data breach"][(n + k) % 6],
         published_at: `${date}T12:00:00Z`,
       })),
     });
@@ -99,17 +88,16 @@ export const SAMPLE_DAYS: Days = (() => {
   return { first_tracked_day: days[days.length - tracked].date, days, rule: SAMPLE_RULE };
 })();
 
-/** The sample events' names, as the API's fixed template would give them (organisation plus
- * plain category; an unconfirmed attacker claim says so). */
-export const SAMPLE_NAMES: Record<string, string> = {
-  "sample-1": "Fabrikam home routers flaw under attack",
-  "sample-2": "Northwind Pharmacy data breach",
-  "sample-3": "Tailspin Logistics ransomware claim",
-  "sample-4": "Woodgrove Hospital ransomware attack",
-  "sample-5": "Adatum Messaging data breach",
-  "sample-6": "Litware Office Suite security flaw",
-  "sample-7": "Security research, organisation not named",
-  "sample-8": "Fabrikam's security updates for Fabrikam OS, 10 November 2026: 18 flaws",
+/** Who the sample events' sources say was hit, and what kind of event each is (#22). */
+export const SAMPLE_ROLES: Record<string, { victims: string[]; products: string[]; type: string }> = {
+  "sample-1": { victims: [], products: ["Fabrikam home routers"], type: "Exploitation" },
+  "sample-2": { victims: ["Northwind Pharmacy"], products: [], type: "Data breach" },
+  "sample-3": { victims: ["Tailspin Logistics"], products: [], type: "Attacker claim" },
+  "sample-4": { victims: ["Woodgrove Hospital"], products: [], type: "Ransomware" },
+  "sample-5": { victims: ["Adatum Messaging"], products: [], type: "Data breach" },
+  "sample-6": { victims: [], products: ["Litware Office Suite"], type: "Vulnerability" },
+  "sample-7": { victims: [], products: [], type: "Research" },
+  "sample-8": { victims: [], products: ["Fabrikam OS"], type: "Patch release" },
 };
 
 /** The feed tabs the sample events would be in under the API's scope rules (for the sidebar). */
