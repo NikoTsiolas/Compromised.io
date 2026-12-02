@@ -38,6 +38,7 @@ CACHING = [
     ("GET", "/v1/widgets/exploited-by-month", "public, max-age=300"),
     ("GET", "/v1/widgets/recently-exploited", "public, max-age=300"),
     ("GET", "/v1/widgets/most-reported", "public, max-age=60"),
+    ("GET", "/v1/widgets/hit-counts", "public, max-age=60"),
     ("POST", "/v1/lookup", "no-store"),
     ("GET", "/healthz", "no-store"),
 ]

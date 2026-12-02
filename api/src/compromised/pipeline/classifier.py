@@ -259,6 +259,12 @@ def is_roundup(record: SourceRecord) -> bool:
     return bool(ROUNDUP.search(record.headline) or tags & ROUNDUP_TAGS)
 
 
+def commentary_tagged(metadata: dict) -> bool:
+    """The publisher filed it as a column, newsletter, podcast, round-up or promotion."""
+    tags = {str(t).casefold() for t in (metadata or {}).get("categories", [])}
+    return bool(tags & COMMENTARY_TAGS or tags & ROUNDUP_TAGS)
+
+
 def _commentary(headline: str, excerpt: str, metadata: dict, prior: str) -> bool:
     if prior in {"claim", "exploited"}:
         return False

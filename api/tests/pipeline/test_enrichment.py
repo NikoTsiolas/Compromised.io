@@ -168,6 +168,9 @@ def test_the_reply_schema_has_no_place_for_status_or_score():
         "summary",
         "action_line",
         "action_quote",
+        # #22: proposals checked against the record's own words (test_incident_truth.py).
+        "event_type",
+        "victim",
     }
     assert enricher.REPLY_SCHEMA["additionalProperties"] is False
 

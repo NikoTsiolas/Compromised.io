@@ -1,0 +1,68 @@
+{
+ "about": "REAL stored source records (#22), exported on 2026-12-01 from a read-only copy of the owner's local database, unchanged: two outlets' reports of the Q-Dir/DesktopOK compromise and of the Cacti zero-day, whose organisation readings differ or are unknown.",
+ "records": [
+  {
+   "source_id": "bleepingcomputer",
+   "guid": "https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
+   "canonical_url": "https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
+   "original_url": "https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
+   "headline": "Q-Dir and DesktopOK Windows utilities compromised to push Python RAT",
+   "excerpt": "Official distribution channels for the Q-Dir and DesktopOK Windows utilities were compromised to deliver trojanized installers containing Python-based remote access malware.",
+   "published_at": "2026-11-28T10:32:49-05:00",
+   "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+   "metadata": {
+    "author": "Bill Toulas",
+    "categories": [
+     "Security",
+     "Software"
+    ]
+   },
+   "cves": []
+  },
+  {
+   "source_id": "thehackernews",
+   "guid": "https://thehackernews.com/2026/11/hackers-trojanize-official-q-dir-and.html",
+   "canonical_url": "https://thehackernews.com/2026/11/hackers-trojanize-official-q-dir-and.html",
+   "original_url": "https://thehackernews.com/2026/11/hackers-trojanize-official-q-dir-and.html",
+   "headline": "Hackers Trojanize Official Q-Dir and DesktopOK Downloads to Deliver Remote Access Malware",
+   "excerpt": "Cybersecurity researchers have disclosed details of a software supply chain attack that has tampered with Q-Dir and DesktopOK installation files distributed via the official SoftwareOK website. \"Evidence indicates that malicious files were generated not only when users downloaded the programs…",
+   "published_at": "2026-11-27T04:29:30-05:00",
+   "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+   "metadata": {
+    "author": "info@thehackernews.com (The Hacker News)"
+   },
+   "cves": []
+  },
+  {
+   "source_id": "bleepingcomputer",
+   "guid": "https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/",
+   "canonical_url": "https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/",
+   "original_url": "https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/",
+   "headline": "Unpatched Cacti zero-day with public PoC gives remote code execution",
+   "excerpt": "A zero-day vulnerability in the Cacti network monitoring platform has been publicly disclosed, along with a proof-of-concept exploit that lets unauthenticated attackers execute commands on vulnerable servers.",
+   "published_at": "2026-11-27T12:06:13-05:00",
+   "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+   "metadata": {
+    "author": "Lawrence Abrams",
+    "categories": [
+     "Security"
+    ]
+   },
+   "cves": []
+  },
+  {
+   "source_id": "thehackernews",
+   "guid": "https://thehackernews.com/2026/11/unpatched-cacti-zero-day-enables-rce-in.html",
+   "canonical_url": "https://thehackernews.com/2026/11/unpatched-cacti-zero-day-enables-rce-in.html",
+   "original_url": "https://thehackernews.com/2026/11/unpatched-cacti-zero-day-enables-rce-in.html",
+   "headline": "Unpatched Cacti Zero-Day Enables RCE in Just Four HTTP Requests via Guest Access",
+   "excerpt": "Details have emerged about a new zero-day vulnerability in Cacti, an open-source network monitoring tool, that could be exploited to achieve remote code execution. The proof-of-concept (PoC) exploit, which has yet to be assigned a CVE identifier, has been tracked as 4HTTP2SHELL and 4HTTP2ROOT. \"I…",
+   "published_at": "2026-11-27T00:48:20-05:00",
+   "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+   "metadata": {
+    "author": "info@thehackernews.com (The Hacker News)"
+   },
+   "cves": []
+  }
+ ]
+}

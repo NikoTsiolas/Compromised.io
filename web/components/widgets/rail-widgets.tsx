@@ -24,7 +24,10 @@ export function railWidgets({
     {
       id: "exploitation",
       title: "Exploited flaws by month",
-      description: "Security flaws confirmed as used in attacks, added each month",
+      // The API's date basis (#22, exploited-by-month `date_basis`): the day CISA added each
+      // flaw to its catalog, not when exploitation began.
+      description:
+        "Flaws confirmed as used in attacks, by the month CISA added them to its list, not when attacks began",
       body: <ExploitationChart frequency={frequency} />,
     },
     {
@@ -36,7 +39,9 @@ export function railWidgets({
     {
       id: "most-reported",
       title: "Most reported organisations",
-      description: "Hit by a breach, leak or attack in the last 30 days. Flaws in their products are not counted.",
+      // Counts evidenced victims only (#22, most-reported `rule`).
+      description:
+        "Named by a source as breached, attacked or hit in the last 30 days. Makers of flawed products, researchers and companies only mentioned are not counted.",
       body: <MostReported items={mostReported} />,
     },
     {

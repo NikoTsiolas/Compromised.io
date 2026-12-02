@@ -35,6 +35,28 @@ class SourceRecord:
     cves: tuple[str, ...] = ()  # CVE identifiers named in the headline or summary, upper case
     # The publisher's own feed image: https only, never downloaded, None when there is none.
     image_url: str | None = None
+    # The stored record's id, when read back from storage (None before it is stored).
+    record_id: int | None = None
+
+
+@dataclass(frozen=True)
+class Role:
+    """One role in an incident (#22, pipeline.roles) and the evidence behind it."""
+
+    role: str  # victim | product | vendor | reporter
+    name: str
+    key: str | None = None  # catalog key, when the name is in the catalog
+    record_id: int | None = None  # the source record that supports it (None before storing)
+    evidence: str = ""  # the record's own words, or the structured field's value
+    field: str | None = None  # the structured field ("victim", "product", ...) or None
+
+
+@dataclass(frozen=True)
+class EventRoles:
+    victims: tuple[Role, ...] = ()
+    products: tuple[Role, ...] = ()
+    vendors: tuple[Role, ...] = ()
+    reporters: tuple[Role, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,6 +102,10 @@ class Event:
     organization_hit: bool = False  # counted by the globe, companies and calendar (scope.HIT_RULE)
     release_kind: str | None = None  # "patch_release" | "exploited_list" (pipeline.batches)
     release_summary: str | None = None  # the release's summary line, from counts
+    # Incident truth (#22, pipeline.roles).
+    event_type: str = "other"
+    is_incident: bool = True
+    roles: EventRoles = field(default_factory=EventRoles)
 
 
 @dataclass(frozen=True)

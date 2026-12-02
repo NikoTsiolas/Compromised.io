@@ -1,8 +1,10 @@
 """Feed scope: which tabs an event appears in.
 
 Rules (docs/wiki/feed-scope-and-sources.md):
-- Commentary, product announcements and promotional posts appear in no tab.
-- Threat research, malware analysis and espionage reports appear only under Research.
+- Commentary, product announcements and promotional posts appear in no tab; nor do
+  announcements and legal or policy news (#22: not incidents, pipeline.roles.NOT_INCIDENTS).
+- Threat research, malware analysis and espionage reports appear only under Research, as does
+  every event whose type is research (#22).
 - Every other tab needs a named affected organization or product.
 - A vulnerability appears only when its product is on the "people use" list and it is critical
   or exploited; it then shows in All and Update now, and in Under attack when exploited.
@@ -23,9 +25,10 @@ import psycopg
 
 from compromised import catalog, storage
 from compromised.pipeline import batches, classifier, search_terms, verifier
+from compromised.pipeline import roles as role_rules
 from compromised.pipeline.actions import required_action_line
 from compromised.pipeline.classifier import VULNERABILITY_CATEGORIES, classify
-from compromised.pipeline.extractor import extract
+from compromised.pipeline.extractor import Affected, extract
 from compromised.pipeline.extractor import judged as extract_judged
 from compromised.sources import Tier
 
@@ -57,9 +60,11 @@ ATTACK_WORDING = re.compile(
     re.IGNORECASE,
 )
 HIT_RULE = (
-    "Counts incidents in which a named organisation was itself hit: a breach, a leak, a"
-    " ransomware or supply-chain attack or another attack on it, reported by a news outlet or an"
-    " official source. A security flaw in a product is not counted as its maker being hit."
+    "Counts incidents in which a source's own words say a named organisation was itself"
+    " breached, attacked, hacked or hit, reported by a news outlet or an official source."
+    " Organisations that only made the product involved, reported or researched the incident,"
+    " or were merely mentioned are not counted; nor are research, announcements, legal news and"
+    " attacker claims nobody else reported."
 )
 
 
@@ -78,12 +83,22 @@ class EventFacts:
     exploited: bool
     critical: bool
     claim_only: bool  # every source is an attacker-claim aggregator
+    # Incident truth (#22): the event's type, whether it is an incident, and its roles.
+    event_type: str = "other"
+    is_incident: bool = True
+    roles: role_rules.Found | None = None
+
+    @property
+    def victims(self):
+        return self.roles.victims if self.roles else ()
 
 
 def tabs_for(facts: EventFacts) -> frozenset[str]:
-    if facts.commentary:
+    if facts.commentary or facts.event_type in role_rules.NOT_INCIDENTS - {"research"}:
         return frozenset()
-    if facts.category in RESEARCH_CATEGORIES:
+    if facts.event_type == "research":
+        return frozenset({"research"})
+    if facts.category in RESEARCH_CATEGORIES and facts.event_type == "other":
         return frozenset({"research"})
     if facts.organization is None:
         return frozenset()
@@ -102,30 +117,21 @@ def tabs_for(facts: EventFacts) -> frozenset[str]:
 
 
 def organisation_hit(facts: EventFacts, tabs: frozenset[str] | None = None) -> bool:
-    """Whether an event is an organisation actually being hit (``HIT_RULE``), the only events
-    the globe, "Companies hit most" and the per-day calendar count:
-    - it is on the main feed (the All tab): an incident, not commentary or research, naming an
-      organisation, not an attacker's claim that nobody else reported;
-    - the organisation was named surely (confidence "strong"), not by a weak or incidental
-      match such as a product mentioned as a platform ("Windows utilities");
-    - it is something that happened to that organisation: a breach, a leak or ransomware
-      (``HIT_CATEGORIES``), or a supply-chain, cloud, AI or other incident whose headline says
-      something was attacked (``HIT_IF_ATTACKED``, ``ATTACK_WORDING``); never a flaw in a
-      product (vulnerability, zero-day, active exploitation), which is counted where flaws
-      belong: the exploited-flaws chart and the Update now and Under attack views.
-    """
+    """Whether an event has an evidenced victim (``HIT_RULE``, #22), the only events the globe,
+    "Companies hit most" and the per-day calendar count:
+    - it is an incident (pipeline.roles.NOT_INCIDENTS: not research, an announcement, legal or
+      policy news or commentary) on the main feed (the All tab), not an attacker's claim that
+      nobody else reported;
+    - at least one source's own words or structured fields say a named organisation was
+      breached, attacked, hit or the like (a victim role with its evidence, pipeline.roles).
+      A product, its vendor and whoever reported it are other roles and never count.
+    Since #22 this replaces #21's category and attack-wording conditions: the victim's evidence
+    is the attack wording, bound to the organisation."""
     tabs = tabs_for(facts) if tabs is None else tabs
-    return (
-        "all" in tabs
-        and facts.organization_confidence == "strong"
-        and (
-            facts.category in HIT_CATEGORIES
-            or (facts.category in HIT_IF_ATTACKED and facts.attack_named)
-        )
-    )
+    return facts.is_incident and "all" in tabs and not facts.claim_only and bool(facts.victims)
 
 
-def facts_for(records) -> EventFacts:
+def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
     """Facts for an event from its source records, earliest first.
 
     The earliest record sets the category and commentary flag (it also gives the event its
@@ -137,9 +143,14 @@ def facts_for(records) -> EventFacts:
     found = [a for a in map(extract, records) if a is not None]
     # A sure match in any record beats a weak one in an earlier record.
     affected = next((a for a in found if a.confidence == "strong"), found[0] if found else None)
+    truth = role_rules.for_event(records, release_kind=release_kind)
+    affected = _affected(affected, truth)
     return EventFacts(
         category=lead.category,
-        commentary=lead.commentary,
+        # The classifier's flag (no incident words in a press headline) gives way to a type the
+        # roles found: research about a threat actor is research, not commentary (#22).
+        commentary=truth.event_type == "commentary"
+        or (lead.commentary and truth.event_type not in {"research"} | role_rules.INCIDENT_TYPES),
         organization=affected.name if affected else None,
         organization_key=affected.key if affected else None,
         logo=affected.logo if affected else None,
@@ -149,7 +160,52 @@ def facts_for(records) -> EventFacts:
         exploited=any(c.exploited for c in classified),
         critical=any(c.critical for c in classified),
         claim_only=all(c.claim for c in classified),
+        event_type=truth.event_type,
+        is_incident=truth.is_incident,
+        roles=truth,
     )
+
+
+def _affected(affected, truth: role_rules.Found):
+    """The organisation an event is filed under (#22): its first evidenced victim, named
+    strongly; else the rules' match (#21), unless that name is only the event's reporter, or
+    the event is not an incident and the name is only its vendor: then none."""
+    if truth.victims:
+        victim = truth.victims[0]
+        entry = catalog.load().by_key(victim.key) if victim.key else None
+        return Affected(
+            name=victim.name,
+            key=victim.key,
+            logo=entry.logo if entry else None,
+            people_use=entry.people_use if entry else False,
+            confidence="strong",
+        )
+    if affected is None:
+        return None
+    names = {affected.name.casefold(), (affected.key or "").casefold()}
+    reporters = {r.name.casefold() for r in truth.reporters} | {
+        (r.key or "").casefold() for r in truth.reporters if r.key
+    }
+    vendors = {r.name.casefold() for r in truth.vendors}
+    if names & reporters - {""} and truth.event_type not in FLAW_TYPES:
+        # "Okta Links ... Data Leak Site": the one who reported it. A vendor warning of its own
+        # flaw stays: a flaw is filed under its product or vendor.
+        return None
+    if not truth.is_incident and affected.name.casefold() in vendors:
+        return None
+    if affected.confidence == "strong" and _claims_more(affected, truth):
+        return replace(affected, confidence="weak")
+    return affected
+
+
+FLAW_TYPES = frozenset({"vulnerability", "exploitation", "patch_release"})
+
+
+def _claims_more(affected, truth: role_rules.Found) -> bool:
+    """A strong match that the roles show is not the organisation hit: a product or vendor of
+    an incident whose victims are unknown is still what the incident is about, so it stays
+    strong for a flaw (its tabs need it); for any other incident it is only incidental."""
+    return truth.event_type not in FLAW_TYPES
 
 
 def with_enrichment(facts: EventFacts, ai: dict | None, records=()) -> EventFacts:
@@ -162,6 +218,7 @@ def with_enrichment(facts: EventFacts, ai: dict | None, records=()) -> EventFact
         return facts
     roundup = bool(records) and classifier.is_roundup(records[0])
     facts = replace(facts, category=ai["category"], commentary=ai["commentary"] or roundup)
+    facts = _with_model_truth(facts, ai, records)
     if facts.organization is None and ai["organization"] and records:
         proposed = extract_judged(ai["organization"], records[0])
         if proposed is not None:
@@ -173,6 +230,48 @@ def with_enrichment(facts: EventFacts, ai: dict | None, records=()) -> EventFact
                 people_use=proposed.people_use,
                 organization_confidence=proposed.confidence,
             )
+    return facts
+
+
+def _with_model_truth(facts: EventFacts, ai: dict, records) -> EventFacts:
+    """The model's event type and victim (#22), held to the rules' evidence:
+    - its type is taken, except that it never turns research, an announcement, legal or policy
+      news or commentary into an incident;
+    - its victim is kept only when the words of a record bind that name to being breached,
+      attacked or hit by the same check the rules use (pipeline.roles.victim_evidence); it is
+      added beside the rules' victims and never replaces one."""
+    kind = ai.get("event_type")
+    truth = facts.roles or role_rules.Found(event_type=facts.event_type)
+    if kind in role_rules.EVENT_TYPES and not (
+        not facts.is_incident and kind not in role_rules.NOT_INCIDENTS
+    ):
+        truth = replace(truth, event_type=kind)
+    victim = ai.get("victim")
+    if victim and truth.event_type not in role_rules.NOT_INCIDENTS:
+        evidenced = next((v for r in records for v in role_rules.victim_evidence(r, victim)), None)
+        if evidenced and evidenced.name.casefold() not in {
+            v.name.casefold() for v in truth.victims
+        }:
+            truth = replace(truth, victims=truth.victims + (evidenced,))
+    if truth.event_type in role_rules.NOT_INCIDENTS:
+        truth = replace(truth, victims=())
+    facts = replace(
+        facts,
+        event_type=truth.event_type,
+        is_incident=truth.is_incident,
+        roles=truth,
+        commentary=facts.commentary or truth.event_type == "commentary",
+    )
+    if truth.victims and facts.organization_confidence != "strong":
+        affected = _affected(None, truth)
+        facts = replace(
+            facts,
+            organization=affected.name,
+            organization_key=affected.key,
+            logo=affected.logo,
+            people_use=affected.people_use,
+            organization_confidence="strong",
+        )
     return facts
 
 
@@ -193,13 +292,13 @@ def action_line_for(records, facts: EventFacts, ai: dict | None) -> str | None:
 def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     records = storage.event_records(conn, event_id)
     ai = storage.enrichment_of(conn, event_id)
-    rules = facts_for(records)
+    release = batches.describe(records, storage.event_batch_key(conn, event_id))
+    rules = facts_for(records, release_kind=release.kind if release else None)
     facts = with_enrichment(rules, ai, records)
     tabs = tabs_for(facts)
     storage.save_classification(conn, event_id, facts, tabs, hit=organisation_hit(facts, tabs))
-    storage.save_release(
-        conn, event_id, batches.describe(records, storage.event_batch_key(conn, event_id))
-    )
+    storage.save_roles(conn, event_id, facts.roles or role_rules.Found(event_type=facts.event_type))
+    storage.save_release(conn, event_id, release)
     storage.save_action_line(conn, event_id, action_line_for(records, facts, ai))
     save_search_terms(conn, event_id, records, facts)
     # Commentary (newsletters, podcasts, opinion) is not an incident: no label and no score.

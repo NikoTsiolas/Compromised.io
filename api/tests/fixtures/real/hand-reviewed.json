@@ -1,0 +1,3005 @@
+{
+ "about": "REAL stored source records, hand-reviewed on 2026-12-01 for issue #22. Each record was read from the owner's local database (a read-only copy) and its correct event type and roles written down by hand. event_type lists every acceptable type; each role entry lists acceptable spellings of one entity. Victims are listed only for incidents. Records with held_out true were set aside before any rule was written and are reported separately.",
+ "records": [
+  {
+   "record_id": 1,
+   "held_out": false,
+   "record": {
+    "source_id": "therecord",
+    "guid": "https://therecord.media/japan-education-ministry-cyberattack",
+    "canonical_url": "https://therecord.media/japan-education-ministry-cyberattack",
+    "original_url": "https://therecord.media/japan-education-ministry-cyberattack",
+    "headline": "Japan’s education ministry discloses breach of government procurement system",
+    "excerpt": "Japan’s education ministry disclosed earlier this week that hackers breached its government procurement system, potentially exposing records containing business information and email addresses.",
+    "published_at": "2026-11-27T09:15:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "categories": [
+      "News",
+      "Cybercrime",
+      "Privacy"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "Japan's education ministry",
+      "Japan’s education ministry",
+      "education ministry"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "The ministry discloses that hackers breached its own system: a self-reported breach."
+  },
+  {
+   "record_id": 2,
+   "held_out": false,
+   "record": {
+    "source_id": "therecord",
+    "guid": "https://therecord.media/sap-germany-cyberattack-github",
+    "canonical_url": "https://therecord.media/sap-germany-cyberattack-github",
+    "original_url": "https://therecord.media/sap-germany-cyberattack-github",
+    "headline": "Software giant SAP confirms cyber incident amid reports of source code breach",
+    "excerpt": "German software giant SAP confirmed a cybersecurity incident following reports that hackers infiltrated its software development infrastructure, potentially gaining access to the company’s source code.",
+    "published_at": "2026-11-27T08:15:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "categories": [
+      "News",
+      "Cybercrime"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach",
+     "attack"
+    ],
+    "victims": [
+     [
+      "SAP"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "SAP confirms a cyber incident on its own infrastructure; 'software giant' is a descriptor."
+  },
+  {
+   "record_id": 3,
+   "held_out": true,
+   "record": {
+    "source_id": "therecord",
+    "guid": "https://therecord.media/france-afp-hit-by-cyberattack",
+    "canonical_url": "https://therecord.media/france-afp-hit-by-cyberattack",
+    "original_url": "https://therecord.media/france-afp-hit-by-cyberattack",
+    "headline": "Cyberattack disrupts global news distribution platform at France’s AFP",
+    "excerpt": "French international news agency Agence France-Presse was hit by a cyberattack Thursday, forcing it to take offline one of its main platforms for distributing news content to media organizations worldwide.",
+    "published_at": "2026-11-26T19:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "categories": [
+      "Industry",
+      "News"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attack"
+    ],
+    "victims": [
+     [
+      "AFP",
+      "Agence France-Presse"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A cyberattack disrupts a platform 'at France's AFP'; the excerpt says AFP was hit."
+  },
+  {
+   "record_id": 4,
+   "held_out": false,
+   "record": {
+    "source_id": "therecord",
+    "guid": "https://therecord.media/uk-department-work-pensions-cyber-incident",
+    "canonical_url": "https://therecord.media/uk-department-work-pensions-cyber-incident",
+    "original_url": "https://therecord.media/uk-department-work-pensions-cyber-incident",
+    "headline": "British government takes services offline following ‘cyber incident’",
+    "excerpt": "The Department for Work and Pensions said Friday that it had experienced a cyber incident, with several services taken down as a precaution.",
+    "published_at": "2026-11-26T19:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "categories": [
+      "Government",
+      "News Briefs"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attack"
+    ],
+    "victims": [
+     [
+      "British government",
+      "Department for Work and Pensions"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Services taken offline after a cyber incident at the department named in the excerpt."
+  },
+  {
+   "record_id": 5,
+   "held_out": false,
+   "record": {
+    "source_id": "therecord",
+    "guid": "https://therecord.media/britain-delays-national-cyber-action-plan-again",
+    "canonical_url": "https://therecord.media/britain-delays-national-cyber-action-plan-again",
+    "original_url": "https://therecord.media/britain-delays-national-cyber-action-plan-again",
+    "headline": "UK’s long-awaited National Cyber Action Plan delayed until December",
+    "excerpt": "Officials, who had planned to publish the document in mid-November, now aim to unveil the strategy for defending the wider economy against state-backed and criminal hackers on December 9.",
+    "published_at": "2026-11-25T19:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "categories": [
+      "Government",
+      "Industry",
+      "Cybercrime",
+      "Nation-state",
+      "News"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "legal_policy"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A government strategy delayed: policy news, not an incident."
+  },
+  {
+   "record_id": 6,
+   "held_out": true,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/college-board-confirms-data-breach-after-unauthorized-password-changes/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/college-board-confirms-data-breach-after-unauthorized-password-changes/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/college-board-confirms-data-breach-after-unauthorized-password-changes/",
+    "headline": "College Board confirms data breach after unauthorized password changes",
+    "excerpt": "College Board has confirmed it suffered a data breach after students reported unexpected password changes on Thanksgiving, and the organization said threat actors gained access to its account registration and financial aid application systems.",
+    "published_at": "2026-11-28T12:45:59-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Lawrence Abrams",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "College Board"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "College Board confirms a data breach of its own systems."
+  },
+  {
+   "record_id": 7,
+   "held_out": false,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
+    "headline": "Q-Dir and DesktopOK Windows utilities compromised to push Python RAT",
+    "excerpt": "Official distribution channels for the Q-Dir and DesktopOK Windows utilities were compromised to deliver trojanized installers containing Python-based remote access malware.",
+    "published_at": "2026-11-28T10:32:49-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Bill Toulas",
+     "categories": [
+      "Security",
+      "Software"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "supply_chain"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Q-Dir"
+     ],
+     [
+      "DesktopOK"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "The utilities' download channels were compromised; Windows is the platform, not a victim. The developer is not named."
+  },
+  {
+   "record_id": 8,
+   "held_out": false,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/pcloud-confirms-password-manager-hack-after-suspicious-login-alerts/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/pcloud-confirms-password-manager-hack-after-suspicious-login-alerts/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/pcloud-confirms-password-manager-hack-after-suspicious-login-alerts/",
+    "headline": "pCloud confirms password manager hack after suspicious login alerts",
+    "excerpt": "The pCloud Pass password manager suffered a cyberattack, with users reporting that unknown devices had connected to their accounts even with two-factor authentication (2FA) enabled.",
+    "published_at": "2026-11-27T14:26:04-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Lawrence Abrams",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach",
+     "attack"
+    ],
+    "victims": [
+     [
+      "pCloud"
+     ]
+    ],
+    "products": [
+     [
+      "pCloud Pass"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "pCloud confirms a hack of its password manager."
+  },
+  {
+   "record_id": 9,
+   "held_out": true,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/new-boston-scientific-data-breach-exposes-personal-medical-info/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/new-boston-scientific-data-breach-exposes-personal-medical-info/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/new-boston-scientific-data-breach-exposes-personal-medical-info/",
+    "headline": "New Boston Scientific data breach exposes personal, medical info",
+    "excerpt": "Medical technology company Boston Scientific is sending data breach notices to individuals affected by a cyberattack on the firm.",
+    "published_at": "2026-11-27T13:57:42-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Bill Toulas",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "Boston Scientific"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "'Boston Scientific data breach' with the excerpt confirming a cyberattack on the firm."
+  },
+  {
+   "record_id": 10,
+   "held_out": false,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/",
+    "headline": "Unpatched Cacti zero-day with public PoC gives remote code execution",
+    "excerpt": "A zero-day vulnerability in the Cacti network monitoring platform has been publicly disclosed, along with a proof-of-concept exploit that lets unauthenticated attackers execute commands on vulnerable servers.",
+    "published_at": "2026-11-27T12:06:13-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Lawrence Abrams",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Cacti"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An unpatched zero-day with public proof of concept, no exploitation reported: a disclosure."
+  },
+  {
+   "record_id": 13,
+   "held_out": false,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/malwarebytes-antivirus-get-50-percent-off-during-black-friday-2026/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/malwarebytes-antivirus-get-50-percent-off-during-black-friday-2026/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/malwarebytes-antivirus-get-50-percent-off-during-black-friday-2026/",
+    "headline": "Malwarebytes Antivirus: Get 50% off during Black Friday 2026",
+    "excerpt": "Malwarebytes' 2026 Black Friday and Cyber Monday sale is now live, offering 50% off security subscriptions for individuals, families, and small businesses, including its antivirus software, VPN, identity theft protection, and personal data removal services.",
+    "published_at": "2026-11-27T09:22:06-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "BleepingComputer",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Malwarebytes Antivirus"
+     ]
+    ],
+    "vendors": [
+     [
+      "Malwarebytes"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "A sale: promotional, not an incident."
+  },
+  {
+   "record_id": 14,
+   "held_out": false,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/microsoft/microsoft-removes-wsus-server-role-in-windows-server-2028/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-removes-wsus-server-role-in-windows-server-2028/",
+    "original_url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-removes-wsus-server-role-in-windows-server-2028/",
+    "headline": "Microsoft removes WSUS server role in Windows Server 2028",
+    "excerpt": "Microsoft will remove the WSUS server role from Windows Server 2028, the next major release of its server operating system.",
+    "published_at": "2026-11-27T06:18:36-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Sergiu Gatlan",
+     "categories": [
+      "Microsoft"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Windows Server",
+      "WSUS"
+     ]
+    ],
+    "vendors": [
+     [
+      "Microsoft"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "A product change by its vendor."
+  },
+  {
+   "record_id": 15,
+   "held_out": true,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/drupal-warns-of-new-access-bypass-flaw-exploited-in-attacks/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/drupal-warns-of-new-access-bypass-flaw-exploited-in-attacks/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/drupal-warns-of-new-access-bypass-flaw-exploited-in-attacks/",
+    "headline": "Drupal warns of new site takeover flaw exploited in attacks",
+    "excerpt": "The Drupal security team says attackers are exploiting a second critical vulnerability that lets them breach and hijack unpatched websites.",
+    "published_at": "2026-11-27T05:10:15-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Sergiu Gatlan",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Drupal"
+     ]
+    ],
+    "vendors": [
+     [
+      "Drupal"
+     ]
+    ],
+    "reporters": [
+     [
+      "Drupal",
+      "Drupal security team"
+     ]
+    ]
+   },
+   "note": "Drupal warns of its own flaw being exploited: Drupal is vendor and reporter, not victim."
+  },
+  {
+   "record_id": 18,
+   "held_out": true,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/security/new-nfs2root-linux-flaw-can-let-attackers-gain-root-privileges/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/security/new-nfs2root-linux-flaw-can-let-attackers-gain-root-privileges/",
+    "original_url": "https://www.bleepingcomputer.com/news/security/new-nfs2root-linux-flaw-can-let-attackers-gain-root-privileges/",
+    "headline": "New NFS2ROOT Linux flaw can let attackers gain root privileges",
+    "excerpt": "​A 12-year-old critical vulnerability in the Linux kernel's Network File System (NFS) server, tracked as CVE-2026-99362, allows remote attackers to gain root privileges.",
+    "published_at": "2026-11-27T03:06:58-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Sergiu Gatlan",
+     "categories": [
+      "Security"
+     ]
+    },
+    "cves": [
+     "CVE-2026-99362"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Linux"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A flaw disclosure in the Linux kernel."
+  },
+  {
+   "record_id": 19,
+   "held_out": false,
+   "record": {
+    "source_id": "bleepingcomputer",
+    "guid": "https://www.bleepingcomputer.com/news/artificial-intelligence/openai-warns-gpt-62-astra-will-hit-usage-limits-40-percent-faster-because-it-fixed-a-bug/",
+    "canonical_url": "https://www.bleepingcomputer.com/news/artificial-intelligence/openai-warns-gpt-62-astra-will-hit-usage-limits-40-percent-faster-because-it-fixed-a-bug/",
+    "original_url": "https://www.bleepingcomputer.com/news/artificial-intelligence/openai-warns-gpt-62-astra-will-hit-usage-limits-40-percent-faster-because-it-fixed-a-bug/",
+    "headline": "OpenAI warns GPT-6.2 Astra will hit usage limits 40% faster because it fixed a bug",
+    "excerpt": "OpenAI confirmed that it fixed a 'bug' that incorrectly discounted GPT-6.2 usage, which means you'll now hit GPT usage limits 40% faster than before.",
+    "published_at": "2026-11-26T16:06:22-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Mayank Parmar",
+     "categories": [
+      "Artificial Intelligence",
+      "Software"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "GPT-6.2 Astra"
+     ]
+    ],
+    "vendors": [
+     [
+      "OpenAI"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "The brief's event 18: OpenAI warns of usage limits after fixing a billing bug. Not an incident; OpenAI is not hit."
+  },
+  {
+   "record_id": 21,
+   "held_out": true,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51100",
+    "canonical_url": "https://www.securityweek.com/in-other-news-tanker-cyberattacks-eu-quantum-act-new-virustotal-capabilities/",
+    "original_url": "https://www.securityweek.com/in-other-news-tanker-cyberattacks-eu-quantum-act-new-virustotal-capabilities/",
+    "headline": "In Other News: Tanker Cyberattacks, EU Quantum Act, New VirusTotal Capabilities",
+    "excerpt": "Noteworthy stories that might have slipped under the radar: RansomwareHelp accused of profiting from ransom payments, USDA payment systems breach, cybersecurity firm Radware hacked.",
+    "published_at": "2026-11-27T06:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "SecurityWeek News",
+     "categories": [
+      "Malware & Threats",
+      "In Other News"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "commentary"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A round-up of several stories."
+  },
+  {
+   "record_id": 22,
+   "held_out": false,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51104",
+    "canonical_url": "https://www.securityweek.com/100000-potentially-impacted-by-colorado-data-breach/",
+    "original_url": "https://www.securityweek.com/100000-potentially-impacted-by-colorado-data-breach/",
+    "headline": "100,000 Potentially Impacted by Colorado Data Breach",
+    "excerpt": "Hackers breached the digital identification and document storage application myColorado and accessed user-uploaded data.",
+    "published_at": "2026-11-27T04:30:54-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Ionut Arghire",
+     "categories": [
+      "Data Breaches",
+      "Colorado",
+      "data breach"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "myColorado"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "The excerpt names the breached app myColorado; 'Colorado' alone is a state, not the victim."
+  },
+  {
+   "record_id": 23,
+   "held_out": false,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51098",
+    "canonical_url": "https://www.securityweek.com/hex-package-manager-warns-of-potential-data-breach/",
+    "original_url": "https://www.securityweek.com/hex-package-manager-warns-of-potential-data-breach/",
+    "headline": "Hex Package Manager Warns of Potential Data Breach",
+    "excerpt": "A vulnerability in hex.pm allowed hackers to run commands on web servers. No evidence of data modification was found, but database reads are not logged.",
+    "published_at": "2026-11-27T02:44:49-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Ionut Arghire",
+     "categories": [
+      "Data Breaches",
+      "Vulnerabilities",
+      "data breach",
+      "Elixir and Erlang",
+      "exploited",
+      "Hex",
+      "vulnerability"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "Hex",
+      "hex.pm",
+      "Hex Package Manager"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Hex warns of a potential breach of its own servers (self-report)."
+  },
+  {
+   "record_id": 25,
+   "held_out": false,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51093",
+    "canonical_url": "https://www.securityweek.com/fifa-says-it-has-been-victim-of-a-cyberattack-accessing-personal-and-business-information/",
+    "original_url": "https://www.securityweek.com/fifa-says-it-has-been-victim-of-a-cyberattack-accessing-personal-and-business-information/",
+    "headline": "FIFA Says It Has Been Victim of a Cyberattack Accessing ‘Personal and Business Information’",
+    "excerpt": "FIFA didn’t say when the cyberattack took place, or the precise nature of the hacked information.",
+    "published_at": "2026-11-26T12:06:55-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Associated Press",
+     "categories": [
+      "Data Breaches",
+      "data breach",
+      "FIFA"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach",
+     "attack"
+    ],
+    "victims": [
+     [
+      "FIFA"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "FIFA says it has been the victim of a cyberattack."
+  },
+  {
+   "record_id": 26,
+   "held_out": false,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51090",
+    "canonical_url": "https://www.securityweek.com/critical-juniper-session-smart-conductor-flaw-exploited-in-attacks/",
+    "original_url": "https://www.securityweek.com/critical-juniper-session-smart-conductor-flaw-exploited-in-attacks/",
+    "headline": "Critical Juniper Session Smart Conductor Flaw Exploited in Attacks",
+    "excerpt": "Tracked as CVE-2026-103406, the vulnerability allows remote attackers to execute arbitrary commands as root.",
+    "published_at": "2026-11-26T08:04:06-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Ionut Arghire",
+     "categories": [
+      "Vulnerabilities",
+      "exploited",
+      "Featured",
+      "Juniper",
+      "vulnerability"
+     ]
+    },
+    "cves": [
+     "CVE-2026-103406"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Juniper Session Smart Conductor"
+     ]
+    ],
+    "vendors": [
+     [
+      "Juniper",
+      "Juniper Networks"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "A product flaw exploited in attacks; no named victim."
+  },
+  {
+   "record_id": 27,
+   "held_out": true,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51087",
+    "canonical_url": "https://www.securityweek.com/mitel-micollab-zero-days-exploited-in-suspected-ai-assisted-attacks/",
+    "original_url": "https://www.securityweek.com/mitel-micollab-zero-days-exploited-in-suspected-ai-assisted-attacks/",
+    "headline": "Mitel MiCollab Zero-Days Exploited in Suspected AI-Assisted Attacks",
+    "excerpt": "Accenture says hackers exploited MiCollab flaws before Mitel’s advisory, likely aided by AI, in a suspected extortion campaign.",
+    "published_at": "2026-11-26T06:35:25-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Eduard Kovacs",
+     "categories": [
+      "Vulnerabilities",
+      "CISA KEV",
+      "exploited",
+      "Featured",
+      "MiCollab",
+      "Mitel",
+      "vulnerability"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Mitel MiCollab",
+      "MiCollab"
+     ]
+    ],
+    "vendors": [
+     [
+      "Mitel"
+     ]
+    ],
+    "reporters": [
+     [
+      "Accenture"
+     ]
+    ]
+   },
+   "note": "Accenture reports exploitation of Mitel's product; neither is the victim."
+  },
+  {
+   "record_id": 29,
+   "held_out": false,
+   "record": {
+    "source_id": "securityweek",
+    "guid": "https://www.securityweek.com/?p=51082",
+    "canonical_url": "https://www.securityweek.com/1password-breach-exposes-customer-data-internal-source-code/",
+    "original_url": "https://www.securityweek.com/1password-breach-exposes-customer-data-internal-source-code/",
+    "headline": "1Password Breach Exposes Customer Data, Internal Source Code",
+    "excerpt": "A hacker used a compromised employee GitHub account to push malicious code and steal customer records, but vaults were not accessed.",
+    "published_at": "2026-11-26T03:32:10-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Eduard Kovacs",
+     "categories": [
+      "Data Breaches",
+      "1Password",
+      "data breach",
+      "Featured",
+      "source code"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "1Password"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "1Password breach; the GitHub account was the way in, GitHub is not a victim."
+  },
+  {
+   "record_id": 31,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html",
+    "canonical_url": "https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html",
+    "original_url": "https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html",
+    "headline": "pCloud Password Manager Hit by Cyber Attack Involving Email Address Exposure and Login Attempts",
+    "excerpt": "Cross-platform password manager pCloud Pass has confirmed it was targeted by a cyber attack after users reported seeing unknown devices being connected to their accounts. \"A cyber attack targeting pCloud Pass occurred, which was promptly contained by the pCloud team,\" the Swiss company said in…",
+    "published_at": "2026-11-28T03:08:11-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach",
+     "attack"
+    ],
+    "victims": [
+     [
+      "pCloud"
+     ]
+    ],
+    "products": [
+     [
+      "pCloud Pass"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Same pCloud incident as record 8, another outlet."
+  },
+  {
+   "record_id": 33,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/microsoft-store-app-found-delivering.html",
+    "canonical_url": "https://thehackernews.com/2026/11/microsoft-store-app-found-delivering.html",
+    "original_url": "https://thehackernews.com/2026/11/microsoft-store-app-found-delivering.html",
+    "headline": "Microsoft Store App Found Delivering Vinci RAT Capable of Remote System Control",
+    "excerpt": "Cybersecurity researchers have disclosed details of a cyber attack in which a threat actor leveraged a Microsoft Store application to deliver a remote access trojan (RAT) called Vinci RAT. The intrusion, according to eSentire, begins with a redirection to a bogus site for a sniping tool…",
+    "published_at": "2026-11-27T06:49:34-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Microsoft Store"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "eSentire"
+     ]
+    ]
+   },
+   "note": "Researchers describe a malware campaign using a Microsoft Store app; Microsoft is not hit."
+  },
+  {
+   "record_id": 36,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
+    "canonical_url": "https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
+    "original_url": "https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
+    "headline": "Switzerland Confirms AI-Assisted Cyberattacks Breached Critical Infrastructure Operators",
+    "excerpt": "Attackers using AI agents have broken into computer systems at Swiss organizations in four of five confirmed attacks, the first such cases in the country, the country's cybersecurity agency said yesterday. Three of the attacks targeted critical infrastructure operators, and two of those succeeded…",
+    "published_at": "2026-11-27T01:04:20-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "Switzerland",
+      "the country's cybersecurity agency"
+     ]
+    ]
+   },
+   "note": "Unnamed Swiss operators breached; a country is never the victim organisation."
+  },
+  {
+   "record_id": 39,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/north-korea-linked-polinrider-poisons.html",
+    "canonical_url": "https://thehackernews.com/2026/11/north-korea-linked-polinrider-poisons.html",
+    "original_url": "https://thehackernews.com/2026/11/north-korea-linked-polinrider-poisons.html",
+    "headline": "North Korea-Linked PolinRider Poisons Over 7,600 GitHub Repositories to Spread Malware",
+    "excerpt": "The threat actors behind the PolinRider campaign have compromised over 7,600 GitHub repositories, in some cases planting a Python loader capable of delivering next-stage payloads, as evidence emerges that the activity may have started as far back as February 2025. \"These are real developers, not…",
+    "published_at": "2026-11-26T10:13:41-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "supply_chain"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "GitHub"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Thousands of developers' repositories poisoned; GitHub is the platform."
+  },
+  {
+   "record_id": 44,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/13-malicious-nuget-packages-turn-fake.html",
+    "canonical_url": "https://thehackernews.com/2026/11/13-malicious-nuget-packages-turn-fake.html",
+    "original_url": "https://thehackernews.com/2026/11/13-malicious-nuget-packages-turn-fake.html",
+    "headline": "13 Malicious NuGet Packages Turn Fake .NET Job Assessments Into Malware Delivery Traps",
+    "excerpt": "Cybersecurity researchers have discovered 13 malicious NuGet packages that are designed to target Windows .NET developers under the guise of a fake take-home job assessment. \"Most of the packages pose as WinUI 3 and WPF [Windows Presentation Foundation] button controls,\" Socket security researcher…",
+    "published_at": "2026-11-25T22:48:52-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "supply_chain"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "NuGet",
+      ".NET"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "Socket"
+     ]
+    ]
+   },
+   "note": "The brief's event 39: 13 malicious NuGet packages targeting .NET developers. .NET is a platform, not a victim."
+  },
+  {
+   "record_id": 45,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html",
+    "canonical_url": "https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html",
+    "original_url": "https://thehackernews.com/2026/11/hackers-exploit-two-geoserver-flaws-as.html",
+    "headline": "Hackers Exploit Two GeoServer Flaws as Researchers Warn of Unauthenticated RCE Chains",
+    "excerpt": "Threat actors are actively exploiting two newly patched security flaws in GeoServer, according to watchTowr. The vulnerabilities in question are CVE-2026-120705 and CVE-2026-129243, details of which are below - CVE-2026-120705 (CVSS score: 8.6) - An arbitrary file read vulnerability that could…",
+    "published_at": "2026-11-25T07:48:54-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": [
+     "CVE-2026-120705",
+     "CVE-2026-129243"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "GeoServer"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "watchTowr"
+     ]
+    ]
+   },
+   "note": "Two GeoServer flaws exploited, per watchTowr."
+  },
+  {
+   "record_id": 46,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/us-treasurys-fincen-takes-some-systems.html",
+    "canonical_url": "https://thehackernews.com/2026/11/us-treasurys-fincen-takes-some-systems.html",
+    "original_url": "https://thehackernews.com/2026/11/us-treasurys-fincen-takes-some-systems.html",
+    "headline": "U.S. Treasury's Financial Crimes Agency Takes Some Systems Offline After Cyber Intrusion",
+    "excerpt": "The U.S. Treasury Department's Financial Crimes Enforcement Network (FinCEN) has been hit by a cybersecurity incident that resulted in \"unauthorized access to a limited subset of its systems,\" the bureau said on Tuesday. As a precaution, it has taken some systems offline. The bureau collects…",
+    "published_at": "2026-11-25T07:30:08-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attack",
+     "breach"
+    ],
+    "victims": [
+     [
+      "FinCEN",
+      "Financial Crimes Enforcement Network",
+      "U.S. Treasury's Financial Crimes Agency",
+      "Financial Crimes Agency"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "FinCEN hit by an intrusion, systems offline."
+  },
+  {
+   "record_id": 49,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/ex-openai-employee-accused-of-bugging.html",
+    "canonical_url": "https://thehackernews.com/2026/11/ex-openai-employee-accused-of-bugging.html",
+    "original_url": "https://thehackernews.com/2026/11/ex-openai-employee-accused-of-bugging.html",
+    "headline": "Ex-OpenAI Employee Accused of Bugging Company Offices Granted $1 Million Bail",
+    "excerpt": "A former OpenAI employee accused of concealing a covert recording device at the company's San Francisco offices will be allowed to be released from jail on a $1 million bond, a San Francisco federal court judge ruled Tuesday. Abdulrahman Alfozan, a 35-year-old Saudi national, was arrested on…",
+    "published_at": "2026-11-25T05:43:07-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "legal_policy"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "The brief's event 43: a court story about a former employee. Not a cyber incident."
+  },
+  {
+   "record_id": 50,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/hackers-exploited-cvss-100-hexpm-rce.html",
+    "canonical_url": "https://thehackernews.com/2026/11/hackers-exploited-cvss-100-hexpm-rce.html",
+    "original_url": "https://thehackernews.com/2026/11/hackers-exploited-cvss-100-hexpm-rce.html",
+    "headline": "Hackers Exploited CVSS 10.0 Hex.pm RCE Flaw to Compromise 6 Package Registry Servers",
+    "excerpt": "An attacker ran operating system commands on Monday on six production servers of Hex.pm, the package registry that Elixir and Erlang developers fetch their dependencies from. The flaw used in the attack had been in the registry's code since February 2016, and the team that maintains the service…",
+    "published_at": "2026-11-25T04:06:59-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attack",
+     "exploitation",
+     "breach"
+    ],
+    "victims": [
+     [
+      "Hex.pm",
+      "Hex"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An attacker compromised six Hex.pm servers through its own flaw."
+  },
+  {
+   "record_id": 51,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/hackers-compromise-24-check-point.html",
+    "canonical_url": "https://thehackernews.com/2026/11/hackers-compromise-24-check-point.html",
+    "original_url": "https://thehackernews.com/2026/11/hackers-compromise-24-check-point.html",
+    "headline": "Hackers Compromise 24 Check Point Management Servers in Suspected AI-Driven Attack Campaign",
+    "excerpt": "An unknown threat actor has been using artificial intelligence (AI)-driven offensive tooling in a campaign targeting Check Point Security Management servers, impacting 22 distinct organizations across the world. The intrusion activity, tracked by GreyNoise under the moniker GreyNoise Threat 13…",
+    "published_at": "2026-11-25T01:50:19-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "exploitation",
+     "attack"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Check Point Management Servers",
+      "Check Point Security Management"
+     ]
+    ],
+    "vendors": [
+     [
+      "Check Point"
+     ]
+    ],
+    "reporters": [
+     [
+      "GreyNoise"
+     ]
+    ]
+   },
+   "note": "Servers running Check Point's product were compromised at 22 unnamed organisations; Check Point is the vendor."
+  },
+  {
+   "record_id": 53,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/wordpress-blocks-six-backdoored-wp.html",
+    "canonical_url": "https://thehackernews.com/2026/11/wordpress-blocks-six-backdoored-wp.html",
+    "original_url": "https://thehackernews.com/2026/11/wordpress-blocks-six-backdoored-wp.html",
+    "headline": "WordPress Blocks Six Backdoored WP Connect Plugins Before Malicious Releases Go Live",
+    "excerpt": "WordPress has removed six WordPress plugins developed by WP Connect after they were backdoored on November 22, 2026, to enable arbitrary code execution on sites that have them installed, following a suspected compromise of the developer's account. The WordPress plugins team has proactively…",
+    "published_at": "2026-11-25T01:21:12-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "supply_chain"
+    ],
+    "victims": [
+     [
+      "WP Connect"
+     ]
+    ],
+    "products": [
+     [
+      "WP Connect plugins"
+     ]
+    ],
+    "vendors": [
+     [
+      "WP Connect"
+     ]
+    ],
+    "reporters": [
+     [
+      "WordPress",
+      "WordPress plugins team"
+     ]
+    ]
+   },
+   "note": "WordPress removes backdoored plugins after the developer's account was compromised."
+  },
+  {
+   "record_id": 56,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/okta-links-shinyhunters-associated.html",
+    "canonical_url": "https://thehackernews.com/2026/11/okta-links-shinyhunters-associated.html",
+    "original_url": "https://thehackernews.com/2026/11/okta-links-shinyhunters-associated.html",
+    "headline": "Okta Links ShinyHunters-Associated Vishing Group to New INCEPTION Data Leak Site",
+    "excerpt": "A threat cluster previously assessed to be affiliated with the ShinyHunters extortion crew may have rebranded and continued operations under a new name called INCEPTION, according to Okta's Threat Intelligence team. The cluster, dubbed O-UNC-053, is characterized by the use of voice phishing (aka…",
+    "published_at": "2026-11-24T08:28:21-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "Okta",
+      "Okta's Threat Intelligence team"
+     ]
+    ]
+   },
+   "note": "The brief's event 50: Okta's threat intelligence links a group to a leak site. Okta is the reporter, not breached."
+  },
+  {
+   "record_id": 57,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/hackers-found-way-around-github-sha.html",
+    "canonical_url": "https://thehackernews.com/2026/11/hackers-found-way-around-github-sha.html",
+    "original_url": "https://thehackernews.com/2026/11/hackers-found-way-around-github-sha.html",
+    "headline": "Hackers Found a Way Around GitHub SHA Pinning. This Webinar Explains How to Close the Gap",
+    "excerpt": "Pinning GitHub Actions to an exact version of their code, known as SHA pinning, has become the go-to defense against software supply chain attacks. Attackers have already found a way around it. In March 2026, the hackers who hijacked Trivy, a widely used open-source security scanner, planted…",
+    "published_at": "2026-11-24T07:42:09-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "commentary",
+     "announcement"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "GitHub",
+      "GitHub Actions"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A webinar promotion."
+  },
+  {
+   "record_id": 58,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/google-researcher-shows-how-single-bit.html",
+    "canonical_url": "https://thehackernews.com/2026/11/google-researcher-shows-how-single-bit.html",
+    "original_url": "https://thehackernews.com/2026/11/google-researcher-shows-how-single-bit.html",
+    "headline": "Google Researcher Shows How a Single Bit Change in .NET Files Bypassed Windows Code Integrity",
+    "excerpt": "A quirk in how the .NET Framework loads a program file let a local attacker run untrusted code past two separate protections on Windows built to block it, Google Project Zero researcher James Forshaw showed in a write-up published yesterday. The same loading behavior bypassed Oracle VirtualBox's…",
+    "published_at": "2026-11-24T07:02:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": [
+     "CVE-2026-87268"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [
+     [
+      ".NET",
+      ".NET Framework"
+     ],
+     [
+      "Windows"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "Google",
+      "Google Project Zero",
+      "James Forshaw"
+     ]
+    ]
+   },
+   "note": "The brief's event 52: a Google researcher's finding. Google is the researcher."
+  },
+  {
+   "record_id": 60,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/microsoft-fixes-azure-api-management.html",
+    "canonical_url": "https://thehackernews.com/2026/11/microsoft-fixes-azure-api-management.html",
+    "original_url": "https://thehackernews.com/2026/11/microsoft-fixes-azure-api-management.html",
+    "headline": "Microsoft Fixes Azure API Management Classic Flaw as Actor Targets Customer Secrets",
+    "excerpt": "Norway's National Security Authority (NSM) has disclosed that it became aware of a security vulnerability in Microsoft's Azure API Management (APIM) that has affected multiple businesses in the country, including energy companies Equinor and Skagerak Energi. \"An unknown actor has been actively…",
+    "published_at": "2026-11-24T05:44:49-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [
+     [
+      "Equinor"
+     ],
+     [
+      "Skagerak Energi"
+     ]
+    ],
+    "products": [
+     [
+      "Azure API Management"
+     ]
+    ],
+    "vendors": [
+     [
+      "Microsoft"
+     ]
+    ],
+    "reporters": [
+     [
+      "NSM",
+      "Norway's National Security Authority"
+     ]
+    ]
+   },
+   "note": "Microsoft fixes a flaw an actor used against businesses the excerpt names (Equinor, Skagerak Energi)."
+  },
+  {
+   "record_id": 62,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/openai-and-cisco-unveil-ai-assisted.html",
+    "canonical_url": "https://thehackernews.com/2026/11/openai-and-cisco-unveil-ai-assisted.html",
+    "original_url": "https://thehackernews.com/2026/11/openai-and-cisco-unveil-ai-assisted.html",
+    "headline": "OpenAI and Cisco Unveil AI-Assisted Linux Security Tool to Block Exploits Before Patching",
+    "excerpt": "OpenAI and Cisco have teamed up to launch Shirudo (meaning \"shield\" in Japanese), an open-source Linux runtime that allows artificial intelligence (AI) agents to defend systems without downtime. \"It lets agents write dynamic eBPF controls to shield systems from exploits, giving defenders more time…",
+    "published_at": "2026-11-24T01:02:57-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Shirudo"
+     ]
+    ],
+    "vendors": [
+     [
+      "OpenAI"
+     ],
+     [
+      "Cisco"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "The brief's event 56: a product launch. Not an incident."
+  },
+  {
+   "record_id": 64,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/webworm-suspected-of-modifying.html",
+    "canonical_url": "https://thehackernews.com/2026/11/webworm-suspected-of-modifying.html",
+    "original_url": "https://thehackernews.com/2026/11/webworm-suspected-of-modifying.html",
+    "headline": "Webworm Suspected of Modifying SoftEther VPN to Evade Detection and Hide Remote Access",
+    "excerpt": "The China-aligned threat actor known as Webworm is suspected to be using a custom version of the open-source SoftEther VPN Bridge tool in an attempt to remove recognizable detection fingerprints, while disguising it as network-monitoring software to establish covert remote access to compromised…",
+    "published_at": "2026-11-23T12:45:15-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "SoftEther VPN"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A threat actor's tooling: research."
+  },
+  {
+   "record_id": 67,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/hackers-exploit-critical-screenconnect.html",
+    "canonical_url": "https://thehackernews.com/2026/11/hackers-exploit-critical-screenconnect.html",
+    "original_url": "https://thehackernews.com/2026/11/hackers-exploit-critical-screenconnect.html",
+    "headline": "Hackers Exploit Critical ScreenConnect Flaw to Hijack MSP Technician PCs Without Warning",
+    "excerpt": "Threat actors are exploiting a now-patched security flaw in ConnectWise ScreenConnect to target managed service provider (MSP) servers. The activity revolves around CVE-2026-84869 (CVSS score: 9.9), a critical ScreenConnect client flaw that allows a guest to transfer and execute a malicious…",
+    "published_at": "2026-11-23T07:41:04-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": [
+     "CVE-2026-84869"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "ScreenConnect",
+      "ConnectWise ScreenConnect"
+     ]
+    ],
+    "vendors": [
+     [
+      "ConnectWise"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "A product flaw exploited against unnamed MSPs."
+  },
+  {
+   "record_id": 72,
+   "held_out": true,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/openrouter-drops-3-providers-after.html",
+    "canonical_url": "https://thehackernews.com/2026/11/openrouter-drops-3-providers-after.html",
+    "original_url": "https://thehackernews.com/2026/11/openrouter-drops-3-providers-after.html",
+    "headline": "OpenRouter Drops 3 Providers After Researchers Catch Months of Prompt Theft at AI Hosting Firms",
+    "excerpt": "Attackers stole data from inside three AI inference providers for months, and none of the three knew until researchers told them, the industrial cybersecurity company Dragos said this week. Some of the stolen requests were flagged as Zero Data Retention, the setting that is supposed to mean a…",
+    "published_at": "2026-11-22T00:06:55-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "Dragos"
+     ]
+    ]
+   },
+   "note": "Three unnamed AI providers had data stolen; OpenRouter acted and Dragos reported. No named victim."
+  },
+  {
+   "record_id": 74,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/a-single-malicious-webpage-let.html",
+    "canonical_url": "https://thehackernews.com/2026/11/a-single-malicious-webpage-let.html",
+    "original_url": "https://thehackernews.com/2026/11/a-single-malicious-webpage-let.html",
+    "headline": "A Single Malicious Webpage Let Researchers Hijack Meta Muse and Access Private Chats",
+    "excerpt": "A malicious webpage could extract a Meta Muse user's private conversations and stored memories from the assistant without triggering any approval prompt, researchers have shown. The same attack could be extended to reach the credentials Muse stores for the user's connected accounts. The work was a…",
+    "published_at": "2026-11-21T06:53:07-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Meta Muse"
+     ]
+    ],
+    "vendors": [
+     [
+      "Meta"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "Researchers demonstrate an attack on Meta Muse; no one was hit."
+  },
+  {
+   "record_id": 77,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/signal-blocks-ai-agents-from-reading.html",
+    "canonical_url": "https://thehackernews.com/2026/11/signal-blocks-ai-agents-from-reading.html",
+    "original_url": "https://thehackernews.com/2026/11/signal-blocks-ai-agents-from-reading.html",
+    "headline": "Signal Blocks AI Agents From Reading Private Chats via Screenshots on Android and iOS",
+    "excerpt": "Signal has announced that it will restrict screenshots by default to stop artificial intelligence (AI) agents from reading private chats on Android and iOS devices, but conceded that the protection is \"incomplete.\" The feature applies to agentic systems built into iOS 27 and on Android versions…",
+    "published_at": "2026-11-21T03:49:20-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Signal"
+     ]
+    ],
+    "vendors": [
+     [
+      "Signal"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "Signal announces a feature."
+  },
+  {
+   "record_id": 79,
+   "held_out": false,
+   "record": {
+    "source_id": "thehackernews",
+    "guid": "https://thehackernews.com/2026/11/whatsapp-patches-3-security-flaws.html",
+    "canonical_url": "https://thehackernews.com/2026/11/whatsapp-patches-3-security-flaws.html",
+    "original_url": "https://thehackernews.com/2026/11/whatsapp-patches-3-security-flaws.html",
+    "headline": "WhatsApp Patches 3 Security Flaws, Including Android Bug Suspected of Use in Scams",
+    "excerpt": "Meta-owned WhatsApp has addressed security vulnerabilities, including one impacting its Android app that it suspects may have been exploited in connection with scam messages. The vulnerability, tracked as CVE-2026-23871 (CVSS score: 3.5), has been described as a case of incomplete validation of…",
+    "published_at": "2026-11-20T12:57:20-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "info@thehackernews.com (The Hacker News)"
+    },
+    "cves": [
+     "CVE-2026-23871"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "patch_release",
+     "exploitation",
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "WhatsApp"
+     ]
+    ],
+    "vendors": [
+     [
+      "WhatsApp",
+      "Meta"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "WhatsApp patches its own flaws, one suspected exploited."
+  },
+  {
+   "record_id": 81,
+   "held_out": true,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks",
+    "canonical_url": "https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks",
+    "original_url": "https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks",
+    "headline": "Matters.AI Lands India’s Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks",
+    "excerpt": "The security startup consolidates four legacy security tools into an autonomous platform that uses context-aware AI to trace sensitive data lineage, analyze user intent, and automatically remediate threats across enterprise environments.",
+    "published_at": "2026-11-27T10:27:20-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {},
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Funding news."
+  },
+  {
+   "record_id": 84,
+   "held_out": false,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/threat-intelligence/attackers-net-developers-poisoned-job-assessments",
+    "canonical_url": "https://www.darkreading.com/threat-intelligence/attackers-net-developers-poisoned-job-assessments",
+    "original_url": "https://www.darkreading.com/threat-intelligence/attackers-net-developers-poisoned-job-assessments",
+    "headline": "Attackers Target .NET Developers With Poisoned Job Assessments",
+    "excerpt": "Researchers discovered 13 malicious NuGet packages as part of a fake recruitment campaign that spreads malware and gives attackers access to developers' machines.",
+    "published_at": "2026-11-25T10:48:04-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Elizabeth Montalbano"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "supply_chain"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "NuGet",
+      ".NET"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "The brief's event 77: the same NuGet campaign as record 44, another outlet."
+  },
+  {
+   "record_id": 92,
+   "held_out": false,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/endpoint-security/crowdstrike-ai-security-push-zscaler-deal",
+    "canonical_url": "https://www.darkreading.com/endpoint-security/crowdstrike-ai-security-push-zscaler-deal",
+    "original_url": "https://www.darkreading.com/endpoint-security/crowdstrike-ai-security-push-zscaler-deal",
+    "headline": "CrowdStrike Makes AI Security Push With Blockbuster Zscaler Deal",
+    "excerpt": "CrowdStrike's $44 billion acquisition of Zscaler would unite endpoint protection and zero-trust network security to obtain greater control over AI agents.",
+    "published_at": "2026-11-23T16:21:42-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Jeffrey Schwartz"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An acquisition."
+  },
+  {
+   "record_id": 101,
+   "held_out": false,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/endpoint-security/microsoft-offense-defense-ai-security-tools",
+    "canonical_url": "https://www.darkreading.com/endpoint-security/microsoft-offense-defense-ai-security-tools",
+    "original_url": "https://www.darkreading.com/endpoint-security/microsoft-offense-defense-ai-security-tools",
+    "headline": "Microsoft Debuts Offensive, Defensive Security Tools for the AI Era",
+    "excerpt": "At its Ignite technical conference, Microsoft announced AI agent security tools and transparency standards to protect enterprise systems.",
+    "published_at": "2026-11-20T08:51:30-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Agam Shah"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [
+     [
+      "Microsoft"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "Microsoft launches tools."
+  },
+  {
+   "record_id": 103,
+   "held_out": false,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/cyberattacks-data-breaches/second-norwegian-energy-company-breached",
+    "canonical_url": "https://www.darkreading.com/cyberattacks-data-breaches/second-norwegian-energy-company-breached",
+    "original_url": "https://www.darkreading.com/cyberattacks-data-breaches/second-norwegian-energy-company-breached",
+    "headline": "Second Norwegian Energy Company Breached in 2 Days",
+    "excerpt": "No specific link has been drawn between the two incidents, though they certainly sing the same notes.",
+    "published_at": "2026-11-19T15:14:15-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Nate Nelson"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A breach of an unnamed company: an incident with no named victim."
+  },
+  {
+   "record_id": 108,
+   "held_out": true,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/cyberattacks-data-breaches/cold-relic-turns-one-cloud-breach-into-another",
+    "canonical_url": "https://www.darkreading.com/cyberattacks-data-breaches/cold-relic-turns-one-cloud-breach-into-another",
+    "original_url": "https://www.darkreading.com/cyberattacks-data-breaches/cold-relic-turns-one-cloud-breach-into-another",
+    "headline": "Russia's Cold Relic APT Turns One Cloud Breach Into Another",
+    "excerpt": "The state-sponsored threat group is using data stolen from one victim to target others via convincing impersonations and social engineering attacks.",
+    "published_at": "2026-11-18T16:59:46-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Jai Vijayan"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A state group's methods: research."
+  },
+  {
+   "record_id": 117,
+   "held_out": true,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/vulnerabilities-threats/google-project-zero-bug-disclosure-deadlines",
+    "canonical_url": "https://www.darkreading.com/vulnerabilities-threats/google-project-zero-bug-disclosure-deadlines",
+    "original_url": "https://www.darkreading.com/vulnerabilities-threats/google-project-zero-bug-disclosure-deadlines",
+    "headline": "Google Project Zero Slashes Bug Disclosure Deadlines, Splitting Experts",
+    "excerpt": "One of the oldest running bug disclosure programs announced it would shorten public disclosure timelines to vendors from 120 days to 30 over the next 14 months.",
+    "published_at": "2026-11-16T17:08:20-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Alexander Culafi"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "announcement",
+     "legal_policy"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "A disclosure-policy change by Google Project Zero. Not an incident."
+  },
+  {
+   "record_id": 120,
+   "held_out": true,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/cyberattacks-data-breaches/china-nexus-actors-breach-10-organizations-ai-driven-attacks",
+    "canonical_url": "https://www.darkreading.com/cyberattacks-data-breaches/china-nexus-actors-breach-10-organizations-ai-driven-attacks",
+    "original_url": "https://www.darkreading.com/cyberattacks-data-breaches/china-nexus-actors-breach-10-organizations-ai-driven-attacks",
+    "headline": "China-Nexus Actors Breach 10 Organizations in AI-Driven Attacks",
+    "excerpt": "Attackers used Cairn once again in autonomous attacks that targeted advanced manufacturing and defense sectors, as well as civil and human rights organizations.",
+    "published_at": "2026-11-16T11:36:55-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Elizabeth Montalbano"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Ten unnamed organisations breached."
+  },
+  {
+   "record_id": 124,
+   "held_out": false,
+   "record": {
+    "source_id": "darkreading",
+    "guid": "https://www.darkreading.com/cybersecurity-operations/attackers-binance-breach-targeted-weakness-missing-controls",
+    "canonical_url": "https://www.darkreading.com/cybersecurity-operations/attackers-binance-breach-targeted-weakness-missing-controls",
+    "original_url": "https://www.darkreading.com/cybersecurity-operations/attackers-binance-breach-targeted-weakness-missing-controls",
+    "headline": "Attackers in Binance Breach Targeted Known Weakness, Missing Controls",
+    "excerpt": "Blockchain complexities, such as attacker-deployed sweepers, hobble security controls designed to limit the damage of an exchange compromise.",
+    "published_at": "2026-11-13T08:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Robert Lemos"
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "Binance"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Attackers in the Binance breach."
+  },
+  {
+   "record_id": 135,
+   "held_out": true,
+   "record": {
+    "source_id": "securityaffairs",
+    "guid": "https://securityaffairs.com/?p=204100",
+    "canonical_url": "https://securityaffairs.com/204100/data-breach/fifa-confirms-a-cyberattack-hackers-claim-12-gb-of-internal-files.html",
+    "original_url": "https://securityaffairs.com/204100/data-breach/fifa-confirms-a-cyberattack-hackers-claim-12-gb-of-internal-files.html",
+    "headline": "FIFA Confirms a Cyberattack, Hackers Claim 12 GB of Internal Files",
+    "excerpt": "FIFA confirms a cyberattack exposing personal and business data, while the Handsome Boy Hacking Club claims responsibility for the breach. FIFA confirmed it was the victim of a cyberattack, threat actors gained access to what soccer’s world governing body describes as a “limited set of personal…",
+    "published_at": "2026-11-27T03:48:03-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Pierluigi Paganini",
+     "categories": [
+      "Breaking News",
+      "Cyber Crime",
+      "Data Breach",
+      "Security",
+      "Cybercrime",
+      "data breach",
+      "Fifa",
+      "Hacking",
+      "hacking news",
+      "information security news",
+      "IT Information Security",
+      "Pierluigi Paganini",
+      "Security Affairs",
+      "Security News"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach",
+     "attack"
+    ],
+    "victims": [
+     [
+      "FIFA"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "FIFA confirms a cyberattack; a group claims the files. Same incident as record 25."
+  },
+  {
+   "record_id": 138,
+   "held_out": true,
+   "record": {
+    "source_id": "securityaffairs",
+    "guid": "https://securityaffairs.com/?p=204049",
+    "canonical_url": "https://securityaffairs.com/204049/data-breach/australias-flight-centre-data-breach-exposes-customer-records-and-passport-details.html",
+    "original_url": "https://securityaffairs.com/204049/data-breach/australias-flight-centre-data-breach-exposes-customer-records-and-passport-details.html",
+    "headline": "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details",
+    "excerpt": "Australia’s Flight Centre is investigating a third-party breach that exposed customer travel records and limited passport details. Australia’s Flight Centre Travel Group is investigating a cyber incident involving a third-party accommodation booking system that may have exposed a significant…",
+    "published_at": "2026-11-26T06:51:11-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Pierluigi Paganini",
+     "categories": [
+      "Breaking News",
+      "Cyber Crime",
+      "Data Breach",
+      "Hacking",
+      "Security",
+      "Flight Centre",
+      "Flight Centre Travel Group",
+      "hacking news",
+      "information security news",
+      "IT Information Security",
+      "Pierluigi Paganini",
+      "Security Affairs",
+      "Security News"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "Flight Centre",
+      "Flight Centre Travel Group"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Flight Centre data breach."
+  },
+  {
+   "record_id": 140,
+   "held_out": false,
+   "record": {
+    "source_id": "securityaffairs",
+    "guid": "https://securityaffairs.com/?p=204014",
+    "canonical_url": "https://securityaffairs.com/204014/hacking/u-s-cisa-adds-hpe-juniper-session-smart-conductor-and-session-smart-router-flaw-to-its-known-exploited-vulnerabilities-catalog.html",
+    "original_url": "https://securityaffairs.com/204014/hacking/u-s-cisa-adds-hpe-juniper-session-smart-conductor-and-session-smart-router-flaw-to-its-known-exploited-vulnerabilities-catalog.html",
+    "headline": "U.S. CISA adds HPE, Danfoss, Mitel MiCollab, and Vates Xen Orchestra flaws to its Known Exploited Vulnerabilities catalog",
+    "excerpt": "U.S. Cybersecurity and Infrastructure Security Agency (CISA) adds HPE, Danfoss, Mitel MiCollab, and Vates Xen Orchestra flaws to its Known Exploited Vulnerabilities catalog. The U.S. Cybersecurity and Infrastructure Security Agency (CISA) added the following HPE, Danfoss, Mitel MiCollab, and Vates…",
+    "published_at": "2026-11-26T01:05:09-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Pierluigi Paganini",
+     "categories": [
+      "Breaking News",
+      "Hacking",
+      "Security",
+      "CISA",
+      "hacking news",
+      "information security news",
+      "IT Information Security",
+      "Known Exploited Vulnerabilities Catalog",
+      "Pierluigi Paganini",
+      "Security Affairs",
+      "Security News"
+     ]
+    },
+    "cves": [
+     "CVE-2023-25914"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "CISA",
+      "U.S. Cybersecurity and Infrastructure Security Agency"
+     ]
+    ]
+   },
+   "note": "CISA adds several vendors' flaws to its catalog: CISA reports, no victim."
+  },
+  {
+   "record_id": 141,
+   "held_out": true,
+   "record": {
+    "source_id": "krebsonsecurity",
+    "guid": "https://krebsonsecurity.com/?p=74696",
+    "canonical_url": "https://krebsonsecurity.com/2026/11/cto-of-ransomwarehelp-indicted-for-wire-fraud/",
+    "original_url": "https://krebsonsecurity.com/2026/11/cto-of-ransomwarehelp-indicted-for-wire-fraud/",
+    "headline": "CTO of ‘RansomwareHelp’ Indicted for Wire Fraud",
+    "excerpt": "The chief technology officer and co-founder of ransomwarehelp.com, a six year old Florida business that claimed to use \"advanced cryptographic tools\" to restore data locked by ransomware, has been charged with wire fraud after an FBI sting operation found the company was simply paying the…",
+    "published_at": "2026-11-20T19:36:39-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "BrianKrebs",
+     "categories": [
+      "A Little Sunshine",
+      "Ne'er-Do-Well News",
+      "Ransomware",
+      "Web Fraud 2.0",
+      "Juan Ricardo Palacio Escobar",
+      "LockBit",
+      "Paul Ihme",
+      "ransomwarehelp.com",
+      "Soteria"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "legal_policy"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An indictment."
+  },
+  {
+   "record_id": 144,
+   "held_out": true,
+   "record": {
+    "source_id": "krebsonsecurity",
+    "guid": "https://krebsonsecurity.com/?p=74619",
+    "canonical_url": "https://krebsonsecurity.com/2026/11/microsoft-fixes-nearly-1100-security-vulnerabilities/",
+    "original_url": "https://krebsonsecurity.com/2026/11/microsoft-fixes-nearly-1100-security-vulnerabilities/",
+    "headline": "Microsoft Fixes Nearly 1,100 Security Vulnerabilities",
+    "excerpt": "Microsoft did another four-digit patch drop today, releasing updates to fix almost 1,100 security vulnerabilities in its Windows operating systems and supported software. This month's Patch Tuesday addresses 63 critical flaws -- including a zero-day in Microsoft Outlook -- and comes amid important…",
+    "published_at": "2026-11-10T16:55:03-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "BrianKrebs",
+     "categories": [
+      "Latest Warnings",
+      "Security Tools",
+      "Time to Patch",
+      "adobe",
+      "Chris Goettl",
+      "CVE-2026-124194",
+      "CVE-2026-125350",
+      "google",
+      "Ivanti",
+      "Lee Neely",
+      "microsoft",
+      "Microsoft Office",
+      "Microsoft Outlook",
+      "Mozilla",
+      "SANS Institute"
+     ]
+    },
+    "cves": [
+     "CVE-2026-124194",
+     "CVE-2026-125350"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "patch_release"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Windows"
+     ]
+    ],
+    "vendors": [
+     [
+      "Microsoft"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "Patch Tuesday."
+  },
+  {
+   "record_id": 146,
+   "held_out": false,
+   "record": {
+    "source_id": "krebsonsecurity",
+    "guid": "https://krebsonsecurity.com/?p=74548",
+    "canonical_url": "https://krebsonsecurity.com/2026/11/tech-firms-dismantle-botnet-that-turned-1-3m-tv-boxes-into-proxies/",
+    "original_url": "https://krebsonsecurity.com/2026/11/tech-firms-dismantle-botnet-that-turned-1-3m-tv-boxes-into-proxies/",
+    "headline": "Tech Firms Dismantle Botnet That Turned 1.3M TV Boxes Into Proxies",
+    "excerpt": "Google said today it worked with industry partners to dismantle a botnet made up of more than 1.3 million Android TV set-top boxes that ship with malicious software which secretly rents the user's Internet connection out to strangers and conducts advertising fraud. Experts involved in the takedown…",
+    "published_at": "2026-11-02T21:24:31-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "BrianKrebs",
+     "categories": [
+      "A Little Sunshine",
+      "Internet of Things (IoT)",
+      "Ne'er-Do-Well News",
+      "Web Fraud 2.0",
+      "Alarum Technologies",
+      "AppSalt",
+      "Ben Brundage",
+      "BMW/IPWeb",
+      "EarnFM",
+      "GaGaNode",
+      "google",
+      "Google Threat Intelligence Group",
+      "Honeygain",
+      "Jaguar",
+      "Kimwolf",
+      "LINKFOG",
+      "MECOOL",
+      "Motion Picture Association",
+      "NetNut",
+      "Skyworth Technology",
+      "Source",
+      "Superbox",
+      "Synthient",
+      "Traffmonetizer",
+      "XCPE botnet"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "legal_policy",
+     "research"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "Google"
+     ]
+    ]
+   },
+   "note": "A botnet takedown led by Google: law enforcement and industry action, not an incident with a victim."
+  },
+  {
+   "record_id": 148,
+   "held_out": false,
+   "record": {
+    "source_id": "krebsonsecurity",
+    "guid": "https://krebsonsecurity.com/?p=74480",
+    "canonical_url": "https://krebsonsecurity.com/2026/10/feds-suspect-ransom-negotiator-ran-shinyhunters-extortion-site/",
+    "original_url": "https://krebsonsecurity.com/2026/10/feds-suspect-ransom-negotiator-ran-shinyhunters-extortion-site/",
+    "headline": "Feds Suspect Ransom Negotiator Ran ShinyHunters Extortion Site",
+    "excerpt": "U.S. federal investigators pursuing the ShinyHunters hacking group that recently stole highly sensitive data from the FBI have identified executives at two different ransomware negotiation firms who maintained unusually close relations with the extortion group, KrebsOnSecurity has learned. Sources…",
+    "published_at": "2026-10-19T09:48:56-04:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "BrianKrebs",
+     "categories": [
+      "A Little Sunshine",
+      "Breadcrumbs",
+      "Data Breaches",
+      "Ne'er-Do-Well News",
+      "Ransomware",
+      "The Coming Storm",
+      "Angelo Martino",
+      "Aon Cyber Solutions Group",
+      "Apros Group",
+      "Bill Siegel",
+      "Coveware",
+      "CyberAcuView",
+      "CyberSteward",
+      "Cypfer",
+      "Cytelligence",
+      "Daniel Tobok",
+      "Dharma ransomware",
+      "Edward Dubrovsky",
+      "fbi",
+      "ghostbyte",
+      "Intuitive Surgical",
+      "Mark Camillo",
+      "Matthew Lane",
+      "MonsterCloud",
+      "Pepijn van der Stap",
+      "PowerSchool",
+      "ShinyHunters",
+      "Shinywire",
+      "The Globe and Mail",
+      "Unit 221B",
+      "Zohar Pinhasi"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "legal_policy"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An investigation into negotiators. Not itself an incident."
+  },
+  {
+   "record_id": 149,
+   "held_out": false,
+   "record": {
+    "source_id": "krebsonsecurity",
+    "guid": "https://krebsonsecurity.com/?p=74435",
+    "canonical_url": "https://krebsonsecurity.com/2026/10/u-k-sanctions-cryptomus-for-ru-money-laundering/",
+    "original_url": "https://krebsonsecurity.com/2026/10/u-k-sanctions-cryptomus-for-ru-money-laundering/",
+    "headline": "U.K. Sanctions Cryptomus for RU Money Laundering",
+    "excerpt": "The United Kingdom has issued economic sanctions against Cryptomus, a chameleonic cryptocurrency platform that experts say serves as a major conduit for payments related to ransomware, narcotics, darknet markets, fraud and cybercrime services that are helping Russia circumvent existing financial…",
+    "published_at": "2026-10-14T10:22:49-04:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "BrianKrebs",
+     "categories": [
+      "A Little Sunshine",
+      "Ne'er-Do-Well News",
+      "Russia's War on Ukraine",
+      "Web Fraud 2.0",
+      "Certa Payments",
+      "Chainalysis",
+      "Cryptomus",
+      "Heleket",
+      "Richard Sanders",
+      "TokenSpot",
+      "TRM Labs",
+      "Tsunami Payments",
+      "VexPay",
+      "WS Management and Advisory Corporation",
+      "Xeltox Enterprises"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "legal_policy"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Sanctions on Cryptomus: Cryptomus is sanctioned, not hit."
+  },
+  {
+   "record_id": 151,
+   "held_out": false,
+   "record": {
+    "source_id": "cisco-talos",
+    "guid": "6b06e221937fdc0001652344",
+    "canonical_url": "https://blog.talosintelligence.com/oh-is-it-thanksgiving-i-hadnt-noticed/",
+    "original_url": "https://blog.talosintelligence.com/oh-is-it-thanksgiving-i-hadnt-noticed/",
+    "headline": "Oh, is it Thanksgiving? I hadn’t noticed!",
+    "excerpt": "In true Thanksgiving fashion, David has a few thank-yous to give to the cybersecurity community (and a few choice words for threat actors).",
+    "published_at": "2026-11-25T14:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "David J. Bianco",
+     "categories": [
+      "Threat Source newsletter"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "commentary"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "Talos newsletter."
+  },
+  {
+   "record_id": 156,
+   "held_out": true,
+   "record": {
+    "source_id": "cisco-talos",
+    "guid": "6af420106df0700001a1f527",
+    "canonical_url": "https://blog.talosintelligence.com/uat-12643-suspected-north-korea-aligned-actor-blends-blockchain-resilience-with-targeted-infostealing/",
+    "original_url": "https://blog.talosintelligence.com/uat-12643-suspected-north-korea-aligned-actor-blends-blockchain-resilience-with-targeted-infostealing/",
+    "headline": "UAT-12643: Suspected North Korea-aligned actor blends blockchain resilience with targeted infostealing",
+    "excerpt": "Cisco Talos discovered malicious infrastructure associated with a financially motivated threat group we are tracking as UAT-12643.",
+    "published_at": "2026-11-18T06:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Chetan Raghuprasad",
+     "categories": [
+      "Threat Spotlight",
+      "RAT",
+      "Stealer",
+      "Cisco Talos Antivirus",
+      "Cisco Talos DNS Security",
+      "Cisco Talos Malware Protection",
+      "Cisco Talos Network Intrusion Prevention"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "Cisco Talos",
+      "Talos"
+     ]
+    ]
+   },
+   "note": "Talos tracks a threat group."
+  },
+  {
+   "record_id": 157,
+   "held_out": false,
+   "record": {
+    "source_id": "cisco-talos",
+    "guid": "6afc9f9589fda40001d45534",
+    "canonical_url": "https://blog.talosintelligence.com/java4shell/",
+    "original_url": "https://blog.talosintelligence.com/java4shell/",
+    "headline": "CVE-2026-114938: Critical vulnerability in OpenJDK Java",
+    "excerpt": "Cisco Talos is tracking the disclosure of a critical vulnerability in OpenJDK Java (CVE-2026-114938), dubbed “Java4Shell,” with a CVSS 4.0 score of 9.2 that may lead to unauthenticated remote code execution (RCE).",
+    "published_at": "2026-11-17T20:53:03-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Cisco Talos",
+     "categories": [
+      "Threat Advisory",
+      "Cisco Talos Network Intrusion Prevention"
+     ]
+    },
+    "cves": [
+     "CVE-2026-114938"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "OpenJDK",
+      "OpenJDK Java"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "Cisco Talos",
+      "Talos"
+     ]
+    ]
+   },
+   "note": "Talos tracks the disclosure of an OpenJDK flaw."
+  },
+  {
+   "record_id": 167,
+   "held_out": false,
+   "record": {
+    "source_id": "unit42",
+    "guid": "https://unit42.paloaltonetworks.com/?p=190150",
+    "canonical_url": "https://unit42.paloaltonetworks.com/cve-2026-123633-nginx-http2-vulnerability/",
+    "original_url": "https://unit42.paloaltonetworks.com/cve-2026-123633-nginx-http2-vulnerability/",
+    "headline": "NGINX HTTP/2 Use-After-Free: CVE-2026-123633",
+    "excerpt": "Technical analysis of CVE-2026-123633, an NGINX HTTP/2 use-after-free flaw, with details on affected versions, sanitizer tests, and patch guidance.",
+    "published_at": "2026-11-24T18:00:14-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Bon Berry",
+     "categories": [
+      "Threat Research",
+      "Vulnerabilities",
+      "CVE-2026-123633",
+      "memN0ps",
+      "NGINX",
+      "Proxy"
+     ]
+    },
+    "cves": [
+     "CVE-2026-123633"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "NGINX"
+     ]
+    ],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An NGINX flaw analysis."
+  },
+  {
+   "record_id": 171,
+   "held_out": true,
+   "record": {
+    "source_id": "unit42",
+    "guid": "https://unit42.paloaltonetworks.com/?p=189752",
+    "canonical_url": "https://unit42.paloaltonetworks.com/custom-rats-target-southeast-asia-governments/",
+    "original_url": "https://unit42.paloaltonetworks.com/custom-rats-target-southeast-asia-governments/",
+    "headline": "QUIC and Covert: Novel HTTP/3-Powered RATs Target Southeast Asian Governments",
+    "excerpt": "We uncover a Southeast Asian cyberespionage campaign deploying PerfectPioneer RAT, modular KUKURAT and stealth HTTP/3 C2 communication channels.",
+    "published_at": "2026-11-16T18:00:55-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Tom Fakterman",
+     "categories": [
+      "Malware",
+      "Threat Research",
+      "backdoor",
+      "Credential Harvesting",
+      "data exfiltration",
+      "DLL Sideloading",
+      "phishing",
+      "shellcode",
+      "TGR-STA-0049",
+      "XOR"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An espionage campaign against unnamed governments, Unit 42's own research."
+  },
+  {
+   "record_id": 178,
+   "held_out": false,
+   "record": {
+    "source_id": "unit42",
+    "guid": "https://unit42.paloaltonetworks.com/?p=189023",
+    "canonical_url": "https://unit42.paloaltonetworks.com/unwrapping-retail-cyber-threats/",
+    "original_url": "https://unit42.paloaltonetworks.com/unwrapping-retail-cyber-threats/",
+    "headline": "Unwrapping Retail Peak Season Cyber Threats",
+    "excerpt": "Unit 42 explores key peak shopping season retail cyber threats, from ransomware to AI attacks, and shares how to defend operations and customer trust.",
+    "published_at": "2026-10-28T14:00:10-04:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Matt Brady and Christa McHugh",
+     "categories": [
+      "Hospitality Hacks and Retail Reality Checks",
+      "Insights",
+      "data exfiltration",
+      "Frontier AI",
+      "Retail"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "research"
+    ],
+    "victims": [],
+    "products": [],
+    "vendors": [],
+    "reporters": [
+     [
+      "Unit 42"
+     ]
+    ]
+   },
+   "note": "Seasonal threat overview."
+  },
+  {
+   "record_id": 179,
+   "held_out": false,
+   "record": {
+    "source_id": "unit42",
+    "guid": "https://unit42.paloaltonetworks.com/?p=188944",
+    "canonical_url": "https://unit42.paloaltonetworks.com/emudhra-certificate-compromise/",
+    "original_url": "https://unit42.paloaltonetworks.com/emudhra-certificate-compromise/",
+    "headline": "EMudhra Intermediate CA Certificates Compromised",
+    "excerpt": "Eight compromised eMudhra intermediate CA private keys risk unauthorized TLS signing and MitM interception. Read our analysis and containment guide.",
+    "published_at": "2026-10-22T13:15:32-04:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Unit 42",
+     "categories": [
+      "High Profile Threats",
+      "Malware",
+      "certificates",
+      "Compromise",
+      "cryptographic",
+      "MitM",
+      "PKI",
+      "TLS"
+     ]
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "breach"
+    ],
+    "victims": [
+     [
+      "eMudhra"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "eMudhra's intermediate CA keys were compromised: eMudhra is hit, reported by a research blog."
+  },
+  {
+   "record_id": 181,
+   "held_out": false,
+   "record": {
+    "source_id": "google-threat-intelligence",
+    "guid": "https://cloud.google.com/blog/topics/threat-intelligence/armory-castle-exploits-vsphere/",
+    "canonical_url": "https://cloud.google.com/blog/topics/threat-intelligence/armory-castle-exploits-vsphere/",
+    "original_url": "https://cloud.google.com/blog/topics/threat-intelligence/armory-castle-exploits-vsphere/",
+    "headline": "ARMORY CASTLE Exploits vSphere",
+    "excerpt": "Written by: Jayson Frost, Bryce Greathouse, Dhanesh Kizhakkinan, John Palmisano, Steve Rasch, Daniel Sislo, John Wolfram Introduction On Oct. 15, 2026, Mandiant and Google Threat Intelligence Group (GTIG) published a blog post detailing recent activity in which the suspected PRC-nexus threat actor…",
+    "published_at": "2026-11-19T09:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Mandiant",
+     "categories": [
+      "Threat Intelligence"
+     ]
+    },
+    "cves": [
+     "CVE-2025-22457",
+     "CVE-2026-102764",
+     "CVE-2026-123890",
+     "CVE-2026-59309"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "research",
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "vSphere",
+      "VMware vSphere"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "Mandiant"
+     ],
+     [
+      "Google Threat Intelligence Group",
+      "GTIG"
+     ]
+    ]
+   },
+   "note": "Google's research on a group exploiting vSphere."
+  },
+  {
+   "record_id": 191,
+   "held_out": false,
+   "record": {
+    "source_id": "google-threat-intelligence",
+    "guid": "https://cloud.google.com/blog/topics/threat-intelligence/shinyhunters-renewed-mass-exploitation-campaign-targeting-oracle-peoplesoft/",
+    "canonical_url": "https://cloud.google.com/blog/topics/threat-intelligence/shinyhunters-renewed-mass-exploitation-campaign-targeting-oracle-peoplesoft/",
+    "original_url": "https://cloud.google.com/blog/topics/threat-intelligence/shinyhunters-renewed-mass-exploitation-campaign-targeting-oracle-peoplesoft/",
+    "headline": "ShinyHunters Renewed Mass Exploitation Campaign Targeting Oracle PeopleSoft",
+    "excerpt": "Introduction As an update to the June 2026 post, ShinyHunters Targets Education Sector with Oracle PeopleSoft Exploit , Mandiant and Google Threat Intelligence Group (GTIG) have identified renewed mass exploitation of CVE-2026-35273 by UNC6240 (ShinyHunters), along with expanded global targeting…",
+    "published_at": "2026-09-25T10:00:00-04:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "author": "Mandiant",
+     "categories": [
+      "Threat Intelligence"
+     ]
+    },
+    "cves": [
+     "CVE-2026-35273"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "research",
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Oracle PeopleSoft"
+     ]
+    ],
+    "vendors": [],
+    "reporters": [
+     [
+      "Mandiant"
+     ],
+     [
+      "Google Threat Intelligence Group",
+      "GTIG"
+     ]
+    ]
+   },
+   "note": "Google's research on ShinyHunters exploiting PeopleSoft; Oracle is the vendor, not hit."
+  },
+  {
+   "record_id": 202,
+   "held_out": false,
+   "record": {
+    "source_id": "ransomware-live",
+    "guid": "https://www.ransomware.live/group/Puppeteer?63a1f05c98331fa8d5eee837150187ce",
+    "canonical_url": "https://www.ransomware.live/id/bmV0cHJldmVuY2lvbi5hcHBAUHVwcGV0ZWVy",
+    "original_url": "https://www.ransomware.live/id/bmV0cHJldmVuY2lvbi5hcHBAUHVwcGV0ZWVy",
+    "headline": "Puppeteer claims netprevencion.app as a ransomware victim",
+    "excerpt": "",
+    "published_at": "2026-11-28T11:54:55-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "group": "Puppeteer",
+     "victim": "netprevencion.app",
+     "country": "AR",
+     "group_key": "puppeteer",
+     "attacker_claim": true
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attacker_claim"
+    ],
+    "victims": [
+     [
+      "netprevencion.app"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An attacker's claim (structured victim field)."
+  },
+  {
+   "record_id": 203,
+   "held_out": false,
+   "record": {
+    "source_id": "ransomware-live",
+    "guid": "https://www.ransomware.live/group/rhysida?91ad7f61f2946b51f9417be5da9046a1",
+    "canonical_url": "https://www.ransomware.live/id/Q2hhcGFycmFsIFNvZnR3YXJlQHJoeXNpZGE",
+    "original_url": "https://www.ransomware.live/id/Q2hhcGFycmFsIFNvZnR3YXJlQHJoeXNpZGE",
+    "headline": "Rhysida claims Chaparral Software as a ransomware victim",
+    "excerpt": "",
+    "published_at": "2026-11-28T11:08:41-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "group": "Rhysida",
+     "victim": "Chaparral Software",
+     "group_key": "rhysida",
+     "attacker_claim": true
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attacker_claim"
+    ],
+    "victims": [
+     [
+      "Chaparral Software"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An attacker's claim (structured victim field)."
+  },
+  {
+   "record_id": 204,
+   "held_out": true,
+   "record": {
+    "source_id": "ransomware-live",
+    "guid": "https://www.ransomware.live/group/qilin?d975f40cab7a032ad0cd96671590409e",
+    "canonical_url": "https://www.ransomware.live/id/RGVjb3ItcmVzdCBGdXJuaXR1cmVAcWlsaW4",
+    "original_url": "https://www.ransomware.live/id/RGVjb3ItcmVzdCBGdXJuaXR1cmVAcWlsaW4",
+    "headline": "Qilin claims Decor-rest Furniture as a ransomware victim",
+    "excerpt": "",
+    "published_at": "2026-11-28T11:07:37-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "group": "Qilin",
+     "victim": "Decor-rest Furniture",
+     "country": "CA",
+     "group_key": "qilin",
+     "attacker_claim": true
+    },
+    "cves": []
+   },
+   "expected": {
+    "event_type": [
+     "attacker_claim"
+    ],
+    "victims": [
+     [
+      "Decor-rest Furniture"
+     ]
+    ],
+    "products": [],
+    "vendors": [],
+    "reporters": []
+   },
+   "note": "An attacker's claim (structured victim field)."
+  },
+  {
+   "record_id": 401,
+   "held_out": false,
+   "record": {
+    "source_id": "cisa-kev",
+    "guid": "CVE-2026-120705",
+    "canonical_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-120705",
+    "original_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-120705",
+    "headline": "OSGeo GeoServer XML Injection Vulnerability (CVE-2026-120705) added to CISA's Known Exploited Vulnerabilities catalog",
+    "excerpt": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a crafted ID parameter in the WFS 2.0 GetFeatureById stored…",
+    "published_at": "2026-11-26T19:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "cve": "CVE-2026-120705",
+     "vendor": "OSGeo",
+     "product": "GeoServer",
+     "due_date": "2026-11-30",
+     "exploited": true,
+     "date_added": "2026-11-27",
+     "required_action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+     "known_ransomware_use": "Unknown"
+    },
+    "cves": [
+     "CVE-2026-120705",
+     "CVE-2026-129242",
+     "CVE-2026-129243",
+     "CVE-2026-129244",
+     "CVE-2026-129245"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "GeoServer"
+     ]
+    ],
+    "vendors": [
+     [
+      "OSGeo"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "CISA KEV entry: product and vendor from structured fields."
+  },
+  {
+   "record_id": 403,
+   "held_out": false,
+   "record": {
+    "source_id": "cisa-kev",
+    "guid": "CVE-2026-136716",
+    "canonical_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-136716",
+    "original_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-136716",
+    "headline": "Drupal Core Improper Check for Unusual or Exceptional Conditions Vulnerability (CVE-2026-136716) added to CISA's Known Exploited Vulnerabilities catalog",
+    "excerpt": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual or incomplete installation states.",
+    "published_at": "2026-11-26T19:00:00-05:00",
+    "fetched_at": "2026-11-28T12:54:08.029072-05:00",
+    "metadata": {
+     "cve": "CVE-2026-136716",
+     "vendor": "Drupal",
+     "product": "Core",
+     "due_date": "2026-11-30",
+     "exploited": true,
+     "date_added": "2026-11-27",
+     "required_action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+     "known_ransomware_use": "Unknown"
+    },
+    "cves": [
+     "CVE-2026-136716"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "exploitation"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Core",
+      "Drupal Core",
+      "Drupal"
+     ]
+    ],
+    "vendors": [
+     [
+      "Drupal"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "CISA KEV entry."
+  },
+  {
+   "record_id": 447,
+   "held_out": true,
+   "record": {
+    "source_id": "msrc-update-guide",
+    "guid": "CVE-2026-112732",
+    "canonical_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-112732",
+    "original_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-112732",
+    "headline": "Microsoft Update Guide: Microsoft Office Visio Remote Code Execution Vulnerability (CVE-2026-112732)",
+    "excerpt": "",
+    "published_at": "2026-11-24T11:00:00-05:00",
+    "fetched_at": "2026-11-28T14:54:32.036113-05:00",
+    "metadata": {
+     "cve": "CVE-2026-112732",
+     "vendor": "Microsoft",
+     "product": "Microsoft Office Visio",
+     "severity": "Critical",
+     "exploited": false,
+     "revised_at": "2026-11-24T16:00:00+00:00"
+    },
+    "cves": [
+     "CVE-2026-112732"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Microsoft Office Visio",
+      "Microsoft Office"
+     ]
+    ],
+    "vendors": [
+     [
+      "Microsoft"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "Microsoft Update Guide entry: critical, not exploited."
+  },
+  {
+   "record_id": 448,
+   "held_out": false,
+   "record": {
+    "source_id": "msrc-update-guide",
+    "guid": "CVE-2026-119961",
+    "canonical_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-119961",
+    "original_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-119961",
+    "headline": "Microsoft Update Guide: Windows Internet Information Services Remote Code Execution Vulnerability (CVE-2026-119961)",
+    "excerpt": "",
+    "published_at": "2026-11-10T11:00:00-05:00",
+    "fetched_at": "2026-11-28T14:54:32.036113-05:00",
+    "metadata": {
+     "cve": "CVE-2026-119961",
+     "vendor": "Microsoft",
+     "product": "Windows Internet Information Services",
+     "severity": "Critical",
+     "exploited": false,
+     "revised_at": "2026-11-17T16:00:00+00:00"
+    },
+    "cves": [
+     "CVE-2026-119961"
+    ]
+   },
+   "expected": {
+    "event_type": [
+     "vulnerability"
+    ],
+    "victims": [],
+    "products": [
+     [
+      "Windows Internet Information Services",
+      "Windows"
+     ]
+    ],
+    "vendors": [
+     [
+      "Microsoft"
+     ]
+    ],
+    "reporters": []
+   },
+   "note": "Microsoft Update Guide entry."
+  }
+ ]
+}

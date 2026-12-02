@@ -9,7 +9,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from compromised.records import Event, EventPage, EventSource, SourceRecord
+from compromised.records import Event, EventPage, EventRoles, EventSource, Role, SourceRecord
 from compromised.sources import Source
 
 MAX_PAGE_SIZE = 100
@@ -171,6 +171,7 @@ def event_with_similar_headline(
     cves: tuple[str, ...],
     window: timedelta,
     threshold: float,
+    exclude_event: int | None = None,
 ) -> int | None:
     """The event about this organization (catalog key or name) holding the headline most similar
     to ``headline``, if that similarity reaches ``threshold``, counting only records from other
@@ -182,6 +183,7 @@ def event_with_similar_headline(
         "select r.event_id from source_records r join events e on e.id = r.event_id"
         " where lower(coalesce(e.organization_key, e.organization)) = lower(%s)"
         " and r.source_id <> %s and r.published_at between %s and %s and similarity(r.headline, %s) >= %s"
+        " and e.id is distinct from %s::bigint"
         " and (cardinality(%s::text[]) = 0 or not exists ("
         "   select 1 from source_records c where c.event_id = e.id and c.cves <> '{}'"
         "   having not bool_or(c.cves && %s::text[])))"
@@ -193,12 +195,47 @@ def event_with_similar_headline(
             published_at + window,
             headline,
             threshold,
+            exclude_event,
             list(cves),
             list(cves),
             headline,
         ),
     ).fetchone()
     return row[0] if row else None
+
+
+def records_near(
+    conn: psycopg.Connection, *, published_at: datetime, window: timedelta, source_ids
+) -> list[tuple[int, SourceRecord]]:
+    """(event id, record) for every stored record of ``source_ids`` published within ``window``
+    of ``published_at``, earliest first: the reports a new one is compared with by shared
+    distinctive terms (pipeline.shared_terms)."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        rows = cur.execute(
+            f"select r.event_id, {_RECORD_COLUMNS} from source_records r"
+            " where r.source_id = any(%s) and r.published_at between %s and %s"
+            " order by r.published_at, r.id",
+            (list(source_ids), published_at - window, published_at + window),
+        ).fetchall()
+    return [(r.pop("event_id"), SourceRecord(**{**r, "cves": tuple(r["cves"])})) for r in rows]
+
+
+def event_organisation(conn: psycopg.Connection, event_id: int) -> str | None:
+    """The catalog key, else the name, of the organisation an event is filed under."""
+    row = conn.execute(
+        "select coalesce(organization_key, organization) from events where id = %s", (event_id,)
+    ).fetchone()
+    return row[0] if row else None
+
+
+def event_is_earlier(conn: psycopg.Connection, a: int, b: int) -> bool:
+    """Whether event ``a`` was published before event ``b`` (ties: the lower id)."""
+    row = conn.execute(
+        "select (x.published_at, x.id) < (y.published_at, y.id) from events x, events y"
+        " where x.id = %s and y.id = %s",
+        (a, b),
+    ).fetchone()
+    return bool(row and row[0])
 
 
 def record_event(conn: psycopg.Connection, record_id: int) -> int:
@@ -380,7 +417,8 @@ def save_classification(
         "update events set category = %s, commentary = %s, organization = %s,"
         " organization_key = %s, organization_confidence = %s, organization_hit = %s,"
         " logo_key = %s, people_use = %s, exploited = %s,"
-        " critical = %s, claim_only = %s, tabs = %s where id = %s",
+        " critical = %s, claim_only = %s, tabs = %s, event_type = %s, is_incident = %s"
+        " where id = %s",
         (
             facts.category,
             facts.commentary,
@@ -394,9 +432,29 @@ def save_classification(
             facts.critical,
             facts.claim_only,
             sorted(tabs),
+            facts.event_type,
+            facts.is_incident,
             event_id,
         ),
     )
+
+
+def save_roles(conn: psycopg.Connection, event_id: int, roles) -> None:
+    """Replace an event's roles (pipeline.roles.Found: victims, products, vendors, reporters),
+    each with its record and evidence. Derived data: rebuilt on every refresh."""
+    conn.execute("delete from event_roles where event_id = %s", (event_id,))
+    rows = [
+        (event_id, r.role, r.name, r.key, r.record_id, r.field, r.evidence or r.name, i)
+        for group in (roles.victims, roles.products, roles.vendors, roles.reporters)
+        for i, r in enumerate(group)
+    ]
+    if rows:
+        with conn.cursor() as cur:
+            cur.executemany(
+                "insert into event_roles (event_id, role, name, organization_key, record_id,"
+                " field, evidence, position) values (%s, %s, %s, %s, %s, %s, %s, %s)",
+                rows,
+            )
 
 
 def save_trust(conn: psycopg.Connection, event_id: int, assessment) -> None:
@@ -489,8 +547,8 @@ def save_enrichment(conn: psycopg.Connection, event_id: int, enrichment, *, at: 
     """Store a checked model reply (pipeline.enricher.Enrichment). Touches enrichment columns only."""
     conn.execute(
         "update events set enrichment_state = 'enriched', enriched_at = %s, summary = %s,"
-        " ai_category = %s, ai_commentary = %s, ai_organization = %s, ai_action_line = %s"
-        " where id = %s",
+        " ai_category = %s, ai_commentary = %s, ai_organization = %s, ai_action_line = %s,"
+        " ai_event_type = %s, ai_victim = %s where id = %s",
         (
             at,
             enrichment.summary,
@@ -498,6 +556,8 @@ def save_enrichment(conn: psycopg.Connection, event_id: int, enrichment, *, at: 
             enrichment.commentary,
             enrichment.organization,
             enrichment.action_line,
+            enrichment.event_type,
+            enrichment.victim,
             event_id,
         ),
     )
@@ -515,7 +575,8 @@ def enrichment_of(conn: psycopg.Connection, event_id: int) -> dict | None:
     with conn.cursor(row_factory=dict_row) as cur:
         row = cur.execute(
             "select ai_category as category, ai_commentary as commentary,"
-            " ai_organization as organization, ai_action_line as action_line"
+            " ai_organization as organization, ai_action_line as action_line,"
+            " ai_event_type as event_type, ai_victim as victim"
             " from events where id = %s and enrichment_state = 'enriched'",
             (event_id,),
         ).fetchone()
@@ -547,7 +608,7 @@ EFFECTIVE_METADATA = (
 )
 
 _RECORD_COLUMNS = (
-    "r.source_id, r.guid, r.canonical_url, r.original_url, r.headline, r.excerpt,"
+    "r.id as record_id, r.source_id, r.guid, r.canonical_url, r.original_url, r.headline, r.excerpt,"
     f" r.published_at, r.fetched_at, {EFFECTIVE_METADATA} as metadata, r.cves, r.image_url"
 )
 
@@ -574,6 +635,10 @@ def _records(conn, query: str, *params) -> list[SourceRecord]:
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(query, params).fetchall()
     return [SourceRecord(**{**r, "cves": tuple(r["cves"])}) for r in rows]
+
+
+def all_source_ids(conn: psycopg.Connection) -> list[str]:
+    return [row[0] for row in conn.execute("select id from sources order by id")]
 
 
 def all_event_ids(conn: psycopg.Connection) -> list[int]:
@@ -652,13 +717,15 @@ EVENT_COLUMNS = (
     "id, title, published_at, first_seen_at, category, commentary, organization,"
     " organization_key, logo_key, tabs, summary, action_line, enrichment_state,"
     " status, status_label, score, score_sources, cves, threat_actors, attack_vector,"
-    " organization_confidence, organization_hit, release_kind, release_summary"
+    " organization_confidence, organization_hit, release_kind, release_summary,"
+    " event_type, is_incident"
 )
 
 
 def events_from_rows(cur, rows: list[dict]) -> list[Event]:
     """Events, with their sources, from rows selected with ``EVENT_COLUMNS``, order kept."""
     sources = _sources_for(cur, [r["id"] for r in rows])
+    roles = _roles_for(cur, [r["id"] for r in rows])
     return [
         Event(
             id=r["id"],
@@ -686,9 +753,46 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
             organization_hit=r["organization_hit"],
             release_kind=r["release_kind"],
             release_summary=r["release_summary"],
+            event_type=r["event_type"],
+            is_incident=r["is_incident"],
+            roles=roles.get(r["id"], EventRoles()),
         )
         for r in rows
     ]
+
+
+_ROLE_GROUPS = {
+    "victim": "victims",
+    "product": "products",
+    "vendor": "vendors",
+    "reporter": "reporters",
+}
+
+
+def _roles_for(cur, event_ids: list[int]) -> dict[int, EventRoles]:
+    if not event_ids:
+        return {}
+    rows = cur.execute(
+        "select event_id, role, name, organization_key, record_id, field, evidence"
+        " from event_roles where event_id = any(%s) order by event_id, role, position",
+        (event_ids,),
+    ).fetchall()
+    groups: dict[int, dict[str, list[Role]]] = {}
+    for r in rows:
+        groups.setdefault(r["event_id"], {}).setdefault(_ROLE_GROUPS[r["role"]], []).append(
+            Role(
+                role=r["role"],
+                name=r["name"],
+                key=r["organization_key"],
+                record_id=r["record_id"],
+                evidence=r["evidence"],
+                field=r["field"],
+            )
+        )
+    return {
+        event_id: EventRoles(**{k: tuple(v) for k, v in g.items()})
+        for event_id, g in groups.items()
+    }
 
 
 def _sources_for(cur, event_ids: list[int]) -> dict[int, list[EventSource]]:
@@ -830,25 +934,46 @@ def kev_entries(
 def events_per_organisation(
     conn: psycopg.Connection, *, since: datetime, until: datetime, limit: int
 ) -> list[dict]:
-    """Distinct events per organisation published in [since, until], most first, counting only
-    events in which the organisation was actually hit (``organization_hit``, set by
-    pipeline.scope.organisation_hit, #21): never a flaw in its product, never a weak match.
+    """Distinct incidents per victim published in [since, until), most first (#22): only an
+    organisation a source's own words or structured fields show was hit (an evidenced victim,
+    ``event_roles`` role 'victim') on an event counted as hit (``organization_hit``, set by
+    pipeline.scope.organisation_hit): an incident on the main feed, not research, an
+    announcement, commentary or an attacker's claim nobody else reported. A product or its
+    vendor is never counted for a flaw, and a reporter never for what it reported.
 
     Grouped by catalog key, else by the name case-folded; the name shown is the one on the most
-    recent event. Hit events are All-tab events, which exclude commentary, research and
-    claim-only events (pipeline.scope.tabs_for); the other conditions restate those rules here.
-    """
+    recent incident. An incident with two victims counts once for each."""
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute(
-            "select (array_agg(organization order by published_at desc, id desc))[1] as name,"
-            " min(organization_key) as key,"
-            " (array_agg(logo_key order by published_at desc, id desc))[1] as logo_key,"
-            " count(*)::int as count"
-            " from events"
-            " where organization_hit and tabs @> array['all']::text[] and not commentary"
-            " and not claim_only"
-            " and organization is not null and published_at >= %s and published_at <= %s"
-            " group by coalesce(organization_key, lower(organization))"
-            " order by count(*) desc, max(published_at) desc, 1 limit %s",
+            "select (array_agg(v.name order by e.published_at desc, e.id desc))[1] as name,"
+            " min(v.organization_key) as key,"
+            " (array_agg(e.logo_key order by e.published_at desc, e.id desc)"
+            "   filter (where e.organization_key is not distinct from v.organization_key))[1]"
+            "   as logo_key,"
+            " count(distinct e.id)::int as count"
+            " from event_roles v join events e on e.id = v.event_id"
+            " where v.role = 'victim' and e.organization_hit and e.is_incident"
+            " and e.tabs @> array['all']::text[] and not e.commentary and not e.claim_only"
+            " and e.published_at >= %s and e.published_at < %s"
+            " group by coalesce(v.organization_key, lower(v.name))"
+            " order by count(distinct e.id) desc, max(e.published_at) desc, 1 limit %s",
             (since, until, limit),
+        ).fetchall()
+
+
+def hit_incidents(conn: psycopg.Connection, *, since: datetime, until: datetime) -> list[dict]:
+    """Every incident counted as an organisation hit (``organization_hit``) published in
+    [since, until), newest first, with its first evidenced victim: the one set the globe's
+    places, the calendar's days and "Companies hit most" all count from (#22)."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select e.id, e.title, e.published_at, e.event_type,"
+            " v.name as victim, v.organization_key as victim_key"
+            " from events e join lateral (select name, organization_key from event_roles"
+            "   where event_id = e.id and role = 'victim' order by position limit 1) v on true"
+            " where e.organization_hit and e.is_incident and e.tabs @> array['all']::text[]"
+            " and not e.commentary and not e.claim_only"
+            " and e.published_at >= %s and e.published_at < %s"
+            " order by e.published_at desc, e.id desc",
+            (since, until),
         ).fetchall()
