@@ -55,7 +55,7 @@ def reset_for_tests(conn: psycopg.Connection) -> None:
     conn.execute(
         "truncate article_previews, source_record_revisions, source_records, events, sources,"
         " enrichment_usage, kev_catalog_entries, kev_catalog,"
-        " sign_in_links, sessions, account_services, accounts"
+        " sign_in_links, sessions, account_services, accounts, event_likes, event_guidance"
         " restart identity cascade"
     )
 
@@ -261,7 +261,26 @@ def set_record_event(conn: psycopg.Connection, record_id: int, event_id: int) ->
     conn.execute("update source_records set event_id = %s where id = %s", (event_id, record_id))
 
 
-def delete_event_if_empty(conn: psycopg.Connection, event_id: int) -> bool:
+def delete_event_if_empty(
+    conn: psycopg.Connection, event_id: int, into: int | None = None
+) -> bool:
+    """Delete an event left without records. Its views and likes move to ``into`` (the event
+    its records joined), so regrouping never loses a reader's like or the count."""
+    empty = conn.execute(
+        "select not exists (select 1 from source_records where event_id = %s)", (event_id,)
+    ).fetchone()[0]
+    if into is not None and into != event_id and empty:
+        conn.execute(
+            "update events set view_count = view_count"
+            " + (select view_count from events where id = %s) where id = %s",
+            (event_id, into),
+        )
+        conn.execute(
+            "insert into event_likes (account_id, event_id, created_at)"
+            " select account_id, %s, created_at from event_likes where event_id = %s"
+            " on conflict do nothing",
+            (into, event_id),
+        )
     deleted = conn.execute(
         "delete from events e where id = %s"
         " and not exists (select 1 from source_records where event_id = e.id)",
@@ -503,8 +522,246 @@ def registered_sources(conn: psycopg.Connection, source_ids) -> dict[str, dict]:
     return {r["id"]: r for r in rows}
 
 
-def save_action_line(conn: psycopg.Connection, event_id: int, action_line: str | None) -> None:
-    conn.execute("update events set action_line = %s where id = %s", (action_line, event_id))
+def save_action_line(
+    conn: psycopg.Connection, event_id: int, action_line: str | None, record_id: int | None = None
+) -> None:
+    """Store the action line and the record whose words or field it comes from."""
+    conn.execute(
+        "update events set action_line = %s, action_record_id = %s where id = %s",
+        (action_line, record_id if action_line else None, event_id),
+    )
+
+
+# --- impact and general guidance (docs/api-incident-substance.md) -------------------------------
+
+
+def save_impact(conn: psycopg.Connection, event_id: int, impact) -> None:
+    """Store an event's impact (pipeline.impact.Impact). Derived: rebuilt on every refresh."""
+    conn.execute(
+        "update events set impact = %s where id = %s", (Jsonb(impact.to_json()), event_id)
+    )
+
+
+def ai_impact_of(conn: psycopg.Connection, event_id: int) -> dict | None:
+    row = conn.execute("select ai_impact from events where id = %s", (event_id,)).fetchone()
+    return row[0] if row else None
+
+
+def save_ai_impact(conn: psycopg.Connection, event_id: int, ai_impact: dict | None) -> None:
+    conn.execute(
+        "update events set ai_impact = %s where id = %s",
+        (Jsonb(ai_impact) if ai_impact else None, event_id),
+    )
+
+
+def save_guidance(conn: psycopg.Connection, event_id: int, choice) -> None:
+    """Store the rules' guidance choice (pipeline.guidance.Choice), or remove it (None). The
+    time it was generated changes only when the choice does (its fingerprint); the model's
+    tailoring is kept beside it and counts only while made for the same fingerprint."""
+    if choice is None:
+        conn.execute("delete from event_guidance where event_id = %s", (event_id,))
+        return
+    conn.execute(
+        "insert into event_guidance as g (event_id, playbook, step_ids, organisation, product,"
+        " fingerprint, generated_at) values (%s, %s, %s, %s, %s, %s, now())"
+        " on conflict (event_id) do update set playbook = excluded.playbook,"
+        " step_ids = excluded.step_ids, organisation = excluded.organisation,"
+        " product = excluded.product, fingerprint = excluded.fingerprint,"
+        " generated_at = case when g.fingerprint = excluded.fingerprint then g.generated_at"
+        "   else excluded.generated_at end,"
+        " ai_attempts = case when g.fingerprint = excluded.fingerprint then g.ai_attempts"
+        "   else 0 end",
+        (
+            event_id,
+            choice.playbook,
+            list(choice.step_ids),
+            choice.organisation,
+            choice.product,
+            choice.fingerprint,
+        ),
+    )
+
+
+def guidance_of(conn: psycopg.Connection, event_id: int) -> dict | None:
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select * from event_guidance where event_id = %s", (event_id,)
+        ).fetchone()
+
+
+def awaiting_tailoring(conn: psycopg.Connection, limit: int, max_attempts: int) -> list[int]:
+    """Events whose guidance the model has not tailored for its current choice, newest first."""
+    rows = conn.execute(
+        "select g.event_id from event_guidance g join events e on e.id = g.event_id"
+        " where g.ai_fingerprint is distinct from g.fingerprint and g.ai_attempts < %s"
+        " order by e.published_at desc, e.id desc limit %s",
+        (max_attempts, limit),
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def save_tailoring(
+    conn: psycopg.Connection, event_id: int, fingerprint: str, tailored, *, model: str, at
+) -> None:
+    """Store the model's checked tailoring (pipeline.tailor.Tailored) for ``fingerprint``."""
+    conn.execute(
+        "update event_guidance set ai_step_ids = %s, ai_organisation = %s, ai_product = %s,"
+        " ai_model = %s, ai_at = %s, ai_fingerprint = %s where event_id = %s",
+        (
+            list(tailored.step_ids),
+            tailored.organisation,
+            tailored.product,
+            model,
+            at,
+            fingerprint,
+            event_id,
+        ),
+    )
+
+
+def record_rejected_tailoring(conn: psycopg.Connection, event_id: int) -> None:
+    conn.execute(
+        "update event_guidance set ai_attempts = ai_attempts + 1 where event_id = %s",
+        (event_id,),
+    )
+
+
+# --- views and likes (compromised.engagement) ---------------------------------------------------
+
+
+def live_event_id(conn: psycopg.Connection, event_id: int) -> int | None:
+    """The event itself, or the event a regrouped one now lives on; None if neither exists."""
+    row = conn.execute("select id from events where id = %s", (event_id,)).fetchone()
+    if row:
+        return row[0]
+    target = event_redirect(conn, event_id)
+    if target is None:
+        return None
+    row = conn.execute("select id from events where id = %s", (target,)).fetchone()
+    return row[0] if row else None
+
+
+def add_view(conn: psycopg.Connection, event_id: int) -> int:
+    row = conn.execute(
+        "update events set view_count = view_count + 1 where id = %s returning view_count",
+        (event_id,),
+    ).fetchone()
+    return row[0]
+
+
+def view_count(conn: psycopg.Connection, event_id: int) -> int:
+    row = conn.execute("select view_count from events where id = %s", (event_id,)).fetchone()
+    return row[0] if row else 0
+
+
+def set_like(
+    conn: psycopg.Connection, account_id: int, event_id: int, liked: bool, at: datetime
+) -> int:
+    """Like (idempotent) or unlike an event; returns its like count."""
+    if liked:
+        conn.execute(
+            "insert into event_likes (account_id, event_id, created_at) values (%s, %s, %s)"
+            " on conflict do nothing",
+            (account_id, event_id, at),
+        )
+    else:
+        conn.execute(
+            "delete from event_likes where account_id = %s and event_id = %s",
+            (account_id, event_id),
+        )
+    return like_count(conn, event_id)
+
+
+def like_count(conn: psycopg.Connection, event_id: int) -> int:
+    row = conn.execute(
+        "select count(*) from event_likes where event_id = %s", (event_id,)
+    ).fetchone()
+    return row[0]
+
+
+def likes_event(conn: psycopg.Connection, account_id: int, event_id: int) -> bool:
+    row = conn.execute(
+        "select 1 from event_likes where account_id = %s and event_id = %s",
+        (account_id, event_id),
+    ).fetchone()
+    return row is not None
+
+
+def account_likes(conn: psycopg.Connection, account_id: int) -> list[dict]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select l.event_id, e.title as headline, l.created_at as liked_at"
+            " from event_likes l join events e on e.id = l.event_id"
+            " where l.account_id = %s order by l.created_at, l.event_id",
+            (account_id,),
+        ).fetchall()
+
+
+# --- organisation history and related incidents --------------------------------------------------
+
+_BRIEF = (
+    "select e.id, e.title as headline, e.published_at, e.event_type from events e"
+)
+
+
+def organisation_history(
+    conn: psycopg.Connection, event_id: int, key: str | None, name: str, limit: int
+) -> tuple[int, list[dict]]:
+    """(count, newest ``limit``) of other incidents where this organisation (catalog key, else
+    name ignoring case) is an evidenced victim, or the product or vendor of a flaw."""
+    match = (
+        "exists (select 1 from event_roles r where r.event_id = e.id and ("
+        "   r.role = 'victim' or (r.role in ('product', 'vendor') and e.event_type in"
+        "   ('vulnerability', 'exploitation', 'patch_release', 'supply_chain')))"
+        "   and (r.organization_key = %s or (%s::text is null and lower(r.name) = lower(%s))))"
+    )
+    where = f"e.id <> %s and e.is_incident and not e.commentary and {match}"
+    params = [event_id, key, key, name]
+    (count,) = conn.execute(f"select count(*) from events e where {where}", params).fetchone()
+    with conn.cursor(row_factory=dict_row) as cur:
+        rows = cur.execute(
+            f"{_BRIEF} where {where} order by e.published_at desc, e.id desc limit %s",
+            [*params, limit],
+        ).fetchall()
+    return count, rows
+
+
+def related_events(
+    conn: psycopg.Connection,
+    event_id: int,
+    *,
+    product_keys: list[str],
+    product_names: list[str],
+    cves: list[str],
+    actors: list[str],
+    exclude: list[int],
+    limit: int,
+) -> list[dict]:
+    """Other incidents sharing a product (catalog key or name), a CVE or a threat actor, newest
+    first, each with the first thing it shares (``shared_kind``, ``shared_value``)."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            f"{_BRIEF}, s.kind as shared_kind, s.value as shared_value"
+            " join lateral ("
+            "  select 'product' as kind, r.name as value, 1 as rank from event_roles r"
+            "   where r.event_id = e.id and r.role = 'product'"
+            "   and (r.organization_key = any(%s) or lower(r.name) = any(%s))"
+            "  union all select 'cve', c, 2 from unnest(e.cves) c where c = any(%s)"
+            "  union all select 'threat_actor', a, 3 from unnest(e.threat_actors) a"
+            "   where lower(a) = any(%s)"
+            "  order by rank limit 1) s on true"
+            " where e.id <> %s and not (e.id = any(%s)) and e.is_incident and not e.commentary"
+            " order by e.published_at desc, e.id desc limit %s",
+            (
+                product_keys,
+                [n.lower() for n in product_names],
+                cves,
+                [a.lower() for a in actors],
+                event_id,
+                exclude,
+                limit,
+            ),
+        ).fetchall()
 
 
 def save_search_terms(
@@ -740,7 +997,7 @@ EVENT_COLUMNS = (
     " organization_key, logo_key, tabs, summary, action_line, enrichment_state,"
     " status, status_label, score, score_sources, cves, threat_actors, attack_vector,"
     " organization_confidence, organization_hit, release_kind, release_summary,"
-    " event_type, is_incident"
+    " event_type, is_incident, impact, action_record_id, view_count"
 )
 
 
@@ -748,6 +1005,7 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
     """Events, with their sources, from rows selected with ``EVENT_COLUMNS``, order kept."""
     sources = _sources_for(cur, [r["id"] for r in rows])
     roles = _roles_for(cur, [r["id"] for r in rows])
+    likes = _likes_for(cur, [r["id"] for r in rows])
     return [
         Event(
             id=r["id"],
@@ -778,9 +1036,24 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
             event_type=r["event_type"],
             is_incident=r["is_incident"],
             roles=roles.get(r["id"], EventRoles()),
+            impact=r["impact"],
+            action_record_id=r["action_record_id"],
+            views=r["view_count"],
+            likes=likes.get(r["id"], 0),
         )
         for r in rows
     ]
+
+
+def _likes_for(cur, event_ids: list[int]) -> dict[int, int]:
+    if not event_ids:
+        return {}
+    rows = cur.execute(
+        "select event_id, count(*) as n from event_likes where event_id = any(%s)"
+        " group by event_id",
+        (event_ids,),
+    ).fetchall()
+    return {r["event_id"]: r["n"] for r in rows}
 
 
 _ROLE_GROUPS = {

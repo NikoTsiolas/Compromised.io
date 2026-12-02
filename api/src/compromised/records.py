@@ -106,6 +106,12 @@ class Event:
     event_type: str = "other"
     is_incident: bool = True
     roles: EventRoles = field(default_factory=EventRoles)
+    # What it involved and who it affects (pipeline.impact.Impact.to_json); None before the
+    # first refresh after migration 017.
+    impact: dict | None = None
+    action_record_id: int | None = None  # the record the action line comes from
+    views: int = 0
+    likes: int = 0
 
 
 @dataclass(frozen=True)

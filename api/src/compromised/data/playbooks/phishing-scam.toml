@@ -1,0 +1,50 @@
+id = "phishing-scam"
+title = "A phishing or scam campaign"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "dont-click"
+title = "Do not click links in unexpected messages"
+detail = "If an email, text or call you did not expect asks you to click, sign in, pay or share a code, stop and do not respond."
+why = "These campaigns only work when someone follows the link or answers."
+effort = "No time now"
+source_url = "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
+source_name = "US Federal Trade Commission"
+
+[[steps]]
+id = "contact-directly"
+title = "Check with {organisation} directly"
+detail = "If a message claims to be from {organisation}, contact it through its official app, website or a phone number you already know."
+why = "A real company can confirm whether it really contacted you."
+effort = "5 minutes"
+source_url = "https://www.ncsc.gov.uk/guidance/suspicious-email-actions"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "report-it"
+title = "Report the message"
+detail = "Forward scam emails to report@phishing.gov.uk (UK) or report them at ReportFraud.ftc.gov (US), and forward scam texts to 7726."
+why = "Reports help take the scam sites down for everyone."
+effort = "2 minutes"
+source_url = "https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-email"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "if-you-replied"
+title = "If you already replied, act now"
+detail = "If you gave a password, change it at once; if you gave card or bank details, call your bank on the number on your card."
+why = "Acting quickly stops criminals from using what they were given."
+effort = "15 minutes, only if needed"
+source_url = "https://www.ncsc.gov.uk/guidance/suspicious-email-actions"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "turn-on-two-step"
+title = "Turn on two-step verification"
+detail = "Turn on two-step verification for your email and important accounts, so a stolen password alone is not enough."
+why = "It stops most account takeovers that follow a phishing message."
+effort = "5 minutes"
+source_url = "https://www.cisa.gov/secure-our-world/turn-mfa"
+source_name = "CISA (US)"

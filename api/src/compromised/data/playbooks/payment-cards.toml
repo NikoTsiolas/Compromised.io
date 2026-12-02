@@ -1,0 +1,41 @@
+id = "payment-cards"
+title = "Payment card details exposed"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "check-card-statements"
+title = "Check your card statements"
+detail = "Look through recent statements or your banking app for payments you did not make, including small ones."
+why = "Criminals often test a stolen card with a small payment first."
+effort = "10 minutes"
+source_url = "https://consumer.ftc.gov/articles/lost-or-stolen-credit-atm-and-debit-cards"
+source_name = "US Federal Trade Commission"
+
+[[steps]]
+id = "call-card-issuer"
+title = "Call your bank if anything looks wrong"
+detail = "If you see a payment you do not recognise, call the number on the back of your card at once and ask for a new card."
+why = "The sooner you report it, the less of the loss you can be held to."
+effort = "10 minutes, only if needed"
+source_url = "https://consumer.ftc.gov/articles/lost-or-stolen-credit-atm-and-debit-cards"
+source_name = "US Federal Trade Commission"
+
+[[steps]]
+id = "confirm-official-notice"
+title = "Check whether {organisation} says your card was involved"
+detail = "Look for a notice on {organisation}'s own website or in an email from it, reaching the site yourself rather than through a link in a message."
+why = "The company knows which cards and which dates were affected."
+effort = "5 minutes"
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "watch-for-scam-messages"
+title = "Ignore messages offering to protect your card"
+detail = "Do not answer calls, texts or emails about this breach that ask for card numbers, codes or a fee for \"card protection\"."
+why = "Card breaches are followed by scams that ask for the details the criminals are missing."
+effort = "No time now"
+source_url = "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
+source_name = "US Federal Trade Commission"
