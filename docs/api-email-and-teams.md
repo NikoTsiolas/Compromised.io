@@ -197,7 +197,8 @@ Same rules as My services (catalog key or free text up to 100 characters), at mo
   again**, logged, or put in an export. `url_hint` shows the host and the last 4 characters.
 - Accepted URLs (anything else is 422 "Paste the webhook address Slack or Microsoft Teams gave
   you."): `https`, no user or password, port 443 or none, and the host on the allow-list: Slack
-  `hooks.slack.com` with a path starting `/services/`; Microsoft Teams: see section 4.
+  `hooks.slack.com`; Microsoft Teams: hosts ending `.environment.api.powerplatform.com` or
+  `.logic.azure.com` (section 4).
 - `status`: `active`, or `disabled` with `disabled_reason`: "The channel refused our posts (it may
   have been deleted)." after a 403/404/410 answer, or "Posting failed 5 times in a row." Re-enable
   with `/enable` after fixing it (a test post is a good idea first).
@@ -214,17 +215,18 @@ Slack:
 ```json
 {"text": "Act now: Acme Payroll confirms breach of customer database",
  "blocks": [{"type": "section", "text": {"type": "mrkdwn",
-   "text": "*Act now* · Acme Payroll confirms breach of customer database\nYour tool: Acme Payroll\n<https://compromised.example/events/412|Open on Compromised>"}}]}
+   "text": "*Act now* · Acme Payroll confirms breach of customer database\nYour tool: Acme Payroll\n<https://compromised.example/events/412|Open on Compromised>", "verbatim": true}}]}
 ```
 
-Microsoft Teams (Workflows webhook, Adaptive Card 1.4):
+Microsoft Teams (Workflows webhook, Adaptive Card 1.4; feed text goes only into `TextRun`s, which
+render no Markdown, so nothing in a headline can become a link or formatting):
 ```json
-{"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+{"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": null, "content": {
   "type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4",
   "body": [
     {"type": "TextBlock", "text": "Act now", "weight": "Bolder", "color": "Attention"},
-    {"type": "TextBlock", "text": "Acme Payroll confirms breach of customer database", "wrap": true},
-    {"type": "TextBlock", "text": "Your tool: Acme Payroll", "isSubtle": true, "wrap": true}],
+    {"type": "RichTextBlock", "inlines": [{"type": "TextRun", "text": "Acme Payroll confirms breach of customer database"}]},
+    {"type": "RichTextBlock", "inlines": [{"type": "TextRun", "text": "Your tool: Acme Payroll", "isSubtle": true}]}],
   "actions": [{"type": "Action.OpenUrl", "title": "Open on Compromised", "url": "https://compromised.example/events/412"}]}}]}
 ```
 
@@ -315,7 +317,33 @@ personal, non-commercial use only.
 
 ## 4. Microsoft Teams endpoints
 
-See the research note in this section once filled: which hosts are allowed and why.
+Checked 2026-12-02 against Microsoft's own pages:
+
+- Office 365 Connectors in Teams, including connector-based Incoming Webhooks
+  (`*.webhook.office.com`), were retired in May 2026; the last rollout ran 18 to 22 May 2026. They
+  are **not** accepted. Sources: [Create an Incoming Webhook](https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook)
+  (updated 2026-10-28) and [Retirement of Office 365 connectors within Microsoft Teams](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/)
+  (last update 2026-04-14).
+- The replacement is the Teams **Workflows** app ("Post to a channel when a webhook request is
+  received"), a Power Automate flow with an HTTP trigger. Microsoft moved those trigger URLs off
+  `logic.azure.com` on 2025-11-30 ([Troubleshoot flow triggers](https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/triggers-troubleshoot),
+  updated 2026-08-11), and lists the domains the "When an HTTP request is received" trigger uses as
+  `*.api.powerplatform.com` and `*.logic.azure.com` for the public cloud ([IP address configuration](https://learn.microsoft.com/en-us/power-automate/ip-address-configuration),
+  updated 2026-12-01). Microsoft does not document the exact host; the new URLs seen in practice
+  are `https://<id>.<nn>.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/…/triggers/manual/paths/invoke?api-version=1&sp=…&sv=…&sig=…`.
+- **Decision:** accept hosts ending `.environment.api.powerplatform.com` and `.logic.azure.com`
+  (still used by flows on the older architecture), port 443 written or not, any path (Microsoft
+  is changing the path: `/direct/cu/20/workflows/…` from June 2026). Government and China clouds
+  are not accepted. The body is the documented Adaptive Card message
+  ([Microsoft Teams connector](https://learn.microsoft.com/en-us/connectors/teams/), "When a Teams
+  webhook request is received"); any 2xx answer counts as success (the trigger answers 202 Accepted:
+  [Request trigger](https://learn.microsoft.com/en-us/azure/connectors/connectors-native-reqres));
+  posts stay under the documented 28 KB.
+- Slack, for comparison: [Sending messages using incoming webhooks](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)
+  (host `hooks.slack.com`, 200 `ok`), [Formatting message text](https://docs.slack.dev/messaging/formatting-message-text)
+  (escape `&`, `<`, `>` only; mentions need `<…>`, so escaping `<` neutralises them; `verbatim:
+  true` stops auto-linking), [Rate limits](https://docs.slack.dev/apis/web-api/rate-limits) (1 per
+  second per channel; 429 with `Retry-After`). GovSlack (`slack-gov.com`) is not accepted.
 
 ## 5. Export and deletion
 
