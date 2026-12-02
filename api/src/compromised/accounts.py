@@ -479,10 +479,25 @@ def export(conn: psycopg.Connection, session: Session, now: datetime) -> dict:
             for s in list_services(conn, session.account_id)
         ],
         "sessions": list_sessions(conn, session.account_id, now),
+        **_email_and_teams(conn, session.account_id),
     }
 
 
+def _email_and_teams(conn: psycopg.Connection, account_id: int) -> dict:
+    """Email preferences, alerts sent and teams (docs/api-email-and-teams.md, section 5)."""
+    from compromised import alerts, teams
+
+    return {"email": alerts.export(conn, account_id), "teams": teams.export(conn, account_id)}
+
+
 def delete_account(conn: psycopg.Connection, session: Session) -> None:
-    """Remove the account: its address, services, sessions and outstanding sign-in links."""
-    conn.execute("delete from sign_in_links where email = %s", (session.email,))
-    conn.execute("delete from accounts where id = %s", (session.account_id,))
+    """Remove the account: its address, services, sessions and outstanding sign-in links, its
+    email preferences and alerts, and its team memberships (a team it owned alone passes to the
+    member who joined earliest, or is deleted with no member left: teams.before_account_deleted).
+    """
+    from compromised import teams
+
+    with conn.transaction():
+        teams.before_account_deleted(conn, session.account_id, session.email)
+        conn.execute("delete from sign_in_links where email = %s", (session.email,))
+        conn.execute("delete from accounts where id = %s", (session.account_id,))

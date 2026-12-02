@@ -29,7 +29,7 @@ def test_a_reader_exports_everything_stored_about_their_account(api, mail_dir):
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     body = response.json()
-    assert set(body) == {"exported_at", "account", "services", "sessions"}
+    assert set(body) == {"exported_at", "account", "services", "sessions", "email", "teams"}
     assert body["account"]["email"] == READER
     assert [(s["key"], s["name"]) for s in body["services"]] == [
         ("microsoft", "Microsoft"),

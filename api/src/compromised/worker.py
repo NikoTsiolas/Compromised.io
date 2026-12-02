@@ -21,7 +21,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import psycopg
 
-from compromised import config, logs, storage
+from compromised import config, logs, mail, notify, storage
 from compromised.pipeline import ParseError, ingest, msrc
 from compromised.pipeline.enricher import Enricher
 from compromised.pipeline.fetcher import FetchError, FetchPolicy, FetchResult, Validators, fetch
@@ -287,6 +287,7 @@ def policy_from(settings: config.Settings) -> FetchPolicy:
 async def run_forever(settings: config.Settings) -> None:
     policy = policy_from(settings)
     enricher = _announced_enricher(settings)
+    mailer = mail.from_settings(settings)
     async with httpx.AsyncClient() as client:
         while True:
             try:
@@ -296,6 +297,8 @@ async def run_forever(settings: config.Settings) -> None:
                         await run_once(
                             conn, client=client, policy=policy, sources=sources, enricher=enricher
                         )
+                    # Alerts, digests and team delivery (compromised.notify), after ingestion.
+                    await notify.run(conn, settings, datetime.now(UTC), mailer=mailer)
             except Exception:
                 log.exception("pass failed")
             await asyncio.sleep(TICK_SECONDS)
@@ -328,6 +331,9 @@ def main(argv: list[str] | None = None) -> None:
                         client=client,
                         policy=policy_from(settings),
                         enricher=_announced_enricher(settings),
+                    )
+                    await notify.run(
+                        conn, settings, datetime.now(UTC), mailer=mail.from_settings(settings)
                     )
 
         asyncio.run(once())
