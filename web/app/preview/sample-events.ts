@@ -74,6 +74,9 @@ export const SAMPLE_ITEMS: FeedItem[] = [
     category: "breach",
     summary:
       "An outsider got into Northwind Pharmacy's online ordering system and copied customer names, addresses and prescription histories. Payment cards were not affected, the company says.",
+    // Sample general guidance (#23 designs its slot; another ticket will write the real thing).
+    guidance:
+      "If you were a customer, watch for messages that mention your prescriptions, and change your pharmacy account password.",
     trust: {
       status: "reported",
       label: "Reported by 3 news outlets",

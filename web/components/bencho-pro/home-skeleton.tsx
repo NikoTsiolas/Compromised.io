@@ -27,37 +27,41 @@ function PostBones() {
 }
 
 export function HomeSkeleton() {
-  // The incident log (#18, #19, restructured 2026-12-01): the same shell as the page (the
-  // filters, the centre column with the title, the calendar and the posts, words first, then the
-  // overview without frames), so nothing jumps when the content arrives.
+  // The first page (#23): the featured incident with Latest beside it, then a row of cards, at
+  // the same sizes as the page, so nothing jumps when the content arrives.
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading incidents"
-      className="grid grid-cols-1 gap-x-8 gap-y-4 pt-8 lg:grid-cols-[200px_minmax(0,1fr)_300px] xl:grid-cols-[220px_minmax(0,1fr)_340px] xl:gap-x-12"
-    >
-      <div className="hidden flex-col gap-3 lg:flex">
-        {[0, 1, 2, 3].map((i) => (
-          <Bar key={i} className="h-4 w-2/3" />
-        ))}
+    <div aria-busy="true" aria-label="Loading incidents" className="flex flex-col">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)] xl:gap-x-16">
+        <div className="flex flex-col gap-3">
+          <Bar className="aspect-[4/3] w-full rounded-[20px] sm:aspect-[16/10]" />
+          <Bar className="mt-1 h-4 w-5/6" />
+          <Bar className="h-4 w-2/3" />
+        </div>
+        <div className="flex flex-col gap-5">
+          <Bar className="h-6 w-24" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="grid grid-cols-[96px_minmax(0,1fr)] gap-4">
+              <Bar className="aspect-[4/3] w-full rounded-[12px]" />
+              <div className="flex flex-col gap-2">
+                <Bar className="h-4 w-full" />
+                <Bar className="h-3.5 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
-        <Bar className="h-9 w-3/4" />
-        <Bar className="h-4 w-1/3" />
-        <Bar className="h-3.5 w-5/6" />
-        <Bar className="mt-8 h-4 w-40" />
-        <Bar className="h-[140px] w-full" />
-        <Bar className="mt-8 h-6 w-48" />
-        {[0, 1].map((i) => (
-          <div key={i} className="mt-6">
-            <PostBones />
+      {/* the first theme's row, so the footer never shows in the first screen while it loads */}
+      <hr className="mt-14 mb-12 border-rule" />
+      <Bar className="h-6 w-64" />
+      <Bar className="mt-2 h-4 w-96 max-w-full" />
+      <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={i === 1 ? "max-sm:hidden" : i === 2 ? "max-lg:hidden" : undefined}>
+            <Bar className="aspect-[3/2] w-full rounded-[16px]" />
+            <Bar className="mt-3 h-4 w-5/6" />
+            <Bar className="mt-2 h-4 w-2/3" />
           </div>
         ))}
-      </div>
-      <div className="hidden flex-col gap-3 lg:flex">
-        <Bar className="h-4 w-2/3" />
-        <Bar className="h-3.5 w-5/6" />
-        <Bar className="mt-3 aspect-square w-[220px] self-center rounded-full" />
       </div>
     </div>
   );

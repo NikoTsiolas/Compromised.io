@@ -1,26 +1,23 @@
-// The first page is the incident log (#18): the globe, the calendar and the exploited-flaws
-// chart first, then the latest incidents as cards. Since #19 it is the only feed: its sidebar
-// sifts by view, type, date, organisation and sort (lib/sifting.ts), with the reader's Watching
-// list; old /feed and `?tab=` addresses land on their view. Everything from the
-// API is rendered as React text, never as HTML.
+// The first page (#23): the featured incident, Latest beside it, then rows of cards by theme, in
+// the site's shell (components/shell/app-shell.tsx). The incident log's globe, calendar and charts
+// moved to /trends; its filters became the menu's themes and /everything; old addresses
+// (`/?tab=`, `/?watching=1`, `/feed`) redirect to their new places (next.config.ts). Everything
+// from the API is rendered as React text, never as HTML.
 // Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
-import { IngestionIndicator, SourceStatus } from "@/components/ingestion-status";
-import { LogView, LOG_HOLD } from "@/components/log/log-view";
-import { SIFT_TABS } from "@/components/log/sift-tabs";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
-import { getDays, getPlaces, listEvents, type EventPage } from "@/lib/api";
-import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
-import { fromQuery } from "@/lib/sifting";
-import { PERIODS } from "@/lib/incident-log";
+import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
+import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
+import { HomeView } from "@/components/home/home-view";
+import { IngestionIndicator } from "@/components/ingestion-status";
+import { AppShell } from "@/components/shell/app-shell";
+import { listEvents, type EventPage } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
+import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { withLogo } from "@/lib/logos";
-import { loadCompaniesByPeriod, loadWidgetFigures } from "@/lib/widgets";
 
 // The brand's social image, for the first page only (app/brand-image/route.tsx).
 export const metadata: Metadata = {
@@ -30,55 +27,44 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/brand-image"] },
 };
 
-export default function Home({ searchParams }: PageProps<"/">) {
+/** The kinds' own lists the first page's rows read. */
+const ROW_TABS = ["update-now", "under-attack"] as const;
+
+export default function Home() {
   return (
-    <>
-      <SiteHeader
-        current="featured"
-      />
-      <main className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-6 lg:px-10">
-        {/* The skeleton fades out as the content fades in (a Suspense reveal). */}
-        <Suspense
-          fallback={
-            <ViewTransition exit="auto" default="none">
-              <HomeSkeleton />
-            </ViewTransition>
-          }
-        >
-          <ViewTransition enter="auto" default="none">
-            <IncidentLog searchParams={searchParams} />
-          </ViewTransition>
-        </Suspense>
-      </main>
-      <SiteFooter status={
+    <AppShell
+      current="home"
+      status={
         <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-      } />
-    </>
+          <IngestionIndicator />
+        </Suspense>
+      }
+    >
+      {/* The skeleton fades out as the content fades in (a Suspense reveal). */}
+      <Suspense
+        fallback={
+          <ViewTransition exit="auto" default="none">
+            <HomeSkeleton />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="auto" default="none">
+          <FirstPage />
+        </ViewTransition>
+      </Suspense>
+    </AppShell>
   );
 }
 
 const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 
-async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+async function FirstPage() {
   // Always the latest incidents, read per request.
   await connection();
-  // Started before the events are awaited, so they all load side by side; none of them throws.
-  // The globe loads its longest period once and narrows it in the browser.
-  const figures = Promise.all([
-    orNull(getPlaces(Math.max(...PERIODS))),
-    orNull(getDays(364)),
-    loadWidgetFigures(),
-    loadCompaniesByPeriod(),
-    // Every kind is the API's own list (#19: an attacker claim nobody else reported is in
-    // Ransomware but never in All, so the kinds cannot be cut from All), shown in place.
-    // (48 each: two "Show more" steps, without making the page heavy to hydrate.)
-    Promise.all(SIFT_TABS.map((tab) => orNull(listEvents(tab, undefined, 48)))),
-  ]);
+  const lists = Promise.all(ROW_TABS.map((tab) => orNull(listEvents(tab, undefined, 24))));
   let page: EventPage;
   try {
-    page = await listEvents(DEFAULT_TAB, undefined, LOG_HOLD);
+    page = await listEvents(DEFAULT_TAB, undefined, 60);
   } catch {
     return (
       <p className="py-12 text-[15px] text-ink-2">
@@ -86,24 +72,21 @@ async function IncidentLog({ searchParams }: { searchParams: PageProps<"/">["sea
       </p>
     );
   }
-  const [places, days, widgets, companies, lists] = await figures;
   const asItems = (p: EventPage | null) => (p?.events ?? []).map(toFeedItem).map(withLogo);
-  const views = Object.fromEntries(SIFT_TABS.map((tab, i) => [tab, asItems(lists[i])]));
-
+  const items = asItems(page);
+  const loaded = await lists;
+  const views = Object.fromEntries(ROW_TABS.map((tab, i) => [tab, asItems(loaded[i])]));
+  const newest = items[0];
   return (
-    <LogView
-      items={page.events.map(toFeedItem).map(withLogo)}
-      places={places}
-      days={days}
-      frequency={widgets.frequency}
-      mostReported={companies}
-      views={views}
-      initial={fromQuery(await searchParams)}
-      sourceStatus={
-        <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
-          <SourceStatus />
-        </Suspense>
-      }
-    />
+    <>
+      <MarkSeen ids={items.map((i) => i.id)} />
+      <NewEventsBar
+        key={newest?.id ?? "none"}
+        newestId={newest?.id ?? null}
+        newestPublishedAt={newest?.publishedAt ?? null}
+        quietLine={false}
+      />
+      <HomeView items={items} views={views} />
+    </>
   );
 }

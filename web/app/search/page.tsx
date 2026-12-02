@@ -5,13 +5,11 @@
 import type { Metadata } from "next";
 import { Suspense, ViewTransition } from "react";
 
-import { BottomTabBar } from "@/components/bencho-pro/bottom-tab-bar";
 import { FeedRowsSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { FeedList } from "@/components/feed/feed-list";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { SearchForm } from "@/components/site/search-form";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { AppShell } from "@/components/shell/app-shell";
 import {
   getFilters,
   RefusedSearch,
@@ -34,10 +32,16 @@ type Params = Awaited<PageProps<"/search">["searchParams"]>;
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <>
-      <SiteHeader tabBar />
+    <AppShell
+      current="search"
+      status={
+        <Suspense fallback={null}>
+          <IngestionIndicator />
+        </Suspense>
+      }
+    >
       {/* Below 1024px the page keeps room for the tab bar, so it never covers a result. */}
-      <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-10 lg:pb-16">
+      <div>
         <h1 className="sr-only">Search</h1>
         <Suspense fallback={<FormSkeleton />}>
           <Form searchParams={searchParams} />
@@ -58,14 +62,8 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
             </ViewTransition>
           </Suspense>
         </section>
-      </main>
-      <BottomTabBar current="search" />
-      <SiteFooter status={
-        <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-      } />
-    </>
+      </div>
+    </AppShell>
   );
 }
 

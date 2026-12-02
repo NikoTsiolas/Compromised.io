@@ -55,12 +55,25 @@ const permissionsPolicy = [
 ].join(", ");
 
 const nextConfig: NextConfig = {
-  // The Feed is gone (the owner, 2026-11-28: "get rid of the feed tab too. that seems irrelevant"):
-  // the first page is the feed. Old addresses land there, their query kept (`?tab=research`,
-  // `?watching=1`), which the first page reads.
+  // Old addresses keep working (#23): the Feed went in #19, and the incident log's views became
+  // the menu's places (its themes, Everything, My services). Each lands on its new place.
   async redirects() {
+    const tab = (value: string, destination: string) => [
+      { source: "/", has: [{ type: "query" as const, key: "tab", value }], destination, permanent: false },
+      { source: "/feed", has: [{ type: "query" as const, key: "tab", value }], destination, permanent: false },
+    ];
     return [
-      { source: "/feed", destination: "/", permanent: false },
+      ...tab("breaches", "/t/breaches"),
+      ...tab("ransomware", "/t/ransomware"),
+      ...tab("under-attack", "/t/being-exploited"),
+      ...tab("update-now", "/t/update-now"),
+      ...tab("research", "/t/research"),
+      ...tab("trending", "/everything?sort=trending"),
+      { source: "/", has: [{ type: "query", key: "watching", value: "1" }], destination: "/my-services", permanent: false },
+      { source: "/", has: [{ type: "query", key: "view", value: "vulnerabilities" }], destination: "/t/update-now", permanent: false },
+      { source: "/", has: [{ type: "query", key: "view", value: "research" }], destination: "/t/research", permanent: false },
+      { source: "/", has: [{ type: "query", key: "company", value: "(?<company>.+)" }], destination: "/everything?company=:company", permanent: false },
+      { source: "/feed", destination: "/everything", permanent: false },
       { source: "/preview/feed", destination: "/preview", permanent: false },
     ];
   },

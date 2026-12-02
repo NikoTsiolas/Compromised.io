@@ -31,19 +31,19 @@ function recordRequests(page: Page): Request[] {
   return seen;
 }
 
-test("the header and the phone tab bar reach the lookup page", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lookup" }).click();
+test("My services leads to the lookup page", async ({ page }) => {
+  await page.goto("/my-services");
+  await page.getByRole("link", { name: "Check the services you use" }).click();
   await expect(page).toHaveURL(/\/lookup$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check the companies you use");
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lookup" }),
+    page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "My services" }),
   ).toHaveAttribute("aria-current", "page");
   // Nothing on the page asks who the reader is.
   await expect(page.locator('input[type="email"], input[type="password"], input[type="tel"]')).toHaveCount(0);
   // (Whole words: catalog names such as "1Password" are not a request for a password.)
   await expect(
-    page.getByText(/\b(sign in|log in|password|email address)\b/i).filter({ visible: true }),
+    page.getByRole("main").getByText(/\b(sign in|log in|password|email address)\b/i).filter({ visible: true }),
   ).toHaveCount(0);
 });
 
@@ -189,10 +189,10 @@ test("the watchlist is the first page's Watching list: add from a lookup, keep i
   const list = page.getByRole("list", { name: "Watched companies" });
   await expect(list.getByRole("listitem")).toHaveText([/^Windows/]);
 
-  // The first page's posts share the list (#19: the Feed is gone).
-  await page.goto("/");
+  // The posts elsewhere share the list (search shows full posts with Watch).
+  await page.goto("/search");
   await page
-    .getByRole("list", { name: /incidents/i })
+    .getByRole("region", { name: "Search results" })
     .getByRole("article")
     .filter({ has: page.getByRole("link", { name: ONEPASSWORD, exact: true }) })
     .getByRole("button", { name: "Watch 1Password" }).first()
@@ -244,12 +244,13 @@ test.describe("when the browser refuses local storage", () => {
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test("the tab bar reaches the lookup page, and results fit the screen", async ({ page }) => {
+  test("the tab bar's My services reaches the lookup page, and results fit the screen", async ({ page }) => {
     await page.goto("/search");
     const bar = page.getByRole("navigation", { name: "Tab bar" });
-    await bar.getByRole("link", { name: "Lookup" }).tap();
+    await bar.getByRole("link", { name: "My services" }).tap();
+    await page.getByRole("link", { name: "Check the services you use" }).tap();
     await expect(page).toHaveURL(/\/lookup$/);
-    await expect(bar.getByRole("link", { name: "Lookup" })).toHaveAttribute("aria-current", "page");
+    await expect(bar.getByRole("link", { name: "My services" })).toHaveAttribute("aria-current", "page");
     for (const box of await bar.getByRole("link").all()) {
       const b = (await box.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(44);

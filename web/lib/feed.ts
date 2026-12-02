@@ -66,6 +66,9 @@ export type FeedItem = {
   release?: { kind: "patch_release" | "exploited_list"; summary: string } | null;
   /** The organisation was itself hit (#21): what the Incidents view lists. */
   hit?: boolean;
+  /** General guidance for what to do when no source says (#23 designs its slot; another
+   * ticket writes it, once per incident, labelled as AI-assisted). Not sent by the API yet. */
+  guidance?: string | null;
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {

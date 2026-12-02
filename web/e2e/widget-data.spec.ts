@@ -110,8 +110,8 @@ test.beforeAll(({}, testInfo) => {
 test("the chart shows twelve real months with the API's spike month and its notable flaws", async ({
   page,
 }) => {
-  // The chart leads the first page's instruments (#18).
-  await page.goto("/");
+  // The chart is on Trends since #23.
+  await page.goto("/trends");
 
   const chart = page.getByRole("region", { name: "Flaws attackers are using" });
   await expect(chart.locator("[data-month]")).toHaveCount(12);
@@ -137,6 +137,9 @@ test("the chart shows twelve real months with the API's spike month and its nota
   // The whole tooltip is readable: its last entry is the topmost element where it is drawn,
   // not cut off by the card or covered by the widget below.
   // Polled: while the page's reveal transition runs, its overlay answers for every point.
+  // (On Trends the chart sits below the calendar: bring the tooltip's foot into the window, as
+  // a reader would, since a point outside the window has no element.)
+  await tip.getByRole("listitem").last().scrollIntoViewIfNeeded();
   const last = (await tip.getByRole("listitem").last().boundingBox())!;
   await expect
     .poll(() =>
@@ -152,36 +155,17 @@ test("the chart shows twelve real months with the API's spike month and its nota
     .toBe(true);
 });
 
-test("recently exploited lists the newest flaws in products people use, by day", async ({
-  page,
-}) => {
-  await page.goto("/");
-
-  const list = rail(page).getByRole("region", { name: "Recently exploited" }).getByRole("listitem");
-  await expect(list).toHaveCount(4);
-  await expect(list.first()).toContainText("Firefox");
-  await expect(list.first()).toContainText("CVE-0000-0201");
-  await expect(list.first().locator("time")).toHaveAttribute("datetime", dayIn(2, 10));
-  await expect(list.nth(1)).toContainText("Windows");
-  await expect(list.nth(2)).toContainText("iOS");
-  await expect(list.nth(3)).toContainText("Chrome");
-});
 
 test("Companies hit most counts the incidents named in the last 30 days", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/trends");
 
   const widget = page.getByRole("region", { name: "Companies hit most" });
   await expect(widget).not.toContainText("No incidents in this period yet");
   await expect(widget.getByRole("button", { name: /^Contoso Pharmacy / })).toContainText("1");
 });
 
-test("on a phone the same real figures show inline, after the first incidents", async ({ page }) => {
+test("on a phone the same real figures show on Trends", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
-  await expect(
-    rail(page).getByRole("region", { name: "Recently exploited" }).getByRole("listitem").first(),
-  ).toContainText("CVE-0000-0201");
-  await expect(
-    rail(page).getByRole("region", { name: "Flaws attackers are using" }),
-  ).not.toContainText("No figures yet");
+  await page.goto("/trends");
+  await expect(rail(page).getByRole("region", { name: "Flaws attackers are using" })).not.toContainText("No figures yet");
 });

@@ -32,9 +32,9 @@ const NAMES: Record<string, string> = {
 /** Opens an event's page the way a reader does: its post's headline, in the view that lists it
  * (a flaw is in Vulnerabilities, not Incidents). */
 async function openEvent(page: Page, title: string) {
-  await page.goto(title === CHROME ? "/?view=vulnerabilities" : "/");
+  await page.goto("/everything");
   await page
-    .getByRole("list", { name: "Incidents" })
+    .getByRole("list", { name: "Everything" })
     .getByRole("heading", { name: title, exact: true })
     .getByRole("link")
     .click();
@@ -45,7 +45,7 @@ async function openEvent(page: Page, title: string) {
 test("a post's headline opens the event page; each outlet's name opens its report", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/search");
   const row = story(page, ONEPASSWORD);
   await expect(row.getByRole("group", { name: "Evidence" }).getByRole("link", { name: "BleepingComputer" })).toHaveAttribute(
     "href",
@@ -204,12 +204,13 @@ for (const address of ["/events/999999999", "/events/not-an-event"]) {
   });
 }
 
-// Every story's picture carries the view-transition name `event-media-<id>` (MediaMorph), which
-// must be unique on a page, so no event may be shown twice: not in the incident log's cards, not
-// in the Feed, not in search results. Each story is an article labelled by its headline (the
-// log's cards: by its name), whose id holds the event id.
+// A picture can carry the view-transition name `event-media-<id>` (MediaMorph), which must be
+// unique on a page, and a reader should not meet the same incident twice on one page: not on the
+// first page, in Everything or in search results. Each story is an article labelled by its
+// headline, whose id holds the event id.
 for (const [name, path] of [
-  ["The incident log", "/"],
+  ["The first page", "/"],
+  ["Everything", "/everything"],
   ["search", "/search"],
 ] as const) {
   test(`${name} shows each event (and so each event's picture) once`, async ({ page }) => {
@@ -219,10 +220,10 @@ for (const [name, path] of [
       .locator("article[aria-labelledby]")
       .evaluateAll((els) =>
         els
-          .map((el) => el.getAttribute("aria-labelledby")?.match(/^[a-z]+-(\d+)-(?:headline|name)$/)?.[1])
+          .map((el) => el.getAttribute("aria-labelledby")?.match(/^[a-z-]+-(\d+)-(?:headline|name)$/)?.[1])
           .filter((id): id is string => Boolean(id)),
       );
-    expect(ids.length).toBeGreaterThan(3);
+    expect(ids.length).toBeGreaterThan(path === "/" ? 1 : 3);
     expect(new Set(ids).size).toBe(ids.length);
   });
 }

@@ -67,7 +67,7 @@ test("browsing and using the site breaks no rule of the policy", async ({ page }
 
   await page.goto("/");
   await expect(page.getByRole("article").first()).toBeVisible();
-  await page.getByRole("button", { name: /theme|dark|light/i }).first().click();
+  await page.getByRole("switch", { name: "Dark theme" }).click();
   await page.goto("/lookup");
   await page.getByRole("combobox", { name: "Companies or products" }).fill("Windows");
   await page.getByRole("combobox", { name: "Companies or products" }).press("Enter");
@@ -75,9 +75,10 @@ test("browsing and using the site breaks no rule of the policy", async ({ page }
   await expect(page.getByRole("region", { name: /^Results for / })).toHaveCount(1);
   await page.goto("/search?q=windows");
   await page.goto("/how-we-score");
-  await page.goto("/?tab=research");
+  await page.goto("/trends");
+  await page.goto("/terminology");
   // An event page streams its metadata, and an unknown one is the not-found page.
-  await page.goto("/");
+  await page.goto("/everything");
   await page.locator('a[href^="/events/"]').first().click();
   await expect(page).toHaveURL(/\/events\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

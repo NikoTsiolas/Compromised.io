@@ -5,11 +5,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { BottomTabBar } from "@/components/bencho-pro/bottom-tab-bar";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { LookupView } from "@/components/lookup/lookup-view";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { AppShell } from "@/components/shell/app-shell";
 
 export const metadata: Metadata = {
   title: "Lookup · Compromised",
@@ -19,10 +17,16 @@ export const metadata: Metadata = {
 
 export default function LookupPage() {
   return (
-    <>
-      <SiteHeader current="lookup" tabBar />
+    <AppShell
+      current="my-services"
+      status={
+        <Suspense fallback={null}>
+          <IngestionIndicator />
+        </Suspense>
+      }
+    >
       {/* Below 1024px the page keeps room for the tab bar, so it never covers a result. */}
-      <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-28 sm:px-6 sm:pt-10 lg:px-10 lg:pb-16">
+      <div>
         <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-ink sm:text-[34px] sm:leading-10">
           Check the companies you use
         </h1>
@@ -31,13 +35,7 @@ export default function LookupPage() {
           publicly reported about it in the last 90 days, from the sources we follow.
         </p>
         <LookupView />
-      </main>
-      <BottomTabBar current="lookup" />
-      <SiteFooter status={
-        <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-      } />
-    </>
+      </div>
+    </AppShell>
   );
 }

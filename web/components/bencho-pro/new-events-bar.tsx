@@ -8,7 +8,7 @@
 // are gone. Restyled as a full-width ink bar with off-white text and square corners.
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { RollingNumber } from "@/components/feed/rolling-number";
 
@@ -35,6 +35,8 @@ export function NewEventsBar({
   const still = useReducedMotion();
   const [count, setCount] = useState(0);
   const [pending, startTransition] = useTransition();
+  // Marked once the poll is running, so a test can tell it has started (no render needed).
+  const slot = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!newestId || !newestPublishedAt) return;
@@ -57,6 +59,7 @@ export function NewEventsBar({
       }
     };
     const timer = window.setInterval(check, POLL_INTERVAL_MS);
+    slot.current?.setAttribute("data-polling", "");
     return () => {
       cancelled = true;
       window.clearInterval(timer);
@@ -73,12 +76,15 @@ export function NewEventsBar({
 
   return (
     <div
+      ref={slot}
       className={
-        count > 0
-          ? "sticky top-0 z-10 h-11 border-b border-rule bg-background"
-          : quietLine
-            ? "relative h-11 border-b border-rule"
-            : "relative h-11"
+        // Without the quiet line (the first page, #23) the bar reserves no room: it floats over
+        // the top of the window when there is something new, so nothing on the page moves.
+        !quietLine
+          ? "pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center"
+          : count > 0
+            ? "sticky top-0 z-10 h-11 border-b border-rule bg-background"
+            : "relative h-11 border-b border-rule"
       }
     >
       <AnimatePresence initial={false} mode="popLayout">
@@ -92,7 +98,11 @@ export function NewEventsBar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
             transition={{ duration: 0.22, ease: OUT }}
-            className="absolute inset-x-0 top-1 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink text-[13px] leading-[18px] font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
+            className={
+              quietLine
+                ? "absolute inset-x-0 top-1 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink text-[13px] leading-[18px] font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
+                : "pointer-events-auto flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] leading-5 font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
+            }
           >
             <span>
               <RollingNumber value={count} />{" "}

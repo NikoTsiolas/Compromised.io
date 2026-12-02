@@ -104,12 +104,14 @@ test.describe("on a phone", () => {
 test("Trending lists ranked events in place on the first page, or says nothing is trending", async ({ page }) => {
   // The categories live in the first page's sidebar since the Feed went (#19).
   await page.goto("/?tab=trending");
-  await expect(
-    page.getByRole("navigation", { name: "Sift incidents" }).getByRole("button", { name: "Trending" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/everything\?.*sort=trending/);
+  await expect(page.getByRole("navigation", { name: "Order" }).getByRole("link", { name: "Trending" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   // Trending depends on the clock (the last 72 hours), so either state is right here; the API
   // seam checks the order (api/tests/api/test_trending.py).
   await expect(
-    page.getByRole("list", { name: /incidents/i }).getByRole("article").first().or(page.getByText("No incidents yet")),
+    page.getByRole("list", { name: "Everything" }).getByRole("article").first().or(page.getByText(/^Nothing yet/)),
   ).toBeVisible();
 });

@@ -1,7 +1,8 @@
 "use client";
 
-// The phone and tablet tab bar on search and lookup (Option C, after Bluesky's bottom bar on
-// Mobbin): Incidents, Search, Lookup (#12) and Watching (the Feed and its Charts view went in #19). Adapted from the Bencho "Tab bar" block (tab-bar, Bencho Pro
+// The phone and tablet tab bar (Option C, after Bluesky's bottom bar on Mobbin; since #23 on
+// every page): Home, Everything, My services and Trends, then Menu, which opens the whole left
+// menu as a sheet (shell/phone-menu.tsx). Adapted from the Bencho "Tab bar" block (tab-bar, Bencho Pro
 // licence, see README.md). Kept from the block: icons until chosen, the chosen item opening to
 // show its name in a grid column that eases 0fr -> 1fr, and one light tile that chases the chosen
 // item's live box on a spring (bounce 50), snapping under reduced motion; softened-square bar and
@@ -9,24 +10,24 @@
 // with aria-current instead of a tablist, and every item keeps its name for screen readers;
 // colours mapped to our tokens; the bar floats above the page's safe area, and the page reserves
 // its height so it never covers the last post.
-import { Eye, House, ScanSearch, Search, type LucideIcon } from "lucide-react";
+import { ChartNoAxesColumn, House, ListChecks, Newspaper, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import "./bottom-tab-bar.css";
 
-export type TabBarItem = "featured" | "search" | "lookup" | "watching";
+export type TabBarItem = "home" | "everything" | "my-services" | "trends";
 
 const ITEMS: { id: TabBarItem; label: string; href: string; Icon: LucideIcon }[] = [
-  { id: "featured", label: "Incidents", href: "/", Icon: House },
-  { id: "search", label: "Search", href: "/search", Icon: Search },
-  { id: "lookup", label: "Lookup", href: "/lookup", Icon: ScanSearch },
-  { id: "watching", label: "Watching", href: "/?watching=1", Icon: Eye },
+  { id: "home", label: "Home", href: "/", Icon: House },
+  { id: "everything", label: "Everything", href: "/everything", Icon: Newspaper },
+  { id: "my-services", label: "My services", href: "/my-services", Icon: ListChecks },
+  { id: "trends", label: "Trends", href: "/trends", Icon: ChartNoAxesColumn },
 ];
 
 const BOUNCE = 50;
 
-export function BottomTabBar({ current }: { current: TabBarItem }) {
+export function BottomTabBar({ current, menu }: { current?: string; menu?: ReactNode }) {
   const items = useRef<(HTMLAnchorElement | null)[]>([]);
   const tile = useRef<HTMLSpanElement | null>(null);
   const pos = useRef({ x: 0, w: 0, vx: 0, vw: 0 });
@@ -110,6 +111,7 @@ export function BottomTabBar({ current }: { current: TabBarItem }) {
             </span>
           </Link>
         ))}
+        {menu}
       </div>
     </nav>
   );

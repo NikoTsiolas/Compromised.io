@@ -5,8 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { IngestionIndicator } from "@/components/ingestion-status";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { AppShell } from "@/components/shell/app-shell";
 import { getScoring, type Scoring } from "@/lib/api";
 
 // The homepage's section heading ("Latest") and body text.
@@ -26,9 +25,15 @@ const TIER_NAMES: Record<Scoring["sources"][number]["tier"], string> = {
 
 export default function HowWeScore() {
   return (
-    <>
-      <SiteHeader current="how" />
-      <main className="mx-auto max-w-[1600px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-10">
+    <AppShell
+      current="about"
+      status={
+        <Suspense fallback={null}>
+          <IngestionIndicator />
+        </Suspense>
+      }
+    >
+      <div>
         <h1 className="text-[26px] leading-[30px] font-bold tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[36px]">
           How we score
         </h1>
@@ -41,8 +46,8 @@ export default function HowWeScore() {
         <Suspense fallback={<p className={P}>Loading the scoring rules…</p>}>
           <Rules />
         </Suspense>
-      </main>
-    </>
+      </div>
+    </AppShell>
   );
 }
 
@@ -126,11 +131,6 @@ async function Rules() {
         report on it. Attackers&apos; own claims add nothing. Nothing else counts: Compromised
         does not track views, clicks or shares.
       </p>
-      <SiteFooter status={
-        <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-      } />
     </>
   );
 }

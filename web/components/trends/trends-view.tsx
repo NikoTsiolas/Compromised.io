@@ -1,0 +1,138 @@
+"use client";
+
+// Trends (#23): the instruments that left the first page (the owner, 2026-12-01: the visuals
+// there were "too much"), laid out with room to breathe: incidents each day across the top, then
+// where the organisations hit are based beside the flaws attackers are using, then the companies
+// hit most. Each says what it counts in one line; what every count counts is said once, at the
+// top. Attacker dots are dropped for good ("it just looks too tacky"). Choosing a day lists that
+// day's incidents under the calendar; choosing a company opens its incidents in Everything.
+import { X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type ReactNode } from "react";
+
+import type { CompaniesByPeriod } from "@/components/bencho-pro/company-race/periods";
+import { dayLabel } from "@/components/bencho-pro/incident-calendar/incident-calendar";
+import { CalendarPanel } from "@/components/log/calendar-panel";
+import { Companies } from "@/components/log/companies";
+import { ChosenCompany, CompanySift } from "@/components/log/company-sift";
+import { command } from "@/components/log/controls";
+import { GlobePanel, GroupedIncidents } from "@/components/log/globe-panel";
+import { PlaceChoice, type ChosenPlace } from "@/components/log/place-choice";
+import { ExploitationChart } from "@/components/widgets/exploitation-chart";
+import type { MonthFigure } from "@/components/widgets/types";
+import { inPlace, type Days, type Places } from "@/lib/incident-log";
+
+export function TrendsView({
+  places,
+  days,
+  frequency,
+  companies,
+  sources,
+}: {
+  places: Places | null;
+  days: Days | null;
+  frequency: MonthFigure[] | null;
+  companies: CompaniesByPeriod;
+  /** The sources' status (components/source-list.tsx). */
+  sources: ReactNode;
+}) {
+  const router = useRouter();
+  const [day, setDay] = useState<string | null>(null);
+  // A place chosen on the globe lists its incidents under it.
+  const [place, setPlace] = useState<ChosenPlace | null>(null);
+  const placeChoice = useMemo(() => ({ place, choose: setPlace }), [place]);
+  const atPlace = useMemo(() => {
+    if (!place || !places) return [];
+    const ids = new Set(place.ids);
+    const refs = [...places.places.flatMap((p) => p.incidents), ...places.unplaced_incidents];
+    return refs.filter((r, i) => ids.has(String(r.id)) && refs.findIndex((x) => x.id === r.id) === i);
+  }, [place, places]);
+  const chosen = useMemo(() => days?.days.find((d) => d.date === day) ?? null, [days, day]);
+  const recent = days ? days.days.slice(-30).reduce((n, d) => n + d.count, 0) : null;
+  const toCompany = useMemo(
+    () => (company: string | null) => company && router.push(`/everything?company=${encodeURIComponent(company)}`),
+    [router],
+  );
+  return (
+    <CompanySift.Provider value={toCompany}>
+      <ChosenCompany.Provider value={null}>
+        <div className="flex flex-col">
+          <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-ink sm:text-[38px] sm:leading-[44px]">
+            Trends
+          </h1>
+          {recent !== null && (
+            <p className="mt-2 text-[16px] leading-6 text-ink" data-slot="statement">
+              <span className="font-mono font-bold tabular">{recent}</span> {recent === 1 ? "incident" : "incidents"} in
+              the last 30 days.
+            </p>
+          )}
+          {/* What every count on the page counts (#21), said once, as the API says it. */}
+          <p className="mt-1 max-w-[80ch] text-[14px] leading-5 text-pretty text-ink-3" data-slot="rule">
+            {days?.rule ??
+              "Counts incidents in which an organisation was itself hit, each reported by a news outlet or an official source."}
+          </p>
+
+          <div className="mt-10" data-slot="calendar-band">
+            <CalendarPanel days={days} chosen={day} onChoose={setDay} />
+            {chosen && (
+              <div className="mt-5 flex flex-col gap-3" data-slot="day">
+                <button type="button" onClick={() => setDay(null)} className={`${command} self-start`}>
+                  {dayLabel(chosen.date)}
+                  <X aria-hidden className="size-3.5" strokeWidth={2} />
+                  <span className="sr-only">: show every day</span>
+                </button>
+                <div className="text-[15px] leading-[22px]">
+                  <GroupedIncidents items={chosen.incidents} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col">
+              <PlaceChoice.Provider value={placeChoice}>
+                <GlobePanel places={places} />
+              </PlaceChoice.Provider>
+              {place && (
+                <div className="mt-5 flex flex-col gap-3" data-slot="place">
+                  <h3 className="text-[15px] leading-5 font-bold text-ink">
+                    Incidents at organisations based in {inPlace(place.name)}
+                  </h3>
+                  <button type="button" onClick={() => setPlace(null)} className={`${command} self-start`}>
+                    {place.name}
+                    <X aria-hidden className="size-3.5" strokeWidth={2} />
+                    <span className="sr-only">: show every place</span>
+                  </button>
+                  <div className="text-[15px] leading-[22px]">
+                    <GroupedIncidents items={atPlace} />
+                  </div>
+                </div>
+              )}
+            </div>
+            <section aria-labelledby="chart-title" className="relative z-10 flex min-w-0 flex-col">
+              <h2 id="chart-title" className="text-[15px] leading-5 font-bold text-ink">
+                Flaws attackers are using
+              </h2>
+              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                Flaws added to the US government&rsquo;s list of exploited vulnerabilities (CISA KEV), by month.
+              </p>
+              <div className="mt-4">
+                <ExploitationChart frequency={frequency} />
+              </div>
+            </section>
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:grid-cols-2">
+            <Companies companies={companies} />
+            <section aria-labelledby="sources-title" className="flex min-w-0 flex-col">
+              <h2 id="sources-title" className="text-[15px] leading-5 font-bold text-ink">
+                Sources
+              </h2>
+              <div className="mt-3">{sources}</div>
+            </section>
+          </div>
+        </div>
+      </ChosenCompany.Provider>
+    </CompanySift.Provider>
+  );
+}

@@ -3,7 +3,7 @@
 // synthetic items (see api/tests/fixtures/*/README.md). All three outlets covered the 1Password
 // breach. The globe, calendar and the log's own rules are in incident-log.spec.ts.
 // Times are checked in New York so that "local time" is visibly not UTC.
-import { apiPort } from "./env";
+import { apiPort, webServerToken } from "./env";
 import { offline, expect, test, type Page } from "./test";
 
 offline();
@@ -12,7 +12,10 @@ offline();
 test.use({ timezoneId: "America/New_York" });
 
 const API = `http://127.0.0.1:${apiPort}`;
-const api = async <T,>(path: string): Promise<T> => (await fetch(`${API}${path}`)).json();
+// As the site's own server asks (its token), so the rate-limit spec's spent budget never starves
+// these reads.
+const api = async <T,>(path: string): Promise<T> =>
+  (await fetch(`${API}${path}`, { headers: { "X-Compromised-Web": webServerToken } })).json();
 
 const ONEPASSWORD =
   "1Password customer data stolen after employee GitHub account breach";
@@ -23,44 +26,31 @@ const SLACK = "[Synthetic test item] Slack data breach exposes workspace message
 
 // The first page is the incident log (#18): each incident is a post called by the event itself
 // (its title, 2026-12-01), its evidence naming every outlet with a link to its report.
-const cards = (page: Page) => page.getByRole("list", { name: /incidents/i }).getByRole("article");
+// Full posts, as search lists them (the first page shows cards since #23).
+const cards = (page: Page) => page.getByRole("region", { name: "Search results" }).getByRole("article");
 const card = (page: Page, name: string) =>
   cards(page).filter({ has: page.getByRole("heading", { name, exact: true }) });
 const openDetails = async (page: Page, name: string) => {
   await card(page, name).getByRole("button", { name: "Details" }).click();
 };
 
-test("the log lists the incidents in which an organisation was hit, newest first, each called by its headline", async ({
+test("Everything lists every incident newest first, each called by its headline and linking to its page", async ({
   page,
 }) => {
-  const { events } = await api<{ events: { title: string; organization_hit: boolean; published_at: string }[] }>(
-    "/v1/events?limit=100",
+  const { events } = await api<{ events: { title: string }[] }>("/v1/events?limit=100");
+  await page.goto("/everything");
+  await expect(page.getByRole("list", { name: "Everything" }).getByRole("article").getByRole("heading")).toHaveText(
+    events.map((e) => e.title),
   );
-  const expected = events
-    .filter((e) => e.organization_hit)
-    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
-    .map((e) => e.title);
-  await page.goto("/");
-
-  await expect(cards(page).getByRole("heading")).toHaveText(expected.slice(0, 24));
-  // The headline opens the incident's page; each outlet opens its own report.
-  await expect(card(page, ONEPASSWORD).getByRole("heading").getByRole("link")).toHaveAttribute(
-    "href",
-    /^\/events\/\d+$/,
-  );
-  const outlet = card(page, ONEPASSWORD).getByRole("link", { name: "BleepingComputer", exact: true });
-  await expect(outlet).toHaveAttribute(
-    "href",
-    "https://www.bleepingcomputer.com/news/security/1password-customer-data-stolen-after-employee-github-account-breach/",
-  );
-  await expect(outlet).toHaveAttribute("target", "_blank");
-  await expect(outlet).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(
+    page.getByRole("list", { name: "Everything" }).getByRole("heading", { name: ONEPASSWORD }).getByRole("link"),
+  ).toHaveAttribute("href", /^\/events\/\d+$/);
 });
 
 test("an incident covered by several outlets names each once, as a link to its report", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/search");
   const evidence = card(page, ONEPASSWORD).getByRole("group", { name: "Evidence" });
   await expect(evidence).toHaveText(
     "Reported by 3 news outlets. Read at BleepingComputer, Security Affairs and The Hacker News.",
@@ -83,7 +73,7 @@ test("times are shown in the reader's own time zone without hydration errors", a
     if (m.type() === "error") problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));
-  await page.goto("/");
+  await page.goto("/search");
 
   await openDetails(page, ONEPASSWORD);
   const time = card(page, ONEPASSWORD).locator("dd time").first();
@@ -96,7 +86,7 @@ test("times are shown in the reader's own time zone without hydration errors", a
 test("a publisher's own image is loaded from the publisher, credited, with no referrer", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/search");
 
   const adobe = card(page, ADOBE);
   const image = adobe.getByRole("img");
@@ -117,7 +107,7 @@ test("a publisher's own image is loaded from the publisher, credited, with no re
 test("an incident whose image is broken or missing gets the organisation's mark on a band instead", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/search");
 
   // Broken image URL: the lettermark band replaces it and the credit goes with it.
   const slack = card(page, SLACK);
@@ -134,7 +124,7 @@ test("an incident whose image is broken or missing gets the organisation's mark 
 });
 
 test("type is Helvetica Neue first, with monospace for times", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/search");
   const first = card(page, ONEPASSWORD);
 
   const nameFont = await first
@@ -152,7 +142,7 @@ test("type is Helvetica Neue first, with monospace for times", async ({ page }) 
 test("a card says how it happened and how sure anyone is, never an invented value", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/search");
   const first = card(page, ONEPASSWORD);
 
   await expect(first).not.toContainText("Not yet assessed");
@@ -167,7 +157,7 @@ test("a card says how it happened and how sure anyone is, never an invented valu
 });
 
 test("text from the API is rendered as text, never as markup", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/search");
 
   // The event's headline, as text.
   await expect(page.getByRole("heading", { name: SYNTHETIC_MARKUP, exact: true })).toBeVisible();
@@ -215,40 +205,6 @@ test.describe("when the operating system prefers dark", () => {
       "aria-checked",
       "false",
     );
-  });
-});
-
-test.describe("at phone width", () => {
-  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
-
-  test("the calendar, then the incidents, then the overview, all within the screen", async ({ page }) => {
-    await page.goto("/");
-
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(0);
-
-    const top = async (name: string) =>
-      (await page.getByRole("region", { name }).boundingBox())!.y;
-    // The calendar first, then the incidents, then (after the whole feed) the globe and the chart.
-    expect(await top("Incidents each day")).toBeLessThan(await top("Latest incidents"));
-    expect(await top("Latest incidents")).toBeLessThan(await top("Where the organisations hit are based"));
-    expect(await top("Where the organisations hit are based")).toBeLessThan(await top("Flaws attackers are using"));
-
-    await expect(page.getByRole("banner").getByRole("link", { name: "Search", exact: true })).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Dark theme" })).toBeVisible();
-
-    // The destinations stay reachable at phone width.
-    await expect(
-      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lookup" }),
-    ).toBeVisible();
-
-    // The post's own actions are big enough to press.
-    const watch = card(page, ONEPASSWORD).getByRole("button", { name: "Watch 1Password" });
-    expect((await watch.boundingBox())!.height).toBeGreaterThanOrEqual(40);
   });
 });
 

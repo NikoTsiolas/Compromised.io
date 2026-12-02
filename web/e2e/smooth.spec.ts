@@ -55,7 +55,7 @@ test("a picture fades in over a box reserved before it arrives", async ({ page }
     await held;
     await route.fulfill({ status: 404, body: "" });
   });
-  await page.goto("/");
+  await page.goto("/search");
 
   const media = page.getByRole("article").filter({ hasText: "Adobe" }).locator(".scard");
   // Pictures below the fold load lazily, when the reader gets near them.

@@ -7,7 +7,7 @@ import { offline, expect, test, type Page } from "./test";
 
 offline();
 
-const PAGES = ["/", "/?tab=research", "/search?q=breach", "/lookup", "/how-we-score"];
+const PAGES = ["/", "/everything", "/t/ransomware", "/trends", "/terminology", "/my-services", "/about", "/account", "/search?q=breach", "/lookup", "/how-we-score"];
 
 function watch(page: Page): string[] {
   const errors: string[] = [];
@@ -26,7 +26,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
     // An event page, reached as a reader reaches it.
     await page.goto("/");
-    await page.getByRole("list", { name: "Incidents" }).getByRole("article").first().getByRole("heading").getByRole("link").click();
+    await page.locator("[data-slot=featured]").getByRole("heading").getByRole("link").click();
     await page.waitForURL(/\/events\/\d+/);
     await page.waitForLoadState("networkidle");
     expect(errors).toEqual([]);
@@ -34,11 +34,12 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("the first page's controls run without an uncaught error", async ({ page }) => {
+test("the pages' controls run without an uncaught error", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/");
   await page.getByRole("switch", { name: "Dark theme" }).click();
   await page.getByRole("switch", { name: "Dark theme" }).click();
+  await page.goto("/trends");
   await page.getByRole("button", { name: "Open the map", exact: true }).click();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });

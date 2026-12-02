@@ -15,7 +15,7 @@ test("an enriched event shows its summary labelled as AI and the stated action l
   page,
 }) => {
   // A flaw: in the Vulnerabilities view.
-  await page.goto("/?view=vulnerabilities");
+  await page.goto("/search");
   const card = story(page, "[Synthetic test item] Critical Chrome flaw fixed in security update");
 
   await expect(card).toContainText(
@@ -27,7 +27,7 @@ test("an enriched event shows its summary labelled as AI and the stated action l
 });
 
 test("an enriched event with no stated action shows no action line", async ({ page }) => {
-  await page.goto("/?view=vulnerabilities");
+  await page.goto("/search");
   const card = story(page, "[Synthetic test item] Windows zero-day exploited in attacks");
 
   await expect(card).toContainText("AI summary");
@@ -35,7 +35,7 @@ test("an enriched event with no stated action shows no action line", async ({ pa
 });
 
 test("a rules-only event shows no AI label and no action line", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/search");
   const lead = story(page, "1Password customer data stolen after employee GitHub account breach");
 
   await expect(lead).toBeVisible();

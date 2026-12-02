@@ -20,7 +20,7 @@ const incident = (page: Page, name: string) =>
 test("an event shows its label, score and the outlets counted, together, on its page", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/search");
   await incident(page, "1Password customer data stolen after employee GitHub account breach")
     .getByRole("heading")
     .getByRole("link")
@@ -34,7 +34,7 @@ test("an event shows its label, score and the outlets counted, together, on its 
 });
 
 test("no row shows a score without its label and sources", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/search");
   const rows = eventRows(page);
   await expect(rows.first()).toBeVisible();
 
@@ -48,8 +48,8 @@ test("no row shows a score without its label and sources", async ({ page }) => {
 });
 
 test("'How we score' states the formula's numbers", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("banner").getByRole("link", { name: "How we score" }).click();
+  await page.goto("/about");
+  await page.getByRole("main").getByRole("link", { name: /How we judge/ }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How we score");
   const rules = page.getByRole("list", { name: "Formula" });

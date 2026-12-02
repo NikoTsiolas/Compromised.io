@@ -158,7 +158,7 @@ export function SourceCard({
                 id: "company",
                 label: `Show only ${item.organization}`,
                 icon: "company" as const,
-                href: `/?company=${encodeURIComponent(item.organization)}`,
+                href: `/everything?company=${encodeURIComponent(item.organization)}`,
               },
         ]
       : []),

@@ -6,11 +6,13 @@ import { offline, expect, test } from "./test";
 
 offline();
 
-// The bar shows on search and lookup (the first page has its own navigation; the Feed and its
-// Charts view went in #19). Watching leads to the first page's Watching view.
+// The bar shows on every page below 1024px since #23: Home, Everything, My services, Trends,
+// then Menu, which opens every place in a sheet.
 const PAGES = [
-  ["Search", "/search"],
-  ["Lookup", "/lookup"],
+  ["Home", "/"],
+  ["Everything", "/everything"],
+  ["My services", "/my-services"],
+  ["Trends", "/trends"],
 ] as const;
 
 for (const width of [320, 360, 375]) {
@@ -45,10 +47,11 @@ for (const width of [320, 360, 375]) {
   });
 }
 
-test("the tab bar's Watching leads to the first page's Watching view", async ({ page }) => {
+test("the tab bar's last item opens the whole menu", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   await page.goto("/search");
   const bar = page.getByRole("navigation", { name: "Tab bar" });
   await expect(bar.getByRole("link")).toHaveCount(4);
-  await expect(bar.getByRole("link", { name: "Watching" })).toHaveAttribute("href", "/?watching=1");
+  await bar.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Terminology" })).toBeVisible();
 });

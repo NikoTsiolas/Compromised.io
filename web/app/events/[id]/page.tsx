@@ -10,8 +10,7 @@ import { Suspense, ViewTransition } from "react";
 import { EventSkeleton } from "@/components/event/event-skeleton";
 import { EventView } from "@/components/event/event-view";
 import { IngestionIndicator } from "@/components/ingestion-status";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { AppShell } from "@/components/shell/app-shell";
 import { getEvent, type EventDetail } from "@/lib/api";
 import { describeEvent, eventPath } from "@/lib/event";
 import { toFeedItem } from "@/lib/feed";
@@ -52,9 +51,15 @@ export async function generateMetadata({
 
 export default function EventPage({ params }: PageProps<"/events/[id]">) {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10">
+    <AppShell
+      current={undefined}
+      status={
+        <Suspense fallback={null}>
+          <IngestionIndicator />
+        </Suspense>
+      }
+    >
+      <div>
         {/* The skeleton fades out as the event fades in (a Suspense reveal), as on the feed. */}
         <Suspense
           fallback={
@@ -67,13 +72,8 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
             <EventContent params={params} />
           </ViewTransition>
         </Suspense>
-      </main>
-      <SiteFooter status={
-        <Suspense fallback={null}>
-            <IngestionIndicator />
-          </Suspense>
-      } />
-    </>
+      </div>
+    </AppShell>
   );
 }
 

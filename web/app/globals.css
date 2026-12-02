@@ -313,3 +313,29 @@
 }
 
 
+
+/* ══ Posts (#23) ══════════════════════════════════════════════════════════════
+   A picture waits, unseen, until it has loaded, then fades in over its reserved box; without
+   script it shows at once (the noscript rule in app/layout.tsx covers .event-img only, so this
+   one is opt-in by data-loaded and starts visible when nothing will set it). */
+.post-pic-img { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
+.post-pic-img[data-loaded] { opacity: 1; }
+@media (scripting: none) { .post-pic-img { opacity: 1; } }
+
+/* The featured post's words sit on a flat dark band across the picture's foot: one solid tone,
+   no gradient and no blur, dark enough that white text keeps AA over a white photo. */
+.featured-band { background: rgb(17 17 17 / 0.78); }
+
+/* A theme's row: a scroller with no visible bar; the buttons and a swipe move it. */
+.theme-track { scrollbar-width: none; overscroll-behavior-x: contain; }
+.theme-track::-webkit-scrollbar { display: none; }
+
+/* ══ A warm ground, for the owner's sign-off only (#23: colour is not decided) ═════════════
+   Not reachable from the interface: the screenshots set it on <html> to show the same page on a
+   warm ground like the reference's, beside the white one. */
+:root.ground-warm:not(.dark) {
+  --c-bg: #f6f2ec;
+  --c-surface: #ece6dc;
+  --c-rule: #ddd5c8;
+  --background: var(--c-bg);
+}

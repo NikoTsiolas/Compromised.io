@@ -1,24 +1,18 @@
-// Design preview with SAMPLE DATA: the incident log (#18) with every field filled (organisation,
-// plain-language summary, trust label and score, extra sources, CVEs, action line, places, days
-// and the exploited-flaws chart) populated by invented values. A banner on every screen
-// says so. Built only in development or with SAMPLE_PREVIEW=1 (see next.config.ts), never in
-// production.
+// Design preview with SAMPLE DATA: the first page (#23) with every field filled (organisation,
+// plain-language summary, trust wording, extra sources, CVEs, a source's advice and general
+// guidance) populated by invented values. A banner on every screen says so. Built only in
+// development or with SAMPLE_PREVIEW=1 (see next.config.ts), never in production.
 import type { Metadata } from "next";
 
-import { IngestionBadge, SourceList } from "@/components/ingestion-status";
-import { LogView } from "@/components/log/log-view";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { HomeView } from "@/components/home/home-view";
+import { IngestionBadge } from "@/components/ingestion-status";
+import { AppShell } from "@/components/shell/app-shell";
 import { withLogo } from "@/lib/logos";
 
 import { SampleBanner } from "./sample-banner";
 import { SAMPLE_ITEMS, SAMPLE_NOW } from "./sample-events";
-import { SAMPLE_DAYS, SAMPLE_NAMES, SAMPLE_PLACES, SAMPLE_TABS_OF } from "./sample-log";
-import {
-  SAMPLE_FREQUENCY,
-  SAMPLE_COMPANIES,
-  SAMPLE_STATUS,
-} from "./sample-widgets";
+import { SAMPLE_NAMES, SAMPLE_TABS_OF } from "./sample-log";
+import { SAMPLE_STATUS } from "./sample-widgets";
 
 export const metadata: Metadata = {
   title: "Sample data preview · Compromised",
@@ -26,35 +20,22 @@ export const metadata: Metadata = {
 };
 
 export default function SamplePreview() {
+  const items = SAMPLE_ITEMS.map((item) => ({
+    ...item,
+    name: SAMPLE_NAMES[item.id],
+    tabs: SAMPLE_TABS_OF[item.id],
+  })).map(withLogo);
   return (
     <>
       <SampleBanner />
-      <SiteHeader
-        current="featured"
-      />
-      <main className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-6 lg:px-10">
-        <LogView
-          items={SAMPLE_ITEMS.map((item) => ({
-            ...item,
-            name: SAMPLE_NAMES[item.id],
-            tabs: SAMPLE_TABS_OF[item.id],
-          })).map(withLogo)}
-          places={SAMPLE_PLACES}
-          days={SAMPLE_DAYS}
-          frequency={SAMPLE_FREQUENCY}
-          mostReported={SAMPLE_COMPANIES}
-          sourceStatus={<SourceList status={SAMPLE_STATUS} now={SAMPLE_NOW} />}
-          now={SAMPLE_NOW}
-          polling={false}
-        />
-      </main>
-      <SiteFooter status={
-        <IngestionBadge
-            status={SAMPLE_STATUS.status}
-            lastSuccessAt={SAMPLE_STATUS.last_success_at}
-            now={SAMPLE_NOW}
-          />
-      } />
+      <AppShell
+        current="home"
+        status={
+          <IngestionBadge status={SAMPLE_STATUS.status} lastSuccessAt={SAMPLE_STATUS.last_success_at} now={SAMPLE_NOW} />
+        }
+      >
+        <HomeView items={items} now={SAMPLE_NOW} />
+      </AppShell>
     </>
   );
 }

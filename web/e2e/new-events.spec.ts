@@ -14,8 +14,6 @@ offline();
 // Both tests add events and watch for them, so they run one after the other.
 test.describe.configure({ mode: "serial" });
 
-// The newest real incident on the All tab, called by its headline (2026-12-01).
-const NEWEST_REAL = "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details";
 // Names a catalogued company that was itself hit, so the scope rules put it on the All tab and
 // the Incidents view lists it (a flaw would be in Vulnerabilities).
 // The arrivals are dated just after the newest seeded story (Flight Centre, 26 Nov 2026 at
@@ -63,37 +61,32 @@ test("new events wait behind the bar until the reader asks for them", async ({
 }, testInfo) => {
   await page.clock.install();
   await page.goto("/");
-  // Hydrated (the calendar has sized its canvas: a canvas is 300 wide until a script sizes
-  // it), so the 60-second poll is running.
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>("canvas.icl-cv");
-    return !!canvas && canvas.width !== 300;
-  });
 
-  // The incident log's posts (#18), newest first.
-  const cards = page.getByRole("list", { name: "Incidents" }).getByRole("article");
-  const topHeading = cards.first().getByRole("heading");
-  await expect(topHeading).toHaveText(NEWEST_REAL);
+  // The poll has started (its part of the page is hydrated).
+  await expect(page.locator("[data-polling]")).toBeAttached();
+  // The first page (#23): the featured incident, Latest beside it.
+  const latest = page.locator("[data-slot=latest]").getByRole("article");
+  const arrival = page.locator("main").getByRole("heading", { name: SYNTHETIC_HEADLINE });
+  await expect(latest.first()).toBeVisible();
+  await expect(arrival).toHaveCount(0);
   const bar = page.getByRole("button", { name: /^\d+ new events? Show$/ });
   await expect(bar).toHaveCount(0);
-  const topBefore = (await cards.first().boundingBox())!.y;
+  const featured = page.locator("[data-slot=featured]");
+  const topBefore = (await featured.boundingBox())!.y;
 
   const file = testInfo.outputPath("newer-event.xml");
   writeFileSync(file, syntheticFeed(`${Date.now()}`, FIRST_ARRIVAL));
   ingestSyntheticEvent(file);
 
-  // Nothing changes before the next poll, and the poll only announces.
+  // Nothing changes before the next poll, and the poll only announces, over the page.
   await page.clock.runFor(60_000);
   await expect(bar).toBeVisible();
   await expect(bar).toHaveAccessibleName("1 new event Show");
-  await expect(topHeading).toHaveText(NEWEST_REAL);
-  expect((await cards.first().boundingBox())!.y).toBe(topBefore);
+  await expect(arrival).toHaveCount(0);
+  expect((await featured.boundingBox())!.y).toBe(topBefore);
 
   await bar.click();
-  // The arrival is the newest incident, so it is the first post, called by its headline.
-  await expect(topHeading).toHaveText(SYNTHETIC_HEADLINE);
-  await expect(cards.nth(1).getByRole("heading")).toHaveText(NEWEST_REAL);
+  // The arrival is the newest incident: it leads Latest (or, by the featured rule, the page).
+  await expect(arrival).toBeVisible();
   await expect(bar).toHaveCount(0);
 });
-
-// A different company, so grouping does not fold it into the event the test above added.

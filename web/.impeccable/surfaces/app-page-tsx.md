@@ -5,73 +5,51 @@ primary_target: "app/page.tsx"
 related_targets: []
 ---
 
-# Incident log, the first page (`/`)
+# Home, the first page (`/`), and the site's shell
 
-Scope: the page at `/` (issue #18), replacing Featured. Mode: Operate (a reader scans and picks;
-the page is a working log, not an article). Code-led: an Operate surface; no comps.
+Scope: the shell every page shares (a left menu, the lockup centred at the top, search) and the
+first page (issue #23, replacing the three-column incident log of #18/#19). Mode: Read (a reader
+comes to understand whether something they use was hit). Code-led: a Read surface; no comps.
 
-Audience and job: an ordinary, non-technical visitor checking what has been hit lately and
-whether anything near them is involved. Success: within seconds they can say what each of the
-three instruments shows, open one, and pick an incident.
+Audience and job: an ordinary person, a tech employee who is not security-savvy, and a security
+person who wants it digestible and shareable. Every post answers, in order: what happened, who
+is affected, how sure we are, what to do. Success: within seconds a reader sees the most serious
+recent incident, the latest ones beside it, and rows by theme, and can open one.
 
-Constraints: white ground, Helvetica Neue system stack, monospace only for times, dates, counts
-and identifiers; muted red only for attacker claims and live state; light default, dark behind
-the toggle; motion from `--motion-*` tokens; no glow, bloom, blur halos, pulsing, radar pings,
-gradient washes, emoji or sparkle. No kicker above headings.
-
-Decisions made on the owner's behalf (he was away; Impeccable's decision round was answered by
-the building session, recorded here): the surface-scope roll dealt structures 5 (a horizontal
-rail of three panels at every width), 2 (globe-led split) and 1 (three-up instrument band over
-the card grid). Locked: 1, because it is the owner's own description ("the features I displayed
-above intuitively, then below it the incidents are the images, with the descriptions below");
-from 5 it keeps one idea: below 640px the band becomes a stack, never a sideways scroller.
+Constraints: the owner's words, 2026-12-01: "more of a newsletter feed sort of thing", "beautiful
+posts, dynamic, modern, and using the whole screen", "the menu on the left hand side similar to
+how Perplexity has theirs", "the Compromised logo in the top middle", must not "look too much
+like Security Affairs". No globe, calendar or charts here (Trends). Helvetica Neue system stack,
+monospace only for times, counts and identifiers; red only for attacker claims and failures;
+colour undecided (neutral ink, the current count colour; white and warm grounds for sign-off);
+no box where spacing can separate, one list treatment, one control style, no caption repeating
+its heading, no glow, gradient wash, decorative dots or uppercase mono labels.
 
 ## Direction contract
 
-THESIS: The first page is an instrument panel for incidents, not a front page. It refuses the
-news default of a lead story with a big headline: no publisher headline names an incident or
-leads the page; three read-at-a-glance instruments sit beside the posts, and each incident is
-named for what happened, with each report's headline shown only as that report's title on the
-card (#19).
+THESIS: A calm feed that answers four plain questions per incident, not a security news front
+page: one featured incident told large, the latest beside it, then rows by what a reader should
+do. It refuses the security-news default of a dense headline wall with category tags and tickers.
 
-OWN-WORLD: White ground and the mark's #111111 ink, one grey surface #F4F4F3 for anything held
-or pressed and for a picture's ground, and red #D92727 for attacker claims, live state and failing
-sources only; the calendar's days in one teal ramp, with days before tracking drawn as small faint
-squares inside their cells and quiet days as a grey fill; the globe's dots in the ramp's third
-step, sized by count, over an ink-dotted world; hairline rules (`--c-rule`). Nothing is framed:
-posts, the calendar and the overview stand unboxed, the overview's blocks parted by hairlines. A
-post is words first in the page's ink (a 22px bold headline, one meta line, one sentence, the
-evidence in words with each outlet a link), then its picture with nothing on it (a photo at 16px
-corners, or the organisation's mark on a light band), then quiet text actions; no glass, shade,
-score, shadow or engagement count. Two control styles: a choice (words, the chosen one underlined)
-and a command (a hairline pill). State in words, never in square glyphs. Block titles in 15px bold
-sans, at most one plain sentence beneath in ink-2, figures and times in 12px monospace.
+OWN-WORLD: White (or warm) ground, ink #111111, one surface grey for the menu's ground and what is
+held; the owner's lockup centred. Pictures with 16px corners; the featured headline in white over
+the picture's lower third on a soft dark fade; small rows as a thumbnail plus two lines; cards as
+picture, kind, headline, one line, date, no frame. Words in ink, metadata in ink-3.
 
-STORY: The visitor reads three sentences ("Where the organisations hit are based", "Incidents
-each day", "Flaws attackers are using"), sees the busiest place and day,
-opens the globe or a day, and lands on an incident's page. They believe the figures because the
-page says what is not known (incidents not placed, days not tracked yet).
+STORY: The reader sees the featured incident and knows what happened, who it touches and how
+sure that is; scans Latest; follows a theme row (Affects services people use most, Update now,
+Being exploited); opens an incident and acts on it.
 
-FIRST VIEWPORT: (Revised 2026-12-01 to what ships after the first page's reduction,
-docs/design/first-page-reduction.md.) Masthead: the owner's lockup left; Incidents, Lookup, How we
-score centred (the current one underlined); a tinted Search pill and the theme switch right; no
-rule, status or tagline. Desktop, three columns that hold in view while the posts scroll: left
-(200-220px) a sidebar holding only the filters (View: Incidents, Vulnerabilities, Research;
-Watching below a hairline; Type; Date; Organisation as a select; Sort: Latest, Trending), all kept
-in the address; centre the page title with one line of fact and, once, the counting rule, then
-the calendar (unframed, the flat year across the column, "Since 29 Oct · Fewer ▢▢▢▢ More"), the
-heading and the posts; right (300-340px) one unframed overview parted by hairlines: the globe
-(one fact line, dots chosen in place, "Open the map"), "Flaws attackers are using" with its date
-basis, Companies hit most (race bars, a period choice, one sentence) and Sources (one state line,
-failing first, three shown, "Show all N sources"). Phones: masthead, title, calendar, one row of
-the views and Watching plus "Filters", the whole feed, then the overview. Primary actions: a
-post's headline, its outlet links, choosing a day, a place or a filter, "Open the map".
+FIRST VIEWPORT: Left menu 240px (Home, Everything, themes, My services, Trends, Terminology,
+About; Sign in at its foot). Top: the lockup centred, search at the right. Content: the featured
+incident (about 62% of the content width, 16:10) with its kind and headline over the picture's
+foot, its evidence line under it; Latest beside it as five thumbnail rows; a hairline; the first
+theme row's title, purpose line and previous/next. Phones: the lockup and search at top, the
+featured post full width, Latest, rows that swipe; a bottom bar.
 
-FORM: Instrument band over a card grid (position 1 on my ordered list), revised on the owner's
-reference into a feed column with the instruments as an unframed overview on desktop, and reduced
-on 2026-12-01 to a sidebar of filters, a feed of word-first posts and the overview after the feed
-on smaller screens. Signature move: choosing a place turns the globe to it, slowly, and narrows
-the posts to it.
-seed:91a9ff454ff2d5aa
+FORM: Essos's blog composition in Perplexity Discover's shell; signature: theme rows that page by
+three with previous/next. seed: none (pinned): "we should have the menu on the left hand side
+similar to how Perplexity has theirs"; "the Compromised logo in the top middle"; the reference
+image's featured post, Latest list and rows of cards.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
