@@ -58,7 +58,9 @@ export function HomeView({
     },
     theme("update-now"),
     theme("being-exploited"),
-  ].filter((r) => r.items.length > 0);
+    // A row is a row of at least three: fewer would leave a hole beside them and nothing to
+    // page to (those incidents are still in Latest, Everything and their theme).
+  ].filter((r) => r.items.length >= 3);
 
   return (
     <div className="flex flex-col">

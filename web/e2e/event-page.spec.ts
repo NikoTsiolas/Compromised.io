@@ -120,22 +120,18 @@ test("the page shows the AI summary with its label, the advice from the source a
   await expect(event).toContainText(
     "What to do, from the source: Synthetic action: install the latest Chrome update.",
   );
-  const details = page.getByRole("region", { name: "Technical details" });
-  await expect(details).toContainText("CVE identifiers");
-  // How and what kind are said elsewhere on the page (its own part, the card's pill), not again.
-  await expect(details).not.toContainText("Category");
-  await expect(details).not.toContainText("Named by a source");
+  // No source named a CVE for it, so there are no technical details to give (#23).
+  await expect(page.getByRole("region", { name: "Technical details" })).toHaveCount(0);
 });
 
-test("a rules-only event has no AI label; its technical details say no CVE was named", async ({
+test("a rules-only event has no AI label, and no technical details when there are none to give", async ({
   page,
 }) => {
   await openEvent(page, ONEPASSWORD);
 
   await expect(page.getByRole("main")).not.toContainText("AI summary");
-  await expect(page.getByRole("region", { name: "Technical details" })).toContainText(
-    "CVE identifiersNone named",
-  );
+  // (#23) An empty "CVE identifiers: None named" row was noise: the part shows only with facts.
+  await expect(page.getByRole("region", { name: "Technical details" })).toHaveCount(0);
 });
 
 test("the publisher's picture is shown with its credit; without one, the logo tile", async ({
@@ -226,7 +222,7 @@ for (const [name, path] of [
           .map((el) => el.getAttribute("aria-labelledby")?.match(/^[a-z-]+-(\d+)-(?:headline|name)$/)?.[1])
           .filter((id): id is string => Boolean(id)),
       );
-    expect(ids.length).toBeGreaterThan(path === "/" ? 1 : 3);
+    expect(ids.length).toBeGreaterThan(path === "/" ? 0 : 3);
     expect(new Set(ids).size).toBe(ids.length);
   });
 }
@@ -241,11 +237,10 @@ test("the event page is the post's family: the headline, its evidence, then the 
     await expect(evidence.getByRole("link", { name: outlet })).toBeVisible();
   }
   await expect(evidence.getByRole("link", { name: "How we score" })).toBeVisible();
-  // Then the record, in the order a reader needs it, technical details last.
+  // Then the record, in the order a reader needs it: the timeline, then how it happened.
   const parts = await main.locator("h2").allTextContents();
-  expect(parts.slice(-2)).toEqual(["How it happened", "Technical details"]);
-  expect(parts).toContain("Timeline");
-  expect(parts.indexOf("Timeline")).toBeLessThan(parts.indexOf("Technical details"));
+  expect(parts.at(-1)).toBe("How it happened");
+  expect(parts.indexOf("Timeline")).toBeLessThan(parts.indexOf("How it happened"));
 });
 
 // #23: the incident page leads with the four answers, in order, then the record; its actions
@@ -254,7 +249,7 @@ test("the incident page leads with the four answers, in order, then the timeline
   await openEvent(page, ONEPASSWORD);
   const parts = await page.getByRole("main").locator("h2").allTextContents();
   expect(parts.slice(0, 5)).toEqual(["What happened", "Who is affected", "How sure we are", "What to do", "Timeline"]);
-  await expect(page.getByRole("main")).toContainText("No source has said what to do yet.");
+  await expect(page.locator("#event-do-part")).toContainText("No source has said yet.");
   await expect(page.getByRole("main")).toContainText("Everything about 1Password");
 });
 

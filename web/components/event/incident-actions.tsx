@@ -6,7 +6,7 @@
 // summary to paste into a chat or an email (the four answers and the link), open the sources, and
 // report a problem with the incident. Each is a command in the page's one command style; on a
 // desktop they hold in view beside the record.
-import { Check, ClipboardCopy, Eye, Flag, ListTree, Share } from "lucide-react";
+import { Check, ClipboardCopy, Ellipsis, Eye, Flag, ListTree, Share } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { command } from "@/components/log/controls";
@@ -47,7 +47,18 @@ function useSaid() {
   ] as const;
 }
 
-export function IncidentActions({ item, eventId }: { item: FeedItem; eventId: number }) {
+export function IncidentActions({
+  item,
+  eventId,
+  compact = false,
+}: {
+  item: FeedItem;
+  eventId: number;
+  /** A phone: Watch and Share, the other three behind More, so the answers start in the first
+   * screen. */
+  compact?: boolean;
+}) {
+  const [more, setMore] = useState(!compact);
   const list = useWatchlist();
   const org = item.organization;
   const watched = org ? isWatched(list, org) : false;
@@ -71,7 +82,7 @@ export function IncidentActions({ item, eventId }: { item: FeedItem; eventId: nu
 
   return (
     <div className="flex flex-col gap-3" data-slot="actions">
-      <ul aria-label="Actions" className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
+      <ul aria-label="Actions" className={cn("flex flex-wrap gap-2", !compact && "flex-col items-stretch")}>
         {org && (
           <li>
             <button
@@ -92,6 +103,16 @@ export function IncidentActions({ item, eventId }: { item: FeedItem; eventId: nu
             Share
           </button>
         </li>
+        {compact && (
+          <li>
+            <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className={cn(command, "w-full")}>
+              <Ellipsis aria-hidden className="size-4" />
+              {more ? "Fewer" : "More"}
+            </button>
+          </li>
+        )}
+        {more && (
+          <>
         <li>
           <button type="button" onClick={copySummary} className={cn(command, "w-full")}>
             <ClipboardCopy aria-hidden className="size-4" />
@@ -107,6 +128,8 @@ export function IncidentActions({ item, eventId }: { item: FeedItem; eventId: nu
         <li>
           <ReportProblem eventId={eventId} />
         </li>
+          </>
+        )}
       </ul>
       <p role="status" className="min-h-5 text-[13px] leading-5 text-ink-2">
         {said ?? ""}

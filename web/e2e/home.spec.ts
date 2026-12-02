@@ -103,12 +103,13 @@ test("the first page: the featured incident's headline over its picture, Latest 
   expect(Math.abs(l.y - f.y)).toBeLessThan(80);
   await expect(latest.getByRole("article").first()).toBeVisible();
 
-  // Rows by theme, each titled with a line saying what it holds, and stepping by three.
+  // Rows by theme, each titled with a line saying what it holds, and never fewer than three
+  // posts (a row of one or two would leave a hole and nothing to page to).
   const rows = page.locator("[data-slot=theme-row]");
-  await expect(rows.first()).toBeVisible();
   for (const row of await rows.all()) {
     await expect(row.getByRole("heading", { level: 2 })).toBeVisible();
     await expect(row.locator("p").first()).toHaveText(/\w.+\./);
+    expect(await row.getByRole("listitem").count()).toBeGreaterThanOrEqual(3);
   }
   // No globe, calendar or charts here.
   for (const name of ["Where the organisations hit are based", "Incidents each day", "Flaws attackers are using"]) {
@@ -212,4 +213,13 @@ test("My services shows the incidents about the services this reader watches, or
   for (const card of await list.getByRole("article").all()) await expect(card).toContainText("1Password");
   await page.getByRole("button", { name: /^1Password.*stop watching/ }).click();
   await expect(page.getByRole("link", { name: "Check the services you use" })).toBeVisible();
+});
+
+test("a picture too small or too far from its frame's shape is shown whole on the ground, not cropped", async ({ page }) => {
+  // The seeded SecurityWeek picture is a tiny 4x3 image: blown up and cropped it would be a smear.
+  await page.goto("/everything");
+  const img = page.getByRole("list", { name: "Everything" }).getByRole("img", { name: "Picture from SecurityWeek" }).first();
+  await img.scrollIntoViewIfNeeded();
+  await expect(img).toHaveAttribute("data-fit", "contain");
+  expect(await img.evaluate((el) => getComputedStyle(el).objectFit)).toBe("contain");
 });

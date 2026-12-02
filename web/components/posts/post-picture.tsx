@@ -35,18 +35,53 @@ export function PostPicture({
   const photo = photoOf(item);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // A publisher's picture that is too small for the frame, or far from its shape (a wide logo
+  // graphic, a banner), is shown whole on the neutral ground rather than cropped and blown up
+  // (the coordinator, 2026-12-02: SAP's 500x200 logo read as "AP" in the featured frame).
+  const [fit, setFit] = useState<"cover" | "contain">("cover");
   const img = useRef<HTMLImageElement>(null);
+  const judge = (el: HTMLImageElement) => {
+    const box = el.parentElement!;
+    const frame = box.clientWidth / Math.max(1, box.clientHeight);
+    const own = el.naturalWidth / Math.max(1, el.naturalHeight);
+    const small = el.naturalWidth < box.clientWidth * 0.6;
+    setFit(small || Math.abs(Math.log(own / frame)) > Math.log(1.3) ? "contain" : "cover");
+  };
   // An image that settled before React attached its handlers never fires load or error again.
   useEffect(() => {
     const el = img.current;
     if (!el || !el.complete || !el.currentSrc) return;
     if (el.naturalWidth === 0) setFailed(true);
-    else setLoaded(true);
+    else {
+      judge(el);
+      setLoaded(true);
+    }
   }, []);
   const showPhoto = photo && !failed;
   const inner = (
     <div className={cn("post-pic relative overflow-hidden bg-surface", className)} data-media={showPhoto ? "photo" : "tile"}>
-      {showPhoto ? (
+      {/* the organisation's mark is always underneath, so a photo still on its way (or one
+          that never comes) leaves the mark showing, never an empty box */}
+      <span className="absolute inset-0 grid place-items-center p-[8%]" data-slot="tile" aria-hidden={showPhoto ? true : undefined}>
+        {item.logo ? (
+          <LogoMark
+            logo={item.logo}
+            label={!showPhoto}
+            className={cn("w-auto fill-ink", size === "large" ? "h-[22%] max-h-14 max-w-[40%]" : "h-[34%] max-w-[60%]")}
+          />
+        ) : (
+          // no logo: the organisation's name, set in ink (a single letter read as a placeholder)
+          <span
+            className={cn(
+              "line-clamp-2 text-center font-bold tracking-[-0.01em] text-balance text-ink",
+              size === "large" ? "text-[28px] leading-[34px]" : "text-[13px] leading-[16px]",
+            )}
+          >
+            {item.organization ?? item.categoryName ?? "Security incident"}
+          </span>
+        )}
+      </span>
+      {showPhoto && (
         // eslint-disable-next-line @next/next/no-img-element -- the publisher's picture, as sent
         <img
           ref={img}
@@ -56,20 +91,14 @@ export function PostPicture({
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           data-loaded={loaded || undefined}
-          onLoad={() => setLoaded(true)}
+          data-fit={fit}
+          onLoad={(e) => {
+            judge(e.currentTarget);
+            setLoaded(true);
+          }}
           onError={() => setFailed(true)}
-          className="post-pic-img absolute inset-0 size-full object-cover"
+          className="post-pic-img absolute inset-0 size-full bg-surface object-cover"
         />
-      ) : (
-        <span className="absolute inset-0 grid place-items-center" data-slot="tile">
-          {item.logo ? (
-            <LogoMark logo={item.logo} className={cn("w-auto fill-ink", size === "large" ? "h-[22%] max-h-14 max-w-[40%]" : "h-[34%] max-w-[60%]")} />
-          ) : (
-            <span aria-hidden className={cn("font-bold text-ink-3", size === "large" ? "text-[44px]" : "text-[20px]")}>
-              {(item.organization ?? item.categoryName ?? "?").slice(0, 1).toUpperCase()}
-            </span>
-          )}
-        </span>
       )}
     </div>
   );
@@ -78,7 +107,8 @@ export function PostPicture({
   return (
     <figure>
       {framed}
-      {showPhoto && <figcaption className="mt-2 text-[13px] leading-[18px] text-ink-3">Image: {photo.publisher}</figcaption>}
+      {/* credited once the picture shows, never for one still on its way or one that failed */}
+      {showPhoto && loaded && <figcaption className="mt-2 text-[13px] leading-[18px] text-ink-3">Image: {photo.publisher}</figcaption>}
     </figure>
   );
 }

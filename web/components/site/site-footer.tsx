@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { CONTENT } from "@/components/shell/content";
 import { Brand } from "@/components/site/brand";
 import { BRAND } from "@/lib/brand";
 
@@ -16,7 +17,7 @@ export function SiteFooter({
 }) {
   return (
     <footer className="mt-8 border-t border-rule">
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-6 px-4 pt-8 pb-28 sm:px-6 md:flex-row md:items-start md:justify-between lg:px-10 lg:pb-12">
+      <div className={`${CONTENT} flex flex-col gap-6 pt-8 pb-28 md:flex-row md:items-start md:justify-between lg:pb-12`}>
         <div className="flex flex-col gap-1.5">
           <Brand />
           <p className="text-[14px] leading-5 text-ink-2">{BRAND.tagline}.</p>
@@ -24,9 +25,11 @@ export function SiteFooter({
         </div>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] leading-5 text-ink-2">
+            {/* (#23) How we score lives in About and behind the evidence wording; the lookup is
+                part of search and My services. */}
             {[
-              ["How we score", "/how-we-score"],
-              ["Lookup", "/lookup"],
+              ["About", "/about"],
+              ["Terminology", "/terminology"],
               ["Search", "/search"],
             ].map(([label, href]) => (
               <li key={href}>

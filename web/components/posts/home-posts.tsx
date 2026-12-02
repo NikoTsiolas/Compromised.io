@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 
 const hrefOf = (item: FeedItem) => (hasEventPage(item.id) ? eventPath(item.id) : undefined);
 
-/** "Data breach · 1Password", the post's first small line: what kind, and who. */
+/** "Data breach · 1Password": what kind, and who, in a quiet line under the headline (never a
+ * label above it). */
 function Kind({ item, className }: { item: FeedItem; className?: string }) {
   const a = answer(item);
   return (
@@ -48,11 +49,10 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
   return (
     <article aria-labelledby={id} data-slot="featured" className="flex min-w-0 flex-col">
       <div className="relative">
-        <PostPicture item={item} morph eager className="aspect-[4/3] rounded-[20px] sm:aspect-[16/10]" />
-        {/* the words on a flat dark band across the picture's foot, so they read on any photo */}
-        <div className="featured-band absolute inset-x-0 bottom-0 rounded-b-[20px] px-5 pt-4 pb-5 sm:px-7 sm:pb-6">
-          <Kind item={item} className="text-white/85" />
-          <h2 id={id} className="mt-1.5 text-[24px] leading-[29px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[30px] sm:leading-[36px] xl:text-[34px] xl:leading-[40px]">
+        <PostPicture item={item} morph eager className="aspect-[4/3] rounded-[20px] [--pic-foot:38%] sm:aspect-[16/10] sm:[--pic-foot:34%]" />
+        {/* the headline over the picture's foot, on a soft dark fade so it reads on any photo */}
+        <div className="featured-band absolute inset-x-0 bottom-0 rounded-b-[20px] px-5 pt-16 pb-5 sm:px-7 sm:pt-24 sm:pb-6">
+          <h2 id={id} className="text-[24px] leading-[29px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[30px] sm:leading-[36px] xl:text-[34px] xl:leading-[40px]">
             {href ? (
               <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                 {a.headline}
@@ -70,6 +70,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
             <WithTerms text={a.what.text} />
           </p>
         )}
+        <Kind item={item} className="text-ink-3" />
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <Sure item={item} />
           <span className="text-[13px] leading-[18px] text-ink-3">
@@ -135,8 +136,7 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
   return (
     <article aria-labelledby={id} className="relative flex min-w-0 flex-col" data-slot="card">
       <PostPicture item={item} className="aspect-[3/2] rounded-[16px]" />
-      <Kind item={item} className="mt-3 text-ink-3" />
-      <h3 id={id} className="mt-1 line-clamp-2 text-[17px] leading-[23px] font-bold tracking-[-0.01em] text-ink">
+      <h3 id={id} className="mt-3 line-clamp-2 text-[17px] leading-[23px] font-bold tracking-[-0.01em] text-ink">
         {href ? (
           <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
             {a.headline}
@@ -151,7 +151,8 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
           <WithTerms text={a.what.text} />
         </p>
       )}
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 text-[13px] leading-[18px]">
+      <Kind item={item} className="mt-2 text-ink-3" />
+      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[13px] leading-[18px]">
         <Sure item={item} />
         <span className="text-ink-3">
           · <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px]" />

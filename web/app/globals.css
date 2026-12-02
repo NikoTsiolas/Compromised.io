@@ -322,9 +322,13 @@
 .post-pic-img[data-loaded] { opacity: 1; }
 @media (scripting: none) { .post-pic-img { opacity: 1; } }
 
-/* The featured post's words sit on a flat dark band across the picture's foot: one solid tone,
-   no gradient and no blur, dark enough that white text keeps AA over a white photo. */
-.featured-band { background: rgb(17 17 17 / 0.78); }
+/* The featured headline sits on a soft dark fade over the picture's foot, as the direction
+   contract says: a legibility shade, not decoration (the owner's ban is on gradient washes used
+   as colour). It is darkest where the words are: at least 80% ink behind the headline's lines,
+   so white text keeps AA over a white photo, and clear above them. */
+.featured-band {
+  background: linear-gradient(to top, rgb(17 17 17 / 0.86) 0%, rgb(17 17 17 / 0.8) 62%, rgb(17 17 17 / 0) 100%);
+}
 
 /* A theme's row: a scroller with no visible bar; the buttons and a swipe move it. */
 .theme-track { scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -337,5 +341,16 @@
   --c-bg: #f6f2ec;
   --c-surface: #ece6dc;
   --c-rule: #ddd5c8;
+  /* the claim red a step darker on the warm ground, so it keeps AA there too (5.13:1; 4.61:1 on
+     the warm surface) */
+  --c-accent: #c81f1f;
   --background: var(--c-bg);
+}
+
+/* A picture shown whole (too small for its frame, or far from its shape): centred on the
+   neutral ground, never enlarged past its own size by much, and kept clear of a band laid over
+   the frame's foot (--pic-foot, set by the featured post). */
+.post-pic-img[data-fit="contain"] {
+  object-fit: contain;
+  padding: 6% 8% calc(var(--pic-foot, 6%)) 8%;
 }

@@ -60,15 +60,16 @@ export function ThemeRow({
           <p className="mt-1 max-w-[64ch] text-[15px] leading-[22px] text-ink-2">{purpose}</p>
         </div>
         <div className="flex flex-none items-center gap-2">
+          {/* previous and next only when there is somewhere to go */}
           {href && (
             <Link href={href} className={cn(command, "max-sm:hidden")}>
               See all
             </Link>
           )}
-          <button type="button" className={cn(round, "max-md:hidden")} onClick={() => page(-1)} disabled={edge.start} aria-label={`Previous in ${title}`}>
+          <button type="button" className={cn(round, "max-md:hidden", edge.start && edge.end && "hidden")} onClick={() => page(-1)} disabled={edge.start} aria-label={`Previous in ${title}`}>
             <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={1.75} />
           </button>
-          <button type="button" className={cn(round, "max-md:hidden")} onClick={() => page(1)} disabled={edge.end} aria-label={`Next in ${title}`}>
+          <button type="button" className={cn(round, "max-md:hidden", edge.start && edge.end && "hidden")} onClick={() => page(1)} disabled={edge.end} aria-label={`Next in ${title}`}>
             <ArrowRight aria-hidden className="size-[18px]" strokeWidth={1.75} />
           </button>
         </div>

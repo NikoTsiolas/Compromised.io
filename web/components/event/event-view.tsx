@@ -30,31 +30,27 @@ export function EventView({ item }: { item: FeedItem }) {
   return (
     <article aria-labelledby="event-title" className="grid grid-cols-1 gap-x-14 lg:grid-cols-[minmax(0,1fr)_260px]">
       <div className="min-w-0 max-w-[820px]">
-        <p className="text-[14px] leading-5 text-ink-3" data-slot="kind">
-          {[a.kind, a.who].filter(Boolean).join(" · ")}
-        </p>
         <h1
           id="event-title"
-          className="mt-2 text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[38px] sm:leading-[44px]"
+          className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[38px] sm:leading-[44px]"
         >
           {a.headline}
         </h1>
-        <p className="mt-3 text-[14px] leading-5 text-ink-3">
+        <p className="mt-3 text-[14px] leading-5 text-ink-3" data-slot="kind">
+          {[a.kind, a.who].filter(Boolean).join(" · ")}
+          {(a.kind || a.who) && " · "}
           First reported <LocalTime iso={item.publishedAt} style="short" className="font-mono text-[13px]" />
           {" · "}
           {item.sources.length} {item.sources.length === 1 ? "report" : "reports"}
           {item.investigating && " · Under investigation"}
         </p>
 
-        <div className="mt-6 lg:hidden">
-          <IncidentActions item={item} eventId={Number(item.id)} />
+        <div className="mt-5 lg:hidden">
+          <IncidentActions item={item} eventId={Number(item.id)} compact />
         </div>
 
-        <div className="mt-6">
-          <PostPicture item={item} morph eager caption className="aspect-[16/9] rounded-[20px]" />
-        </div>
-
-        <div className="mt-8 border-t border-rule">
+        {/* the four answers come first; the picture is beside them on a desktop, after them on a phone */}
+        <div className="mt-6 border-t border-rule">
           <Part id="event-what" title="What happened">
             {a.what ? (
               <p className="text-[17px] leading-[27px] text-ink">
@@ -67,20 +63,15 @@ export function EventView({ item }: { item: FeedItem }) {
           </Part>
 
           <Part id="event-who" title="Who is affected">
-            <p className="text-[17px] leading-[27px] text-ink">
-              {a.who ?? "The reports name no organisation."}
-              {item.organization && (
-                <>
-                  {" "}
-                  <Link
-                    href={`/everything?company=${encodeURIComponent(item.organization)}`}
-                    className="text-[15px] text-ink-2 underline decoration-rule underline-offset-4 hover:decoration-ink"
-                  >
-                    Everything about {item.organization}
-                  </Link>
-                </>
-              )}
-            </p>
+            <p className="text-[17px] leading-[27px] text-ink">{a.who ? `${a.who}.` : "The reports name no organisation."}</p>
+            {item.organization && (
+              <Link
+                href={`/everything?company=${encodeURIComponent(item.organization)}`}
+                className="mt-1 inline-block text-[15px] leading-[22px] text-ink-2 underline decoration-rule underline-offset-4 hover:decoration-ink"
+              >
+                Everything about {item.organization}
+              </Link>
+            )}
           </Part>
 
           <Part id="event-sure" title="How sure we are">
@@ -131,17 +122,21 @@ export function EventView({ item }: { item: FeedItem }) {
             {a.todo ? (
               <Todo item={item} />
             ) : (
-              <p className="text-[17px] leading-[27px] text-ink-2">No source has said what to do yet.</p>
+              <p className="text-[17px] leading-[27px] text-ink-2">No source has said yet.</p>
             )}
           </Part>
+
+          <div className="border-b border-rule py-6 lg:hidden">
+            <PostPicture item={item} caption className="aspect-[16/9] rounded-[16px]" />
+          </div>
 
           <Part id="event-timeline" title="Timeline">
             {/* Every source, in the order they published, at the time they published. */}
             <ol aria-labelledby="event-timeline" className="flex flex-col gap-4">
               {item.sources.map((source) => (
                 <li key={source.url} className="flex flex-col gap-1 text-[15px] leading-[22px]">
-                  <span className="font-mono text-xs leading-4 text-ink-3">
-                    <LocalTime iso={source.publishedAt} style="full" />
+                  <span className="text-[13px] leading-[18px] text-ink-3">
+                    <LocalTime iso={source.publishedAt} style="full" className="font-mono text-[12px]" />
                     {" · "}
                     {source.claim ? "Attacker claim, via " : ""}
                     {source.publisher}
@@ -175,16 +170,20 @@ export function EventView({ item }: { item: FeedItem }) {
             </Part>
           )}
 
-          <Part id="event-technical" title="Technical details" region>
-            <TechnicalFacts item={item} sources={false} only="technical" className="" />
-          </Part>
+          {/* only when there is something technical to say (an empty "None named" row is noise) */}
+          {Boolean(item.cves?.length) && (
+            <Part id="event-technical" title="Technical details" region>
+              <TechnicalFacts item={item} sources={false} only="technical" className="" />
+            </Part>
+          )}
         </div>
       </div>
 
       {/* the actions, held in view beside the record on a desktop */}
       <aside className="max-lg:hidden" aria-label="Actions for this incident">
-        <div className="sticky top-6">
+        <div className="sticky top-6 flex flex-col gap-6">
           <IncidentActions item={item} eventId={Number(item.id)} />
+          <PostPicture item={item} morph eager caption className="aspect-[4/3] rounded-[16px]" />
         </div>
       </aside>
     </article>

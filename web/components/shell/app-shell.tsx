@@ -13,6 +13,7 @@ import { ViewTransition, type ReactNode } from "react";
 
 import { BottomTabBar } from "@/components/bencho-pro/bottom-tab-bar";
 import { ThemeSwitch } from "@/components/bencho-pro/theme-switch";
+import { CONTENT } from "@/components/shell/content";
 import { PhoneMenu } from "@/components/shell/phone-menu";
 import { SideMenu } from "@/components/shell/side-menu";
 import { Brand } from "@/components/site/brand";
@@ -20,8 +21,7 @@ import { SearchField } from "@/components/site/search-field";
 import { SiteFooter } from "@/components/site/site-footer";
 import type { Place } from "@/lib/nav";
 
-/** The content's width: the whole screen beside the menu, up to a wide desktop's. */
-export const CONTENT = "mx-auto w-full max-w-[1560px] px-4 sm:px-6 lg:px-10";
+export { CONTENT };
 
 export function AppShell({
   current,
