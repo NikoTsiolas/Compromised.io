@@ -38,6 +38,7 @@ WEB_TOKEN_HEADER = "x-compromised-web"
 WEB_CLIENT_HEADER = "x-compromised-client"
 MAX_CLIENTS = 50_000
 UNLIMITED_PATHS = frozenset({"/healthz"})
+SIGN_IN_PATH = "/v1/auth/links"
 REFUSED = "Too many requests. Please wait a moment and try again."
 
 
@@ -49,6 +50,9 @@ class Budgets:
     per_minute: int = 120
     lookup_per_minute: int = 20
     web_per_minute: int = 3000
+    # Sign-in link requests (#24), per client per hour, whoever the client is (a named reader or
+    # the web server itself): every request sends an email, so this budget is never shared out.
+    sign_in_per_hour: int = 10
 
 
 class TokenBuckets:
@@ -57,11 +61,12 @@ class TokenBuckets:
         self._max = max_clients
         self._buckets: OrderedDict[tuple[str, str], tuple[float, float]] = OrderedDict()
 
-    def take(self, key: tuple[str, str], per_minute: int) -> float:
-        """Take one request from ``key``'s bucket. Returns 0 if allowed, else the seconds until
-        one request is available again."""
+    def take(self, key: tuple[str, str], per_minute: float, capacity: float | None = None) -> float:
+        """Take one request from ``key``'s bucket, which holds ``capacity`` requests (default a
+        minute's worth) and refills at ``per_minute``. Returns 0 if allowed, else the seconds
+        until one request is available again."""
         now = self._now()
-        capacity = float(per_minute)
+        capacity = float(capacity if capacity is not None else per_minute)
         rate = per_minute / 60.0
         tokens, last = self._buckets.pop(key, (capacity, now))
         tokens = min(capacity, tokens + (now - last) * rate)
@@ -146,6 +151,12 @@ class RateLimit:
             headers, peer, proxy_header=self.proxy_header, web_token=self.web_token
         )
         is_lookup = scope["path"] == "/v1/lookup"
+        if scope["path"] == SIGN_IN_PATH and scope["method"] == "POST":
+            hourly = self.budgets.sign_in_per_hour
+            wait = self.buckets.take(("sign-in", who), hourly / 60, capacity=hourly)
+            if wait > 0:
+                return await self._refuse(send, "sign-in", scope["path"], wait)
+            return await self.app(scope, receive, send)
         if kind == "web":
             budget, per_minute = "web", self.budgets.web_per_minute
         elif is_lookup:
@@ -155,8 +166,11 @@ class RateLimit:
         wait = self.buckets.take((budget, who), per_minute)
         if wait <= 0:
             return await self.app(scope, receive, send)
+        await self._refuse(send, budget, scope["path"], wait)
+
+    async def _refuse(self, send, budget: str, path: str, wait: float):
         # The client's address is not logged: the budget and path are enough to see abuse.
-        log.warning("rate limited", extra={"budget": budget, "path": scope["path"]})
+        log.warning("rate limited", extra={"budget": budget, "path": path})
         body = json.dumps({"detail": REFUSED}).encode()
         await send(
             {

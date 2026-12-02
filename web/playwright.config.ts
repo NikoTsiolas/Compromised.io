@@ -1,6 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { apiPort, databaseUrl, directBudget, suiteNow, webPort, webServerToken } from "./e2e/env";
+import {
+  apiPort,
+  databaseUrl,
+  directBudget,
+  mailSinkDir,
+  suiteNow,
+  webPort,
+  webServerToken,
+} from "./e2e/env";
 
 // The browser suite starts its own API and web app against a test database seeded from captured
 // samples, so it never touches the dev servers or dev data. Ports and database: see e2e/env.ts.
@@ -60,6 +68,11 @@ export default defineConfig({
         RATE_LIMIT_PER_MINUTE: String(directBudget),
         RATE_LIMIT_WEB_PER_MINUTE: "1000000",
         WEB_SERVER_TOKEN: webServerToken,
+        // Accounts (#24): sign-in emails go to files the account spec reads, never anywhere.
+        MAIL_PROVIDER: "sink",
+        MAIL_SINK_DIR: mailSinkDir,
+        SITE_URL: `http://127.0.0.1:${webPort}`,
+        RATE_LIMIT_SIGN_IN_PER_HOUR: "1000",
       },
       url: `http://127.0.0.1:${apiPort}/healthz`,
       reuseExistingServer: false,
