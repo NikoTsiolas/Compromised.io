@@ -111,7 +111,8 @@ class Event:
     impact: dict | None = None
     action_record_id: int | None = None  # the record the action line comes from
     views: int = 0
-    likes: int = 0
+    reactions: dict = field(default_factory=dict)  # kind -> count (compromised.reactions)
+    verdict: dict | None = None  # the stored row (pipeline.verdict); None for non-incidents
 
 
 @dataclass(frozen=True)

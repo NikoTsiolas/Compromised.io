@@ -166,81 +166,103 @@ def test_views_are_rate_limited_per_reader(conn, database_url, mail_dir, clock, 
     assert other == 202
 
 
-# --- likes ---------------------------------------------------------------------------------------
+# --- reactions -----------------------------------------------------------------------------------
 
 
-def test_a_signed_in_reader_likes_once_and_can_take_it_back(web, mail_dir, event_id):
+def react(web, event_id, kind, browser, on=True):
+    method = web.put if on else web.delete
+    return method(f"/v1/events/{event_id}/reactions/{kind}", headers=browser.headers())
+
+
+def test_the_reaction_kinds_are_a_fixed_public_list(web):
+    response = web.get("/v1/reactions")
+    assert response.headers["cache-control"] == "public, max-age=3600"
+    kinds = [r["kind"] for r in response.json()["reactions"]]
+    assert kinds[:2] == ["useful", "not_useful"]
+    assert len(kinds) == 6
+    assert all(r["emoji"] and r["label"] for r in response.json()["reactions"])
+
+
+def test_a_signed_in_reader_reacts_once_per_kind_and_can_take_it_back(web, mail_dir, event_id):
     reader = sign_in(web, mail_dir, READER)
-    first = web.post(f"/v1/events/{event_id}/like", headers=reader.headers())
-    again = web.post(f"/v1/events/{event_id}/like", headers=reader.headers())
-    assert (first.status_code, first.json()) == (200, {"likes": 1, "liked": True})
-    assert again.json() == {"likes": 1, "liked": True}
-    assert first.headers["cache-control"] == "no-store"
+    first = react(web, event_id, "useful", reader)
+    again = react(web, event_id, "useful", reader)
+    assert first.status_code == 200 and first.headers["cache-control"] == "no-store"
+    assert first.json()["reactions"]["useful"] == again.json()["reactions"]["useful"] == 1
+    assert again.json()["my_reactions"] == ["useful"]
+    react(web, event_id, "angry", reader)
 
     page = web.get(f"/v1/events/{event_id}", headers=reader.headers(csrf=False))
-    assert (page.json()["likes"], page.json()["liked"]) == (1, True)
     assert page.headers["cache-control"] == "no-store"
+    assert page.json()["my_reactions"] == ["useful", "angry"]
+    assert page.json()["reactions"]["angry"] == 1
     signed_out = web.get(f"/v1/events/{event_id}")
-    assert (signed_out.json()["likes"], signed_out.json()["liked"]) == (1, None)
+    assert signed_out.json()["my_reactions"] is None
+    assert signed_out.json()["reactions"]["useful"] == 1
     assert signed_out.headers["cache-control"] == "public, max-age=60"
+    [listed] = [e for e in web.get("/v1/events?limit=100").json()["events"] if e["id"] == event_id]
+    assert listed["reactions"]["useful"] == 1
 
     other = sign_in(web, mail_dir, "second@example.com")
-    assert web.post(f"/v1/events/{event_id}/like", headers=other.headers()).json()["likes"] == 2
-    assert web.get(f"/v1/events/{event_id}", headers=other.headers()).json()["liked"] is True
+    assert react(web, event_id, "useful", other).json()["reactions"]["useful"] == 2
 
-    gone = web.delete(f"/v1/events/{event_id}/like", headers=reader.headers())
-    twice = web.delete(f"/v1/events/{event_id}/like", headers=reader.headers())
-    assert gone.json() == twice.json() == {"likes": 1, "liked": False}
-    assert web.get(f"/v1/events/{event_id}", headers=reader.headers()).json()["liked"] is False
+    gone = react(web, event_id, "useful", reader, on=False)
+    twice = react(web, event_id, "useful", reader, on=False)
+    assert gone.json() == twice.json()
+    assert gone.json()["reactions"]["useful"] == 1
+    assert gone.json()["my_reactions"] == ["angry"]
 
 
-def test_liking_needs_a_session_and_the_forgery_token(web, mail_dir, event_id):
-    assert web.post(f"/v1/events/{event_id}/like").status_code == 401
+def test_reacting_needs_a_session_the_forgery_token_and_a_known_kind(web, mail_dir, event_id):
+    assert web.put(f"/v1/events/{event_id}/reactions/useful").status_code == 401
     reader = sign_in(web, mail_dir, READER)
-    forged = web.post(f"/v1/events/{event_id}/like", headers=reader.headers(csrf=False))
+    forged = web.put(f"/v1/events/{event_id}/reactions/useful", headers=reader.headers(csrf=False))
     assert forged.status_code == 403
-    assert web.post("/v1/events/999999/like", headers=reader.headers()).status_code == 404
-    assert web.get(f"/v1/events/{event_id}").json()["likes"] == 0
+    assert react(web, event_id, "love", reader).status_code == 404
+    assert react(web, 999999, "useful", reader).status_code == 404
+    assert web.get(f"/v1/events/{event_id}").json()["reactions"]["useful"] == 0
 
 
 def test_a_session_counts_only_from_the_web_server(
     conn, database_url, mail_dir, clock, web, event_id
 ):
     reader = sign_in(web, mail_dir, READER)
-    web.post(f"/v1/events/{event_id}/like", headers=reader.headers())
+    react(web, event_id, "useful", reader)
     app = create_app(database_url=database_url, clock=clock, budgets=UNLIMITED)
     with TestClient(app) as stranger:
         page = stranger.get(f"/v1/events/{event_id}", headers=reader.headers()).json()
-        refused = stranger.post(f"/v1/events/{event_id}/like", headers=reader.headers())
-    assert page["liked"] is None
+        refused = stranger.put(f"/v1/events/{event_id}/reactions/useful", headers=reader.headers())
+    assert page["my_reactions"] is None
     assert refused.status_code == 403
 
 
-def test_likes_are_in_the_export_and_go_with_the_account(web, conn, mail_dir, event_id):
+def test_reactions_are_in_the_export_and_go_with_the_account(web, conn, mail_dir, event_id):
     reader = sign_in(web, mail_dir, READER)
-    web.post(f"/v1/events/{event_id}/like", headers=reader.headers())
+    react(web, event_id, "thanks", reader)
 
     export = web.get("/v1/account/export", headers=reader.headers()).json()
-    [liked] = export["likes"]
-    assert (liked["event_id"], liked["headline"]) == (
-        event_id,
-        "Acme Logistics confirms cyberattack",
-    )
-    assert liked["liked_at"]
+    [reaction] = export["reactions"]
+    assert (reaction["event_id"], reaction["kind"]) == (event_id, "thanks")
+    assert reaction["headline"] == "Acme Logistics confirms cyberattack"
 
     assert web.delete("/v1/account", headers=reader.headers()).status_code == 204
-    assert conn.execute("select count(*) from event_likes").fetchone()[0] == 0
-    assert web.get(f"/v1/events/{event_id}").json()["likes"] == 0
+    assert conn.execute("select count(*) from event_reactions").fetchone()[0] == 0
+    assert web.get(f"/v1/events/{event_id}").json()["reactions"]["thanks"] == 0
 
 
-def test_a_like_follows_its_incident_when_it_is_regrouped(web, conn, mail_dir, event_id):
+def test_reactions_follow_their_incident_when_it_is_regrouped(web, conn, mail_dir, event_id):
     other = store(conn, record("bleepingcomputer", "Globex Bank discloses breach", hours=1))
     reader = sign_in(web, mail_dir, READER)
-    web.post(f"/v1/events/{other}/like", headers=reader.headers())
+    react(web, other, "useful", reader)
     conn.execute("update events set view_count = 5 where id = %s", (other,))
     [moved] = [r.record_id for r in storage.event_records(conn, other)]
+
     deduplicator.move_record(conn, moved, event_id)
 
     assert storage.get_event(conn, other) is None
     merged = web.get(f"/v1/events/{event_id}", headers=reader.headers()).json()
-    assert (merged["likes"], merged["liked"], merged["views"]) == (1, True, 5)
+    assert (merged["reactions"]["useful"], merged["my_reactions"], merged["views"]) == (
+        1,
+        ["useful"],
+        5,
+    )

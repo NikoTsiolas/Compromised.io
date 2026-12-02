@@ -148,7 +148,21 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         "is_incident": True,
         # Real counts, none yet (docs/api-incident-substance.md).
         "views": 0,
-        "likes": 0,
+        "reactions": {
+            "useful": 0,
+            "not_useful": 0,
+            "thanks": 0,
+            "surprised": 0,
+            "angry": 0,
+            "done": 0,
+        },
+        # The 1Password story says customer data was stolen: worth checking, by the rules.
+        "verdict": {
+            **event["verdict"],
+            "level": "worth_checking",
+            "ai_assisted": False,
+            "model": None,
+        },
     }
     assert [(v["name"], v["evidence"]) for v in event["roles"]["victims"]] == [
         ("1Password", "1Password customer data stolen")

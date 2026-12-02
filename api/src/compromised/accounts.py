@@ -473,6 +473,32 @@ def feed_for(conn: psycopg.Connection, services, *, limit: int, cursor: str | No
     return storage.list_events_where(conn, involves, params, limit=limit, cursor=cursor)
 
 
+# --- display name -------------------------------------------------------------------------------
+
+MAX_DISPLAY_NAME = 40
+_DISPLAY_NAME = re.compile(r"^[\w .'-]{1,40}$")
+_NOT_A_NAME = re.compile(r"@|https?:|www\.|\.[a-z]{2,}(?:/|$)|\d{6,}", re.IGNORECASE)
+
+
+class InvalidDisplayName(ValueError):
+    pass
+
+
+def normalise_display_name(raw: object) -> str | None:
+    """A display name for share links: 1 to 40 characters of letters, digits, spaces and .'-,
+    trimmed, NFC, no email address, link or long number. None (or empty) removes it."""
+    if raw is None:
+        return None
+    if not isinstance(raw, str):
+        raise InvalidDisplayName
+    name = " ".join(unicodedata.normalize("NFC", raw).split())
+    if not name:
+        return None
+    if not _DISPLAY_NAME.match(name) or _NOT_A_NAME.search(name) or "_" in name:
+        raise InvalidDisplayName
+    return name
+
+
 # --- export and deletion ------------------------------------------------------------------------
 
 
@@ -485,12 +511,16 @@ def export(conn: psycopg.Connection, session: Session, now: datetime) -> dict:
             for s in list_services(conn, session.account_id)
         ],
         "sessions": list_sessions(conn, session.account_id, now),
-        "likes": storage.account_likes(conn, session.account_id),
+        "display_name": storage.display_name(conn, session.account_id),
+        "reactions": storage.account_reactions(conn, session.account_id),
+        "steps_done": storage.account_progress_rows(conn, session.account_id),
+        "shares": storage.account_shares(conn, session.account_id),
     }
 
 
 def delete_account(conn: psycopg.Connection, session: Session) -> None:
-    """Remove the account: its address, services, sessions, likes and outstanding sign-in links
-    (services, sessions and likes go with the account row)."""
+    """Remove the account: its address, display name, services, sessions, reactions, ticked
+    steps, share links and outstanding sign-in links (all but the links go with the account
+    row)."""
     conn.execute("delete from sign_in_links where email = %s", (session.email,))
     conn.execute("delete from accounts where id = %s", (session.account_id,))

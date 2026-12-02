@@ -22,10 +22,11 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from compromised import accounts, config, mail, storage
+from compromised import accounts, config, mail, matching, reactions, shares, storage
+from compromised.pipeline import guidance
 
 log = logging.getLogger("compromised.api")
 
@@ -43,6 +44,11 @@ SIGN_IN_FIRST = "Sign in first."
 FORGED = "This request did not come from the site's own page."
 NOT_FRESH = "fresh_sign_in_required"
 NOT_FOUND = "Not found."
+BAD_DISPLAY_NAME = (
+    "Use 1 to 40 letters, numbers, spaces, dots, apostrophes or hyphens, with no email address"
+    " or link."
+)
+MAX_PROGRESS_PER_SERVICE = 20
 
 Binding = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9_\-]{32,128}$")]
 
@@ -67,6 +73,18 @@ class ServiceIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     key: Annotated[StrictStr, Field(min_length=1, max_length=100)] | None = None
     name: ServiceName | None = None
+
+
+class DisplayNameIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: Annotated[StrictStr, Field(max_length=200)] | None
+
+
+class ShareIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    event_id: StrictInt
+    anonymous: StrictBool = False
+    days: Annotated[StrictInt, Field(ge=1, le=shares.MAX_DAYS)] = shares.DEFAULT_DAYS
 
 
 class ImportIn(BaseModel):
@@ -230,8 +248,10 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
         the forgery token the page must send back with every change."""
         with pool(request).connection() as conn:
             session = current(request, conn)
+            name = storage.display_name(conn, session.account_id)
         return {
             "email": session.email,
+            "display_name": name,
             "created_at": session.account_created_at,
             "csrf_token": accounts.csrf_token(session.token),
             "session": {
@@ -329,26 +349,146 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
                 raise _refuse(404, NOT_FOUND)
         return Response(status_code=204, headers=NO_STORE)
 
-    # --- likes (docs/api-incident-substance.md) ---------------------------------------------------
+    # --- reactions, ticked steps, display name and shares (docs/api-incident-substance.md) ------
 
-    def like(request: Request, event_id: int, liked: bool):
+    def live_event(conn, event_id: int) -> int:
+        live = storage.live_event_id(conn, event_id)
+        if live is None:
+            raise _refuse(404, NOT_FOUND)
+        return live
+
+    def react(request: Request, event_id: int, kind: str, on: bool):
         with pool(request).connection() as conn:
             session = changing(request, conn)
-            live = storage.live_event_id(conn, event_id)
-            if live is None:
+            if kind not in reactions.REACTIONS:
                 raise _refuse(404, NOT_FOUND)
-            likes = storage.set_like(conn, session.account_id, live, liked, now())
-        return {"likes": likes, "liked": liked}
+            live = live_event(conn, event_id)
+            storage.set_reaction(conn, session.account_id, live, kind, on, now())
+            mine = storage.my_reactions(conn, session.account_id, live)
+            return {
+                "reactions": reactions.counts(storage.reaction_counts(conn, live)),
+                "my_reactions": [k for k in reactions.REACTIONS if k in mine],
+            }
 
-    @route("post", "/v1/events/{event_id}/like")
-    def like_event(request: Request, event_id: int):
-        """Like an incident: one per account, so liking it again changes nothing."""
-        return like(request, event_id, True)
+    @route("put", "/v1/events/{event_id}/reactions/{kind}")
+    def add_reaction(request: Request, event_id: int, kind: str):
+        """React to an incident: one of each kind per account, so reacting again changes nothing."""
+        return react(request, event_id, kind, True)
 
-    @route("delete", "/v1/events/{event_id}/like")
-    def unlike_event(request: Request, event_id: int):
-        """Take a like back; taking back one that is not there changes nothing."""
-        return like(request, event_id, False)
+    @route("delete", "/v1/events/{event_id}/reactions/{kind}")
+    def remove_reaction(request: Request, event_id: int, kind: str):
+        """Take a reaction back; taking back one that is not there changes nothing."""
+        return react(request, event_id, kind, False)
+
+    def tick(request: Request, event_id: int, step_id: str, done: bool):
+        from compromised import substance
+
+        with pool(request).connection() as conn:
+            session = changing(request, conn)
+            live = live_event(conn, event_id)
+            event = storage.get_event(conn, live)
+            shown = substance.guidance_out(
+                conn, event, serve_unreviewed=settings.serve_unreviewed_guidance
+            )
+            playbook = guidance.playbooks()[shown["playbook"]["id"]] if shown else None
+            if playbook is None or playbook.step(step_id) is None:
+                raise _refuse(404, NOT_FOUND)
+            storage.set_step(conn, session.account_id, live, step_id, done, now())
+            return substance.progress_out(
+                [s["id"] for s in shown["steps"]],
+                storage.steps_done(conn, session.account_id, live),
+            )
+
+    @route("put", "/v1/events/{event_id}/steps/{step_id}")
+    def tick_step(request: Request, event_id: int, step_id: str):
+        """Mark a guidance step done for this reader on this incident."""
+        return tick(request, event_id, step_id, True)
+
+    @route("delete", "/v1/events/{event_id}/steps/{step_id}")
+    def untick_step(request: Request, event_id: int, step_id: str):
+        return tick(request, event_id, step_id, False)
+
+    @route("get", "/v1/account/progress")
+    def progress(request: Request):
+        """For each of the reader's services, the incidents involving it on which the reader
+        ticked a step: how many of the steps shown are done, and whether all are."""
+        from compromised import substance
+
+        with pool(request).connection() as conn:
+            session = current(request, conn)
+            services = accounts.list_services(conn, session.account_id)
+            ticked = storage.account_progress(conn, session.account_id)
+            rows = []
+            for event_id, done in ticked.items():
+                event = storage.get_event(conn, event_id)
+                shown = event and substance.guidance_out(
+                    conn, event, serve_unreviewed=settings.serve_unreviewed_guidance
+                )
+                if shown:
+                    state = substance.progress_out([s["id"] for s in shown["steps"]], done)
+                    rows.append((event, state))
+        rows.sort(key=lambda r: (r[0].published_at, r[0].id), reverse=True)
+        out = []
+        for service in services:
+            incidents = [
+                {
+                    "id": event.id,
+                    "headline": event.title,
+                    "done_count": state["done_count"],
+                    "total": state["total"],
+                    "handled": state["handled"],
+                }
+                for event, state in rows
+                if matching.reasons(event, [service])
+            ][:MAX_PROGRESS_PER_SERVICE]
+            out.append(
+                {
+                    "service_id": service.id,
+                    "name": service.name,
+                    "key": service.key,
+                    "incidents": incidents,
+                    "started": len(incidents),
+                    "handled": sum(1 for i in incidents if i["handled"]),
+                }
+            )
+        return {"services": out}
+
+    @route("put", "/v1/account/display-name")
+    async def set_display_name(request: Request):
+        """Set or remove (null) the name shown on the reader's share links."""
+        body = await _body(request, DisplayNameIn)
+        try:
+            name = accounts.normalise_display_name(body.display_name)
+        except accounts.InvalidDisplayName:
+            raise _refuse(422, BAD_DISPLAY_NAME) from None
+
+        def store():
+            with pool(request).connection() as conn:
+                session = changing(request, conn)
+                storage.set_display_name(conn, session.account_id, name)
+
+        await run_in_threadpool(store)
+        return {"display_name": name}
+
+    @route("post", "/v1/shares", status_code=201)
+    async def create_share(request: Request):
+        """A share link for an incident, showing the reader's display name unless anonymous."""
+        body = await _body(request, ShareIn)
+
+        def make():
+            with pool(request).connection() as conn:
+                session = changing(request, conn)
+                live = live_event(conn, body.event_id)
+                return shares.create(
+                    conn,
+                    session.account_id,
+                    live,
+                    anonymous=body.anonymous,
+                    days=body.days,
+                    now=now(),
+                )
+
+        return await run_in_threadpool(make)
 
     # --- the curated feed ------------------------------------------------------------------------
 

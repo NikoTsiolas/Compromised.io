@@ -27,6 +27,7 @@ from compromised import catalog, storage
 from compromised.pipeline import batches, classifier, guidance, search_terms, verifier
 from compromised.pipeline import impact as impact_rules
 from compromised.pipeline import roles as role_rules
+from compromised.pipeline import verdict as verdict_rules
 from compromised.pipeline.actions import required_action_line
 from compromised.pipeline.classifier import VULNERABILITY_CATEGORIES, classify
 from compromised.pipeline.extractor import Affected, extract
@@ -319,7 +320,8 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
 
 def save_substance(conn: psycopg.Connection, event_id: int, records, facts: EventFacts) -> None:
     """Store what the event involved and who it affects (pipeline.impact, the model's checked
-    additions laid over the rules') and the general guidance chosen for it (pipeline.guidance)."""
+    additions laid over the rules'), the general guidance chosen for it (pipeline.guidance) and
+    its verdict (pipeline.verdict)."""
     products = facts.roles.products if facts.roles else ()
     found = impact_rules.Impact()
     if facts.is_incident and not facts.commentary:
@@ -328,6 +330,18 @@ def save_substance(conn: psycopg.Connection, event_id: int, records, facts: Even
     storage.save_impact(conn, event_id, found)
     situation = guidance.situation_for(records, facts, found, is_claim=impact_rules.is_claim)
     storage.save_guidance(conn, event_id, guidance.choose(situation))
+    storage.save_verdict(
+        conn,
+        event_id,
+        verdict_rules.by_rules(
+            event_type=facts.event_type,
+            is_incident=facts.is_incident and not facts.commentary,
+            impact=found,
+            exploited=facts.exploited,
+            claim_only=facts.claim_only,
+            product=products[0] if products else None,
+        ),
+    )
 
 
 def save_search_terms(conn: psycopg.Connection, event_id: int, records, facts: EventFacts) -> None:

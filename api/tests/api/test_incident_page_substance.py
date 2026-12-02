@@ -75,6 +75,7 @@ def test_an_attack_with_only_general_guidance(api, conn):
         "effort",
         "source_url",
         "source_name",
+        "done_by",
     }
     assert g["generated_at"].endswith("Z")
 
@@ -101,7 +102,10 @@ def test_an_attack_with_only_general_guidance(api, conn):
     assert [i["id"] for i in history["recent"]] == [earlier]
     assert history["recent"][0]["event_type_label"] == "Breach"
     assert body["organisation_country"] == {"code": "DE", "name": "Germany"}
-    assert body["liked"] is None
+    assert (body["my_reactions"], body["progress"]) == (None, None)
+    # Nothing is said about what was involved: not enough known, by the rules.
+    assert body["verdict"]["level"] == "not_enough_known"
+    assert body["verdict"]["basis"] == []
 
 
 def test_impact_names_its_evidence_and_publisher(api, conn):

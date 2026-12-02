@@ -55,7 +55,8 @@ def reset_for_tests(conn: psycopg.Connection) -> None:
     conn.execute(
         "truncate article_previews, source_record_revisions, source_records, events, sources,"
         " enrichment_usage, kev_catalog_entries, kev_catalog,"
-        " sign_in_links, sessions, account_services, accounts, event_likes, event_guidance"
+        " sign_in_links, sessions, account_services, accounts, event_reactions, event_guidance,"
+        " event_verdicts, step_progress, shares"
         " restart identity cascade"
     )
 
@@ -262,8 +263,8 @@ def set_record_event(conn: psycopg.Connection, record_id: int, event_id: int) ->
 
 
 def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | None = None) -> bool:
-    """Delete an event left without records. Its views and likes move to ``into`` (the event
-    its records joined), so regrouping never loses a reader's like or the count."""
+    """Delete an event left without records. Its views, reactions and ticked steps move to
+    ``into`` (the event its records joined), so regrouping never loses them."""
     empty = conn.execute(
         "select not exists (select 1 from source_records where event_id = %s)", (event_id,)
     ).fetchone()[0]
@@ -274,8 +275,14 @@ def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | N
             (event_id, into),
         )
         conn.execute(
-            "insert into event_likes (account_id, event_id, created_at)"
-            " select account_id, %s, created_at from event_likes where event_id = %s"
+            "insert into event_reactions (account_id, event_id, kind, created_at)"
+            " select account_id, %s, kind, created_at from event_reactions where event_id = %s"
+            " on conflict do nothing",
+            (into, event_id),
+        )
+        conn.execute(
+            "insert into step_progress (account_id, event_id, step_id, done_at)"
+            " select account_id, %s, step_id, done_at from step_progress where event_id = %s"
             " on conflict do nothing",
             (into, event_id),
         )
@@ -650,45 +657,254 @@ def view_count(conn: psycopg.Connection, event_id: int) -> int:
     return row[0] if row else 0
 
 
-def set_like(
-    conn: psycopg.Connection, account_id: int, event_id: int, liked: bool, at: datetime
-) -> int:
-    """Like (idempotent) or unlike an event; returns its like count."""
-    if liked:
+def set_reaction(
+    conn: psycopg.Connection,
+    account_id: int,
+    event_id: int,
+    kind: str,
+    on: bool,
+    at: datetime,
+) -> None:
+    """Add (idempotent) or take back one reaction of ``kind`` (compromised.reactions)."""
+    if on:
         conn.execute(
-            "insert into event_likes (account_id, event_id, created_at) values (%s, %s, %s)"
-            " on conflict do nothing",
-            (account_id, event_id, at),
+            "insert into event_reactions (account_id, event_id, kind, created_at)"
+            " values (%s, %s, %s, %s) on conflict do nothing",
+            (account_id, event_id, kind, at),
         )
     else:
         conn.execute(
-            "delete from event_likes where account_id = %s and event_id = %s",
-            (account_id, event_id),
+            "delete from event_reactions where account_id = %s and event_id = %s and kind = %s",
+            (account_id, event_id, kind),
         )
-    return like_count(conn, event_id)
 
 
-def like_count(conn: psycopg.Connection, event_id: int) -> int:
-    row = conn.execute(
-        "select count(*) from event_likes where event_id = %s", (event_id,)
-    ).fetchone()
-    return row[0]
+def reaction_counts(conn: psycopg.Connection, event_id: int) -> dict[str, int]:
+    rows = conn.execute(
+        "select kind, count(*) from event_reactions where event_id = %s group by kind",
+        (event_id,),
+    ).fetchall()
+    return {k: n for k, n in rows}
 
 
-def likes_event(conn: psycopg.Connection, account_id: int, event_id: int) -> bool:
-    row = conn.execute(
-        "select 1 from event_likes where account_id = %s and event_id = %s",
+def my_reactions(conn: psycopg.Connection, account_id: int, event_id: int) -> list[str]:
+    rows = conn.execute(
+        "select kind from event_reactions where account_id = %s and event_id = %s",
         (account_id, event_id),
-    ).fetchone()
-    return row is not None
+    ).fetchall()
+    return [r[0] for r in rows]
 
 
-def account_likes(conn: psycopg.Connection, account_id: int) -> list[dict]:
+def account_reactions(conn: psycopg.Connection, account_id: int) -> list[dict]:
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute(
-            "select l.event_id, e.title as headline, l.created_at as liked_at"
-            " from event_likes l join events e on e.id = l.event_id"
-            " where l.account_id = %s order by l.created_at, l.event_id",
+            "select r.event_id, e.title as headline, r.kind, r.created_at as reacted_at"
+            " from event_reactions r join events e on e.id = r.event_id"
+            " where r.account_id = %s order by r.created_at, r.event_id, r.kind",
+            (account_id,),
+        ).fetchall()
+
+
+# --- the verdict (pipeline.verdict) ---------------------------------------------------------------
+
+
+def verdict_of(conn: psycopg.Connection, event_id: int) -> dict | None:
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select * from event_verdicts where event_id = %s", (event_id,)
+        ).fetchone()
+
+
+def save_verdict(conn: psycopg.Connection, event_id: int, verdict) -> None:
+    """Store the rules' verdict (pipeline.verdict.Verdict), or remove it (None). The model's
+    proposal is kept while made for the same evidence (fingerprint) and then is the verdict;
+    ``decided_at`` changes only when the level or reason shown changes."""
+    if verdict is None:
+        conn.execute("delete from event_verdicts where event_id = %s", (event_id,))
+        return
+    row = verdict_of(conn, event_id)
+    fingerprint = verdict.fingerprint
+    ai = bool(row and row["ai_level"] and row["ai_fingerprint"] == fingerprint)
+    level, reason = (row["ai_level"], row["ai_reason"]) if ai else (verdict.level, verdict.reason)
+    same = bool(row and row["level"] == level and row["reason"] == reason)
+    conn.execute(
+        "insert into event_verdicts as v (event_id, level, reason, ai_assisted, decided_at, basis,"
+        " floor, fingerprint, rule_level, rule_reason, assessable)"
+        " values (%s, %s, %s, %s, case when %s then %s else now() end, %s, %s, %s, %s, %s, %s)"
+        " on conflict (event_id) do update set level = excluded.level, reason = excluded.reason,"
+        " ai_assisted = excluded.ai_assisted, decided_at = excluded.decided_at,"
+        " basis = excluded.basis, floor = excluded.floor, fingerprint = excluded.fingerprint,"
+        " rule_level = excluded.rule_level, rule_reason = excluded.rule_reason,"
+        " assessable = excluded.assessable,"
+        " ai_attempts = case when v.fingerprint = excluded.fingerprint then v.ai_attempts"
+        "   else 0 end",
+        (
+            event_id,
+            level,
+            reason,
+            ai,
+            same,
+            row["decided_at"] if row else None,
+            Jsonb(list(verdict.basis)),
+            verdict.floor,
+            fingerprint,
+            verdict.level,
+            verdict.reason,
+            verdict.assessable,
+        ),
+    )
+
+
+def awaiting_verdict(conn: psycopg.Connection, limit: int, max_attempts: int) -> list[int]:
+    rows = conn.execute(
+        "select v.event_id from event_verdicts v join events e on e.id = v.event_id"
+        " where v.assessable and v.ai_fingerprint is distinct from v.fingerprint"
+        " and v.ai_attempts < %s order by e.published_at desc, e.id desc limit %s",
+        (max_attempts, limit),
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def record_rejected_verdict(conn: psycopg.Connection, event_id: int, times: int = 1) -> None:
+    conn.execute(
+        "update event_verdicts set ai_attempts = ai_attempts + %s where event_id = %s",
+        (times, event_id),
+    )
+
+
+def save_ai_verdict(
+    conn: psycopg.Connection,
+    event_id: int,
+    fingerprint: str,
+    level: str,
+    reason: str,
+    *,
+    model: str,
+    at: datetime,
+) -> None:
+    """Store the model's checked verdict for ``fingerprint``; it becomes the verdict shown."""
+    conn.execute(
+        "update event_verdicts set ai_level = %s, ai_reason = %s, ai_model = %s, ai_at = %s,"
+        " ai_fingerprint = %s, ai_assisted = true,"
+        " decided_at = case when level = %s and reason = %s then decided_at else %s end,"
+        " level = %s, reason = %s where event_id = %s and fingerprint = %s",
+        (
+            level,
+            reason,
+            model,
+            at,
+            fingerprint,
+            level,
+            reason,
+            at,
+            level,
+            reason,
+            event_id,
+            fingerprint,
+        ),
+    )
+
+
+# --- step progress ---------------------------------------------------------------------------------
+
+
+def set_step(
+    conn: psycopg.Connection, account_id: int, event_id: int, step_id: str, done: bool, at
+) -> None:
+    if done:
+        conn.execute(
+            "insert into step_progress (account_id, event_id, step_id, done_at)"
+            " values (%s, %s, %s, %s) on conflict do nothing",
+            (account_id, event_id, step_id, at),
+        )
+    else:
+        conn.execute(
+            "delete from step_progress where account_id = %s and event_id = %s and step_id = %s",
+            (account_id, event_id, step_id),
+        )
+
+
+def steps_done(conn: psycopg.Connection, account_id: int, event_id: int) -> set[str]:
+    rows = conn.execute(
+        "select step_id from step_progress where account_id = %s and event_id = %s",
+        (account_id, event_id),
+    ).fetchall()
+    return {r[0] for r in rows}
+
+
+def step_tallies(conn: psycopg.Connection, event_id: int) -> dict[str, int]:
+    """How many readers ticked each step of an incident: counts only."""
+    rows = conn.execute(
+        "select step_id, count(*) from step_progress where event_id = %s group by step_id",
+        (event_id,),
+    ).fetchall()
+    return {k: n for k, n in rows}
+
+
+def account_progress(conn: psycopg.Connection, account_id: int) -> dict[int, set[str]]:
+    """Every incident the account ticked a step on, with the steps ticked."""
+    out: dict[int, set[str]] = {}
+    for event_id, step_id in conn.execute(
+        "select event_id, step_id from step_progress where account_id = %s", (account_id,)
+    ).fetchall():
+        out.setdefault(event_id, set()).add(step_id)
+    return out
+
+
+def account_progress_rows(conn: psycopg.Connection, account_id: int) -> list[dict]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select event_id, step_id, done_at from step_progress where account_id = %s"
+            " order by done_at, event_id, step_id",
+            (account_id,),
+        ).fetchall()
+
+
+# --- display names and shares ------------------------------------------------------------------------
+
+
+def set_display_name(conn: psycopg.Connection, account_id: int, name: str | None) -> None:
+    conn.execute("update accounts set display_name = %s where id = %s", (name, account_id))
+
+
+def display_name(conn: psycopg.Connection, account_id: int) -> str | None:
+    row = conn.execute("select display_name from accounts where id = %s", (account_id,)).fetchone()
+    return row[0] if row else None
+
+
+def add_share(
+    conn: psycopg.Connection,
+    token_hash: str,
+    event_id: int,
+    account_id: int,
+    anonymous: bool,
+    created_at: datetime,
+    expires_at: datetime,
+) -> None:
+    conn.execute(
+        "insert into shares (token_hash, event_id, account_id, anonymous, created_at, expires_at)"
+        " values (%s, %s, %s, %s, %s, %s)",
+        (token_hash, event_id, account_id, anonymous, created_at, expires_at),
+    )
+
+
+def share(conn: psycopg.Connection, token_hash: str, now: datetime) -> dict | None:
+    """A live share: its incident, expiry and the name to show (None when anonymous or unset)."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select s.event_id, s.expires_at,"
+            " case when s.anonymous then null else a.display_name end as shared_by"
+            " from shares s join accounts a on a.id = s.account_id"
+            " where s.token_hash = %s and s.expires_at > %s",
+            (token_hash, now),
+        ).fetchone()
+
+
+def account_shares(conn: psycopg.Connection, account_id: int) -> list[dict]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "select event_id, anonymous, created_at, expires_at from shares"
+            " where account_id = %s order by created_at, event_id",
             (account_id,),
         ).fetchall()
 
@@ -1000,7 +1216,8 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
     """Events, with their sources, from rows selected with ``EVENT_COLUMNS``, order kept."""
     sources = _sources_for(cur, [r["id"] for r in rows])
     roles = _roles_for(cur, [r["id"] for r in rows])
-    likes = _likes_for(cur, [r["id"] for r in rows])
+    reactions = _reactions_for(cur, [r["id"] for r in rows])
+    verdicts = _verdicts_for(cur, [r["id"] for r in rows])
     return [
         Event(
             id=r["id"],
@@ -1034,21 +1251,36 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
             impact=r["impact"],
             action_record_id=r["action_record_id"],
             views=r["view_count"],
-            likes=likes.get(r["id"], 0),
+            reactions=reactions.get(r["id"], {}),
+            verdict=verdicts.get(r["id"]),
         )
         for r in rows
     ]
 
 
-def _likes_for(cur, event_ids: list[int]) -> dict[int, int]:
+def _reactions_for(cur, event_ids: list[int]) -> dict[int, dict[str, int]]:
     if not event_ids:
         return {}
     rows = cur.execute(
-        "select event_id, count(*) as n from event_likes where event_id = any(%s)"
-        " group by event_id",
+        "select event_id, kind, count(*) as n from event_reactions where event_id = any(%s)"
+        " group by event_id, kind",
         (event_ids,),
     ).fetchall()
-    return {r["event_id"]: r["n"] for r in rows}
+    out: dict[int, dict[str, int]] = {}
+    for r in rows:
+        out.setdefault(r["event_id"], {})[r["kind"]] = r["n"]
+    return out
+
+
+def _verdicts_for(cur, event_ids: list[int]) -> dict[int, dict]:
+    if not event_ids:
+        return {}
+    rows = cur.execute(
+        "select event_id, level, reason, ai_assisted, decided_at, basis, floor, ai_model"
+        " from event_verdicts where event_id = any(%s)",
+        (event_ids,),
+    ).fetchall()
+    return {r["event_id"]: r for r in rows}
 
 
 _ROLE_GROUPS = {

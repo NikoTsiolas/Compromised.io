@@ -41,7 +41,9 @@ WEB_CLIENT_HEADER = "x-compromised-client"
 MAX_CLIENTS = 50_000
 UNLIMITED_PATHS = frozenset({"/healthz"})
 SIGN_IN_PATH = "/v1/auth/links"
-ENGAGEMENT_PATH = re.compile(r"^/v1/events/\d+/(?:view|like)$")
+ENGAGEMENT_PATH = re.compile(
+    r"^/v1/(?:events/\d+/(?:view|reactions/[a-z_]+|steps/[a-z0-9-]+)|shares)$"
+)
 REFUSED = "Too many requests. Please wait a moment and try again."
 
 
@@ -156,9 +158,9 @@ class RateLimit:
             headers, peer, proxy_header=self.proxy_header, web_token=self.web_token
         )
         is_lookup = scope["path"] in ("/v1/lookup", "/v1/reports", "/v1/feed/for-services")
-        if ENGAGEMENT_PATH.match(scope["path"]) and scope["method"] in ("POST", "DELETE"):
-            # Views and likes (compromised.engagement): one reader's own small budget, whether
-            # the web server names the reader or the reader calls directly.
+        if ENGAGEMENT_PATH.match(scope["path"]) and scope["method"] in ("POST", "PUT", "DELETE"):
+            # Views, reactions, ticked steps and share links (compromised.engagement): one
+            # reader's own small budget, whether the web server names the reader or not.
             wait = self.buckets.take(("engagement", who), self.budgets.engagement_per_minute)
             if wait > 0:
                 return await self._refuse(send, "engagement", scope["path"], wait)

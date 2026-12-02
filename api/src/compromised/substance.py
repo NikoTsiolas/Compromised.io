@@ -4,8 +4,9 @@ the organisation's other incidents, related incidents and the organisation's cou
 
 import psycopg
 
-from compromised import catalog, incident_log, storage
+from compromised import catalog, incident_log, reactions, storage
 from compromised.pipeline import guidance
+from compromised.pipeline import verdict as verdict_rules
 from compromised.pipeline.impact import AUDIENCES, CUSTOMER_DATA, DATA_TYPES, Impact
 from compromised.pipeline.roles import EVENT_TYPES
 from compromised.records import Event
@@ -14,17 +15,73 @@ HISTORY_LIMIT = 5
 RELATED_LIMIT = 5
 
 
-def detail(conn: psycopg.Connection, event: Event) -> dict:
+def detail(
+    conn: psycopg.Connection,
+    event: Event,
+    *,
+    serve_unreviewed: bool,
+    account_id: int | None = None,
+) -> dict:
+    """The incident page's extra fields. ``account_id`` is the signed-in reader, if any."""
     publishers = {s.record_id: s.publisher for s in event.sources}
     history = organisation_history(conn, event)
     shown = [i["id"] for i in history["recent"]] if history else []
+    found = guidance_out(conn, event, serve_unreviewed=serve_unreviewed)
+    progress = None
+    if found is not None:
+        tallies = storage.step_tallies(conn, event.id)
+        for step in found["steps"]:
+            step["done_by"] = tallies.get(step["id"], 0)
+        if account_id is not None:
+            progress = progress_out(
+                [s["id"] for s in found["steps"]],
+                storage.steps_done(conn, account_id, event.id),
+            )
     return {
         "source_advice": source_advice(event),
-        "guidance": guidance_out(conn, event),
+        "guidance": found,
         "impact": impact_out(Impact.from_json(event.impact), publishers),
         "organisation_history": history,
         "related": related(conn, event, exclude=shown),
         "organisation_country": country(event),
+        "my_reactions": (
+            [
+                k
+                for k in reactions.REACTIONS
+                if k in storage.my_reactions(conn, account_id, event.id)
+            ]
+            if account_id is not None
+            else None
+        ),
+        "progress": progress,
+    }
+
+
+def progress_out(shown: list[str], done: set[str]) -> dict:
+    """A reader's progress on the steps shown now; ticks on steps no longer shown are kept but
+    not counted."""
+    ticked = [step_id for step_id in shown if step_id in done]
+    return {
+        "done": ticked,
+        "done_count": len(ticked),
+        "total": len(shown),
+        "handled": bool(shown) and len(ticked) == len(shown),
+    }
+
+
+def verdict_out(row: dict | None, publishers: dict) -> dict | None:
+    if not row:
+        return None
+    return {
+        "level": row["level"],
+        "label": verdict_rules.LEVELS[row["level"]],
+        "reason": row["reason"],
+        "ai_assisted": row["ai_assisted"],
+        "caution": verdict_rules.CAUTION_AI if row["ai_assisted"] else verdict_rules.CAUTION_RULES,
+        "basis": [{**b, "publisher": publishers.get(b.get("record_id"))} for b in row["basis"]],
+        "floor": row["floor"],
+        "generated_at": row["decided_at"],
+        "model": row["ai_model"] if row["ai_assisted"] else None,
     }
 
 
@@ -40,13 +97,17 @@ def source_advice(event: Event) -> dict | None:
     }
 
 
-def guidance_out(conn: psycopg.Connection, event: Event) -> dict | None:
+def guidance_out(conn: psycopg.Connection, event: Event, *, serve_unreviewed: bool) -> dict | None:
+    """The general guidance shown for an incident, or None: not an incident, no playbook, or a
+    playbook not yet reviewed where unreviewed ones are not served (production by default)."""
     if not event.is_incident or event.commentary:
         return None
     row = storage.guidance_of(conn, event.id)
     if row is None or row["playbook"] not in guidance.playbooks():
         return None
     playbook = guidance.playbooks()[row["playbook"]]
+    if not playbook.reviewed and not serve_unreviewed:
+        return None
     ai = row["ai_step_ids"] is not None and row["ai_fingerprint"] == row["fingerprint"]
     if ai:
         steps = guidance.render(

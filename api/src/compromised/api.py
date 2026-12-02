@@ -34,6 +34,8 @@ from compromised import (
     health,
     incident_log,
     matching,
+    reactions,
+    shares,
     storage,
     substance,
     widgets,
@@ -128,6 +130,36 @@ class RolesOut(BaseModel):
     reporters: list[RoleOut]  # who discovered or described it (not the publisher)
 
 
+class BasisOut(BaseModel):
+    kind: Literal["data_type", "audience", "customer_data", "flaw"]
+    value: str
+    label: str
+    evidence: str
+    record_id: int | None
+    publisher: str | None
+
+
+class VerdictOut(BaseModel):
+    """For a customer of the affected organisation in general; never about one reader."""
+
+    level: Literal["act_now", "worth_checking", "no_action", "not_enough_known"]
+    label: str
+    reason: str
+    ai_assisted: bool
+    caution: str  # always shown with it; says whether the model or the rules assessed it
+    basis: list[BasisOut]
+    floor: Literal["act_now", "worth_checking"] | None
+    generated_at: UtcTimestamp
+    model: str | None
+
+
+class ProgressOut(BaseModel):
+    done: list[str]
+    done_count: int
+    total: int
+    handled: bool
+
+
 class EventOut(BaseModel):
     id: int
     # The incident's displayed headline (#22): the specific event in a publisher's own words,
@@ -183,9 +215,13 @@ class EventOut(BaseModel):
     is_incident: bool
     roles: RolesOut
     # Real counts (compromised.engagement; docs/api-incident-substance.md): page views counted by
-    # POST /v1/events/{id}/view, and signed-in readers who like it now.
+    # POST /v1/events/{id}/view, and signed-in readers' reactions per kind (compromised.reactions,
+    # every kind present).
     views: int
-    likes: int
+    reactions: dict[str, int]
+    # One plain verdict for a customer of the affected organisation (pipeline.verdict); None for
+    # what is not an incident.
+    verdict: VerdictOut | None
 
 
 class SourceAdviceOut(BaseModel):
@@ -205,6 +241,7 @@ class GuidanceStepOut(BaseModel):
     effort: str
     source_url: str
     source_name: str
+    done_by: int = 0  # readers who ticked it on this incident: a count only
 
 
 class PlaybookOut(BaseModel):
@@ -290,7 +327,8 @@ class EventDetailOut(EventOut):
     """One event for its own page (#11): everything the feed sends, and what makes the page worth
     opening (docs/api-incident-substance.md)."""
 
-    liked: bool | None  # None when no reader is signed in
+    my_reactions: list[str] | None  # the signed-in reader's; None when signed out
+    progress: ProgressOut | None  # the signed-in reader's ticked steps; None when signed out
     source_advice: SourceAdviceOut | None
     guidance: GuidanceOut | None
     impact: ImpactOut
@@ -788,7 +826,8 @@ def create_app(
         joined, so a shared link keeps working.
 
         With a reader's session (from the web server, as for the account routes) the answer
-        says whether they like it and is never cached; without one ``liked`` is null."""
+        carries their reactions and ticked steps and is never cached; without one both are
+        null."""
         with request.app.state.pool.connection() as conn:
             event = storage.get_event(conn, event_id)
             if event is None:
@@ -800,18 +839,47 @@ def create_app(
                     status_code=308,
                     headers={"Cache-Control": "public, max-age=300"},
                 )
-            extra = substance.detail(conn, event)
-            liked = None
+            account_id = None
             if request.headers.get(account_api.SESSION_HEADER):
                 response.headers["Cache-Control"] = "no-store"
                 session = account_api.reader_session(request, conn, settings, now())
-                if session is not None:
-                    liked = storage.likes_event(conn, session.account_id, event.id)
+                account_id = session.account_id if session else None
             else:
                 response.headers["Cache-Control"] = "public, max-age=60"
-        return EventDetailOut.model_validate(
-            {**_event_fields(event, settings), **extra, "liked": liked}
-        )
+            extra = substance.detail(
+                conn,
+                event,
+                serve_unreviewed=settings.serve_unreviewed_guidance,
+                account_id=account_id,
+            )
+        return EventDetailOut.model_validate({**_event_fields(event, settings), **extra})
+
+    @app.get("/v1/reactions")
+    def reaction_kinds(response: Response):
+        """The reactions a signed-in reader can give, in display order (compromised.reactions)."""
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        return {
+            "reactions": [
+                {"kind": kind, "emoji": emoji, "label": label}
+                for kind, (emoji, label) in reactions.REACTIONS.items()
+            ]
+        }
+
+    @app.get("/v1/shares/{token}", responses={404: {"description": "Unknown or expired"}})
+    def open_share(request: Request, response: Response, token: str):
+        """A share link (docs/api-incident-substance.md, section 11): the incident's summary,
+        verdict, steps and sources, and the sharer's display name unless they shared
+        anonymously. Nothing else about the sharer."""
+        found = None
+        if shares.well_formed(token):
+            with request.app.state.pool.connection() as conn:
+                found = shares.open_share(
+                    conn, token, now(), serve_unreviewed=settings.serve_unreviewed_guidance
+                )
+        if found is None:
+            raise HTTPException(status_code=404, detail="This link has expired or never existed.")
+        response.headers["Cache-Control"] = "public, max-age=60"
+        return found
 
     view_counter = engagement.ViewCounter(monotonic)
 
@@ -1219,6 +1287,8 @@ def _event_fields(event, settings: config.Settings) -> dict:
         ],
         "organization_vendor": _vendor(event.organization_key),
         "organization_domain": catalog.load().domain_for(event.organization_key),
+        "reactions": reactions.counts(event.reactions),
+        "verdict": substance.verdict_out(event.verdict, publishers),
         "release": (
             {"kind": event.release_kind, "summary": event.release_summary}
             if event.release_kind

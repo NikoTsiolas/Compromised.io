@@ -64,9 +64,14 @@ ACCOUNT_ROUTES = [
     ("DELETE", "/v1/account/services/{service_id}"),
     ("GET", "/v1/account/feed"),
     ("GET", "/v1/account/export"),
-    # Likes (docs/api-incident-substance.md).
-    ("POST", "/v1/events/{event_id}/like"),
-    ("DELETE", "/v1/events/{event_id}/like"),
+    # Reactions, ticked steps, display name, share links (docs/api-incident-substance.md).
+    ("PUT", "/v1/events/{event_id}/reactions/{kind}"),
+    ("DELETE", "/v1/events/{event_id}/reactions/{kind}"),
+    ("PUT", "/v1/events/{event_id}/steps/{step_id}"),
+    ("DELETE", "/v1/events/{event_id}/steps/{step_id}"),
+    ("GET", "/v1/account/progress"),
+    ("PUT", "/v1/account/display-name"),
+    ("POST", "/v1/shares"),
 ]
 
 
@@ -91,6 +96,8 @@ def test_every_route_is_covered_by_the_caching_table(client):
         | {"/v1/events/{event_id}", "/v1/reports"}
         # no-store, checked in test_engagement.py and test_for_you.py
         | {"/v1/events/{event_id}/view", "/v1/feed/for-services"}
+        # public: the reaction list for an hour, a share link for a minute (test_shares.py)
+        | {"/v1/reactions", "/v1/shares/{token}"}
     )
     assert paths <= covered, f"declare caching for: {sorted(paths - covered)}"
 
@@ -111,7 +118,7 @@ def test_no_account_answer_is_ever_cached(client, method, path):
         .replace("{service_id}", "00000000-0000-4000-8000-000000000000")
         .replace("{event_id}", "1")
     )
-    response = client.request(method, path, json={} if method == "POST" else None)
+    response = client.request(method, path, json={} if method in ("POST", "PUT") else None)
 
     assert response.status_code in (401, 422), response.text
     assert response.headers["cache-control"] == "no-store"
