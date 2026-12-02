@@ -215,9 +215,7 @@ def fill(text: str, organisation: str | None, product: str | None) -> str:
     )
 
 
-def render(
-    playbook_id: str, step_ids, organisation: str | None, product: str | None
-) -> list[dict]:
+def render(playbook_id: str, step_ids, organisation: str | None, product: str | None) -> list[dict]:
     """The steps as the API sends them, with the names filled in. Unknown ids are skipped (a
     playbook edited after the choice was stored)."""
     playbook = playbooks()[playbook_id]
@@ -249,9 +247,7 @@ def situation_for(records, facts, impact: Impact, *, is_claim) -> Situation:
     """A ``Situation`` from an event's records, its facts (pipeline.scope.EventFacts) and impact.
     ``is_claim(record)`` tells an attacker's claim, whose words never steer the advice."""
     roles = facts.roles
-    text = " ".join(
-        plain_text(f"{r.headline} {r.excerpt}") for r in records if not is_claim(r)
-    )
+    text = " ".join(plain_text(f"{r.headline} {r.excerpt}") for r in records if not is_claim(r))
     strong = facts.organization if facts.organization_confidence == "strong" else None
     return Situation(
         event_type=facts.event_type,

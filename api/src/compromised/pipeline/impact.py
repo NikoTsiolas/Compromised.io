@@ -107,15 +107,15 @@ _DATA_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "email_addresses",
-        _rx(
-            r"\be-?mail addresses\b|\b(?:names?,? (?:and )?|customer |user |their )e-?mails\b"
-        ),
+        _rx(r"\be-?mail addresses\b|\b(?:names?,? (?:and )?|customer |user |their )e-?mails\b"),
     ),
     ("names", _rx(r"\b(?:full |customer |first and last |employee |patient )?names\b")),
     ("phone_numbers", _rx(r"\b(?:tele)?phone numbers?\b|\bmobile numbers?\b")),
     (
         "postal_addresses",
-        _rx(r"\b(?:home|postal|physical|mailing|street) addresses\b|\bnames,? (?:and )?addresses\b"),
+        _rx(
+            r"\b(?:home|postal|physical|mailing|street) addresses\b|\bnames,? (?:and )?addresses\b"
+        ),
     ),
     ("dates_of_birth", _rx(r"\bdates? of birth\b|\bbirth ?dates?\b")),
     (
@@ -153,9 +153,7 @@ _DATA_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "personal_information",
-        _rx(
-            r"\bpersonal(?:ly identifiable)? (?:data|information|info|details)\b|\bPII\b"
-        ),
+        _rx(r"\bpersonal(?:ly identifiable)? (?:data|information|info|details)\b|\bPII\b"),
     ),
     (
         "customer_records",
@@ -311,8 +309,12 @@ def _read(found: _Found, sentence: str, record_id: int | None) -> None:
                 hits.setdefault(kind, m)
                 break
     personal_company = set(hits) & (PERSONAL - {"names", "personal_information"})
-    if "names" in hits and not personal_company and not re.match(
-        r"(?i)(?:full|customer|first and last|employee|patient) ", hits["names"].group(0)
+    if (
+        "names" in hits
+        and not personal_company
+        and not re.match(
+            r"(?i)(?:full|customer|first and last|employee|patient) ", hits["names"].group(0)
+        )
     ):
         del hits["names"]
     for kind, m in hits.items():
@@ -333,9 +335,13 @@ def extract(records, *, event_type: str, products=()) -> Impact:
     for record in records:
         if is_claim(record):
             continue
-        text = plain_text(f"{record.headline}\n{record.excerpt}")
-        for sentence in _sentences(text):
+        parts = (plain_text(record.headline), plain_text(record.excerpt))
+        for sentence in (s for part in parts for s in _sentences(part)):
             _read(found, sentence, record.record_id)
+    generic = {"personal_information", "customer_records"}
+    if set(found.data) & (PERSONAL - generic):
+        # Specific kinds say more than "personal information" or "customer records".
+        found.data = {k: v for k, v in found.data.items() if k not in generic}
     data = tuple(found.data[k] for k, _ in _DATA_PATTERNS if k in found.data)
     if found.customer_no is not None:
         # A source says no customer data was involved: anything that is not the company's own
@@ -350,8 +356,9 @@ def extract(records, *, event_type: str, products=()) -> Impact:
         audience, audience_evidence = "company_only", found.customer_no
     if audience == "unknown" and event_type in FLAW_TYPES and products:
         first = products[0]
-        audience, audience_evidence = "product_users", Evidence(
-            (first.evidence or first.name)[:EVIDENCE_LIMIT], first.record_id
+        audience, audience_evidence = (
+            "product_users",
+            Evidence((first.evidence or first.name)[:EVIDENCE_LIMIT], first.record_id),
         )
     customer_data, customer_evidence = "not_stated", None
     if found.customer_no is not None:
@@ -395,9 +402,10 @@ def with_model(impact: Impact, ai: dict | None, records) -> Impact:
             have |= {kind}
     audience, audience_evidence = impact.audience, impact.audience_evidence
     proposed = ai.get("audience") or {}
-    if audience == "unknown" and proposed.get("value") in {"customers", "individuals", "employees"}:
-        if quote := quoted(proposed.get("quote")):
-            audience, audience_evidence = proposed["value"], Evidence(quote, lead.record_id)
+    allowed = {"customers", "individuals", "employees"}
+    quote = quoted(proposed.get("quote")) if proposed.get("value") in allowed else None
+    if audience == "unknown" and quote:
+        audience, audience_evidence = proposed["value"], Evidence(quote, lead.record_id)
     customer_data, customer_evidence = impact.customer_data, impact.customer_data_evidence
     if customer_data == "not_stated" and audience == "customers":
         customer_data, customer_evidence = "yes", audience_evidence

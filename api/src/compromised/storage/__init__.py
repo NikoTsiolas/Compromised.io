@@ -261,9 +261,7 @@ def set_record_event(conn: psycopg.Connection, record_id: int, event_id: int) ->
     conn.execute("update source_records set event_id = %s where id = %s", (event_id, record_id))
 
 
-def delete_event_if_empty(
-    conn: psycopg.Connection, event_id: int, into: int | None = None
-) -> bool:
+def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | None = None) -> bool:
     """Delete an event left without records. Its views and likes move to ``into`` (the event
     its records joined), so regrouping never loses a reader's like or the count."""
     empty = conn.execute(
@@ -537,9 +535,7 @@ def save_action_line(
 
 def save_impact(conn: psycopg.Connection, event_id: int, impact) -> None:
     """Store an event's impact (pipeline.impact.Impact). Derived: rebuilt on every refresh."""
-    conn.execute(
-        "update events set impact = %s where id = %s", (Jsonb(impact.to_json()), event_id)
-    )
+    conn.execute("update events set impact = %s where id = %s", (Jsonb(impact.to_json()), event_id))
 
 
 def ai_impact_of(conn: psycopg.Connection, event_id: int) -> dict | None:
@@ -699,9 +695,7 @@ def account_likes(conn: psycopg.Connection, account_id: int) -> list[dict]:
 
 # --- organisation history and related incidents --------------------------------------------------
 
-_BRIEF = (
-    "select e.id, e.title as headline, e.published_at, e.event_type from events e"
-)
+_BRIEF = "select e.id, e.title as headline, e.published_at, e.event_type from events e"
 
 
 def organisation_history(
@@ -816,7 +810,7 @@ def save_enrichment(conn: psycopg.Connection, event_id: int, enrichment, *, at: 
     conn.execute(
         "update events set enrichment_state = 'enriched', enriched_at = %s, summary = %s,"
         " ai_category = %s, ai_commentary = %s, ai_organization = %s, ai_action_line = %s,"
-        " ai_event_type = %s, ai_victim = %s where id = %s",
+        " ai_event_type = %s, ai_victim = %s, ai_impact = %s where id = %s",
         (
             at,
             enrichment.summary,
@@ -826,6 +820,7 @@ def save_enrichment(conn: psycopg.Connection, event_id: int, enrichment, *, at: 
             enrichment.action_line,
             enrichment.event_type,
             enrichment.victim,
+            Jsonb(enrichment.impact) if enrichment.impact else None,
             event_id,
         ),
     )
