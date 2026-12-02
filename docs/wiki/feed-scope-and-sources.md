@@ -154,3 +154,16 @@ Niko pasted a review of the page written by another assistant and asked that it 
 - The review's diagnosis: a generic rule (recognise a company, append a category) without checking what the story means; its remedy: separate victim, affected product, vendor and researcher or reporter, separate event type from topic, and require evidence for the specific claim shown.
 - It also found: too many jobs on one page; cards repeating the same facts around a generic label; a score that does not say what it measures; filters mixing event type, status, action, content kind, sort and personalisation; charts needing exact definitions (the CISA chart's date is the catalog-addition date); and a total of 23 incidents against 22 across places plus unplaced.
 - Claude's assessment, stated to Niko: the review is right, and the "organisation plus category" incident name that Claude introduced on 2026-11-28 is what turned extraction errors into false statements. That naming decision is withdrawn; the specific headline leads. Recorded as issue #22 for the data and passed to the design session for the page. Where the review conflicts with Niko's own direction (it suggests a text-led feed and a single rail; he asked for a picture on every post and a left sidebar), his direction was kept and the conflict flagged to him.
+
+## Sources for "Scams and warnings", checked 2026-12-01
+A subagent fetched each candidate once with a generic user agent. Conditional GET was not tested (one request each).
+| Source | Endpoint | Result | Audience | Reuse |
+|---|---|---|---|---|
+| FBI IC3 public service announcements | `https://www.ic3.gov/PSA/RSS` | 200; 5 items, newest that day; title, link and date only | Consumers and organisations | US federal work |
+| UK NCSC, all content | `https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml` | 200; 20 items; one-sentence summaries; ETag present | Mixed | Open Government Licence v3, attribution required |
+| CISA news | `https://www.cisa.gov/news.xml` | 200; 10 items; empty descriptions | Mostly organisations | US federal work |
+| Europol news | `https://www.europol.europa.eu/cms/api/rss/news` | 200; 10 items; no dates in items | General public | Reuse terms not verified |
+| Chrome Releases | `https://feeds.feedburner.com/GoogleChromeReleases` | 200; 25 entries; full text | Technical | Google copyright; headline and link only |
+- Blocked to an automated client on that date: the FTC's consumer alerts (every URL returned the same Akamai 404), Australia's Scamwatch (403), Action Fraud (Cloudflare challenge); cyber.gov.au timed out. No feed found: the Canadian Anti-Fraud Centre, ENISA; the US Postal Inspection Service's feed was empty. Terms forbid use without permission: the BBB Scam Tracker and AARP Fraud Watch.
+- Consequence: coverage of everyday scams (fake delivery texts, toll texts, bank impersonation calls) is thin without the FTC, Scamwatch and Action Fraud. The honest route to those is asking each agency for feed access, not disguising the client.
+- Recommended starting set: IC3 announcements, NCSC, CISA news filtered to public-facing items, Europol (dated by first seen), and Chrome Releases for "update your browser" notices.
