@@ -53,6 +53,7 @@ EVENT_TYPES: dict[str, str] = {
     "other": "Other incident",
 }
 NOT_INCIDENTS = frozenset({"research", "announcement", "legal_policy", "commentary"})
+INCIDENT_TYPES = frozenset(EVENT_TYPES) - NOT_INCIDENTS
 ROLE_NAMES = ("victim", "product", "vendor", "reporter")
 
 
@@ -427,11 +428,14 @@ def _strip_owner(name: str, keep_role_owner: bool = False) -> str:
     return rest
 
 
-def _trim(name: str, drop: frozenset[str]) -> str:
+def _trim(name: str, drop: frozenset[str], *, nationality: bool = False) -> str:
     """Drop describing words from both ends: "New Boston Scientific" is Boston Scientific,
-    "Hex Package Manager" is Hex, "Google Researcher" is Google."""
+    "Hex Package Manager" is Hex, "Google Researcher" is Google. A nationality word is dropped
+    only with ``nationality`` (a reporter: "U.S. CISA"); "US Air Force" is a name."""
     words = _words(name)
-    while words and (words[0].casefold() in LEADING or words[0].casefold() in DEMONYMS):
+    while words and (
+        words[0].casefold() in LEADING or (nationality and words[0].casefold() in DEMONYMS)
+    ):
         words = words[1:]
     while words and words[-1].casefold() in drop:
         words = words[:-1]
@@ -463,7 +467,12 @@ def _known(name: str, record: SourceRecord) -> bool:
     tags = {str(t).casefold() for t in (record.metadata or {}).get("categories", [])}
     if name.casefold() in tags:
         return True
-    return bool(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", record.excerpt))
+    # The excerpt is in sentence case: a name it spells with a capital is a name ("eMudhra" for
+    # the headline's "EMudhra"); an ordinary word it writes in lower case ("ports") is not.
+    return any(
+        m.group(0) != m.group(0).casefold()
+        for m in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", record.excerpt, re.IGNORECASE)
+    )
 
 
 def _valid_victim(name: str, record: SourceRecord, *, in_headline: bool) -> bool:
@@ -472,8 +481,10 @@ def _valid_victim(name: str, record: SourceRecord, *, in_headline: bool) -> bool
         return False
     if cat.is_not_organization(name) or cat.is_region(name):
         return False
-    if any(a.name.casefold() == name.casefold() for a in cat.threat_actors):
+    if any(a.name.casefold() == name.casefold() for a in cat.threat_actors) or cat.actors_in(name):
         return False
+    if {w.casefold() for w in _words(name)} & {"apt", "group", "gang", "hackers", "attackers"}:
+        return False  # "Cold Relic APT ...": the attacker, never the victim
     if in_headline and _title_case(record.headline) and not _known(name, record):
         # "Attackers in Binance Breach": a title-case headline capitalises every word, so a
         # name is trusted only when something else gives it too.
@@ -482,14 +493,69 @@ def _valid_victim(name: str, record: SourceRecord, *, in_headline: bool) -> bool
 
 
 def _distinctive(name: str) -> bool:
-    """A word no headline would capitalise by accident: inner capitals or digits ("1Password",
-    "pCloud"), a domain, an acronym, or a single word that is no common English noun."""
-    for w in _words(name):
-        if re.search(r"\d", w) or re.search(r"[a-z][A-Z]", w) or re.fullmatch(r"[A-Z]{2,}\w*", w):
-            return True
-        if "." in w.strip("."):
-            return True
-    return len(_words(name)) == 1 and _words(name)[0].casefold() not in COMMON_TITLE_WORDS
+    """One word no headline would capitalise by accident: inner capitals or digits
+    ("1Password", "pCloud"), a domain ("Hex.pm"), or an acronym that is not a common one
+    ("FIFA", not "AI"). A title-case headline capitalises every other word, so anything else
+    ("Ports", "Third-Party", "Cold Relic APT Turns One") is trusted only when the catalog, the
+    publisher's tags or the excerpt also give it."""
+    words = _words(name)
+    if len(words) != 1:
+        return False
+    w = words[0]
+    if re.search(r"[A-Za-z]\d|\d[A-Za-z]", w) or re.search(r"[a-z][A-Z]", w):
+        return True
+    if "." in w.strip(".") and not w.casefold().startswith(("u.s", "u.k")):
+        return True
+    return bool(re.fullmatch(r"[A-Z]{2,6}", w)) and w.casefold() not in COMMON_ACRONYMS
+
+
+COMMON_ACRONYMS = frozenset(
+    [
+        "ai",
+        "apt",
+        "us",
+        "uk",
+        "eu",
+        "un",
+        "rce",
+        "cve",
+        "vpn",
+        "api",
+        "ceo",
+        "cto",
+        "ciso",
+        "it",
+        "ot",
+        "iot",
+        "ics",
+        "llm",
+        "saas",
+        "ddos",
+        "dos",
+        "mfa",
+        "sso",
+        "poc",
+        "ip",
+        "url",
+        "dns",
+        "sql",
+        "xss",
+        "csrf",
+        "ssrf",
+        "tls",
+        "ssl",
+        "http",
+        "usb",
+        "pc",
+        "os",
+        "uae",
+        "nato",
+        "fbi",
+        "cia",
+        "nsa",
+        "doj",
+    ]
+)
 
 
 # Capitalised headline words that are ordinary English, not names.
@@ -537,6 +603,9 @@ def _entry(name: str):
 
 
 def _role(role: str, name: str, evidence: str, record: SourceRecord, field=None) -> Role:
+    name = name.strip(" ,;:")
+    if field is None and name.endswith(".") and len(name.split()[-1]) > 5:
+        name = name[:-1]  # "according to watchTowr." ends a sentence; "Inc." is a name
     entry = _entry(name)
     return Role(
         role=role,
@@ -701,7 +770,7 @@ def victim_evidence(record: SourceRecord, name: str | None = None) -> list[Role]
     ordered = [role for _, role in sorted(found, key=lambda f: f[0])]
     if not ordered and institutions:
         ordered = institutions[:1]
-    return _dedupe_victims(ordered)
+    return _dedupe_names(ordered)
 
 
 _SUBJECT_INNER = f"{INSTITUTION}|{NAME}"
@@ -729,7 +798,7 @@ def _platform_use(match: re.Match) -> bool:
     return last in PRODUCT_THINGS or last in {"account", "accounts"}
 
 
-def _dedupe_victims(found: list[Role]) -> list[Role]:
+def _dedupe_names(found: list[Role]) -> list[Role]:
     """One role per organisation: "pCloud" and "pCloud Pass" are one; the shorter name (the
     organisation over its product) and the first evidence are kept."""
     out: list[Role] = []
@@ -814,7 +883,7 @@ def _reporter_names(match: re.Match) -> list[str]:
     names = _split_names(raw)
     out = []
     for n in names:
-        n = _trim(n, ROLE_WORDS | frozenset({"u.s.", "us"}))
+        n = _trim(n, ROLE_WORDS | frozenset({"u.s.", "us"}), nationality=True)
         actor = any(a.name.casefold() == n.casefold() for a in catalog.load().threat_actors)
         if n and n.casefold() not in NOT_REPORTERS and not _is_generic(n) and not actor:
             out.append(n)
@@ -840,7 +909,11 @@ def reporters_and_vendors(record: SourceRecord, victims: list[Role]):
         names = _split_names(speaker["name"])
         verb = speaker["verb"].casefold()
         for raw in names:
-            name = _trim(_strip_owner(raw, keep_role_owner=True), ROLE_WORDS | {"u.s.", "us"})
+            name = _trim(
+                _strip_owner(raw, keep_role_owner=True),
+                ROLE_WORDS | {"u.s.", "us"},
+                nationality=True,
+            )
             if not name or name.casefold() in NOT_REPORTERS or _is_generic(name):
                 continue
             if _names_victim(name, victims) or INCIDENT_NOUN.search(name):
@@ -859,7 +932,9 @@ def reporters_and_vendors(record: SourceRecord, victims: list[Role]):
                 if catalog.load().is_region(name):
                     continue
                 reporters.append(_role("reporter", name, match.group(0), record))
-    return _unique(reporters), _unique(vendors)
+    # "Google" and "Google Project Zero" are one reporter, as "pCloud" and "pCloud Pass" are
+    # one victim.
+    return _dedupe_names(_unique(reporters)), _unique(vendors)
 
 
 def products(record: SourceRecord, victims, reporters, vendors) -> tuple[list[Role], list[Role]]:
@@ -966,17 +1041,21 @@ def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
     out = []
     for pattern in FLAWED:
         for match in pattern.finditer(_norm(record.headline)):
-            name = _trim(_after_verbs(match.group("name")), frozenset({"rce", "http/2"}))
-            if (
-                name
-                and not _is_generic(name)
-                and not catalog.load().is_not_organization(name)
-                and not re.fullmatch(
-                    r"(?i)cve-[\d-]+|security|exploit\w*|hackers?|attackers?", name
-                )
-            ):
-                out.append((name, match.group(0)))
+            for part in _split_names(match.group("name")):
+                out.extend(_flawed_name(part, match))
     return out
+
+
+def _flawed_name(raw: str, match: re.Match) -> list[tuple[str, str]]:
+    name = _trim(_after_verbs(raw), frozenset({"rce", "http/2"}))
+    if (
+        not name
+        or _is_generic(name)
+        or catalog.load().is_not_organization(name)
+        or re.fullmatch(r"(?i)cve-[\d-]+|security|exploit\w*|hackers?|attackers?", name)
+    ):
+        return []
+    return [(name, match.group(0))]
 
 
 def _unique(roles: list[Role]) -> list[Role]:
@@ -1016,7 +1095,7 @@ SUPPLY_CHAIN = _C(
     r"\bsupply[- ]chain\b|\bmalicious (?:\w+ )?(?:packages?|extensions?|libraries|plugins?|npm|pypi|nuget)"
     r"|\bpoison(?:s|ed|ing)? (?:\w+ ){0,3}(?:packages?|repositor\w+|updates?|extensions?|plugins?|job)"
     r"|\bbackdoored (?:\w+ ){0,3}(?:packages?|plugins?|extensions?|updates?|versions?|releases?)"
-    r"|\btrojani[sz]ed? (?:\w+ )?(?:updates?|installers?|downloads?|apps?)"
+    r"|\btrojani[sz]e[ds]?\b.{0,40}?\b(?:updates?|installers?|downloads?|apps?|packages?)\b"
     r"|\bcompromised to (?:push|deliver|distribute|spread)"
 )
 EXPLOITED = _C(
@@ -1192,9 +1271,16 @@ def for_event(records, *, release_kind: str | None = None) -> Found:
     found = [for_record(r) for r in records]
     if not found:
         return Found(event_type="other")
+    # An incident any publisher reports is an incident: a report that types it as one leads
+    # over research or commentary about it ("compromised to push Python RAT" over "Hackers
+    # Trojanize ... to Deliver Remote Access Malware" read as malware research).
     lead = min(
         range(len(records)),
-        key=lambda i: (_RANK.get(classifier.source_prior(records[i].source_id), 0), i),
+        key=lambda i: (
+            not found[i].is_incident,
+            _RANK.get(classifier.source_prior(records[i].source_id), 0),
+            i,
+        ),
     )
     kind = found[lead].event_type
     if release_kind == "patch_release":
@@ -1210,7 +1296,7 @@ def for_event(records, *, release_kind: str | None = None) -> Found:
                 victims.extend(f.victims)
     return Found(
         event_type=kind,
-        victims=tuple(_unique(_dedupe_victims(victims))),
+        victims=tuple(_unique(_dedupe_names(victims))),
         products=tuple(_unique([r for f in found for r in f.products])),
         vendors=tuple(_unique([r for f in found for r in f.vendors])),
         reporters=tuple(_unique([r for f in found for r in f.reporters])),

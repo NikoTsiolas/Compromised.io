@@ -147,7 +147,10 @@ def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
     affected = _affected(affected, truth)
     return EventFacts(
         category=lead.category,
-        commentary=lead.commentary or truth.event_type == "commentary",
+        # The classifier's flag (no incident words in a press headline) gives way to a type the
+        # roles found: research about a threat actor is research, not commentary (#22).
+        commentary=truth.event_type == "commentary"
+        or (lead.commentary and truth.event_type not in {"research"} | role_rules.INCIDENT_TYPES),
         organization=affected.name if affected else None,
         organization_key=affected.key if affected else None,
         logo=affected.logo if affected else None,
