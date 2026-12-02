@@ -45,6 +45,8 @@ jobs:
         run: uv run pytest tests/fetcher
       - name: API seam
         run: uv run pytest tests/api
+      - name: Email and teams worker seam
+        run: uv run pytest tests/notify tests/test_mail.py
       - name: Deployment configuration
         run: uv run pytest tests/deploy
 

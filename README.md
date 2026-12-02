@@ -319,6 +319,15 @@ above live in the dashboard.
       `RESEND_API_KEY`, `MAIL_FROM` on your verified domain and `SITE_URL`; then
       `https://api.yourdomain.com/v1/auth/status` says `{"sign_in":true}`. Before that, put up
       the privacy notice (docs/wiki/accounts-and-privacy.md says what it must cover).
+- [ ] Email alerts and teams (docs/api-email-and-teams.md): the **worker** sends every alert,
+      digest and team email, so give the `worker` the same `MAIL_PROVIDER`, `RESEND_API_KEY`,
+      `MAIL_FROM` and `SITE_URL` as the `api`. On **both**, the same `LINK_SIGNING_KEY` (32+
+      random characters; set once, never change) and, for Slack / Microsoft Teams channels, the
+      same `WEBHOOK_ENCRYPTION_KEY` (a Fernet key; `.env.example` shows how to make one). In
+      Resend, keep open and click tracking **off** for the sending domain (our emails carry no
+      tracking, and Resend's would add it). `MAIL_FROM` is now the sender of alerts too, so a
+      neutral address such as `Compromised <hello@mail.yourdomain.com>` reads better than
+      `sign-in@`.
 - [ ] Rate limiting sees real visitors. From your own computer, run the check below against your
       own API. Some `429` lines mean Railway replaces a forged `X-Real-IP` (as it should); if
       all 130 are `200`, forged headers get through: remove `TRUSTED_PROXY_HEADER` from the

@@ -33,8 +33,9 @@ def okta_reader(store):
 def test_an_act_now_incident_naming_a_service_is_emailed_at_once(
     store, settings, mailer, sink, okta_reader
 ):
-    event = incident(store, "Okta confirms support system breach", organization="Okta",
-                     organization_key="okta")
+    event = incident(
+        store, "Okta confirms support system breach", organization="Okta", organization_key="okta"
+    )
     set_verdict(store, event, "act_now", reason="Passwords were taken, the company says.", ai=True)
 
     run(store, settings, mailer)
@@ -42,9 +43,9 @@ def test_an_act_now_incident_naming_a_service_is_emailed_at_once(
     [message] = inbox(sink)
     assert message["to"] == "reader@example.com"
     assert message["subject"] == "Act now: Okta named in a security incident"
-    assert "Act now: Okta, a service on your list, is named in a security incident." in message[
-        "text"
-    ]
+    assert (
+        "Act now: Okta, a service on your list, is named in a security incident." in message["text"]
+    )
     assert "Okta confirms support system breach" in message["text"]
     assert 'Why "Act now": Passwords were taken, the company says.' in message["text"]
     assert "(This verdict was assessed with AI.)" in message["text"]
@@ -59,8 +60,12 @@ def test_an_act_now_incident_naming_a_service_is_emailed_at_once(
 def test_an_email_has_no_images_and_links_only_to_our_site(
     store, settings, mailer, sink, okta_reader
 ):
-    event = incident(store, "Okta <script>alert(1)</script> & <img src=x>", organization="Okta",
-                     organization_key="okta")
+    event = incident(
+        store,
+        "Okta <script>alert(1)</script> & <img src=x>",
+        organization="Okta",
+        organization_key="okta",
+    )
     set_verdict(store, event, "worth_checking")
 
     run(store, settings, mailer)
@@ -127,9 +132,7 @@ def test_a_rising_verdict_alerts_again_and_a_falling_one_does_not(
     assert [m["subject"].split(":")[0] for m in inbox(sink)] == ["Worth checking", "Act now"]
 
 
-def test_a_failed_send_is_retried_with_the_same_idempotency_key(
-    store, settings, sink, okta_reader
-):
+def test_a_failed_send_is_retried_with_the_same_idempotency_key(store, settings, sink, okta_reader):
     event = incident(store, "Okta breach", organization="Okta", organization_key="okta")
     set_verdict(store, event, "act_now")
     keys = []
@@ -177,8 +180,13 @@ def test_alerts_off_send_nothing_and_turning_on_never_alerts_older_incidents(
     store, settings, mailer, sink
 ):
     account = reader(store, "reader@example.com", "okta", alerts_on=False)
-    old = incident(store, "Okta old breach", organization="Okta", organization_key="okta",
-                   first_seen=NOW - timedelta(hours=3))
+    old = incident(
+        store,
+        "Okta old breach",
+        organization="Okta",
+        organization_key="okta",
+        first_seen=NOW - timedelta(hours=3),
+    )
     set_verdict(store, old, "act_now")
     run(store, settings, mailer)
     assert inbox(sink) == []
@@ -204,8 +212,9 @@ def test_only_incidents_naming_a_service_on_the_list_are_alerted(
     store, settings, mailer, sink, okta_reader
 ):
     other = incident(store, "GitHub breach", organization="GitHub", organization_key="github")
-    commentary = incident(store, "Okta: lessons", organization="Okta", organization_key="okta",
-                          is_incident=False)
+    commentary = incident(
+        store, "Okta: lessons", organization="Okta", organization_key="okta", is_incident=False
+    )
     set_verdict(store, other, "act_now")
     set_verdict(store, commentary, "act_now")
 
@@ -216,8 +225,9 @@ def test_only_incidents_naming_a_service_on_the_list_are_alerted(
 
 def test_several_services_named_are_said_in_one_alert(store, settings, mailer, sink):
     reader(store, "reader@example.com", "windows", "microsoft")
-    event = incident(store, "Windows zero-day exploited", organization="Windows",
-                     organization_key="windows")
+    event = incident(
+        store, "Windows zero-day exploited", organization="Windows", organization_key="windows"
+    )
     set_verdict(store, event, "act_now")
 
     run(store, settings, mailer)
@@ -230,16 +240,32 @@ def test_several_services_named_are_said_in_one_alert(store, settings, mailer, s
 # --- the weekly digest --------------------------------------------------------------------------
 
 
-def test_the_digest_lists_the_weeks_incidents_by_verdict_on_monday_morning(store, settings,
-                                                                           mailer, sink):
+def test_the_digest_lists_the_weeks_incidents_by_verdict_on_monday_morning(
+    store, settings, mailer, sink
+):
     reader(store, "reader@example.com", "okta", "github", alerts_on=False, digest_on=True)
     a = incident(store, "Okta breach", organization="Okta", organization_key="okta")
-    b = incident(store, "GitHub outage", organization="GitHub", organization_key="github",
-                 first_seen=NOW - timedelta(days=1))
-    c = incident(store, "Okta phishing wave", organization="Okta", organization_key="okta",
-                 first_seen=NOW + timedelta(days=2))
-    incident(store, "Okta last month", organization="Okta", organization_key="okta",
-             first_seen=NOW - timedelta(days=30))
+    b = incident(
+        store,
+        "GitHub outage",
+        organization="GitHub",
+        organization_key="github",
+        first_seen=NOW - timedelta(days=1),
+    )
+    c = incident(
+        store,
+        "Okta phishing wave",
+        organization="Okta",
+        organization_key="okta",
+        first_seen=NOW + timedelta(days=2),
+    )
+    incident(
+        store,
+        "Okta last month",
+        organization="Okta",
+        organization_key="okta",
+        first_seen=NOW - timedelta(days=30),
+    )
     set_verdict(store, a, "act_now")
     set_verdict(store, c, "no_action")
 

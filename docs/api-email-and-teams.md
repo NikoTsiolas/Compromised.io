@@ -224,7 +224,7 @@ render no Markdown, so nothing in a headline can become a link or formatting):
 {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": null, "content": {
   "type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4",
   "body": [
-    {"type": "TextBlock", "text": "Act now", "weight": "Bolder", "color": "Attention"},
+    {"type": "TextBlock", "text": "Act now", "weight": "Bolder", "wrap": true},
     {"type": "RichTextBlock", "inlines": [{"type": "TextRun", "text": "Acme Payroll confirms breach of customer database"}]},
     {"type": "RichTextBlock", "inlines": [{"type": "TextRun", "text": "Your tool: Acme Payroll", "isSubtle": true}]}],
   "actions": [{"type": "Action.OpenUrl", "title": "Open on Compromised", "url": "https://compromised.example/events/412"}]}}]}
@@ -242,7 +242,8 @@ Dental's tools." with a link to `SITE_URL`.
 | `POST /v1/email/never` `{"token"}` | `WEB_SERVER_TOKEN` only | 200 `{"blocked": true}`; 400 invalid. Repeating it is fine. |
 
 - An invited address receives **exactly one** email, the confirmation, and nothing else until it is
-  confirmed. Inviting an address that is already pending or confirmed sends nothing again.
+  confirmed. (Every email is sent by the worker, within about 15 seconds of being queued.) A member
+  who wants the weekly email invites their own address like anyone else. Inviting an address that is already pending or confirmed sends nothing again.
 - Limits: 20 invitations per team per day, 20 per inviting account per day, and an address gets at
   most 3 confirmation emails in 30 days from all teams together. Over a limit: 429 "Too many
   invitations. Try again tomorrow." An address can always be added again after it confirms.
@@ -250,7 +251,7 @@ Dental's tools." with a link to `SITE_URL`.
   It removes the address from every team and blocks it from all future team invitations (an
   invitation to a blocked address answers 201 `pending` as usual and sends nothing, so the block
   is not revealed). Only a keyed hash of the address is kept for the block.
-- A confirmed colleague (and every member) gets the team's weekly email (section 3's summary for 7 days) on Mondays,
+- A confirmed colleague gets the team's weekly email (the team's incidents of the 7 days before) on Mondays,
   with its own unsubscribe link. Empty weeks send nothing.
 
 Invitation email:
