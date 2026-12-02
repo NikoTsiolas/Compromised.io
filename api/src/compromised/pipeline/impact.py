@@ -96,7 +96,9 @@ def _rx(pattern: str) -> re.Pattern[str]:
 _DATA_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "passwords",
-        _rx(r"\bpasswords?(?![- ](?:managers?|management|changes?|resets?|vaults?|protected|polic(?:y|ies)|spray\w*)\b)(?: hash(?:es)?)?\b"),
+        _rx(
+            r"\bpasswords?(?![- ](?:managers?|management|changes?|resets?|vaults?|protected|polic(?:y|ies)|spray\w*)\b)(?: hash(?:es)?)?\b"
+        ),
     ),
     (
         "login_details",
@@ -107,7 +109,9 @@ _DATA_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "email_addresses",
-        _rx(r"\be-?mail address(?:es)?\b|\b(?:names?,? (?:and )?|customer |user |their )e-?mails\b"),
+        _rx(
+            r"\be-?mail address(?:es)?\b|\b(?:names?,? (?:and )?|customer |user |their )e-?mails\b"
+        ),
     ),
     ("names", _rx(r"\b(?:full |customer |first and last |employee |patient )?names\b")),
     ("phone_numbers", _rx(r"\b(?:tele)?phone numbers?\b|\bmobile numbers?\b")),
@@ -153,7 +157,9 @@ _DATA_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "personal_information",
-        _rx(r"\bpersonal(?:ly identifiable)?(?: and business)? (?:data|information|info|details)\b|\bPII\b"),
+        _rx(
+            r"\bpersonal(?:ly identifiable)?(?: and business)? (?:data|information|info|details)\b|\bPII\b"
+        ),
     ),
     (
         "customer_records",
