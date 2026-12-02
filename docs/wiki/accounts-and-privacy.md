@@ -83,3 +83,17 @@ Likes need a signed-in reader (the same session and request-forgery protection a
 The signed-out "for you" feed (`POST /v1/feed/for-services`) takes the reader's list of services in the request and keeps nothing: like the lookup, the names are not stored, logged or cached.
 
 For the privacy notice: add the like row to "what is kept", and one line saying page views are counted without recording who viewed.
+
+## Reactions, ticked steps, display name and share links, 2026-12-02 (round 2)
+Same branch, after Niko's answers of 2026-12-02. Supersedes the likes row above: likes became reactions (existing likes became "Useful").
+
+| What | Why | How long |
+|---|---|---|
+| For each reaction: which account gave which reaction (Useful, Not useful, Thanks, Surprised, Angry, Done) to which incident, and when | One of each kind per reader; the page shows the counts to everyone, never who | Until taken back or the account is deleted |
+| For each ticked step: which account ticked which step of which incident, and when | So the page and "My services" remember progress ("3 of 5 done"); each step shows how many readers ticked it, as a number only | Until unticked or the account is deleted |
+| An optional display name the reader types (1 to 40 letters, numbers, spaces, dots, apostrophes or hyphens; never an email address or link) | Shown on the reader's share links unless they share anonymously | Until they remove it or delete the account |
+| For each share link: a scrambled fingerprint of its random code, the incident, the sharing account, whether it is anonymous, when it was made and when it ends (90 days unless chosen, at most a year) | So the link can say who shared it; the link itself carries nothing personal | Until it ends; deleted with the account |
+
+The share link's address holds only a random code. Opening it shows the incident, its verdict, steps and sources, and the sharer's current display name (or nothing if anonymous or unset). Changing the name changes what every link shows; deleting the account deletes the links. Signed-out readers share the plain incident link. All of the above is in "Download my data" (share links listed without their codes, which are not stored) and is deleted with the account.
+
+For the privacy notice: add these rows, and that a display name is shown publicly on share links the reader makes by name.
