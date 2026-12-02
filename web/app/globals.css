@@ -325,15 +325,22 @@
    stretched or cropped, and faded in once loaded so nothing jumps. */
 .post-pic-tile { container-type: size; }
 .post-pic-logo {
-  width: min(60cqw, calc(18cqw * sqrt(var(--logo-ar, 1))));
-  height: min(40cqh, calc(18cqw / sqrt(var(--logo-ar, 1))));
+  width: min(64cqw, calc(var(--logo-area, 26cqw) * sqrt(var(--logo-ar, 1))));
+  height: min(42cqh, calc(var(--logo-area, 26cqw) / sqrt(var(--logo-ar, 1))));
+  /* never wider or taller than its tile, whatever the stylesheet above it does: a logo is shown
+     whole, never cropped like a photo (the owner saw 1Password cut mid-word in Latest) */
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   opacity: 0;
   transition: opacity var(--motion-base) var(--ease-out);
 }
 .post-pic-logo[data-loaded] { opacity: 1; }
 /* the brand's square icon, when it has no full logo: an app icon's corners, a step smaller */
-.post-pic-logo[data-shape="icon"] { width: 14cqw; height: 14cqw; border-radius: 22%; }
+.post-pic-logo[data-shape="icon"] { width: var(--logo-icon, 20cqw); height: var(--logo-icon, 20cqw); border-radius: 22%; }
+/* the organisation's name under its logo, only where the tile is large enough to hold both */
+.post-pic-name { display: none; }
+@container (min-width: 240px) and (min-height: 150px) { .post-pic-name { display: block; } }
 @media (scripting: none) { .post-pic-img { opacity: 1; } }
 
 /* The featured headline sits on a soft dark fade over the picture's foot, as the direction

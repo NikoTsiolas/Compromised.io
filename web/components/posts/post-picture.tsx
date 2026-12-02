@@ -2,15 +2,17 @@
 
 // A post's picture (#23), the same in every size of post: the earliest report's own photo, loaded
 // by the reader's browser from the publisher with no referrer and fading in over a reserved box;
-// with no photo, or one that fails, the organisation's mark (its logo, else its first letter) on
-// the light surface, so a photo and a mark never look like the same kind of thing. An attacker
+// with no photo, or one that fails, a designed tile: the organisation's logo shown whole on the
+// light surface, else its name (or the kind of event) over a motif for that kind (#23, the owner,
+// 2026-12-02: never a blank box), so a photo and a mark never look like the same kind of thing. An attacker
 // claim never shows a photo (a tracker's images are leak-site screenshots).
 import { useEffect, useRef, useState } from "react";
 
 import { LogoMark } from "@/components/feed/logo-mark";
 import { MediaMorph } from "@/components/feed/story-parts";
+import { TypeMotif } from "@/components/posts/type-motif";
 import type { FeedItem } from "@/lib/feed";
-import { photoOf } from "@/lib/post";
+import { organisationInvolved, photoOf } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
 export function PostPicture({
@@ -20,6 +22,7 @@ export function PostPicture({
   eager = false,
   size = "large",
   caption = false,
+  whole = false,
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -31,6 +34,9 @@ export function PostPicture({
   size?: "large" | "small";
   /** Credit the photo under it ("Image: publisher"), only while a photo shows. */
   caption?: boolean;
+  /** Show a photo whole unless it nearly fits the frame already (the incident page's anchor: a
+   * publisher's wide graphic, often a logo, is never cut mid-word there). */
+  whole?: boolean;
 }) {
   const photo = photoOf(item);
   const [failed, setFailed] = useState(false);
@@ -49,7 +55,7 @@ export function PostPicture({
     // times wider or taller, as a 500x200 logo is; a 16:9 or 1.91:1 photo is at most 1.43 off
     // any of our frames, so photos still cover).
     const small = el.naturalWidth < box.clientWidth * 0.6;
-    const farShape = Math.abs(Math.log(own / frame)) > Math.log(1.5);
+    const farShape = Math.abs(Math.log(own / frame)) > Math.log(whole ? 1.1 : 1.5);
     setFit(small || farShape ? "contain" : "cover");
   };
   // An image that settled before React attached its handlers never fires load or error again.
@@ -61,36 +67,60 @@ export function PostPicture({
       judge(el);
       setLoaded(true);
     }
+    // Once, for an image that settled before hydration; `judge` reads only the element and props.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const showPhoto = photo && !failed;
+  // The tile names (and shows the logo of) the organisation only when the roles say it was hit
+  // or is the product involved; otherwise the kind of event.
+  const involved = organisationInvolved(item);
+  const logo = involved ? item.logo : null;
   // No logo (or one that fails): the organisation's name, set in ink (a single letter read as a
-  // placeholder). An attacker claim nobody else reported always gets this (lib/logos.ts).
+  // placeholder), or, with no organisation, the kind of event. An attacker claim nobody else
+  // reported always gets this (lib/logos.ts).
   const name = (
     <span
       className={cn(
-        "line-clamp-2 text-center font-bold tracking-[-0.01em] text-balance text-ink",
+        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-ink",
         size === "large" ? "text-[28px] leading-[34px]" : "text-[13px] leading-[16px]",
       )}
     >
-      {item.organization ?? item.categoryName ?? "Security incident"}
+      {(involved ? item.organization : null) ?? item.eventType ?? item.categoryName ?? "Security incident"}
     </span>
   );
   const inner = (
     <div className={cn("post-pic relative overflow-hidden bg-surface", className)} data-media={showPhoto ? "photo" : "tile"}>
       {/* the organisation's mark is always underneath, so a photo still on its way (or one
-          that never comes) leaves the mark showing, never an empty box */}
-      <span className="post-pic-tile absolute inset-0 grid place-items-center p-[8%]" data-slot="tile" aria-hidden={showPhoto ? true : undefined}>
-        {item.logo ? (
-          <LogoMark
-            logo={item.logo}
-            use="surface"
-            label={!showPhoto}
-            className={cn("w-auto fill-ink", size === "large" ? "h-[22%] max-h-14 max-w-[40%]" : "h-[34%] max-w-[60%]")}
-            imageClassName="post-pic-logo"
-            fallback={name}
-          />
+          that never comes) leaves the mark showing, never an empty box. With a logo: the logo
+          whole on the plain ground, its name under it where the tile is large enough. Without:
+          the name over a quiet motif for the kind of event (components/posts/type-motif.tsx). */}
+      <span
+        className="post-pic-tile absolute inset-0 grid place-items-center p-[8%]"
+        data-slot="tile"
+        data-tile={logo ? "logo" : "motif"}
+        aria-hidden={showPhoto ? true : undefined}
+      >
+        {logo ? (
+          <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[5cqh]">
+            <LogoMark
+              logo={logo}
+              use="surface"
+              label={!showPhoto}
+              className={cn("w-auto fill-ink", size === "large" ? "h-[22cqh] max-h-16 max-w-[40cqw]" : "h-[34cqh] max-w-[60cqw]")}
+              imageClassName="post-pic-logo max-h-full max-w-full object-contain"
+              fallback={name}
+            />
+            {item.organization && (
+              <span aria-hidden className="post-pic-name text-center text-[13px] leading-[18px] font-medium text-ink-2">
+                {item.organization}
+              </span>
+            )}
+          </span>
         ) : (
-          name
+          <>
+            <TypeMotif id={item.id} eventType={item.eventTypeKey} />
+            {name}
+          </>
         )}
       </span>
       {showPhoto && (

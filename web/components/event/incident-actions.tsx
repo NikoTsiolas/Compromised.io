@@ -1,12 +1,13 @@
 "use client";
 
 // The incident page's actions (#23): what a reader does with an incident, in one place. The
-// owner, 2026-12-01: "easy to act on and share", with "an actions menu". Watch its organisation
-// (My services, kept in this browser until accounts), share the incident's own page, copy a plain
-// summary to paste into a chat or an email (the four answers and the link), open the sources, and
-// report a problem with the incident. Each is a command in the page's one command style; on a
-// desktop they hold in view beside the record.
-import { Check, ClipboardCopy, Ellipsis, Eye, Flag, ListTree, Share } from "lucide-react";
+// owner, 2026-12-01: "easy to act on and share", with "an actions menu"; 2026-12-02, after the
+// Gamma item page: one primary action. That is watching the organisation (kept in this browser),
+// or, with no organisation, reading the first report. Beside it, as hairline pills: share the
+// incident's own page and copy a plain summary to paste into a chat or an email. Reporting a
+// problem sits under the timeline, where a reader notices one (ReportProblem); the sources are a
+// section of the page, so they need no button.
+import { Check, ClipboardCopy, ExternalLink, Eye, Flag, Share } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { command } from "@/components/log/controls";
@@ -47,18 +48,12 @@ function useSaid() {
   ] as const;
 }
 
-export function IncidentActions({
-  item,
-  eventId,
-  compact = false,
-}: {
-  item: FeedItem;
-  eventId: number;
-  /** A phone: Watch and Share, the other three behind More, so the answers start in the first
-   * screen. */
-  compact?: boolean;
-}) {
-  const [more, setMore] = useState(!compact);
+/** The primary button's look: the page's one dark action (after the reference's one primary
+ * button). Everything else stays a hairline pill. */
+export const primary =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-background transition-[opacity,background-color] duration-(--motion-fast) hover:bg-ink/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";
+
+export function IncidentActions({ item }: { item: FeedItem }) {
   const list = useWatchlist();
   const org = item.organization;
   const watched = org ? isWatched(list, org) : false;
@@ -81,56 +76,44 @@ export function IncidentActions({
   };
 
   return (
-    <div className="flex flex-col gap-3" data-slot="actions">
-      <ul aria-label="Actions" className={cn("flex flex-wrap gap-2", !compact && "flex-col items-stretch")}>
-        {org && (
+    <div className="flex flex-col gap-2" data-slot="actions">
+      <div className="flex flex-wrap items-center gap-2">
+        {/* the one primary action: watch the organisation; with none, read the first report */}
+        {org ? (
+          <button
+            type="button"
+            aria-pressed={watched}
+            aria-label={`Watch ${org}`}
+            onClick={() => toggleWatch(org)}
+            data-slot="primary"
+            className={cn(watched ? cn(command, "h-11 border-ink px-5 text-[15px]") : primary, "max-sm:w-full")}
+          >
+            {watched ? <Check aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+            {watched ? `Watching ${org}` : `Watch ${org}`}
+          </button>
+        ) : (
+          item.url && (
+            <a href={item.url} target="_blank" rel="noopener noreferrer" data-slot="primary" className={cn(primary, "max-sm:w-full")}>
+              <ExternalLink aria-hidden className="size-4" />
+              Read the first report
+            </a>
+          )
+        )}
+        <ul aria-label="Actions" className="flex flex-wrap gap-2">
           <li>
-            <button
-              type="button"
-              aria-pressed={watched}
-              aria-label={`Watch ${org}`}
-              onClick={() => toggleWatch(org)}
-              className={cn(command, "w-full", watched && "border-ink")}
-            >
-              {watched ? <Check aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-              {watched ? `Watching ${org}` : `Watch ${org}`}
+            <button type="button" onClick={share} className={command}>
+              <Share aria-hidden className="size-4" />
+              Share
             </button>
           </li>
-        )}
-        <li>
-          <button type="button" onClick={share} className={cn(command, "w-full")}>
-            <Share aria-hidden className="size-4" />
-            Share
-          </button>
-        </li>
-        {compact && (
           <li>
-            <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className={cn(command, "w-full")}>
-              <Ellipsis aria-hidden className="size-4" />
-              {more ? "Fewer" : "More"}
+            <button type="button" onClick={copySummary} className={command}>
+              <ClipboardCopy aria-hidden className="size-4" />
+              Copy a plain summary
             </button>
           </li>
-        )}
-        {more && (
-          <>
-        <li>
-          <button type="button" onClick={copySummary} className={cn(command, "w-full")}>
-            <ClipboardCopy aria-hidden className="size-4" />
-            Copy a plain summary
-          </button>
-        </li>
-        <li>
-          <a href="#event-timeline" className={cn(command, "w-full")}>
-            <ListTree aria-hidden className="size-4" />
-            Open the sources
-          </a>
-        </li>
-        <li>
-          <ReportProblem eventId={eventId} />
-        </li>
-          </>
-        )}
-      </ul>
+        </ul>
+      </div>
       <p role="status" className="min-h-5 text-[13px] leading-5 text-ink-2">
         {said ?? ""}
       </p>
@@ -139,7 +122,7 @@ export function IncidentActions({
 }
 
 /** Report a problem: one reason from a short list and an optional note, sent to the team. */
-function ReportProblem({ eventId }: { eventId: number }) {
+export function ReportProblem({ eventId }: { eventId: number }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
@@ -183,7 +166,7 @@ function ReportProblem({ eventId }: { eventId: number }) {
         }
       }}
     >
-      <PopoverTrigger className={cn(command, "w-full")}>
+      <PopoverTrigger className={command}>
         <Flag aria-hidden className="size-4" />
         Report a problem
       </PopoverTrigger>

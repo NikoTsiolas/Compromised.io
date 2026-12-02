@@ -45,12 +45,14 @@ export type FeedItem = {
   headline: string;
   /** Organisations a source's own words or fields say were hit (#22), with that evidence. Empty
    * when no source says so: a post then names no one as breached. */
-  victims?: { name: string; publisher: string | null; evidence: string; field: string | null }[];
+  victims?: { name: string; key?: string | null; publisher: string | null; evidence: string; field: string | null }[];
   /** The software or service involved, and who maintains it (#22): never "hit". */
   products?: string[];
   vendors?: string[];
   /** What kind of event it is, in plain words (#22: "Data breach", "Research"). */
   eventType?: string;
+  /** The event type's own id ("breach", "research"), for the no-picture tile's motif. */
+  eventTypeKey?: string;
   /** False for research, announcements, legal or policy news and commentary (#22). */
   isIncident?: boolean;
   /** The earliest source's article: the headline links here. */
@@ -60,6 +62,8 @@ export type FeedItem = {
   /** The publisher's own short excerpt, shown until a plain-language summary exists. */
   excerpt?: string;
   organization?: string | null;
+  /** The organisation's catalog key, to match it against a reader's services. */
+  organizationKey?: string | null;
   /** The organization's vendor when it is a product ("Microsoft" for Windows). */
   vendor?: string | null;
   summary?: string | null;
@@ -105,6 +109,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     headline: event.headline ?? event.title,
     victims: event.roles?.victims.map((v) => ({
       name: v.name,
+      key: v.key,
       publisher: v.publisher,
       evidence: v.evidence,
       field: v.field,
@@ -112,6 +117,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     products: event.roles?.products.map((p) => p.name),
     vendors: event.roles?.vendors.map((v) => v.name),
     eventType: event.event_type_label,
+    eventTypeKey: event.event_type,
     isIncident: event.is_incident,
     url: first?.url ?? "",
     publisher: first?.publisher ?? "",
@@ -119,6 +125,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     excerpt: first?.excerpt || undefined,
     organization:
       event.affected_organization === "unknown" ? null : event.affected_organization,
+    organizationKey: event.organization_key ?? null,
     vendor: event.organization_vendor ?? null,
     summary: event.summary,
     category: event.category,

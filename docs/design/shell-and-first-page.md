@@ -129,3 +129,51 @@ The four branches were joined on this one, on the owner's word ("Yes, merge and 
 - Attacker claims show the name, never the logo.
 
 **Calls made (each can be overruled):** the curated row's threshold of three; the session-cookie hint in the menu; the summary on About; the dark logo variant.
+
+## The incident page in sections, and pictures when there is none (2026-12-02)
+
+The owner, voice-dictated: "this section is too bland, not informative ... we should have it sectioned for recommended action, if they are affected, etc." and "work on better images for when there is none, as well as if a company is affected have their logo in the description". The reference was a Gamma (NFT marketplace) item page. We took its anatomy, not its look: one visual anchor, one primary action, facts chunked into named sections between hairlines, and the details as small tiles to scan. Mobbin holds Gamma's presentation app but not its marketplace, so its peers with the same anatomy were the references: Contra's product page (one dark button, then labelled groups), Relevance AI's agent page (a fact stack with Show more) and Skillshare's product page (a picture with one action panel). Bencho's blocks are playful motion pieces, and none suited a calm record, so none were used.
+
+**The page, top to bottom** (`components/event/event-view.tsx`):
+- **Left, held in view on a desktop:** the picture, then "Affects" with the logo and name of each organisation hit ("Concerns" for a product).
+- **Right, in order:**
+  1. The kind and the evidence label ("Breach · Reported by 3 news outlets"). A tick appears only when the organisation itself confirmed it (the verifier's "Confirmed by the company").
+  2. The publisher's headline.
+  3. One plain sentence on who was hit ("1Password was hit by a data breach.", or "No organisation is named as hit.").
+  4. One primary action.
+  5. Up to four facts, each led by its icon: first reported, latest report, whether the organisation has said anything, and whether it is being exploited or investigated.
+  6. The sections: Are you affected?, Recommended action, What happened (Show more past five lines), At a glance, Timeline, then Technical details when a CVE is named.
+
+**Changed from the coordinator's plan, and why:**
+- **The primary action is "Watch \<organisation\>"; with no organisation, "Read the first report".** A recommended step is advice to read, not something a button can do. Watch is the one thing a reader does with an incident here, so it is not repeated under the picture.
+- **The picture frame is 4:3 on a desktop and 16:10 on a phone, not square.** Publishers' pictures are wide (16:9 to 1.91:1). A square frame letterboxed every one, and cover-fitting cut wordmarks.
+- **No bottom action bar on phones.** The site's tab bar already sits there, and the primary button is in the first screen under the headline.
+- **"Report a problem" moved under the timeline** ("Something wrong with this incident?"). It is rare, it belongs where a mistake is noticed, and it let Share and Copy a plain summary fit one row on a phone. The "Open the sources" button went, because the timeline is a section of the page.
+- **"How it happened" became tiles:** the attack method and the named group sit in At a glance.
+
+**At a glance** (`components/event/event-view.tsx`, `Tile`): type, evidence confidence (0–100, with How we score), sources (outlets and reports), CVE (with its explanation and a Terminology link), how it worked, and the named group. Each tile shows only when the data holds it. Two tiles could not be filled because the API sends neither field for an incident: **country** and **what data was involved**. They are left out rather than invented.
+
+**Are you affected?** (`components/event/affected.tsx`):
+- Lists who a source says was hit, with the logo and the source's own words. With no one hit, it says what the reports concern.
+- Signed in, it says whether that organisation is among the reader's services (`GET /v1/account/services`). Signed out, it says whether this browser watches it.
+- It never says a reader is affected, compromised or exposed.
+
+**Logos in the text** (`components/event/logo-chip.tsx`): the organisation's first mention in What happened, the status sentence, Affects and the victims list wear a small round logo. Only the organisation the logo belongs to wears it, and only when the roles say it was hit or is the product or its maker (`organisationInvolved` in `lib/post.ts`). A reporter (Okta, describing research) never does.
+
+**Pictures when there is none** (`components/posts/post-picture.tsx`, `components/posts/type-motif.tsx`), everywhere a post shows a picture:
+1. The organisation's logo, whole, on the light ground: larger than before (an equal area of 26% of the tile's width, 34% on the incident page), with its name under it where the tile is large enough. It is never wider or taller than its tile.
+2. Without a logo, the name, or the kind of event when no organisation was hit, over a quiet hairline motif for that kind:
+   - **records** (a ruled ledger): a breach, a claim or a supply-chain attack;
+   - **blocks**: ransomware or an attack;
+   - **flaws** (a field of points, one ringed): a flaw, its exploitation or a patch;
+   - **reading** (rings from one point): research, commentary, announcements, and law or policy.
+
+   The variation comes from the incident's id, so a tile is stable. The motifs avoid rounded bars, which read as a loading skeleton. There is no stock art, gradient or glow.
+
+**What the "blank grey tiles" were:** logos drawn small and pale on the grey ground (WordPress's padded wordmark, Apple's icon at 18% of the tile), and, in a development server with a stale CSS cache, logos with no size rules at all, overflowing and cut. Both are fixed: the size rules now carry their own `max-width`/`max-height`, and logos are larger.
+
+**Cropped logos in Latest:** the cut 1Password was The Hacker News's picture, a wide logo graphic cover-fitted into a 4:3 thumbnail. Latest thumbnails are now 16:9, the shape of publishers' pictures. The incident page's picture shows any photo whole unless it nearly fits its frame.
+
+**Not done:** Watch on the incident page still keeps the organisation in this browser's list, even when signed in. Adding it to the account's services needs the account page's CSRF form, so for now the section links to My services.
+
+Screenshots: `docs/design/checkpoint/incident-sections-*.png`.

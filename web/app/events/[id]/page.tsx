@@ -11,6 +11,7 @@ import { EventSkeleton } from "@/components/event/event-skeleton";
 import { EventView } from "@/components/event/event-view";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { AppShell } from "@/components/shell/app-shell";
+import { accountApi, currentSession, type Service } from "@/lib/account";
 import { getEvent, type EventDetail } from "@/lib/api";
 import { describeEvent, eventPath } from "@/lib/event";
 import { toFeedItem } from "@/lib/feed";
@@ -91,5 +92,15 @@ async function EventContent({ params }: { params: PageProps<"/events/[id]">["par
   }
   if (!event) notFound();
   if (String(event.id) !== id) permanentRedirect(eventPath(event.id));
-  return <EventView item={withLogo(toFeedItem(event))} />;
+  return <EventView item={withLogo(toFeedItem(event))} services={await yourServices()} />;
+}
+
+/** The signed-in reader's services, as names and catalog keys, for "Are you affected?"; null when
+ * signed out or they cannot be read (the section then checks this browser's watch list). */
+async function yourServices(): Promise<string[] | null> {
+  const session = await currentSession();
+  if (!session) return null;
+  const answer = await accountApi("/v1/account/services", { session }).catch(() => null);
+  if (answer?.status !== 200) return null;
+  return (answer.body as { services: Service[] }).services.flatMap((s) => (s.key ? [s.name, s.key] : [s.name]));
 }

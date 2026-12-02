@@ -84,3 +84,15 @@ export function photoOf(item: FeedItem) {
   const source = item.sources.find((s) => s.image && !s.claim);
   return source?.image ?? (item.image && !item.sources.some((s) => s.claim) ? item.image : null);
 }
+
+/** Whether the event's organisation is one the roles say was hit, or the product or its maker
+ * (#22): only then may a picture tile or the text wear its logo. A reporter (Okta describing
+ * research) never does: a large logo reads as "this company was hit". Items with no roles (the
+ * labelled sample preview) keep the organisation as before. */
+export function organisationInvolved(item: FeedItem): boolean {
+  const org = item.organization;
+  if (!org) return false;
+  if (item.victims === undefined) return true;
+  const same = (n: string) => n.localeCompare(org, undefined, { sensitivity: "base" }) === 0;
+  return [...item.victims.map((v) => v.name), ...(item.products ?? []), ...(item.vendors ?? [])].some(same);
+}
