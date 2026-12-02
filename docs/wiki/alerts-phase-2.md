@@ -6,3 +6,4 @@
 - 2026-11-26: The picker starts with about 150 widely used services, using Simple Icons logos where they exist and lettermarks otherwise, plus free text. Niko will supply logos the open set lacks.
 
 Related: [Feed scope and sources](feed-scope-and-sources.md).
+- 2026-12-01: Superseded in part: the owner decided on accounts (Product and audience, "Rethink from first principles"), so alerts will hang off an account and its My services rather than a separate emailed list. What alerts still need is listed in Stack and hosting, "Accounts as built", "Left room for".
