@@ -119,3 +119,24 @@ def test_the_signed_out_feed_refuses_anything_else_without_repeating_it(api, bod
     assert response.status_code == 422
     assert response.headers["cache-control"] == "no-store"
     assert "someone@example.com" not in response.text and "no-such-catalog-key" not in response.text
+
+
+def test_software_that_was_only_the_route_into_a_breach_does_not_match(api, conn):
+    # A breach "through an employee's GitHub account" names GitHub (a Microsoft product) as a
+    # product role; that is the route in, not what was hit, so Microsoft users do not get it.
+    breach = store(
+        conn,
+        record(
+            "bleepingcomputer",
+            "Acme Pass customer data stolen after employee account breach",
+            "Acme Pass said hackers stole customer data.",
+        ),
+    )
+    conn.execute(
+        "insert into event_roles (event_id, role, name, organization_key, evidence, position)"
+        " values (%s, 'product', 'GitHub', 'github', 'GitHub account', 0),"
+        " (%s, 'vendor', 'Microsoft', 'microsoft', 'GitHub', 0)",
+        (breach, breach),
+    )
+    found = api.post("/v1/feed/for-services", json={"services": [{"key": "microsoft"}]}).json()
+    assert breach not in {e["id"] for e in found["events"]}

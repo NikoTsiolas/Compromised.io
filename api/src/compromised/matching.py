@@ -8,7 +8,8 @@ the entry's name (case aside). It involves an unknown name when its organization
 name (case aside).
 
 Since 2026-12-02 (docs/api-incident-substance.md) an incident also involves a service through
-its evidenced roles (#22): a victim, product or vendor with the entry's key or name. Only
+its evidenced roles (#22): a victim, or the product or vendor of a flaw, with the entry's key or
+name. Only
 ``condition`` changed; ``reasons`` says which role matched, for "Because you use ...".
 """
 
@@ -48,20 +49,24 @@ def interest_in(*, key: str | None = None, name: str | None = None) -> Interest:
     return Interest(names=(name,)) if name else Interest()
 
 
-MATCHING_ROLES = ("victim", "product", "vendor")
+# Product and vendor roles say who an incident involves only when it is about a flaw in that
+# software; in a breach they are often just the route in ("through an employee's GitHub account"),
+# which must not put the breach in a Microsoft user's feed.
+FLAW_TYPES = ("vulnerability", "exploitation", "patch_release", "supply_chain")
 
 
 def condition(interest: Interest, events: str = "events") -> tuple[str, list]:
     """SQL condition (and its parameters) true for an incident in ``events`` that involves
     ``interest``: through the organisation it is filed under or, since #22's roles, through an
-    evidenced victim, product or vendor. A reporter never matches. Commentary is never an
-    incident."""
+    evidenced victim, or the product or vendor of a flaw (``FLAW_TYPES``). A reporter never
+    matches. Commentary is never an incident."""
     keys, names = list(interest.keys), list(interest.names)
     sql = (
         f"(not {events}.commentary and ({events}.organization_key = any(%s)"
         f" or lower({events}.organization) in (select lower(n) from unnest(%s::text[]) n)"
         f" or exists (select 1 from event_roles mr where mr.event_id = {events}.id"
-        "   and mr.role in ('victim', 'product', 'vendor')"
+        "   and (mr.role = 'victim' or (mr.role in ('product', 'vendor')"
+        f"     and {events}.event_type in ({', '.join(repr(t) for t in FLAW_TYPES)})))"
         "   and (mr.organization_key = any(%s)"
         "     or lower(mr.name) in (select lower(n) from unnest(%s::text[]) n)))))"
     )
@@ -81,17 +86,12 @@ def reasons(event, services) -> list[dict]:
         def hit(key, name, keys=keys, names=names):
             return (key is not None and key in keys) or (name or "").casefold() in names
 
+        flaw = event.event_type in FLAW_TYPES
+        groups = [("victim", event.roles.victims)]
+        if flaw:
+            groups += [("product", event.roles.products), ("vendor", event.roles.vendors)]
         role = next(
-            (
-                label
-                for label, group in (
-                    ("victim", event.roles.victims),
-                    ("product", event.roles.products),
-                    ("vendor", event.roles.vendors),
-                )
-                if any(hit(r.key, r.name) for r in group)
-            ),
-            None,
+            (label for label, group in groups if any(hit(r.key, r.name) for r in group)), None
         )
         if role is None and hit(event.organization_key, event.affected_organization):
             role = "organisation"

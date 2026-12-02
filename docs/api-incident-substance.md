@@ -131,7 +131,7 @@ Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-upda
 ```
 
 - `role`: `victim` (the service was hit), `product` (the service is the software involved), `vendor` (the service makes the software involved), `organisation` (the incident is filed under the service but no role says more). The page can say "Because you use SAP".
-- An incident now also matches a service through its roles (victim, product, vendor), not only through the organisation it is filed under. Reporters never match.
+- An incident now also matches a service through its roles, not only through the organisation it is filed under: an evidenced victim always; a product or vendor only for a flaw (vulnerability, exploitation, patch release, supply chain). Changed: in a breach the product named is often only the route in ("through an employee's GitHub account") and no longer matches. Reporters never match. The lookup uses the same rule.
 
 `POST /v1/feed/for-services` (signed out, nothing stored or logged), body:
 
