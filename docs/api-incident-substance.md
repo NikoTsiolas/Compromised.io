@@ -1,8 +1,9 @@
 # API contract: what makes an incident page worth opening (2026-12-02)
 
 Branch `claude/incident-substance-7bcc39`, from `mvp` at `9d53c84`. Written before the code, for
-the design session to build against; if the code has to differ, this file is updated in the same
-commit. Everything here is additive: no existing field changes meaning or disappears.
+the design session to build against, and updated to what was built (changes since the first
+version are marked "Changed"). Everything here is additive: no existing field changes meaning or
+disappears.
 
 Conventions: times are UTC ISO 8601 with `Z`; every new object field is always present (null when
 there is nothing), every new list is always present (empty when there is nothing).
@@ -52,6 +53,8 @@ there is nothing), every new list is always present (empty when there is nothing
 }
 ```
 
+- Changed: step `source_name` added beside `source_url` (for example "NCSC (UK)", "CISA (US)", "US Federal Trade Commission").
+
 - `kind`: always `"general"` for now (general advice for this kind of incident, never specific to the reader).
 - `ai_assisted`: true when Claude Haiku chose and ordered the steps and filled the organisation and product names. It never writes advice: every step's words come from the reviewed playbook files in `api/src/compromised/data/playbooks/`. False when the rules chose them (no Anthropic key, daily cap reached, or the model's answer was refused).
 - `reviewed`: false while the playbook is a draft. Every playbook starts as a draft until Niko approves it; `reviewer` is the name that approved it (null until then).
@@ -78,9 +81,10 @@ Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-upda
 ```
 
 - Each value carries the source's own words (`evidence`, at most 200 characters) and the record and publisher they came from. No evidence, no value.
-- `data_types[].id`, fixed vocabulary with labels: `passwords` (Passwords), `login_details` (Usernames or login details), `email_addresses` (Email addresses), `names` (Names), `phone_numbers` (Phone numbers), `postal_addresses` (Home addresses), `dates_of_birth` (Dates of birth), `payment_cards` (Payment card details), `bank_details` (Bank account details), `government_id` (Government ID numbers, such as Social Security or passport numbers), `health_records` (Health information), `source_code` (Source code), `internal_documents` (Internal company documents), `customer_records` (Customer records, details not stated). Empty list when the sources do not say.
-- `audience.value`: `customers`, `employees`, `product_users` (people who use the product or software), `company_only` (the company itself; sources say no customer or user data), `unknown` (sources do not say; then `evidence`, `record_id` and `publisher` are null).
+- `data_types[].id`, fixed vocabulary with labels: `passwords` (Passwords), `login_details` (Usernames or login details), `email_addresses` (Email addresses), `names` (Names), `phone_numbers` (Phone numbers), `postal_addresses` (Home addresses), `dates_of_birth` (Dates of birth), `payment_cards` (Payment card details), `bank_details` (Bank account details), `government_id` (Government ID numbers, such as Social Security or passport numbers), `health_records` (Health information), `source_code` (Source code), `internal_documents` (Internal company documents), `personal_information` (Personal information (details not stated)), `customer_records` (Customer records (details not stated)). Changed: `personal_information` added. The two "details not stated" kinds appear only when no specific personal kind does. Empty list when the sources do not say.
+- `audience.value` and label: `customers` (Customers or users of the service), `individuals` (People whose information it held; changed: added for "notices to individuals affected"), `employees` (Employees), `product_users` (People who use the product; for a flaw, with the product role's evidence), `company_only` (The company itself; only when a source says no customer data was involved), `unknown` (Not stated; then `evidence`, `record_id` and `publisher` are null).
 - `customer_data.value`: `yes`, `no`, `not_stated` (then `evidence`, `record_id`, `publisher` are null). Labels: "Customer data involved", "No customer data, the company says", "Not stated".
+- What is not counted: a kind a sentence denies ("vaults and passwords remained safe"), and anything in a sentence about what a flaw could do ("could expose customer data").
 - Attacker claims never supply impact: only press and official sources do.
 
 ## 5. `organisation_history` and `related`
@@ -95,7 +99,7 @@ Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-upda
 }
 ```
 
-- `count`: other incidents (not this one, not research or commentary) in which this organisation is an evidenced victim, or the product or vendor of a flaw. `recent`: up to 5, newest first.
+- `count`: other incidents (not this one, not research or commentary), at any date, in which this organisation (the incident's first evidenced victim) is an evidenced victim, or the product or vendor of a flaw. `recent`: up to 5, newest first.
 
 ```json
 "related": [

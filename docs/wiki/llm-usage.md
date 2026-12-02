@@ -22,3 +22,11 @@ Ticket #8, built by an Opus subagent on branch `claude/serene-goodall-c05998` (c
 - Failure handling: an outage, timeout or rate limit left the event on rules (`enrichment: "rules"`) and ended that pass's enrichment; the next worker pass retried waiting events, newest first. A refusal or rejected reply counted as an attempt; after 3 the event stayed on rules. Every call, failed or not, counted against `ENRICHMENT_DAILY_CAP` (default 500, per UTC day).
 - With no `ANTHROPIC_API_KEY` the worker logged "enrichment off" and ran on rules. No real API call was made while building it; tests used a fake client and a mock HTTP transport.
 - `GET /v1/events` gained `summary`, `action_line` and `enrichment` ("ai" or "rules"). The bare page showed "AI summary: ..." and "Action: ..." as plain text, for #9 to restyle.
+
+## General guidance and impact, 2026-12-02
+Built on branch `claude/incident-substance-7bcc39` (not merged on this date). Reverses, as agreed on 2026-12-01 (Product and audience, "Rethink"), the rule that nothing is shown when no source states an action, in this form:
+- "General guidance" comes from nine playbooks kept as data (`api/src/compromised/data/playbooks/*.toml`, one per situation), each step with its source (NCSC UK, CISA, US FTC). All are drafts (`reviewed = false`) until Niko approves them; the API and page say so.
+- Rules choose the playbook and steps (event type, the data involved, who is affected, a few wording signals). This works with no key.
+- With a key, Claude Haiku (`claude-haiku-5-5`) may only choose among and order those steps and fill two names (organisation, product), each found word for word in the source it read. It never writes advice. One call per incident, stored with the fingerprint of the rules' choice and redone only when that choice changes; calls share `ENRICHMENT_DAILY_CAP`. The page then labels the steps "AI-assisted general advice ... take it with a grain of salt and check it".
+- A source's own advice (`source_advice`, the old action line with its record) is always shown first.
+- The enrichment reply gains `data_types` and `audience`, each with a quote that must appear in the item; they only add to what the rules found. Attacker claims supply neither.
