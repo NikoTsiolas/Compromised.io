@@ -1,39 +1,33 @@
-// One incident's own page (#11; rebuilt for #23, then sectioned on the owner's words, 2026-12-02:
-// "sectioned for recommended action, if they are affected, etc.", after a Gamma item page). Its
-// anatomy, not its look: one visual anchor, one primary action, facts chunked into named sections
-// between hairlines, the details as small tiles to scan.
+// One incident's own page (#11; rebuilt for #23). The owner turned down a long stack of equal
+// sections on 2026-12-02 ("have it as tab or something … be more professional"), so the page is a
+// header and tabs, after the tabbed detail pages of serious products (incident.io's incident,
+// Stripe's payment, Linear's issue): their density and alignment, not their look.
 //
-// Desktop: two columns. At the left, held in view, the picture (the publisher's photo, or a
-// designed tile) with what the incident affects under it. At the right, in order: the kind and the
-// evidence, the publisher's headline, one plain sentence on who was hit, the primary action, a
-// few icon-led facts, then the sections: Are you affected?, Recommended action, What happened, At
-// a glance, Timeline, Technical details. A phone has the same order under the picture.
+// The header uses the full width: the kind and the evidence, the publisher's headline, one plain
+// sentence on who was hit, the actions, and the picture at a fixed size beside them (a real photo,
+// or the logo of an organisation that was involved; never a pattern behind words). Under it the
+// key facts in one aligned row. Then the tabs: Overview (what happened and what to do; who was hit,
+// whether it is among the reader's services, and the details), Timeline with its count, and
+// Technical only when a source named a CVE. No tab exists to say there is nothing in it.
 //
 // Every string from the API is rendered as React text, never as HTML. Nothing here says a reader
 // is compromised, and nothing says an organisation was hit unless a source's roles do (#22).
-import {
-  BadgeCheck,
-  CalendarDays,
-  CircleDashed,
-  History,
-  Search as SearchIcon,
-  Siren,
-  type LucideIcon,
-} from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Affected } from "@/components/event/affected";
 import { IncidentActions, ReportProblem } from "@/components/event/incident-actions";
+import { IncidentTabs, type IncidentTab } from "@/components/event/incident-tabs";
 import { LogoChip, OrgText } from "@/components/event/logo-chip";
 import { ShowMore } from "@/components/event/show-more";
 import { LocalTime } from "@/components/feed/local-time";
-import { AiLabel, TechnicalFacts } from "@/components/feed/story-parts";
+import { AiLabel } from "@/components/feed/story-parts";
 import { PostPicture } from "@/components/posts/post-picture";
 import { Todo } from "@/components/posts/todo";
 import { Term } from "@/components/terms/term";
 import type { FeedItem } from "@/lib/feed";
-import { answer, type Answer } from "@/lib/post";
+import { answer, organisationInvolved, photoOf, type Answer } from "@/lib/post";
 import { termById, trustTerm } from "@/lib/terms";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +43,104 @@ const WAS_HIT_BY: Record<string, string> = {
 export const confirmedByOrganisation = (item: FeedItem) =>
   item.trust?.status === "confirmed" && /by the company$/i.test(item.trust.label);
 
-/** One plain sentence: who is affected, the page's equivalent of "Listed for 5 STX". */
+/** A source's advice as steps: one per sentence, numbered only when there is more than one. */
+export function steps(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“])|;\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const link = "text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink";
+
+export function EventView({
+  item,
+  services = null,
+  tab = "overview",
+}: {
+  item: FeedItem;
+  services?: string[] | null;
+  /** The tab the address asks for (`?tab=`); an unknown one opens the overview. */
+  tab?: string;
+}) {
+  const a = answer(item);
+  const sureTerm = a.sure ? trustTerm(a.sure.words) : undefined;
+  const confirmed = confirmedByOrganisation(item);
+  // The picture earns its place only as a real photo or the logo of an organisation involved; a
+  // pattern behind the kind of event says nothing the kind line does not.
+  const picture = Boolean(photoOf(item) || (item.logo && organisationInvolved(item)));
+
+  const tabs: IncidentTab[] = [
+    { id: "overview", label: "Overview", panel: <Overview item={item} a={a} services={services} /> },
+    { id: "timeline", label: "Timeline", count: item.sources.length, panel: <Timeline item={item} /> },
+  ];
+  if (item.cves?.length) tabs.push({ id: "technical", label: "Technical", panel: <Technical item={item} /> });
+
+  return (
+    <article aria-labelledby="event-title" className="flex flex-col">
+      <header
+        className={cn("grid grid-cols-1 gap-x-12 gap-y-6", picture && "xl:grid-cols-[minmax(0,1fr)_340px]")}
+        data-slot="header"
+      >
+        <div className="min-w-0 max-w-[820px] xl:order-first">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-5 text-ink-3" data-slot="kind">
+            {a.kind && <span className="font-medium text-ink-2">{a.kind}</span>}
+            {a.kind && a.sure && <span aria-hidden>·</span>}
+            {a.sure && (
+              <span className={cn("inline-flex items-center gap-1", a.sure.claimed && "text-red-ink", a.sure.disputed && "line-through")}>
+                {sureTerm ? <Term term={sureTerm}>{a.sure.words}</Term> : a.sure.words}
+                {/* a tick only when the organisation itself has said so */}
+                {confirmed && <BadgeCheck aria-label="Confirmed by the organisation" className="size-4 text-ink" strokeWidth={2} />}
+              </span>
+            )}
+          </p>
+          <h1
+            id="event-title"
+            className="mt-2 text-[28px] leading-[34px] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[36px] sm:leading-[42px]"
+          >
+            {a.headline}
+          </h1>
+          <StatusLine item={item} a={a} />
+          <div className="mt-6">
+            <IncidentActions item={item} />
+          </div>
+        </div>
+        {picture && (
+          // Below the desktop's width a logo alone would take the column's width to show what the status line's
+          // chip already does, so there only a photo leads the page.
+          <div className={cn("min-w-0 max-w-[560px] max-xl:order-first", !photoOf(item) && "max-xl:hidden")} data-slot="anchor">
+            {/* 16:9, the shape of most publishers' pictures; a graphic of another shape is shown
+                whole rather than cut mid-word */}
+            <PostPicture
+              item={item}
+              morph
+              eager
+              caption
+              whole
+              className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]"
+            />
+          </div>
+        )}
+      </header>
+
+      <KeyFacts item={item} />
+
+      <div className="mt-10">
+        <IncidentTabs tabs={tabs} initial={tab} label="About this incident" />
+      </div>
+
+      <div
+        className="mt-14 flex flex-wrap items-center gap-3 border-t border-rule pt-6 text-[14px] leading-5 text-ink-3"
+        data-slot="report"
+      >
+        Something wrong with this incident?
+        <ReportProblem eventId={Number(item.id)} />
+      </div>
+    </article>
+  );
+}
+
+/** One plain sentence: who was hit. */
 function StatusLine({ item, a }: { item: FeedItem; a: Answer }) {
   const victims = item.victims ?? [];
   const names = (
@@ -74,256 +165,245 @@ function StatusLine({ item, a }: { item: FeedItem; a: Answer }) {
   } else if (a.involves) line = <>No organisation is named as hit. It concerns {a.involves}.</>;
   else line = <>No organisation is named as hit.</>;
   return (
-    <p className="text-[18px] leading-[27px] text-ink-2" data-slot="status">
+    <p className="mt-3 text-[18px] leading-[27px] text-ink-2" data-slot="status">
       {line}
     </p>
   );
 }
 
-/** Two to four facts the data holds, each led by its icon. */
-function facts(item: FeedItem): { icon: LucideIcon; text: ReactNode; slot: string }[] {
-  const out: { icon: LucideIcon; text: ReactNode; slot: string }[] = [
-    {
-      icon: CalendarDays,
-      slot: "first",
-      text: (
+/** The key facts in one aligned row between hairlines: when, how many sources, how sure. */
+function KeyFacts({ item }: { item: FeedItem }) {
+  const outlets = new Set(item.sources.map((s) => s.publisher)).size;
+  const last = item.sources.at(-1);
+  const facts: { slot: string; label: ReactNode; value: ReactNode; sub?: ReactNode }[] = [
+    { slot: "first", label: "First reported", value: <LocalTime iso={item.publishedAt} style="day" /> },
+  ];
+  if (item.sources.length > 1 && last && last.publishedAt !== item.publishedAt)
+    facts.push({ slot: "latest", label: "Latest report", value: <LocalTime iso={last.publishedAt} style="day" /> });
+  facts.push({
+    slot: "sources",
+    label: "Sources",
+    value: `${outlets} ${outlets === 1 ? "outlet" : "outlets"}`,
+    sub: `${item.sources.length} ${item.sources.length === 1 ? "report" : "reports"}`,
+  });
+  if (item.trust)
+    facts.push({
+      slot: "trust",
+      label: "Evidence confidence",
+      value: (
         <>
-          First reported <LocalTime iso={item.publishedAt} style="full" className="font-mono text-[14px]" />
+          {/* said whole to a screen reader: the label, the score and the outlets together */}
+          <span className="sr-only" aria-label="Trust" role="note">
+            {item.trust.label} · {item.trust.score}/100 · Sources: {item.trust.sources.join(", ")}
+          </span>
+          <span aria-hidden className="tabular">
+            {item.trust.score}
+            <span className="text-ink-3">/100</span>
+          </span>
         </>
       ),
-    },
-  ];
-  const last = item.sources.at(-1);
-  if (item.sources.length > 1 && last && last.publishedAt !== item.publishedAt)
-    out.push({
-      icon: History,
-      slot: "latest",
-      text: (
-        <>
-          Latest report <LocalTime iso={last.publishedAt} style="full" className="font-mono text-[14px]" />
-        </>
+      sub: (
+        <Link href="/how-we-score" className={cn(link, "text-ink-3")}>
+          How we score
+        </Link>
       ),
     });
-  const hit = item.victims?.[0]?.name;
-  if (confirmedByOrganisation(item))
-    out.push({ icon: BadgeCheck, slot: "confirmed", text: <>{hit ?? item.organization ?? "The organisation"} has confirmed it</> });
-  else if (hit) out.push({ icon: CircleDashed, slot: "confirmed", text: <>No statement from {hit} among the sources yet</> });
-  if (item.eventTypeKey === "exploitation" || item.category === "exploited_vulnerability" || item.live)
-    out.push({ icon: Siren, slot: "exploited", text: <>Being exploited, sources say</> });
-  else if (item.investigating) out.push({ icon: SearchIcon, slot: "investigating", text: <>Under investigation, a source says</> });
-  return out.slice(0, 4);
-}
-
-/** A source's advice as steps: one per sentence, numbered only when there is more than one. */
-export function steps(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“])|;\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-export function EventView({ item, services = null }: { item: FeedItem; services?: string[] | null }) {
-  const a = answer(item);
-  const outlets = item.sources.filter((s, i) => item.sources.findIndex((x) => x.publisher === s.publisher) === i);
-  const sureTerm = a.sure ? trustTerm(a.sure.words) : undefined;
-  const confirmed = confirmedByOrganisation(item);
-  const cve = termById("cve");
-
   return (
-    <article
-      aria-labelledby="event-title"
-      className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-x-16"
+    <dl
+      className={cn(
+        "mt-8 grid grid-cols-2 border-y border-rule sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none",
+        // an odd fact on a phone spans the row rather than leaving a gap beside it
+        "[&>div:last-child:nth-child(odd)]:col-span-2 sm:[&>div:last-child:nth-child(odd)]:col-span-1",
+      )}
+      aria-label="Key facts"
+      data-slot="facts"
     >
-      {/* the visual anchor: held in view beside the record on a desktop, first on a phone */}
-      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start" data-slot="anchor">
-        <PostPicture item={item} morph eager caption whole className="aspect-[16/10] rounded-[20px] [--logo-area:34cqw] [--logo-icon:24cqw] lg:aspect-[4/3]" />
-        {(item.victims?.length || a.involves) && (
-          <p className="text-[14px] leading-5 text-ink-3 max-lg:hidden" data-slot="affects">
-            {item.victims?.length ? (a.sure?.claimed ? "Named by the attackers " : "Affects ") : "Concerns "}
-            {item.victims?.length
-              ? item.victims.map((v, i) => (
-                  <span key={v.name}>
-                    {i > 0 && ", "}
-                    <LogoChip item={item} name={v.name} logoKey={v.key} />
-                  </span>
-                ))
-              : <LogoChip item={item} name={item.products?.[0] ?? a.involves ?? ""} />}
-          </p>
-        )}
-      </div>
-
-      <div className="min-w-0 max-w-[680px]">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-5 text-ink-3" data-slot="kind">
-          {a.kind && <span className="font-medium text-ink-2">{a.kind}</span>}
-          {a.kind && a.sure && <span aria-hidden>·</span>}
-          {a.sure && (
-            <span className={cn("inline-flex items-center gap-1", a.sure.claimed && "text-red-ink", a.sure.disputed && "line-through")}>
-              {sureTerm ? <Term term={sureTerm}>{a.sure.words}</Term> : a.sure.words}
-              {/* a tick only when the organisation itself has said so */}
-              {confirmed && <BadgeCheck aria-label="Confirmed by the organisation" className="size-4 text-ink" strokeWidth={2} />}
-            </span>
+      {facts.map((f, i) => (
+        <div
+          key={f.slot}
+          className={cn(
+            "flex min-w-0 flex-col gap-1 py-4",
+            // hairlines between the facts; on a phone, between the two columns and the rows
+            i % 2 === 1 ? "pl-4 max-sm:border-l max-sm:border-rule" : "max-sm:pr-4",
+            i > 1 && "max-sm:border-t max-sm:border-rule",
+            i > 0 && "sm:border-l sm:border-rule sm:pl-6",
           )}
-        </p>
-        <h1
-          id="event-title"
-          className="mt-2 text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[36px] sm:leading-[42px]"
+          data-tile={f.slot}
         >
-          {a.headline}
-        </h1>
-        <div className="mt-3">
-          <StatusLine item={item} a={a} />
+          <dt className="text-[13px] leading-[18px] text-ink-3">{f.label}</dt>
+          <dd className="text-[17px] leading-6 font-bold text-ink tabular">{f.value}</dd>
+          {f.sub && <dd className="text-[13px] leading-[18px] text-ink-3">{f.sub}</dd>}
         </div>
-        <div className="mt-5">
-          <IncidentActions item={item} />
-        </div>
+      ))}
+    </dl>
+  );
+}
 
-        <ul className="mt-3 flex flex-col gap-2.5 border-t border-rule pt-5 text-[15px] leading-[22px] text-ink" aria-label="Facts">
-          {facts(item).map(({ icon: Icon, text, slot }) => (
-            <li key={slot} className="flex items-center gap-3" data-fact={slot}>
-              <Icon aria-hidden className="size-[18px] flex-none text-ink-3" strokeWidth={1.75} />
-              <span>{text}</span>
-            </li>
-          ))}
-        </ul>
-
-        <Section id="event-affected" title="Are you affected?">
-          <Affected item={item} services={services} />
-        </Section>
-
-        <Section id="event-do" title="Recommended action">
-          {a.todo?.kind === "source" ? (
-            <RecommendedSteps text={a.todo.text} />
-          ) : a.todo ? (
-            <Todo item={item} />
-          ) : (
-            <p className="text-[17px] leading-[26px] text-ink-2" data-slot="todo" data-kind="none">
-              No source has said what to do yet.
-            </p>
-          )}
-        </Section>
-
-        <Section id="event-what" title="What happened">
+/** Overview: the four questions. What happened and what to do at the left; who was hit, whether
+ * it is among the reader's services, and the details at the right. */
+function Overview({ item, a, services }: { item: FeedItem; a: Answer; services: string[] | null }) {
+  const subject = Boolean(item.victims?.length || item.products?.[0] || item.vendors?.[0] || item.organization);
+  return (
+    <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+      <div className="flex min-w-0 max-w-[680px] flex-col gap-10">
+        <Part id="event-what" title="What happened">
           {a.what ? (
-            <ShowMore lines={5}>
+            <ShowMore lines={8}>
               <p className="text-[17px] leading-[27px] text-ink">
                 {a.what.ai && <AiLabel />}
                 <OrgText item={item} text={a.what.text} />
               </p>
             </ShowMore>
           ) : (
-            <p className="text-[17px] leading-[27px] text-ink-2">No source has described it in more detail yet.</p>
+            <p className="text-[16px] leading-[25px] text-ink-2">The sources give no more detail than the headline.</p>
           )}
-        </Section>
-
-        <Section id="event-glance" title="At a glance">
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3" data-slot="glance">
-            {a.kind && <Tile label="Type" value={a.kind} />}
-            {item.trust && (
-              <Tile
-                label="Evidence confidence"
-                value={
-                  <>
-                    {/* said whole to a screen reader: the label, the score and the outlets together */}
-                    <span className="sr-only" aria-label="Trust" role="note">
-                      {item.trust.label} · {item.trust.score}/100 · Sources: {item.trust.sources.join(", ")}
-                    </span>
-                    <span aria-hidden className="font-mono tabular">
-                      {item.trust.score}
-                      <span className="text-[13px] font-normal text-ink-3">/100</span>
-                    </span>
-                  </>
-                }
-                sub={
-                  <Link href="/how-we-score" className="underline decoration-rule underline-offset-4 hover:decoration-ink">
-                    How we score
-                  </Link>
-                }
-                slot="trust"
-              />
-            )}
-            <Tile
-              label="Sources"
-              value={`${outlets.length} ${outlets.length === 1 ? "outlet" : "outlets"}`}
-              sub={`${item.sources.length} ${item.sources.length === 1 ? "report" : "reports"}`}
-              slot="sources"
-            />
-            {item.cves?.[0] && (
-              <Tile
-                label={cve ? <Term term={cve}>CVE</Term> : "CVE"}
-                value={<span className="font-mono text-[14px]">{item.cves[0]}</span>}
-                sub={
-                  <>
-                    {item.cves.length > 1 && `and ${item.cves.length - 1} more · `}
-                    <Link href="/terminology#cve" className="underline decoration-rule underline-offset-4 hover:decoration-ink">
-                      What a CVE is
-                    </Link>
-                  </>
-                }
-                slot="cve"
-              />
-            )}
-            {item.attackVector && <Tile label="How it worked" value={item.attackVector} slot="vector" />}
-            {Boolean(item.threatActors?.length) && (
-              <Tile label="Named by a source" value={item.threatActors!.join(", ")} slot="actors" />
-            )}
-          </dl>
-          {/* every outlet, each opening its own report */}
-          <p className="mt-4 text-[15px] leading-[22px] text-ink-2" role="group" aria-label="Evidence">
-            Read at{" "}
-            {outlets.map((s, i) => (
-              <span key={s.url}>
-                {i > 0 && (i === outlets.length - 1 ? " and " : ", ")}
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={s.headline}
-                  className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink"
-                >
-                  {s.claim ? `${s.publisher} (attacker claim)` : s.publisher}
-                </a>
-              </span>
-            ))}
-            .
-          </p>
-        </Section>
-
-        <Section id="event-timeline" title="Timeline">
-          {/* Every source, in the order they published, at the time they published. */}
-          <ol aria-labelledby="event-timeline" className="flex flex-col gap-4">
-            {item.sources.map((source) => (
-              <li key={source.url} className="flex flex-col gap-1 text-[15px] leading-[22px]">
-                <span className="text-[13px] leading-[18px] text-ink-3">
-                  <LocalTime iso={source.publishedAt} style="full" className="font-mono text-[12px]" />
-                  {" · "}
-                  {source.claim ? "Attacker claim, via " : ""}
-                  {source.publisher}
-                </span>
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ink underline decoration-rule decoration-1 underline-offset-[3px] hover:decoration-ink"
-                >
-                  {source.headline}
-                </a>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-6 flex flex-wrap items-center gap-3 text-[14px] leading-5 text-ink-3" data-slot="report">
-            Something wrong with this incident?
-            <ReportProblem eventId={Number(item.id)} />
-          </div>
-        </Section>
-
-        {/* only when there is something technical to say (an empty "None named" row is noise) */}
-        {Boolean(item.cves?.length) && (
-          <Section id="event-technical" title="Technical details" region>
-            <TechnicalFacts item={item} sources={false} only="technical" className="" />
-          </Section>
-        )}
+        </Part>
+        <Part id="event-do" title="What to do">
+          {a.todo?.kind === "source" ? (
+            <RecommendedSteps text={a.todo.text} />
+          ) : a.todo ? (
+            <Todo item={item} />
+          ) : (
+            // one quiet line, never a tab of its own: no source has advised anything yet
+            <p className="text-[16px] leading-[25px] text-ink-2" data-slot="todo" data-kind="none">
+              No source has said what to do yet.
+            </p>
+          )}
+        </Part>
       </div>
-    </article>
+
+      <div className="flex min-w-0 flex-col gap-10">
+        {subject && (
+          <Part id="event-affected" title="Are you affected?">
+            <Affected item={item} services={services} />
+          </Part>
+        )}
+        <Part id="event-details" title="Details">
+          <Details item={item} a={a} />
+        </Part>
+      </div>
+    </div>
+  );
+}
+
+/** The details as aligned label and value rows; a row shows only when the data holds it. */
+function Details({ item, a }: { item: FeedItem; a: Answer }) {
+  const outlets = item.sources.filter((s, i) => item.sources.findIndex((x) => x.publisher === s.publisher) === i);
+  const hit = item.victims?.[0]?.name;
+  const cve = termById("cve");
+  const rows: { slot: string; label: ReactNode; value: ReactNode }[] = [];
+  if (a.kind) rows.push({ slot: "type", label: "Type", value: a.kind });
+  if (confirmed(item)) rows.push({ slot: "confirmed", label: "Statement", value: <>{hit ?? item.organization ?? "The organisation"} has confirmed it</> });
+  else if (hit) rows.push({ slot: "confirmed", label: "Statement", value: <>No statement from {hit} among the sources yet</> });
+  if (item.eventTypeKey === "exploitation" || item.category === "exploited_vulnerability" || item.live)
+    rows.push({ slot: "exploited", label: "Exploitation", value: "Being exploited, sources say" });
+  else if (item.investigating) rows.push({ slot: "investigating", label: "Status", value: "Under investigation, a source says" });
+  if (item.attackVector) rows.push({ slot: "vector", label: "How it worked", value: item.attackVector });
+  if (item.threatActors?.length) rows.push({ slot: "actors", label: "Named by a source", value: item.threatActors.join(", ") });
+  if (item.cves?.[0])
+    rows.push({
+      slot: "cve",
+      label: cve ? <Term term={cve}>CVE</Term> : "CVE",
+      value: (
+        <>
+          {item.cves[0]}
+          {item.cves.length > 1 && <span className="text-ink-3"> and {item.cves.length - 1} more</span>}
+        </>
+      ),
+    });
+  rows.push({
+    slot: "outlets",
+    label: "Reported by",
+    value: (
+      // every outlet, each opening its own report
+      <span role="group" aria-label="Evidence">
+        {outlets.map((s, i) => (
+          <span key={s.url}>
+            {i > 0 && (i === outlets.length - 1 ? " and " : ", ")}
+            <a href={s.url} target="_blank" rel="noopener noreferrer" title={s.headline} className={link}>
+              {s.claim ? `${s.publisher} (attacker claim)` : s.publisher}
+            </a>
+          </span>
+        ))}
+      </span>
+    ),
+  });
+  return (
+    <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-4 text-[15px] leading-[22px]" data-slot="details">
+      {rows.map((r) => (
+        <div key={r.slot} className="col-span-2 grid grid-cols-subgrid border-t border-rule py-3 first:border-t-0 first:pt-0" data-fact={r.slot}>
+          <dt className="text-ink-3">{r.label}</dt>
+          <dd className="min-w-0 break-words text-ink">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const confirmed = confirmedByOrganisation;
+
+/** Timeline: every report, in the order they were published, at the time they were published. */
+function Timeline({ item }: { item: FeedItem }) {
+  return (
+    <ol aria-label="Timeline" className="flex max-w-[820px] flex-col">
+      {item.sources.map((source) => (
+        <li
+          key={source.url}
+          className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-rule py-4 text-[15px] leading-[22px] first:border-t-0 first:pt-0 sm:grid-cols-[176px_minmax(0,1fr)]"
+        >
+          <LocalTime iso={source.publishedAt} style="day-time" className="text-[14px] leading-[22px] text-ink-3 tabular" />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-[13px] leading-[18px] text-ink-3">
+              {source.claim ? "Attacker claim, via " : ""}
+              {source.publisher}
+            </span>
+            <a href={source.url} target="_blank" rel="noopener noreferrer" className={link}>
+              {source.headline}
+            </a>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Technical: the CVEs a source named, one per row, each with its public record. Only when there
+ * are some. */
+function Technical({ item }: { item: FeedItem }) {
+  const cves = item.cves ?? [];
+  return (
+    <section aria-labelledby="event-technical" className="max-w-[820px]">
+      <h2 id="event-technical" className="mb-3 text-[13px] leading-[18px] font-bold tracking-[0.02em] text-ink-3">
+        Technical details
+      </h2>
+      <ul aria-label="CVE identifiers" className="flex flex-col text-[15px] leading-[22px]">
+        {cves.map((id) => (
+          <li
+            key={id}
+            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-rule py-3 first:border-t-0 first:pt-0"
+          >
+            <span className="font-bold text-ink tabular">{id}</span>
+            {/* only a well-formed identifier becomes a link to its public record */}
+            {/^CVE-\d{4}-\d{4,}$/.test(id) && (
+              <a
+                href={`https://nvd.nist.gov/vuln/detail/${id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(link, "text-[14px] text-ink-2")}
+              >
+                Its record at NVD
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-[14px] leading-5 text-ink-3">
+        A CVE is a flaw&rsquo;s public identifier.{" "}
+        <Link href="/terminology#cve" className={link}>
+          What a CVE is
+        </Link>
+      </p>
+    </section>
   );
 }
 
@@ -335,9 +415,9 @@ function RecommendedSteps({ text }: { text: string }) {
       {list.length > 1 ? (
         <ol className="flex flex-col gap-2.5" aria-label="Steps">
           {list.map((step, i) => (
-            <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] text-[17px] leading-[26px] text-ink">
-              <span aria-hidden className="font-mono text-[14px] leading-[26px] text-ink-3 tabular">
-                {i + 1}
+            <li key={i} className="grid grid-cols-[24px_minmax(0,1fr)] text-[17px] leading-[26px] text-ink">
+              <span aria-hidden className="text-[15px] leading-[26px] text-ink-3 tabular">
+                {i + 1}.
               </span>
               <span>{step}</span>
             </li>
@@ -351,42 +431,14 @@ function RecommendedSteps({ text }: { text: string }) {
   );
 }
 
-/** One small bordered tile in At a glance: its label over its value. */
-function Tile({ label, value, sub, slot }: { label: ReactNode; value: ReactNode; sub?: ReactNode; slot?: string }) {
+/** One named part of a tab: a small heading over its content. */
+function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-[12px] border border-rule px-3.5 py-3" data-tile={slot}>
-      <dt className="text-[12px] leading-4 text-ink-3">{label}</dt>
-      <dd className="text-[15px] leading-[21px] font-bold break-words text-ink">{value}</dd>
-      {sub && <dd className="text-[12px] leading-4 text-ink-3">{sub}</dd>}
-    </div>
-  );
-}
-
-/** One named section of the record, after a hairline. */
-function Section({
-  id,
-  title,
-  region = false,
-  children,
-}: {
-  id: string;
-  title: string;
-  /** A landmark of its own (the technical details are reached directly). */
-  region?: boolean;
-  children: ReactNode;
-}) {
-  const Tag = region ? "section" : "div";
-  return (
-    <Tag
-      id={region ? undefined : `${id}-part`}
-      aria-labelledby={region ? id : undefined}
-      className="mt-8 scroll-mt-6 border-t border-rule pt-6"
-      data-section={id}
-    >
-      <h2 id={id} className="mb-3 text-[18px] leading-6 font-bold tracking-[-0.01em] text-ink">
+    <div id={`${id}-part`} aria-labelledby={id} className="scroll-mt-6" data-section={id}>
+      <h2 id={id} className="mb-3 text-[13px] leading-[18px] font-bold tracking-[0.02em] text-ink-3">
         {title}
       </h2>
       {children}
-    </Tag>
+    </div>
   );
 }

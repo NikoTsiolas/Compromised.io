@@ -19,8 +19,7 @@ test("the Okta story is research with no one named as hit, never an Okta breach"
 
   await post.getByRole("link", { name: OKTA }).click();
   await expect(page.getByRole("heading", { level: 1, name: OKTA })).toBeVisible();
-  const who = page.locator("#event-affected-part");
-  await expect(who).toContainText("No source says an organisation was hit.");
+  await expect(page.locator("[data-slot=status]")).toHaveText(/^No organisation is named as hit\./);
   await expect(page.getByRole("list", { name: "Organisations hit" })).toHaveCount(0);
   await expect(page.getByRole("article", { name: OKTA })).not.toContainText(/okta (data )?breach|okta was (breached|hacked)/i);
 });

@@ -177,3 +177,58 @@ The owner, voice-dictated: "this section is too bland, not informative ... we sh
 **Not done:** Watch on the incident page still keeps the organisation in this browser's list, even when signed in. Adding it to the account's services needs the account page's CSRF form, so for now the section links to My services.
 
 Screenshots: `docs/design/checkpoint/incident-sections-*.png`.
+
+## The incident page as a header and tabs (2026-12-02, later)
+
+The owner turned down the sectioned page: "hate this. have it as tab or something … be more
+professional". The critique agreed with the coordinator's reading:
+- Seven sections of equal weight in one narrow column meant nothing was primary, and it took a long scroll to learn little.
+- The picture's column was a tall void under a 4:3 tile, so the record used half the screen.
+- Empty states had whole titled sections ("Recommended action" over one grey sentence).
+- "At a glance" was boxed tiles with an orphan on the second row.
+- Monospace dates with "GMT+1" sat in sentences.
+- The publisher's byline opened "What happened" ("Written by: … Introduction …").
+- A ring pattern sat behind the word "Research".
+
+References (Mobbin): incident.io's incident (title, then underline tabs, then the body), Stripe's
+payment detail (aligned label and value rows), Jasper's product page (metadata in one row under the
+title). We took their density and alignment, not their look. Nothing from Bencho: the underline
+indicator is a 2px border, and a block would add motion the page does not need.
+
+The page now:
+- **Header, full width:**
+  - the kind and evidence, the headline, the status sentence and the actions;
+  - the picture at 340px wide, 16:9 and shown whole, beside them on wide screens (above them on narrower ones). It appears only as a real photo or the logo of an organisation that was involved. The type pattern is not used on this page.
+  - Below desktop width only a photo leads; a logo alone is left to the status line's chip.
+- **Key facts:** one row between hairlines: first reported, latest report, sources, evidence confidence. On a phone it is two columns, and an odd last fact spans the row.
+- **Tabs:**
+  - underline style: Overview · Timeline (n) · Technical, the last only when a source named a CVE;
+  - each tab is a link to `?tab=<id>`, so a shared link opens on it and a reader without script still switches (the server renders that tab selected);
+  - every panel is in the HTML;
+  - roving focus, with arrow keys, Home and End;
+  - the strip scrolls sideways on a phone.
+- **Technical:** one row per CVE, each linking to its NVD record (only a well-formed identifier becomes a link).
+- **Overview:** at the left, What happened and What to do. At the right, Are you affected? (only when there is someone to ask about) and Details, as aligned label and value rows: type, statement, exploitation, how it worked, the named group, CVE, and the outlets.
+
+Changes from the coordinator's direction:
+- **There is no "What to do" tab.** A source's advice is a sentence or three, and it is the answer a reader most needs, so it sits in the overview. When there is none, it is one quiet line there.
+- **The key facts row holds four facts, not seven.** How it worked, the group and the CVE are in Details: in one row they wrapped into orphans, which was the very thing being removed.
+- **The section headings in the overview** are small grey labels, not 18px titles: the tabs and the headline carry the hierarchy.
+
+**Dates:** one human format: "26 Nov 2026" in the facts and "26 Nov 2026, 06:33" in the timeline. The time zone is in the time's title, not in the line, and dates are no longer monospace.
+
+**Bylines:** trimmed when the page is displayed (`tidyExcerpt` in `web/lib/post.ts`):
+- it removes a "Written by:"/"Authors:"/"By:" byline, and a leading Introduction/Overview/Summary heading;
+- only a byline with its colon is cut, so "By Tuesday, attackers…" stays.
+
+Follow-up: the summary step should drop these before an excerpt is stored.
+
+Screenshots: `docs/design/checkpoint/incident-tabs-*.png`, at 1440 and phone width, for:
+- a photo and a victim (1Password);
+- no photo, with the victim's logo (Binance);
+- no photo and no organisation (UNC6671 research);
+- advice and a CVE (GeoServer), plus its Technical tab.
+
+The `incident-sections-*` files are the version the owner turned down, kept for comparison.
+
+**Without script:** a crawler gets every panel in the HTML. A human reader with script off sees the site's loading state, as on every page, because the content streams in and needs script to show. That is not new with the tabs.

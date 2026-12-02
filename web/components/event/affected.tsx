@@ -94,7 +94,7 @@ export function Affected({
               to check incidents against your services.
             </>
           )}
-          {a.todo?.kind === "source" && ` If you use ${subject.name}, the recommended action below is what a source advises.`}
+          {a.todo?.kind === "source" && ` If you use ${subject.name}, see what a source advises under What to do.`}
         </p>
       )}
 

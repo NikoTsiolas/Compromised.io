@@ -41,6 +41,18 @@ export function formatShort(iso: string, now: Date, timeZone?: string): string {
   return sameDay ? `${p.hour}:${p.minute}` : `${p.day} ${p.month} ${p.hour}:${p.minute}`;
 }
 
+/** "25 Nov 2026" (the incident page's facts: one human format, no zone to read past). */
+export function formatDay(iso: string, timeZone?: string): string {
+  const p = parts(iso, timeZone);
+  return `${p.day} ${p.month} ${p.year}`;
+}
+
+/** "25 Nov 2026, 16:33" (the timeline; the zone is in the time's title). */
+export function formatDayTime(iso: string, timeZone?: string): string {
+  const p = parts(iso, timeZone);
+  return `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute}`;
+}
+
 /** "25 Nov 2026, 16:33 EST" */
 export function formatOriginal(iso: string, timeZone?: string): string {
   const p = parts(iso, timeZone);

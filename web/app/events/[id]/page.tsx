@@ -50,7 +50,7 @@ export async function generateMetadata({
   };
 }
 
-export default function EventPage({ params }: PageProps<"/events/[id]">) {
+export default function EventPage({ params, searchParams }: PageProps<"/events/[id]">) {
   return (
     <AppShell
       current={undefined}
@@ -70,7 +70,7 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
           }
         >
           <ViewTransition enter="auto" default="none">
-            <EventContent params={params} />
+            <EventContent params={params} searchParams={searchParams} />
           </ViewTransition>
         </Suspense>
       </div>
@@ -78,8 +78,16 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
   );
 }
 
-async function EventContent({ params }: { params: PageProps<"/events/[id]">["params"] }) {
+async function EventContent({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/events/[id]">["params"];
+  searchParams: PageProps<"/events/[id]">["searchParams"];
+}) {
   const { id } = await params;
+  // The tab a shared address opens on (`?tab=timeline`); the view falls back to the overview.
+  const { tab } = await searchParams;
   let event: EventDetail | null;
   try {
     event = await getEvent(id);
@@ -92,7 +100,7 @@ async function EventContent({ params }: { params: PageProps<"/events/[id]">["par
   }
   if (!event) notFound();
   if (String(event.id) !== id) permanentRedirect(eventPath(event.id));
-  return <EventView item={withLogo(toFeedItem(event))} services={await yourServices()} />;
+  return <EventView item={withLogo(toFeedItem(event))} services={await yourServices()} tab={typeof tab === "string" ? tab : undefined} />;
 }
 
 /** The signed-in reader's services, as names and catalog keys, for "Are you affected?"; null when

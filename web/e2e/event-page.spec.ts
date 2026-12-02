@@ -90,18 +90,21 @@ test("the timeline lists every source in publication order at its original time,
   page,
 }) => {
   await openEvent(page, ONEPASSWORD);
+  await page.getByRole("tab", { name: "Timeline 3" }).click();
   const timeline = page.getByRole("list", { name: "Timeline" });
 
-  // pubDates: Wed 25 Nov 21:33:33 UTC, Thu 26 Nov 09:42:47 UTC, Thu 26 Nov 16:27:25 +0530.
+  // pubDates: Wed 25 Nov 21:33:33 UTC, Thu 26 Nov 09:42:47 UTC, Thu 26 Nov 16:27:25 +0530. One
+  // human format, the zone in the time's title rather than in the line.
   await expect(timeline.getByRole("listitem")).toHaveText([
-    /^26 Nov 2026, 06:33 GMT\+9 · BleepingComputer.*1Password customer data stolen after employee GitHub account breach/,
-    /^26 Nov 2026, 18:42 GMT\+9 · Security Affairs.*1Password Hacked: Customer Names and Emails Copied, Vaults Untouched/,
-    /^26 Nov 2026, 19:57 GMT\+9 · The Hacker News.*1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach/,
+    /^26 Nov 2026, 06:33\s*BleepingComputer\s*1Password customer data stolen after employee GitHub account breach$/,
+    /^26 Nov 2026, 18:42\s*Security Affairs\s*1Password Hacked: Customer Names and Emails Copied, Vaults Untouched$/,
+    /^26 Nov 2026, 19:57\s*The Hacker News\s*1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach$/,
   ]);
   await expect(timeline.locator("time").first()).toHaveAttribute(
     "datetime",
     "2026-11-25T21:33:33Z",
   );
+  await expect(timeline.locator("time").first()).toHaveAttribute("title", "26 Nov 2026, 06:33 GMT+9");
   const links = timeline.getByRole("link");
   await expect(links).toHaveCount(3);
   await expect(links.nth(0)).toHaveAttribute("href", ONEPASSWORD_URL);
@@ -238,17 +241,16 @@ test("the event page is the post's family: the headline, its evidence, then the 
     await expect(evidence.getByRole("link", { name: outlet })).toBeVisible();
   }
   await expect(main.getByRole("link", { name: "How we score" })).toBeVisible();
-  // Then the record: the timeline last, since no source named a CVE.
-  const parts = await main.locator("h2").allTextContents();
-  expect(parts.at(-1)).toBe("Timeline");
+  // Then the record, a tab apart: no Technical tab, since no source named a CVE.
+  await expect(main.getByRole("tab")).toHaveText(["Overview", "Timeline 3"]);
 });
 
-// #23, sectioned 2026-12-02: who is affected and what to do come first, then what happened, the
-// facts at a glance and the record (incident-sections.spec.ts covers each section).
-test("the incident page leads with who is affected and what to do, then the timeline", async ({ page }) => {
+// #23, in tabs 2026-12-02: the overview answers what happened and what to do, then who is
+// affected and the details (incident-sections.spec.ts covers the tabs).
+test("the overview answers what happened, what to do, who is affected and the details", async ({ page }) => {
   await openEvent(page, ONEPASSWORD);
-  const parts = await page.getByRole("main").locator("h2").allTextContents();
-  expect(parts.slice(0, 5)).toEqual(["Are you affected?", "Recommended action", "What happened", "At a glance", "Timeline"]);
+  const parts = await page.getByRole("tabpanel", { name: "Overview" }).locator("h2").allTextContents();
+  expect(parts).toEqual(["What happened", "What to do", "Are you affected?", "Details"]);
   await expect(page.locator("#event-do-part")).toContainText("No source has said what to do yet.");
   await expect(page.getByRole("main")).toContainText("Everything about 1Password");
 });

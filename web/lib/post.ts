@@ -36,7 +36,7 @@ export function answer(item: FeedItem): Answer {
     : item.summary
       ? { text: item.summary, ai: true }
       : item.excerpt
-        ? { text: item.excerpt, ai: false }
+        ? { text: tidyExcerpt(item.excerpt), ai: false }
         : null;
   const claimed = item.trust?.status === "claimed";
   const victims = (item.victims ?? []).map((v) => v.name);
@@ -65,6 +65,25 @@ export function answer(item: FeedItem): Answer {
     todo,
     kind: item.eventType ?? item.categoryName ?? (item.category ? categoryLabel(item.category) : null),
   };
+}
+
+/** Words in a publisher's excerpt that are page furniture, not the story. */
+const HEADING = /^(?:introduction|overview|summary|executive summary|background|key takeaways|tl;dr)\b[:.]?\s+/i;
+const NAME = "[A-Z][\\p{L}'’-]+(?:\\s+[A-Z]\\.)?\\s+[A-Z][\\p{L}'’-]+";
+const BYLINE_THEN_HEADING = /^(?:written by|authors?|by)\s*:\s*.{1,160}?\s(?=(?:introduction|overview|summary|executive summary|background|key takeaways)\b)/i;
+const BYLINE = new RegExp(`^(?:[Ww]ritten [Bb]y|[Aa]uthors?|[Bb]y)\\s*:\\s*${NAME}(?:\\s*(?:,|and|&)\\s*${NAME}){0,5}\\s+`, "u");
+
+/**
+ * A publisher's excerpt without the byline and section heading their feed puts first ("Written
+ * by: Tyler McLellan, Austin Larsen Introduction Google Threat Intelligence…" reads as the
+ * story's opening words). Trimmed here, where it is shown; the summary step should drop them
+ * before they are stored. Only a byline with its colon is cut, so "By Tuesday, attackers…" stays.
+ */
+export function tidyExcerpt(text: string): string {
+  let t = text.trim();
+  t = BYLINE_THEN_HEADING.test(t) ? t.replace(BYLINE_THEN_HEADING, "") : t.replace(BYLINE, "");
+  t = t.replace(HEADING, "");
+  return t.trim() || text.trim();
 }
 
 /** "A", "A and B", "A, B and C". */

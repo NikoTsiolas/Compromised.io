@@ -8,6 +8,8 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  formatDay,
+  formatDayTime,
   formatOriginal,
   formatRelative,
   formatShort,
@@ -29,7 +31,11 @@ export type TimeStyle =
   /** "Published 16:33 · 4 hours ago" */
   | "published"
   /** "25 Nov 2026, 16:33 EST" */
-  | "full";
+  | "full"
+  /** "25 Nov 2026" */
+  | "day"
+  /** "25 Nov 2026, 16:33" */
+  | "day-time";
 
 export function LocalTime({
   iso,
@@ -53,6 +59,12 @@ export function LocalTime({
   switch (style) {
     case "full":
       text = formatOriginal(iso, zone);
+      break;
+    case "day":
+      text = formatDay(iso, zone);
+      break;
+    case "day-time":
+      text = formatDayTime(iso, zone);
       break;
     case "published":
       text = relative ? `Published ${short} · ${relative}` : `Published ${short} UTC`;
