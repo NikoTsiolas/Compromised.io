@@ -359,3 +359,18 @@ def test_the_caution_says_what_the_advice_is_and_that_drafts_are_unreviewed():
     rules = guidance.caution(ai_assisted=False, reviewed=False)
     assert rules.startswith("General advice") and guidance.CAUTION_DRAFT in rules
     assert guidance.CAUTION_DRAFT not in guidance.caution(ai_assisted=False, reviewed=True)
+
+
+def test_a_password_managers_name_is_not_a_password_taken(conn):
+    event_id = store(
+        conn,
+        record(
+            "thehackernews",
+            "Acme Pass breached, customer email addresses stolen",
+            "Password management software Acme Pass disclosed that customer email addresses were"
+            " stolen; password vaults were not accessed.",
+        ),
+    )
+    found = impact_of(conn, event_id)
+    assert "passwords" not in found.kinds()
+    assert "email_addresses" in found.kinds()
