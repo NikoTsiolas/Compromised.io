@@ -192,11 +192,14 @@ function KeyFacts({ item }: { item: FeedItem }) {
       label: "Evidence confidence",
       value: (
         <>
-          {/* said whole to a screen reader: the label, the score and the outlets together */}
-          <span className="sr-only" aria-label="Trust" role="note">
-            {item.trust.label} · {item.trust.score}/100 · Sources: {item.trust.sources.join(", ")}
-          </span>
-          <span aria-hidden className="tabular">
+          {/* Said whole to a screen reader (the label, the score and the outlets together) as the
+              score's name, never as hidden text: hidden text is still selected and copied, which
+              doubled the score in a pasted page ("The Record80/100"). */}
+          <span
+            role="img"
+            aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}
+            className="tabular"
+          >
             {item.trust.score}
             <span className="text-ink-3">/100</span>
           </span>

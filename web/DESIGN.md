@@ -301,6 +301,7 @@ Quiet and certain: one style for every action.
 
 ### Navigation
 - **Side menu:** rows of an 18px icon and a word on the desk, 40px high with 10px corners; at rest ink-2, hover ink, the current place on the raised fill in ink at weight 500. Themes sit under a small bold ink-3 heading, indented to the words. Sign in at the foot.
+- **Back:** every inner page has one way back, in the header's start column across from search: a raised pill with a chevron and the destination's name ("Everything") from 768px, a 40px raised circle with the chevron on phones, named "Back to <place>" for assistive technology. It is the browser's own Back when the reader came from within the site, so they land on the list they left at their scroll position; with no such history (a shared link, a new tab) it links to the page's parent (Home; Everything for a filtered Everything). Changing a tab on an incident or Everything's order replaces the address, so Back never has to undo it. One level only: no breadcrumb.
 - **Phone:** the Bencho tab bar, a softened-square bar on its own raised fill with a hairline ring and the floating shadow, and one desk-coloured tile sliding under the chosen item, which opens to show its name; Menu opens the menu sheet (on the desk).
 
 ### Featured post (signature)

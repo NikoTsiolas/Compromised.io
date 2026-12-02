@@ -55,6 +55,8 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
           <Link
             key={o.label}
             href={o.href}
+            // a change of order replaces the address rather than adding a step to Back
+            replace
             aria-current={o.on ? "page" : undefined}
             className={choice(o.on)}
           >
@@ -62,7 +64,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
           </Link>
         ))}
         {who && (
-          <Link href={trending ? "/everything?sort=trending" : "/everything"} className={command}>
+          <Link href={trending ? "/everything?sort=trending" : "/everything"} replace className={command}>
             {who}
             <X aria-hidden className="size-3.5" strokeWidth={2} />
             <span className="sr-only">: show every organisation</span>

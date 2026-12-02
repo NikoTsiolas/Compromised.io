@@ -456,16 +456,17 @@ function Evidence({ item, sources, page }: { item: FeedItem; sources: FeedSource
       </span>
       {page && trust && (
         <span className="mt-1 block text-ink-2">
-          {/* said whole to a screen reader: the label, the score and the outlets together */}
-          <span className="sr-only" aria-label="Trust" role="note">
-            {trust.label} · {trust.score}/100 · Sources: {trust.sources.join(", ")}
-          </span>
-          <span aria-hidden>
-            Evidence confidence{" "}
+          {/* said whole to a screen reader as the score's name, never as hidden text (which is
+              still selected and copied beside the visible score) */}
+          Evidence confidence{" "}
+          <span
+            role="img"
+            aria-label={`Trust: ${trust.label} · ${trust.score}/100 · Sources: ${trust.sources.join(", ")}`}
+          >
             <span className="font-mono font-bold text-ink tabular">{trust.score}</span>
             <span className="font-mono text-[12px]">/100</span>
-            {" · "}
           </span>
+          {" · "}
           <Link href="/how-we-score" className="underline decoration-rule underline-offset-4 hover:decoration-ink">
             How we score
           </Link>

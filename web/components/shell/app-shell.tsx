@@ -13,6 +13,7 @@ import { ViewTransition, type ReactNode } from "react";
 
 import { BottomTabBar } from "@/components/bencho-pro/bottom-tab-bar";
 import { ThemeSwitch } from "@/components/bencho-pro/theme-switch";
+import { BackLink } from "@/components/shell/back-link";
 import { CONTENT } from "@/components/shell/content";
 import { PhoneMenu } from "@/components/shell/phone-menu";
 import { Profile } from "@/components/shell/profile";
@@ -40,7 +41,8 @@ export function AppShell({
       <div className="flex min-h-dvh min-w-0 flex-col">
         <ViewTransition name="site-header" default="none">
           <header className={`${CONTENT} grid grid-cols-[1fr_auto_1fr] items-center gap-4 pt-4 pb-2 lg:pt-6`}>
-            <span aria-hidden />
+            {/* the way back from an inner page, across from search */}
+            <BackLink current={current} />
             <Brand className="justify-self-center" />
             <div className="flex items-center gap-2 justify-self-end">
               <div className="hidden md:block">
