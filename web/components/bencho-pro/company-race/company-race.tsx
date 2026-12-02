@@ -11,7 +11,7 @@
 // a remount. Changed for Compromised: what is measured is the number of distinct incidents that
 // named the company in the period (the API's most-reported rule: commentary and attacker claims
 // nobody else reported never count), not a severity anyone made up; the bar's colour is the
-// calendar's teal step for that count, so more reads deeper, the same as a busy day; no brand
+// calendar's blue step for that count, so more reads deeper, the same as a busy day; no brand
 // hues; the period is the page's 7 / 30 / 90 days, chosen with three pills, and the rows slide
 // to their new rank when it changes; there is no play button, timeline or year figure (a month of
 // data does not race, and a looping sidebar is decoration the owner asked us to avoid); a row is

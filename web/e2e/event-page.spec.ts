@@ -76,14 +76,32 @@ test("the page shows the organization, trust label with score and sources", asyn
   const event = page.getByRole("main");
 
   await expect(event).toContainText("1Password");
-  const trust = event.getByLabel("Trust");
-  await expect(trust).toContainText("Reported by 3 news outlets");
-  await expect(trust).toContainText("70/100");
+  const trust = event.getByRole("img", { name: /^Trust:/ });
+  await expect(trust).toHaveAccessibleName(/Reported by 3 news outlets/);
+  await expect(trust).toHaveText("70/100");
   // Named for what it is, in its own tile, with how it is worked out a click away.
   await expect(event.locator("[data-tile=trust]")).toContainText("Evidence confidence");
   await expect(event.locator("[data-tile=trust]")).toContainText("70/100");
   await expect(event.getByRole("link", { name: "How we score" }).first()).toHaveAttribute("href", "/how-we-score");
-  await expect(trust).toContainText("Sources: BleepingComputer, Security Affairs, The Hacker News");
+  await expect(trust).toHaveAccessibleName(/Sources: BleepingComputer, Security Affairs, The Hacker News$/);
+});
+
+test("the evidence cell copies as it reads: the score once, no hidden sentence beside it", async ({ page }) => {
+  await openEvent(page, ONEPASSWORD);
+  const cell = page.getByRole("main").locator("[data-tile=trust]");
+  // What a reader gets by selecting the cell and copying it (Niko's paste of the SAP page read
+  // "Sources: SecurityWeek, … The Record80/100").
+  const copied = await cell.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const selection = getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return selection.toString();
+  });
+  expect(copied.match(/70\/100/g)).toHaveLength(1);
+  expect(copied).not.toContain("Sources:");
+  expect(copied).not.toContain("Reported by");
 });
 
 test("the timeline lists every source in publication order at its original time, in local time", async ({

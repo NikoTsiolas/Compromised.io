@@ -324,7 +324,7 @@ function WatchlistPanel({
                   type="button"
                   onClick={() => unwatch(company)}
                   aria-label={`Stop watching ${company}`}
-                  className="grid size-9 flex-none cursor-pointer place-items-center rounded-full text-ink-3 hover:bg-background hover:text-ink"
+                  className="grid size-9 flex-none cursor-pointer place-items-center rounded-full text-ink-3 hover:bg-raised hover:text-ink"
                 >
                   <X aria-hidden className="size-4" strokeWidth={1.75} />
                 </button>
@@ -336,7 +336,7 @@ function WatchlistPanel({
             variant="outline"
             onClick={onCheck}
             disabled={busy || list.length > MAX_NAMES}
-            className="mt-3 h-11 w-full rounded-[2px] border-ink bg-background text-[15px] font-semibold"
+            className="mt-3 h-11 w-full rounded-[2px] border-ink bg-raised text-[15px] font-semibold"
           >
             {`Check all ${list.length}`}
           </Button>

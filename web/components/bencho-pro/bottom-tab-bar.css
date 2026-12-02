@@ -27,8 +27,9 @@
   gap: 2px;
   padding: var(--tbb-pad);
   border-radius: var(--tbb-r);
-  /* a step darker than the page, in either theme */
-  background: color-mix(in srgb, var(--c-ink) 9%, var(--c-bg));
+  /* its own raised fill, lifted off the sheet (a mix of ink over a tinted page reads as dull
+     grey), with the chosen item set into it on the desk's colour */
+  background: var(--c-raised);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent),
     0 6px 24px -8px color-mix(in srgb, var(--c-ink) 30%, transparent);
@@ -43,7 +44,7 @@
   left: 0;
   width: 0;
   border-radius: max(6px, calc(var(--tbb-r) - var(--tbb-pad)));
-  background: var(--c-bg);
+  background: var(--c-shell);
   will-change: transform, width;
 }
 .tbb-tab {

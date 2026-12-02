@@ -34,7 +34,7 @@ const MORE: { id: Place; label: string; href: string; Icon: LucideIcon }[] = [
 const row = (on: boolean) =>
   cn(
     "flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[15px] leading-5 transition-colors duration-(--motion-fast)",
-    on ? "bg-background font-medium text-ink" : "text-ink-2 hover:text-ink",
+    on ? "bg-raised font-medium text-ink" : "text-ink-2 hover:text-ink",
   );
 
 export function MenuList({ current }: { current?: Place }) {
@@ -88,7 +88,7 @@ export function ProfileEntry({ current, signedIn }: { current?: Place; signedIn:
 export function SideMenu({ current, profile }: { current?: Place; profile: ReactNode }) {
   return (
     // The ground runs the page's full height; the menu itself holds in view.
-    <div className="bg-surface max-lg:hidden">
+    <div className="bg-shell max-lg:hidden">
       <nav
         aria-label="Menu"
         className="sticky top-0 flex h-dvh flex-col justify-between overflow-y-auto px-3 pt-6 pb-4"

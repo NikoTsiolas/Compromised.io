@@ -31,7 +31,7 @@ export function ThemeSwitch() {
       aria-checked={dark}
       aria-label="Dark theme"
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className="group/thm relative block h-10 w-[72px] shrink-0 cursor-pointer rounded-full border border-rule bg-background p-0 [-webkit-tap-highlight-color:transparent]"
+      className="group/thm relative block h-10 w-[72px] shrink-0 cursor-pointer rounded-full border border-rule bg-raised p-0 [-webkit-tap-highlight-color:transparent]"
     >
       <span
         aria-hidden

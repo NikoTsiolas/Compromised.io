@@ -6,5 +6,5 @@
    placeholder is a still surface tint the picture fades in over. Tokens:
    --fill-slab -> --c-surface. */
 .ish-tile {
-  background: var(--c-surface);
+  background: var(--c-pic);
 }

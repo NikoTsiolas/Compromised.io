@@ -50,11 +50,22 @@ const PAIRS = [
   ["chip-text", "chip-worst", "Image credit on the lightest picture", 4.5],
   // The Feed (#16).
   ["c-ink-2", "c-bg", "Post action row (outlets, Details, Share, Watch)", 4.5],
-  ["c-ink", "tab-bar", "Tab bar icons on the bar", 4.5],
-  ["c-ink", "c-bg", "Tab bar: chosen item's name on its tile", 4.5],
+  ["c-ink", "c-raised", "Tab bar icons on the bar (its own raised fill)", 4.5],
+  ["c-ink", "c-shell", "Tab bar: chosen item's name on its tile", 4.5],
   ["c-ink", "c-surface", "Watch pill, nav highlight, advice box", 4.5],
   ["c-ink-3", "c-surface", "Advice label, details terms", 4.5],
   ["c-bg", "c-ink", "Link copied pill", 4.5],
+  // Desk and sheet (option C, 2026-12-02): the menu and header on the desk, lifted controls.
+  ["c-ink", "c-shell", "Menu: current place, header, logo", 4.5],
+  ["c-ink-2", "c-shell", "Menu rows", 4.5],
+  ["c-ink-3", "c-shell", "Menu group label (Themes)", 4.5],
+  ["c-accent", "c-shell", "A claim or live state reaching the desk", 4.5],
+  ["c-ink", "c-raised", "Fields, search pill, popovers, menu's current place", 4.5],
+  ["c-ink-3", "c-raised", "Placeholders and hints in fields", 4.5],
+  ["c-ink", "c-pic", "Logo or name on a picture's ground", 3],
+  ["c-ink-2", "c-pic", "Caption on a picture's ground", 4.5],
+  ["c-heat-2", "c-bg", "Calendar: two incidents (non-text)", 3],
+  ["c-heat-4", "c-heat-1", "Calendar: ramp ends apart (non-text)", 3],
   ...[1, 2, 3, 4, 5].flatMap((n) => [
     ["c-ink", `tile-${n}`, `Tile ${n}: logo or lettermark`, 3],
     ["c-ink-2", `tile-${n}`, `Tile ${n}: organisation caption`, 4.5],
@@ -69,9 +80,6 @@ const dark = { ...light, ...tokens("\\.dark") };
 light["chart-grey"] = mix(light["c-ink"], 48, light["c-surface"]);
 dark["chart-grey"] = mix(dark["c-ink"], 38, dark["c-surface"]);
 for (const t of [light, dark]) {
-  // The tab bar's ground (bottom-tab-bar.css): 9% ink over the page.
-  t["tab-bar"] = mix(t["c-ink"], 9, t["c-bg"]);
-
   // Image credit chip: #111111 at 75% over the lightest possible picture (white).
   t["chip-worst"] = mix("#111111", 75, "#ffffff");
   t["chip-text"] = "#f6f5f1";

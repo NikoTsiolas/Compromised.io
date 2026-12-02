@@ -1,33 +1,38 @@
 ---
 name: Compromised
-description: The internet's incident log, as a calm feed. Neutral ink on a white ground, one quiet grey for the menu and what is held, pictures with soft corners, and red kept for attacker claims and failures; colour beyond that is undecided.
+description: The internet's incident log, as a calm feed. The menu and header on a blue-grey desk, the content on a near-white sheet laid over it, pictures with soft corners, counts in one deep blue and red kept for attacker claims and failures.
 colors:
-  paper-white: "#ffffff"
-  surface: "#f4f4f3"
-  ink: "#111111"
-  ink-2: "#3b3b3a"
-  ink-3: "#61615f"
-  hairline: "#e5e5e2"
-  focus: "#111111"
-  claim-red: "#d92727"
+  sheet: "#f8f9fb"
+  desk: "#e2e8ee"
+  raised: "#fbfcfd"
+  surface: "#ebeff2"
+  picture-ground: "#ebeff2"
+  ink: "#15171c"
+  ink-2: "#3e434b"
+  ink-3: "#5e646d"
+  hairline: "#dce0e4"
+  focus: "#15171c"
+  claim-red: "#c81f1f"
   claim-red-soft: "#fef5f4"
-  warm-ground: "#f6f2ec"
-  warm-surface: "#ece6dc"
-  warm-hairline: "#ddd5c8"
-  claim-red-warm: "#c81f1f"
   night-ground: "#09090b"
+  night-desk: "#18181b"
+  night-raised: "#232327"
   night-surface: "#18181b"
   night-ink: "#f5f5f4"
   night-ink-2: "#c7c7c4"
   night-ink-3: "#9c9c98"
   night-hairline: "#2a2a2d"
   claim-red-night: "#ef5a55"
-  count-0: "#e5e5e2"
-  count-1: "#6fb9b0"
-  count-2: "#3a9389"
-  count-3: "#1d6d65"
-  count-4: "#0e4743"
-  count-untracked: "#f3f3f1"
+  count-0: "#e3e7eb"
+  count-1: "#a9bfe5"
+  count-2: "#678ccf"
+  count-3: "#3456a3"
+  count-4: "#1d3168"
+  count-untracked: "#f1f4f6"
+  night-count-1: "#2e4774"
+  night-count-2: "#5171ab"
+  night-count-3: "#7e9fd9"
+  night-count-4: "#c0d2f1"
 typography:
   page-title:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -130,36 +135,47 @@ components:
     padding: "0 12px"
     height: "40px"
   menu-row-current:
-    backgroundColor: "{colors.paper-white}"
+    backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
   side-menu:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.desk}"
     width: "{spacing.menu-width}"
   featured-picture:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.picture-ground}"
     rounded: "{rounded.featured}"
   post-card:
     rounded: "{rounded.picture}"
   latest-thumbnail:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.picture-ground}"
     rounded: "{rounded.small}"
     width: "96px"
   term-popover:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper-white}"
+    textColor: "{colors.sheet}"
     typography: "{typography.small}"
     rounded: "{rounded.small}"
     padding: "14px"
   report-popover:
-    backgroundColor: "{colors.paper-white}"
+    backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
     rounded: "{rounded.small}"
     padding: "16px"
   note-field:
-    backgroundColor: "{colors.paper-white}"
+    backgroundColor: "transparent"
     textColor: "{colors.ink}"
     rounded: "{rounded.field}"
     padding: "8px 10px"
+  text-field:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.menu-row}"
+    height: "44px"
+  tab-bar:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+  tab-bar-current:
+    backgroundColor: "{colors.desk}"
+    textColor: "{colors.ink}"
 ---
 
 # Design System: Compromised
@@ -168,14 +184,14 @@ components:
 
 **Creative North Star: "The Four-Answer Feed"**
 
-A calm feed that answers four plain questions per incident, never a security news front page. One featured incident is told large, the latest sit beside it, then rows by what a reader should do. Every post, at every size, gives its answers in the same order and the same words: what happened, who is affected, how sure we are, what to do. The look is quiet on purpose: neutral ink on a white ground, one surface grey for the menu and anything held, pictures with soft corners, and words before decoration. It refuses the security-news default of a dense headline wall with category tags, tickers and threat imagery.
+A calm feed that answers four plain questions per incident, never a security news front page. One featured incident is told large, the latest sit beside it, then rows by what a reader should do. Every post, at every size, gives its answers in the same order and the same words: what happened, who is affected, how sure we are, what to do. The look is quiet on purpose: the menu and header on a blue-grey desk, the content on a near-white sheet laid over it, pictures with soft corners, and words before decoration. It refuses the security-news default of a dense headline wall with category tags, tickers and threat imagery.
 
 The shell is a light left menu beside content that uses the whole width, with the owner's lockup centred over the content and search at the right. Density is a reading density, not a dashboard's: spacing separates where a box would elsewhere, a hairline parts the large blocks, and the instruments (globe, calendar, charts) live on Trends, not on the first page.
 
-Colour is not decided. The owner will choose from `docs/design/checkpoint/palette-options.png`; until then the system is neutral ink, with the teal count ramp used only on Trends and red kept for attacker claims and failures. A warm ground exists only to show the owner the same page on a warm paper for sign-off; no reader can reach it.
+Colour was decided on 2026-12-02: the owner chose option C, "desk and sheet", from three token sets shown side by side (the owner's words on the site before it: "a bit too white"). The sheet is the layout's ground, not a card: everything a reader reads sits on it, the menu and header sit on the desk around it, and nothing else is boxed. Counts are one deep blue ramp on Trends; red stays for attacker claims and failures.
 
 **Key Characteristics:**
-- Neutral ink on white, one surface grey, red only for claims and failures; colour pending the owner's choice.
+- A near-white sheet on a blue-grey desk, cool greys for what is held, deep blue only for counts, red only for claims and failures.
 - The Helvetica Neue system stack throughout; monospace only for times, counts and identifiers.
 - Pictures carry the page: 20px featured, 16px cards, 12px thumbnails, no frames around cards.
 - A 240px left menu, content up to 1560px, a bottom bar and a menu sheet on phones.
@@ -184,33 +200,34 @@ Colour is not decided. The owner will choose from `docs/design/checkpoint/palett
 
 ## Colors
 
-Neutral by default and undecided beyond that: ink and greys carry everything, red is a signal, and teal counts only where something is counted.
+Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals carry everything, red is a signal, and deep blue counts only where something is counted. Every pair is measured by `web/scripts/contrast.mjs`, which fails below its floor.
 
 ### Primary
-- **Claim Red** (claim-red): attacker claims, failing sources and error messages, and nothing else. A claim's trust wording is set in it wherever it appears; a claim never shares its colour with a count. 4.92:1 on white.
-- **Claim Red, Warm** (claim-red-warm): the same red a step darker on the warm sign-off ground, so it keeps AA there (5.13:1 on the ground, 4.61:1 on the warm surface).
+- **Claim Red** (claim-red): attacker claims, failing sources and error messages, and nothing else. A claim's trust wording is set in it wherever it appears; a claim never shares its colour with a count. Darker than the white-ground red (#d92727) so it keeps AA on the tint: 5.43:1 on the sheet, 4.63:1 on the desk.
 - **Claim Red, Night** (claim-red-night): the red lifted for the dark theme (5.9:1).
 - **Claim Red Soft** (claim-red-soft): the faint tint behind a claim where one needs a ground.
 
 ### Secondary
-- **Count Teal ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): one hue, light to dark, for 1, 2, 3 and 4 or more. Used on Trends only (the calendar's days, the globe's places, the chart's spike months). The dark theme flips the ramp so more is lighter.
+- **Count Blue ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): one deep blue, light to dark, for 1, 2, 3 and 4 or more; it replaced teal with C. Used on Trends only (the calendar's days, the globe's places, the chart's spike months, the companies-hit bars). Two incidents clear the sheet at 3.20:1; the ramp's ends sit 6.66:1 apart. The dark theme flips the ramp so more is lighter (night-count-*).
 
 ### Neutral
-- **Paper White** (paper-white): the ground every reader gets, and the current place's fill in the menu.
-- **Surface Grey** (surface): the menu's ground, a picture's waiting ground, and anything held or pressed.
-- **Ink** (ink): headlines, titles, the words of a post; 18.9:1 on white. Also the focus ring.
-- **Ink 2** (ink-2): running text, purpose lines, menu rows at rest; 11.2:1.
-- **Ink 3** (ink-3): metadata (kind and who, dates, captions, the guidance caution); 6.2:1, and at least 5.0:1 on the menu's ground.
+- **Sheet** (sheet): the ground of everything a reader reads: the page's content and the footer, laid on the desk with a 20px rounded top-left corner beside the menu (both top corners on phones, where the sheet runs full width under the header).
+- **Desk** (desk): the menu's ground and the header's, and the phone menu sheet's. The body's own background, so it shows wherever the sheet does not reach.
+- **Raised** (raised): anything lifted off the sheet or the desk: the menu's current place, the search pill and the theme switch, text fields, popovers and the chart's tooltip, and the phone tab bar's own fill.
+- **Surface** (surface): anything held or pressed on the sheet (a pressed pill, the advice box, a logo chip's ground).
+- **Picture Ground** (picture-ground): a picture's waiting ground, the ground of a logo shown whole and of the designed no-picture tile, one step below the sheet so a white-box logo still shows its edge.
+- **Ink** (ink): headlines, titles, the words of a post; 17.0:1 on the sheet, 14.5:1 on the desk. Also the focus ring.
+- **Ink 2** (ink-2): running text, purpose lines, menu rows at rest; 9.45:1 on the sheet, 8.06:1 on the desk.
+- **Ink 3** (ink-3): metadata (kind and who, dates, captions, the guidance caution); 5.66:1 on the sheet, 4.83:1 on the desk, 5.16:1 on the surface.
 - **Hairline** (hairline): the one rule between large blocks, the incident page's row dividers, and the command's border.
-- **Warm Ground, Warm Surface, Warm Hairline** (warm-*): the sign-off variant set on `<html>` by the screenshot script. Not reachable from the interface.
-- **Night Ground, Surface, Ink 2, Ink 3, Hairline** (night-*): the dark theme behind the switch.
+- **Night Ground, Desk, Raised, Surface, Ink 2, Ink 3, Hairline** (night-*): the dark theme behind the switch. In the dark the sheet is the darker, recessed panel (#09090b) inside a lighter desk (#18181b).
 
 ### Named Rules
-**The Undecided Colour Rule.** No new hue enters the system until the owner picks from the palette options. Neutral ink does the work; teal stays on Trends.
+**The Desk-and-Sheet Rule.** There are two grounds and only two: the desk (menu, header) and the sheet (everything read). The sheet is the layout's ground, not a card: it carries no border or shadow, nothing inside it is boxed to imitate it, and no third tinted panel is laid on it. A control that must lift (a field, a popover, the tab bar) takes the raised fill, never a mix of ink over the page, which reads as dull grey on a tint.
 
-**The Claim Red Rule.** Red marks an attacker claim or a failure and nothing else: never a count, a brand accent, a link or a highlight. On the warm ground it steps darker.
+**The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; no further hue enters without the owner.
 
-**The Sign-Off Ground Rule.** The warm ground is a screenshot variant for the owner's choice, never a theme a reader can switch to.
+**The Claim Red Rule.** Red marks an attacker claim or a failure and nothing else: never a count, a brand accent, a link or a highlight.
 
 ## Typography
 
@@ -255,7 +272,7 @@ Below 1024px the menu becomes the Bencho tab bar at the foot (Home, Everything, 
 
 ## Elevation & Depth
 
-Flat. Depth comes from the surface grey against white and from pictures, not from shadows. Two exceptions are functional: the floating phone tab bar, which must read above scrolling content, and popovers, which keep shadcn's soft default. The featured band is a legibility shade, not depth.
+Flat. Depth comes from the sheet against the desk and from pictures, not from shadows. Two exceptions are functional: the floating phone tab bar, which must read above scrolling content, and popovers, which keep shadcn's soft default. The featured band is a legibility shade, not depth.
 
 ### Shadow Vocabulary
 - **Floating bar** (`box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent), 0 6px 24px -8px color-mix(in srgb, var(--c-ink) 30%, transparent)`): the phone tab bar only.
@@ -266,7 +283,7 @@ Flat. Depth comes from the surface grey against white and from pictures, not fro
 
 ## Shapes
 
-Soft, rounded pictures in three sizes that say how large a post is: 20px for the featured picture, 16px for card and incident-page pictures, 12px for Latest thumbnails and for popovers. Menu rows round at 10px, the note field at 8px, commands and icon buttons are full pills or circles. Cards themselves have no frame: the picture is the only shape. A picture too small for its frame (under 60% of its width) is shown whole, centred on the surface grey with padding, rather than blown up and cropped; with no photo, the organisation's mark or name sits on the surface grey.
+Soft, rounded pictures in three sizes that say how large a post is: 20px for the featured picture, 16px for card and incident-page pictures, 12px for Latest thumbnails and for popovers. Menu rows round at 10px, the note field at 8px, commands and icon buttons are full pills or circles. Cards themselves have no frame: the picture is the only shape. A picture too small for its frame (under 60% of its width) is shown whole, centred on the picture ground with padding, rather than blown up and cropped; with no photo, the organisation's mark or name sits on the picture ground.
 
 ## Components
 
@@ -283,8 +300,9 @@ Quiet and certain: one style for every action.
 - **Uses:** Everything's order (Latest, Trending) and any pick-one list.
 
 ### Navigation
-- **Side menu:** rows of an 18px icon and a word on the surface grey, 40px high with 10px corners; at rest ink-2, hover ink, the current place filled with the page's own ground in ink at weight 500. Themes sit under a small bold ink-3 heading, indented to the words. Sign in at the foot.
-- **Phone:** the Bencho tab bar, a softened-square bar a step darker than the page with one light tile sliding under the chosen item, which opens to show its name; Menu opens the sheet.
+- **Side menu:** rows of an 18px icon and a word on the desk, 40px high with 10px corners; at rest ink-2, hover ink, the current place on the raised fill in ink at weight 500. Themes sit under a small bold ink-3 heading, indented to the words. Sign in at the foot.
+- **Back:** every inner page has one way back, in the header's start column across from search: a raised pill with a chevron and the destination's name ("Everything") from 768px, a 40px raised circle with the chevron on phones, named "Back to <place>" for assistive technology. It is the browser's own Back when the reader came from within the site, so they land on the list they left at their scroll position; with no such history (a shared link, a new tab) it links to the page's parent (Home; Everything for a filtered Everything). Changing a tab on an incident or Everything's order replaces the address, so Back never has to undo it. One level only: no breadcrumb.
+- **Phone:** the Bencho tab bar, a softened-square bar on its own raised fill with a hairline ring and the floating shadow, and one desk-coloured tile sliding under the chosen item, which opens to show its name; Menu opens the menu sheet (on the desk).
 
 ### Featured post (signature)
 The picture at 16:10 (4:3 on phones) with 20px corners, the kind-and-headline band over its foot on the legibility shade, the headline in white. Under it: what happened (three lines), kind and who, how sure and first reported, what to do.
@@ -302,7 +320,7 @@ A source's advice behind a quote icon, "What to do, from the source:"; general g
 A term or CVE number stays as written with a dotted ink-3 underline; hover, press or keyboard opens an ink popover (12px corners, white text) with the term, its plain sentence and All terms.
 
 ### Inputs / Fields
-- **Style:** the report form's note: hairline border, white ground, 8px corners, 14px text.
+- **Style:** a text field (sign-in, My services, search) is 44px, a hairline border on the raised fill, 10px corners, 16px text; the report form's note sits inside its raised popover with a hairline border on no fill, 8px corners, 14px text.
 - **Focus:** the border turns ink. Radios take the ink accent.
 - **Error:** one line in claim red under the form.
 
@@ -316,7 +334,8 @@ A term or CVE number stays as written with a dotted ink-3 underline; hover, pres
 - **Do** put kind and who in a quiet ink-3 line under the headline.
 - **Do** keep pictures at 20px featured, 16px cards and pictures, 12px thumbnails and popovers.
 - **Do** keep the shell at a 240px menu and content up to 1560px, with the tab bar and menu sheet on phones.
-- **Do** set red only for attacker claims and failures, a step darker on the warm ground.
+- **Do** set red only for attacker claims and failures.
+- **Do** put what is read on the sheet and the menu and header on the desk; lift a field, a popover or the tab bar on the raised fill.
 
 ### Don't:
 - **Don't** use glow, gradient washes, decorative dots or uppercase mono labels (the owner's bans). The featured fade is a legibility shade, nothing more.
@@ -324,6 +343,7 @@ A term or CVE number stays as written with a dotted ink-3 underline; hover, pres
 - **Don't** write a caption that repeats its heading.
 - **Don't** add a third control style, a framed card, or a box where spacing can separate.
 - **Don't** put the globe, calendar or charts on the first page; they belong on Trends.
-- **Don't** add a hue before the owner chooses the palette, or use teal outside Trends.
+- **Don't** add a hue beyond the count blue and the claim red, or use the count blue outside Trends.
+- **Don't** frame the sheet, give it a shadow, or lay a third tinted panel on it.
 - **Don't** ship a font file or a display face without the owner's decision.
 - **Don't** show a photo on an attacker claim; its mark stands in.
