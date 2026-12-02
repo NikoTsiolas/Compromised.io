@@ -32,6 +32,7 @@ log = logging.getLogger("compromised.api")
 SESSION_HEADER = "x-compromised-session"
 CSRF_HEADER = "x-compromised-csrf"
 WEB_TOKEN_HEADER = "x-compromised-web"
+CLIENT_HEADER = "x-compromised-client"
 NO_STORE = {"Cache-Control": "no-store"}
 
 BAD_EMAIL = "Enter an email address, like name@example.com."
@@ -88,18 +89,37 @@ def no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
 
 
+def is_web_server(request: Request, settings: config.Settings) -> bool:
+    """Whether the request carries WEB_SERVER_TOKEN (always true when none is configured, which
+    production refuses)."""
+    expected = settings.web_server_token
+    if not expected:
+        return True
+    sent = request.headers.get(WEB_TOKEN_HEADER, "")
+    return bool(sent and hmac.compare_digest(sent.encode(), expected.encode()))
+
+
+def require_web_server(request: Request, settings: config.Settings) -> None:
+    if not is_web_server(request, settings):
+        raise _refuse(403, "Forbidden.")
+
+
+def reader_session(
+    request: Request, conn, settings: config.Settings, now: datetime
+) -> accounts.Session | None:
+    """The signed-in reader a public route is rendered for, if the web server names one."""
+    if not is_web_server(request, settings):
+        return None
+    return accounts.session_for(conn, request.headers.get(SESSION_HEADER), now)
+
+
 def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime]) -> None:
     mailer = mail.from_settings(settings)
     sign_in_on = settings.sign_in_available and mailer is not None
 
     def from_web_server(request: Request) -> None:
         """Only the web app's server may use accounts (module docstring)."""
-        expected = settings.web_server_token
-        if not expected:
-            return
-        sent = request.headers.get(WEB_TOKEN_HEADER, "")
-        if not (sent and hmac.compare_digest(sent.encode(), expected.encode())):
-            raise _refuse(403, "Forbidden.")
+        require_web_server(request, settings)
 
     # Routes are added to the app itself (not an included router, which the access log's route
     # templates do not see), each with these two dependencies.
@@ -318,16 +338,18 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
         cursor: Annotated[str | None, Query(max_length=200)] = None,
     ):
         """Incidents involving the reader's services, newest first, in the main list's shape and
-        with its cursor. About one reader, so never stored by any cache."""
-        from compromised.api import _page_out  # the main list's event shape
+        with its cursor, each saying which services matched and how (``because``). About one
+        reader, so never stored by any cache."""
+        from compromised.api import _curated_out  # the main list's event shape
 
         with pool(request).connection() as conn:
             session = current(request, conn)
+            services = accounts.list_services(conn, session.account_id)
             try:
-                page = accounts.curated_feed(conn, session.account_id, limit=limit, cursor=cursor)
+                page = accounts.feed_for(conn, services, limit=limit, cursor=cursor)
             except storage.InvalidCursor:
                 raise _refuse(400, "Invalid cursor") from None
-        return _page_out(page, settings)
+        return _curated_out(page, services, settings)
 
     # --- export and deletion ---------------------------------------------------------------------
 

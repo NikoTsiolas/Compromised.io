@@ -456,8 +456,14 @@ def curated_feed(
 ) -> EventPage:
     """Incidents involving any of the account's services (compromised.matching, the lookup's
     rule), newest first, paginated like the main list."""
+    return feed_for(conn, list_services(conn, account_id), limit=limit, cursor=cursor)
+
+
+def feed_for(conn: psycopg.Connection, services, *, limit: int, cursor: str | None) -> EventPage:
+    """Incidents involving any of ``services`` (anything with an ``interest``), newest first.
+    The signed-out "for you" feed lists through this too, with services it never stores."""
     interest = matching.Interest()
-    for service in list_services(conn, account_id):
+    for service in services:
         interest = interest | service.interest
     if not interest:
         if cursor is not None:
@@ -479,10 +485,12 @@ def export(conn: psycopg.Connection, session: Session, now: datetime) -> dict:
             for s in list_services(conn, session.account_id)
         ],
         "sessions": list_sessions(conn, session.account_id, now),
+        "likes": storage.account_likes(conn, session.account_id),
     }
 
 
 def delete_account(conn: psycopg.Connection, session: Session) -> None:
-    """Remove the account: its address, services, sessions and outstanding sign-in links."""
+    """Remove the account: its address, services, sessions, likes and outstanding sign-in links
+    (services, sessions and likes go with the account row)."""
     conn.execute("delete from sign_in_links where email = %s", (session.email,))
     conn.execute("delete from accounts where id = %s", (session.account_id,))

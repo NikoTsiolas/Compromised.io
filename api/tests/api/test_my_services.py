@@ -254,8 +254,8 @@ def test_the_feed_is_newest_first_with_the_main_lists_cursor(api, reader, storie
     assert [e["id"] for p in pages for e in p] == [e["id"] for e in everything]
     published = [e["published_at"] for e in everything]
     assert published == sorted(published, reverse=True)
-    # Same shape as the main list.
-    assert set(everything[0]) == set(api.get("/v1/events").json()["events"][0])
+    # Same shape as the main list, plus why each one is there.
+    assert set(everything[0]) == set(api.get("/v1/events").json()["events"][0]) | {"because"}
 
 
 def test_with_no_services_the_feed_is_empty(api, reader, stories):

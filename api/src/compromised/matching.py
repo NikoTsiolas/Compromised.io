@@ -7,10 +7,9 @@ vendor's products ("Microsoft" includes Windows and Office), or when its organiz
 the entry's name (case aside). It involves an unknown name when its organization's name is that
 name (case aside).
 
-The seam for issue #22: today an incident has one organization (``events.organization_key`` and
-``events.organization``). When #22 gives incidents victim and product roles, only ``condition``
-changes (to match a service against either role); ``interest_in`` and every caller stay as they
-are.
+Since 2026-12-02 (docs/api-incident-substance.md) an incident also involves a service through
+its evidenced roles (#22): a victim, product or vendor with the entry's key or name. Only
+``condition`` changed; ``reasons`` says which role matched, for "Because you use ...".
 """
 
 from dataclasses import dataclass
@@ -49,11 +48,60 @@ def interest_in(*, key: str | None = None, name: str | None = None) -> Interest:
     return Interest(names=(name,)) if name else Interest()
 
 
+MATCHING_ROLES = ("victim", "product", "vendor")
+
+
 def condition(interest: Interest, events: str = "events") -> tuple[str, list]:
     """SQL condition (and its parameters) true for an incident in ``events`` that involves
-    ``interest``. Commentary is never an incident."""
+    ``interest``: through the organisation it is filed under or, since #22's roles, through an
+    evidenced victim, product or vendor. A reporter never matches. Commentary is never an
+    incident."""
+    keys, names = list(interest.keys), list(interest.names)
     sql = (
         f"(not {events}.commentary and ({events}.organization_key = any(%s)"
-        f" or lower({events}.organization) in (select lower(n) from unnest(%s::text[]) n)))"
+        f" or lower({events}.organization) in (select lower(n) from unnest(%s::text[]) n)"
+        f" or exists (select 1 from event_roles mr where mr.event_id = {events}.id"
+        "   and mr.role in ('victim', 'product', 'vendor')"
+        "   and (mr.organization_key = any(%s)"
+        "     or lower(mr.name) in (select lower(n) from unnest(%s::text[]) n)))))"
     )
-    return sql, [list(interest.keys), list(interest.names)]
+    return sql, [keys, names, keys, names]
+
+
+def reasons(event, services) -> list[dict]:
+    """Why an incident is in a reader's feed: for each of ``services`` (each with ``id``,
+    ``key``, ``name`` and ``interest``) that it involves, the first role that matched, in the
+    order victim, product, vendor, else ``organisation`` (filed under it, no role says more)."""
+    out = []
+    for service in services:
+        interest = service.interest
+        keys = set(interest.keys)
+        names = {n.casefold() for n in interest.names}
+
+        def hit(key, name, keys=keys, names=names):
+            return (key is not None and key in keys) or (name or "").casefold() in names
+
+        role = next(
+            (
+                label
+                for label, group in (
+                    ("victim", event.roles.victims),
+                    ("product", event.roles.products),
+                    ("vendor", event.roles.vendors),
+                )
+                if any(hit(r.key, r.name) for r in group)
+            ),
+            None,
+        )
+        if role is None and hit(event.organization_key, event.affected_organization):
+            role = "organisation"
+        if role is not None:
+            out.append(
+                {
+                    "service_id": getattr(service, "id", None),
+                    "name": service.name,
+                    "key": service.key,
+                    "role": role,
+                }
+            )
+    return out

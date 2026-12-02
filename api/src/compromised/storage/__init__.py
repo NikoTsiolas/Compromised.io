@@ -695,7 +695,7 @@ def account_likes(conn: psycopg.Connection, account_id: int) -> list[dict]:
 
 # --- organisation history and related incidents --------------------------------------------------
 
-_BRIEF = "select e.id, e.title as headline, e.published_at, e.event_type from events e"
+_BRIEF = "e.id, e.title as headline, e.published_at, e.event_type"
 
 
 def organisation_history(
@@ -714,7 +714,7 @@ def organisation_history(
     (count,) = conn.execute(f"select count(*) from events e where {where}", params).fetchone()
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(
-            f"{_BRIEF} where {where} order by e.published_at desc, e.id desc limit %s",
+            f"select {_BRIEF} from events e where {where} order by e.published_at desc, e.id desc limit %s",
             [*params, limit],
         ).fetchall()
     return count, rows
@@ -735,8 +735,8 @@ def related_events(
     first, each with the first thing it shares (``shared_kind``, ``shared_value``)."""
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute(
-            f"{_BRIEF}, s.kind as shared_kind, s.value as shared_value"
-            " join lateral ("
+            f"select {_BRIEF}, s.kind as shared_kind, s.value as shared_value"
+            " from events e join lateral ("
             "  select 'product' as kind, r.name as value, 1 as rank from event_roles r"
             "   where r.event_id = e.id and r.role = 'product'"
             "   and (r.organization_key = any(%s) or lower(r.name) = any(%s))"

@@ -146,6 +146,9 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         "event_type": "breach",
         "event_type_label": "Breach",
         "is_incident": True,
+        # Real counts, none yet (docs/api-incident-substance.md).
+        "views": 0,
+        "likes": 0,
     }
     assert [(v["name"], v["evidence"]) for v in event["roles"]["victims"]] == [
         ("1Password", "1Password customer data stolen")
