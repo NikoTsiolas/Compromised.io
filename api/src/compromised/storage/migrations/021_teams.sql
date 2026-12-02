@@ -74,6 +74,14 @@ create table invitation_sends (
 );
 create index invitation_sends_hash on invitation_sends (email_hash, sent_at);
 
+-- Invitations made, by team and time only (no address, no inviter), so the per-team daily
+-- limit cannot be reset by removing addresses. Rows older than 30 days are deleted.
+create table team_invitation_log (
+    team_id uuid not null,
+    invited_at timestamptz not null
+);
+create index team_invitation_log_team on team_invitation_log (team_id, invited_at);
+
 -- Addresses that asked never to be invited again, as a keyed hash only.
 create table mail_blocklist (
     email_hash text primary key,

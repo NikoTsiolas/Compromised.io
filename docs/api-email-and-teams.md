@@ -181,6 +181,9 @@ the team's page." A confirm token works once and stops after 14 days.
 | `DELETE /v1/teams/{id}/tools/{tool_id}` | session, csrf, owner | 204 |
 
 Same rules as My services (catalog key or free text up to 100 characters), at most 200 per team.
+A typed name (one the catalog does not know) may not look like a web or email address, since it
+appears in colleagues' emails and chat posts: 422 "Type the tool's name, without a web address."
+(an import skips such names). Pick catalog entries such as Node.js from the list.
 
 ### Chat channels (incoming webhooks)
 
@@ -244,7 +247,8 @@ Dental's tools." with a link to `SITE_URL`.
 - An invited address receives **exactly one** email, the confirmation, and nothing else until it is
   confirmed. (Every email is sent by the worker, within about 15 seconds of being queued.) A member
   who wants the weekly email invites their own address like anyone else. Inviting an address that is already pending or confirmed sends nothing again.
-- Limits: 20 invitations per team per day, 20 per inviting account per day, and an address gets at
+- Limits: 20 invitations per team per day (removing addresses does not give any back), 20 per
+  inviting account per day, and an address gets at
   most 3 confirmation emails in 30 days from all teams together. Over a limit: 429 "Too many
   invitations. Try again tomorrow." An address can always be added again after it confirms.
 - "This wasn't me" link: `SITE_URL/email/never#token=<t>`; the page posts it to `/v1/email/never`.

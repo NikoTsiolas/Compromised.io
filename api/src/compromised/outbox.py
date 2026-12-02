@@ -27,6 +27,11 @@ log = logging.getLogger("compromised.outbox")
 
 MAX_ATTEMPTS = 5
 BATCH = 100
+# An email still unsent this long after it was queued is dropped, not sent late: an alert from
+# yesterday is noise, and past Resend's 24-hour idempotency window a send interrupted by a crash
+# could no longer be recognised as a repeat. (Email queued while no provider was configured is
+# dropped the same way when one is switched on.)
+STALE_AFTER = timedelta(hours=20)
 
 
 def queue(
@@ -76,6 +81,14 @@ def backoff(attempts: int) -> timedelta:
 def send_due(conn: psycopg.Connection, mailer: mail.Mailer, now: datetime) -> dict[str, int]:
     """Send every queued email that is due. Returns counts by outcome."""
     counts = {"sent": 0, "retry": 0, "failed": 0}
+    stale = conn.execute(
+        "update mail_outbox set status = 'failed', to_address = null, subject = null,"
+        " text_body = null, html_body = null, headers = null"
+        " where status = 'pending' and created_at < %s returning id",
+        (now - STALE_AFTER,),
+    ).fetchall()
+    if stale:
+        log.warning("emails dropped as stale", extra={"count": len(stale)})
     rows = conn.execute(
         "select id, dedupe_key, kind, to_address, subject, text_body, html_body, headers,"
         " attempts from mail_outbox where status = 'pending' and next_attempt_at <= %s"

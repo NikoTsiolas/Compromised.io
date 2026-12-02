@@ -34,6 +34,7 @@ from compromised.account_api import (
 
 BAD_LINK = "This link is not valid."
 BAD_NAME = "Use the company's name, without a web address."
+BAD_TOOL = "Type the tool's name, without a web address."
 BAD_WEBHOOK = "Paste the webhook address Slack or Microsoft Teams gave you."
 OWNERS_ONLY = "Only the team's owners can do this."
 LAST_OWNER = "A team needs at least one owner. Make someone else an owner first."
@@ -303,6 +304,8 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
             wanted = accounts.resolve_service(key=body.key, name=body.name)
         except (KeyError, ValueError):
             raise _refuse(422, "Choose a tool from the list, or type its name.") from None
+        if wanted[0] is None and teams.looks_like_address(wanted[1]):
+            raise _refuse(422, BAD_TOOL)
 
         def add():
             with pool(request).connection() as conn:
@@ -320,9 +323,14 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
         wanted = []
         for name in body.names:
             try:
-                wanted.append(accounts.resolve_service(name=name))
+                resolved = accounts.resolve_service(name=name)
             except ValueError:
                 continue
+            # A typed name appears in colleagues' emails and chat posts: never one shaped like
+            # a link (catalog names, such as Node.js, are ours and kept).
+            if resolved[0] is None and teams.looks_like_address(resolved[1]):
+                continue
+            wanted.append(resolved)
 
         def add():
             with pool(request).connection() as conn:

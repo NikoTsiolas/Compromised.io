@@ -304,3 +304,19 @@ def test_the_notification_pass_runs_every_step(store, settings, mailer, sink, ok
     asyncio.run(notify.run(store, settings, NOW, mailer=mailer))
 
     assert len(inbox(sink)) == 1
+
+
+def test_an_email_unsent_for_20_hours_is_dropped_not_sent_late(
+    store, settings, mailer, sink, okta_reader
+):
+    event = incident(store, "Okta breach", organization="Okta", organization_key="okta")
+    set_verdict(store, event, "act_now")
+    alerts.queue_alerts(store, settings, NOW)  # queued while no provider was configured
+
+    outbox.send_due(store, mailer, NOW + timedelta(hours=21))
+
+    assert inbox(sink) == []
+    assert store.execute("select status, to_address from mail_outbox").fetchone() == (
+        "failed",
+        None,
+    )

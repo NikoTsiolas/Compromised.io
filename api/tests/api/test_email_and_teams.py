@@ -5,7 +5,7 @@ import io
 import json
 import logging
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import httpx
 import psycopg
@@ -43,7 +43,11 @@ def invite(api, browser, team_id, address):
 def sent(mail_dir, address):
     """Messages to ``address`` once the worker has sent what the API queued."""
     with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as conn:
-        outbox.send_due(conn, mail.FileSink(mail_dir), datetime(2100, 1, 1, tzinfo=UTC))
+        (latest,) = conn.execute(
+            "select max(next_attempt_at) from mail_outbox where status = 'pending'"
+        ).fetchone()
+        if latest is not None:
+            outbox.send_due(conn, mail.FileSink(mail_dir), latest)
     return messages_to(mail_dir, address)
 
 
@@ -416,6 +420,32 @@ def test_a_team_invites_at_most_20_addresses_a_day(api, owner, mail_dir):
     answers = [invite(api, owner, team["id"], f"p{n}@example.com").status_code for n in range(21)]
 
     assert answers == [201] * 20 + [429]
+
+
+def test_removing_addresses_does_not_reset_the_daily_limit(api, owner, mail_dir):
+    team = create_team(api, owner)
+    for n in range(20):
+        added = invite(api, owner, team["id"], f"p{n}@example.com").json()
+        api.delete(f"/v1/teams/{team['id']}/recipients/{added['id']}", headers=owner.headers())
+
+    assert invite(api, owner, team["id"], "late@example.com").status_code == 429
+
+
+def test_a_typed_tool_name_cannot_carry_a_link(api, owner):
+    team = create_team(api, owner)
+    base = f"/v1/teams/{team['id']}/tools"
+
+    single = api.post(base, json={"name": "see evil.example"}, headers=owner.headers())
+    imported = api.post(
+        f"{base}/import",
+        json={"names": ["https://evil.example", "Acme Payroll", "Visit evil.рф"]},
+        headers=owner.headers(),
+    )
+
+    assert single.status_code == 422
+    assert single.json()["detail"] == "Type the tool's name, without a web address."
+    names = [t["name"] for t in imported.json()["tools"]]
+    assert "Acme Payroll" in names and not any("evil" in n for n in names)
 
 
 def test_this_wasnt_me_blocks_every_future_invitation_silently(api, owner, mail_dir):

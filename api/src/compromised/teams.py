@@ -49,7 +49,13 @@ SUMMARY_DAYS = (7, 30, 90)
 SUMMARY_LIST = 50
 
 _NAME_CHARS = set(" &'-.,()")
-_LOOKS_LIKE_ADDRESS = re.compile(r"(?i)(://|www|@|[a-z0-9]\.[a-z]{2,})")
+# Anything a mail app might turn into a link: a scheme, "www", an address, or a dot between two
+# non-spaces (example.com, evil.рф, 203.0.113.5). "St. Mary's" and "Acme Inc." stay allowed.
+_LOOKS_LIKE_ADDRESS = re.compile(r"(?i)(://|www|@|\S\.\S)")
+
+
+def looks_like_address(text: str) -> bool:
+    return bool(_LOOKS_LIKE_ADDRESS.search(text))
 
 
 class NotFound(Exception):
@@ -514,11 +520,13 @@ def invite(
         if existing:
             return _recipient_out(existing)
         (today,) = conn.execute(
-            "select count(*) from team_recipients where team_id = %s and invited_at > %s",
+            "select count(*) from team_invitation_log where team_id = %s and invited_at > %s",
             (team_id, now - timedelta(days=1)),
         ).fetchone()
         if today >= INVITES_PER_TEAM_PER_DAY:
             raise LimitReached("Too many invitations. Try again tomorrow.")
+        # One invitation at a time per address, across teams, so the count below holds.
+        conn.execute("select pg_advisory_xact_lock(hashtextextended(%s, 0))", (address_hash,))
         blocked = conn.execute(
             "select 1 from mail_blocklist where email_hash = %s", (address_hash,)
         ).fetchone()
@@ -528,6 +536,10 @@ def invite(
         ).fetchone()
         if not blocked and recent >= CONFIRMATIONS_PER_ADDRESS:
             raise LimitReached("Too many invitations. Try again tomorrow.")
+        conn.execute(
+            "insert into team_invitation_log (team_id, invited_at) values (%s, %s)",
+            (team_id, now),
+        )
         token = secrets.token_urlsafe(32)
         row = conn.execute(
             "insert into team_recipients (team_id, email, email_hash, status, token_hash,"
@@ -890,6 +902,7 @@ def queue_digests(conn, settings: config.Settings, now: datetime) -> int:
 
 def forget_old_invitations(conn, now: datetime) -> None:
     conn.execute("delete from invitation_sends where sent_at < %s", (now - INVITE_MEMORY,))
+    conn.execute("delete from team_invitation_log where invited_at < %s", (now - INVITE_MEMORY,))
 
 
 # --- the account's side -------------------------------------------------------------------------

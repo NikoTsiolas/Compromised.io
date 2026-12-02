@@ -80,6 +80,7 @@ def set_verdict(conn, event_id: int, level: str, reason: str = "Reason.", ai: bo
 
 def reset_email_and_teams(conn) -> None:
     conn.execute(
-        "truncate teams, invitation_sends, mail_blocklist, digest_weeks, mail_outbox"
+        "truncate teams, invitation_sends, team_invitation_log, mail_blocklist, digest_weeks,"
+        " mail_outbox"
         " restart identity cascade"
     )
