@@ -60,3 +60,18 @@ Niko asked "where is the novelty? where is the actual product differentiation", 
 
 ## Accounts as built, 2026-12-01
 Issue #24, branch `ticket-24-accounts` (not merged on this date): sign-in by emailed link with no password, My services, the curated feed (incidents involving the reader's services, by the lookup's rule; General stays the existing list), import of the browser's watch list on first sign-in, export and deletion. The screens are bare placeholders for the design session (#23). Off on the live site until a Resend account, its DNS records and a privacy notice exist. What is kept and what the owner must do: [Accounts and privacy](accounts-and-privacy.md); the flow and decisions: [Stack and hosting](stack-and-hosting.md), "Accounts as built".
+
+## Novelty and layout grilling, 2026-12-02
+On 2026-12-02 Niko called the incident page (as of `NikoTsiolas/Compromised.io@4a4f603`) "so bleak... 80% of the page is empty... this does nothing for the user outside of something like Security Affairs", and asked to be grilled on novelty and page layouts. Decisions he made that day, in two rounds:
+- The to-do list per incident is the core, but he does not consider it novel by itself: "anything can add a suggestion system". What he wants on top: digestible for everyday people, "exciting and fun", inviting visuals and animation (cybersecurity sites are "outdated and static"), email, and use inside a workplace. He wants to "push this to market" and not make it complex.
+- Verdict per incident for a customer of the company (Act now / Worth checking / No action needed / Not enough known yet): assessed by AI and labelled AI, with a rule floor the AI cannot go below when passwords, cards or similar are evidenced.
+- Steps are tickable and remembered; an anonymous count of people who have done each step. No points, levels, progress rings or leaderboards ("Definitely no progress or points. This should be simply informative and useful"); he liked an at-a-glance view of "the security of your ecosystem".
+- Home for a returning reader leads with their services and their state; the service picker is its own page, reached from one slim prompt on Home for first-time visitors.
+- General guidance from drafted playbooks shows locally while unreviewed (labelled), publicly only after he approves each.
+- Reactions replace "like": a fixed set including thumbs up ("Useful") and thumbs down, signed-in only; real view counts; no comments.
+- A shared link shows the summary, the to-do, the way to the article, and who shared it by default, with an option to share anonymously.
+- Everything stays picture cards ("People that don't care about security don't want to read a forum").
+- Every inner page gets a back control; motion only where something happens, off under reduced motion.
+- Version 1 includes email (an alert when a service of yours is hit, and a weekly digest), superseding the "phase 2" placement in [alerts-phase-2](alerts-phase-2.md), and workplaces: a team is a shared list of tools, Slack / Microsoft Teams channel posting, an email digest to colleagues who confirm their own address, and an admin summary; no tracking of which member did what. Claude had recommended workplaces after launch; Niko overruled ("it should be for everyone").
+- He asked for every page to be mocked in Figma before layouts are implemented.
+Started that day: an API session for guidance, impact, verdict, reactions, progress, sharing, email and teams (branch `incident-substance`); Figma mocks of every page; colour option C and back navigation in the design session. Open on that date: whether team alerts may carry Ransomware.live data (personal/non-commercial licence).
