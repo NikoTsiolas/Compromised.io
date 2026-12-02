@@ -1,0 +1,188 @@
+# API contract: what makes an incident page worth opening (2026-12-02)
+
+Branch `claude/incident-substance-7bcc39`, from `mvp` at `9d53c84`. Written before the code, for
+the design session to build against; if the code has to differ, this file is updated in the same
+commit. Everything here is additive: no existing field changes meaning or disappears.
+
+Conventions: times are UTC ISO 8601 with `Z`; every new object field is always present (null when
+there is nothing), every new list is always present (empty when there is nothing).
+
+## 1. On every event (list, search, trending, lookup, curated feed, detail)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `views` | int | Real page views, counted by `POST /v1/events/{id}/view` (below). Starts at 0. |
+| `likes` | int | Signed-in readers who like it right now. |
+
+## 2. On the event detail only (`GET /v1/events/{id}`)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `liked` | bool or null | Whether the signed-in reader likes it. Null when no session header is sent (signed out). When a session header is sent the answer is `Cache-Control: no-store`. |
+| `source_advice` | object or null | What a source says to do: `{text, publisher, record_id, url}`. Same text as the old `action_line`, with where it came from. Show first. |
+| `guidance` | object or null | General guidance (section 3). Null for non-incidents (research, announcements, legal news, commentary). Shown after `source_advice` when both exist. |
+| `impact` | object | What was involved and who is affected (section 4). Always present. |
+| `organisation_history` | object or null | Other incidents in our data where the same organisation was the victim (section 5). Null when the incident has no evidenced victim. |
+| `related` | list | Up to 5 other incidents sharing a product, a CVE or a threat actor (section 5). |
+| `organisation_country` | object or null | `{code, name}` (ISO 3166-1 alpha-2 and English name) for the victim organisation (else the organisation the incident is filed under) when the catalog knows where it is based. Never guessed. |
+
+## 3. `guidance`
+
+```json
+{
+  "kind": "general",
+  "ai_assisted": false,
+  "reviewed": false,
+  "reviewer": null,
+  "caution": "General advice for this kind of incident, not from a source. These steps are drafts that Compromised has not yet reviewed. Check them before you act on them.",
+  "playbook": {"id": "company-attacked", "title": "A company you use was attacked"},
+  "steps": [
+    {
+      "id": "watch-for-official-notice",
+      "title": "Watch for a notice from SAP",
+      "detail": "If you have an account with SAP, look out for an email or a notice on its website saying whether your information was involved.",
+      "why": "The company is the first to know what was taken and must tell the people affected.",
+      "effort": "No time now",
+      "source_url": "https://consumer.ftc.gov/articles/what-know-about-identity-theft",
+      "source_name": "US Federal Trade Commission"
+    }
+  ],
+  "generated_at": "2026-12-02T10:00:00Z",
+  "model": null
+}
+```
+
+- `kind`: always `"general"` for now (general advice for this kind of incident, never specific to the reader).
+- `ai_assisted`: true when Claude Haiku chose and ordered the steps and filled the organisation and product names. It never writes advice: every step's words come from the reviewed playbook files in `api/src/compromised/data/playbooks/`. False when the rules chose them (no Anthropic key, daily cap reached, or the model's answer was refused).
+- `reviewed`: false while the playbook is a draft. Every playbook starts as a draft until Niko approves it; `reviewer` is the name that approved it (null until then).
+- `caution`: the sentence(s) to show with the steps, always. Wording by case:
+  - AI-assisted: "AI-assisted general advice for this kind of incident, not from a source. Take it with a grain of salt and check it before you act on it."
+  - Rules only: "General advice for this kind of incident, not from a source. Check it before you act on it."
+  - Either, when `reviewed` is false, adds: "These steps are drafts that Compromised has not yet reviewed."
+- `steps`: 2 to 6 steps, in the order to show. `effort` is rough, in words ("2 minutes", "10 minutes", "No time now"). `source_url` is the primary guidance the step is drawn from (CISA, NCSC UK, FTC, a vendor's advisory).
+- `generated_at`: when this guidance was chosen; it changes only when the incident's evidence changes materially (its type, the data involved, who is affected, the organisation or product named).
+- `model`: `"claude-haiku-5-5"` when AI-assisted, else null.
+
+Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update`, `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
+
+## 4. `impact`
+
+```json
+{
+  "data_types": [
+    {"id": "email_addresses", "label": "Email addresses", "evidence": "names, email addresses and phone numbers were accessed", "record_id": 812, "publisher": "BleepingComputer"}
+  ],
+  "audience": {"value": "customers", "label": "Customers", "evidence": "customers' names, email addresses", "record_id": 812, "publisher": "BleepingComputer"},
+  "customer_data": {"value": "yes", "label": "Customer data involved", "evidence": "customers' names, email addresses", "record_id": 812, "publisher": "BleepingComputer"}
+}
+```
+
+- Each value carries the source's own words (`evidence`, at most 200 characters) and the record and publisher they came from. No evidence, no value.
+- `data_types[].id`, fixed vocabulary with labels: `passwords` (Passwords), `login_details` (Usernames or login details), `email_addresses` (Email addresses), `names` (Names), `phone_numbers` (Phone numbers), `postal_addresses` (Home addresses), `dates_of_birth` (Dates of birth), `payment_cards` (Payment card details), `bank_details` (Bank account details), `government_id` (Government ID numbers, such as Social Security or passport numbers), `health_records` (Health information), `source_code` (Source code), `internal_documents` (Internal company documents), `customer_records` (Customer records, details not stated). Empty list when the sources do not say.
+- `audience.value`: `customers`, `employees`, `product_users` (people who use the product or software), `company_only` (the company itself; sources say no customer or user data), `unknown` (sources do not say; then `evidence`, `record_id` and `publisher` are null).
+- `customer_data.value`: `yes`, `no`, `not_stated` (then `evidence`, `record_id`, `publisher` are null). Labels: "Customer data involved", "No customer data, the company says", "Not stated".
+- Attacker claims never supply impact: only press and official sources do.
+
+## 5. `organisation_history` and `related`
+
+```json
+"organisation_history": {
+  "organisation": {"name": "SAP", "key": "sap"},
+  "count": 2,
+  "recent": [
+    {"id": 140, "headline": "SAP patches critical NetWeaver flaw", "published_at": "2026-11-12T08:00:00Z", "event_type": "vulnerability", "event_type_label": "Vulnerability disclosure"}
+  ]
+}
+```
+
+- `count`: other incidents (not this one, not research or commentary) in which this organisation is an evidenced victim, or the product or vendor of a flaw. `recent`: up to 5, newest first.
+
+```json
+"related": [
+  {"id": 77, "headline": "...", "published_at": "2026-11-20T08:00:00Z", "event_type": "supply_chain", "event_type_label": "Supply-chain compromise", "shared": {"kind": "product", "value": ".NET"}}
+]
+```
+
+- `shared.kind`: `product`, `cve` or `threat_actor` (a campaign); `value` is what they share. Incidents only, newest first, at most 5, never this incident or one already in `organisation_history.recent`.
+
+## 6. Views and likes
+
+| Endpoint | Needs | Answers |
+|---|---|---|
+| `POST /v1/events/{id}/view` body `{"agent": "<the reader's User-Agent>"}` (optional, at most 512 characters) | `WEB_SERVER_TOKEN`; the reader's address in `X-Compromised-Client` (as for rate limits) | 202 `{"counted": bool, "views": int}`; 404 unknown event; 403 without the token. A redirected (merged) id counts for the event it now lives on. |
+| `POST /v1/events/{id}/like` | session, csrf | 200 `{"likes": int, "liked": true}`; liking twice is fine (still one like) |
+| `DELETE /v1/events/{id}/like` | session, csrf | 200 `{"likes": int, "liked": false}`; unliking what is not liked is fine |
+
+- A view is not counted when the same reader (address and agent) viewed the same incident in the last 30 minutes, or the agent is a bot, crawler or link-preview fetcher (Slackbot, Twitterbot, facebookexternalhit, Discordbot, WhatsApp, Googlebot and the like), or empty-looking. The web server should call it once per page render of a real page, not for prefetches.
+- Nothing about who viewed is stored anywhere: the de-duplication keeps, in the API's memory only, a keyed hash of (address, agent, incident) for 30 minutes under a random key that is never written down and changes on every restart. The database holds only the count.
+- Likes: one per account per incident, stored as (account, incident, time). Signed-out readers see `likes` and `liked: null`. A reader's likes are in their export and are deleted with their account.
+- Rate limits: views and likes share a budget per reader (`RATE_LIMIT_ENGAGEMENT_PER_MINUTE`, default 30).
+
+## 7. "For you"
+
+`GET /v1/account/feed` (signed in, unchanged route and paging) now gives each event a `because` list:
+
+```json
+"because": [{"service_id": "6c1d...", "name": "SAP", "key": "sap", "role": "victim"}]
+```
+
+- `role`: `victim` (the service was hit), `product` (the service is the software involved), `vendor` (the service makes the software involved), `organisation` (the incident is filed under the service but no role says more). The page can say "Because you use SAP".
+- An incident now also matches a service through its roles (victim, product, vendor), not only through the organisation it is filed under. Reporters never match.
+
+`POST /v1/feed/for-services` (signed out, nothing stored or logged), body:
+
+```json
+{"services": [{"key": "sap"}, {"name": "Acme Payroll"}], "limit": 20, "cursor": null}
+```
+
+- 1 to 50 services, each a catalog `key` or a free-text `name` (at most 100 characters). Answers the curated feed's shape: `{"events": [... each with "because", where service_id is null ...], "next_cursor": ...}`, `Cache-Control: no-store`, the lookup's rate budget. 422 for anything else, without repeating it.
+
+## 8. Three examples (detail, abridged to the new fields)
+
+A. An exploited flaw with source advice (CISA's required action):
+
+```json
+{
+  "id": 301, "headline": "CISA Adds Cisco ASA Flaw to Known Exploited Vulnerabilities Catalog",
+  "event_type": "exploitation", "views": 41, "likes": 3, "liked": null,
+  "source_advice": {"text": "Apply mitigations in accordance with vendor instructions.", "publisher": "CISA Known Exploited Vulnerabilities", "record_id": 990, "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"},
+  "guidance": {"kind": "general", "ai_assisted": false, "reviewed": false, "reviewer": null,
+    "caution": "General advice for this kind of incident, not from a source. These steps are drafts that Compromised has not yet reviewed. Check them before you act on them.",
+    "playbook": {"id": "software-update", "title": "A flaw in software you may run"},
+    "steps": [{"id": "update-now", "title": "Update Cisco ASA", "detail": "...", "why": "...", "effort": "10 minutes", "source_url": "https://www.cisa.gov/...", "source_name": "CISA"}],
+    "generated_at": "2026-12-02T10:00:00Z", "model": null},
+  "impact": {"data_types": [], "audience": {"value": "product_users", "label": "People who use the product", "evidence": "Cisco ASA", "record_id": 990, "publisher": "CISA Known Exploited Vulnerabilities"}, "customer_data": {"value": "not_stated", "label": "Not stated", "evidence": null, "record_id": null, "publisher": null}},
+  "organisation_history": null,
+  "related": [{"id": 288, "headline": "...", "published_at": "2026-11-28T09:00:00Z", "event_type": "vulnerability", "event_type_label": "Vulnerability disclosure", "shared": {"kind": "product", "value": "Cisco ASA"}}],
+  "organisation_country": {"code": "US", "name": "United States"}
+}
+```
+
+B. A breach with only general guidance:
+
+```json
+{
+  "id": 412, "headline": "SAP Confirms Cyberattack", "event_type": "attack", "views": 7, "likes": 0, "liked": false,
+  "source_advice": null,
+  "guidance": {"kind": "general", "ai_assisted": true, "reviewed": false, "reviewer": null,
+    "caution": "AI-assisted general advice for this kind of incident, not from a source. Take it with a grain of salt and check it before you act on it. These steps are drafts that Compromised has not yet reviewed.",
+    "playbook": {"id": "company-attacked", "title": "A company you use was attacked"},
+    "steps": ["... 3 to 5 steps ..."], "generated_at": "2026-12-02T10:00:00Z", "model": "claude-haiku-5-5"},
+  "impact": {"data_types": [], "audience": {"value": "unknown", "label": "Not stated", "evidence": null, "record_id": null, "publisher": null}, "customer_data": {"value": "not_stated", "label": "Not stated", "evidence": null, "record_id": null, "publisher": null}},
+  "organisation_history": {"organisation": {"name": "SAP", "key": "sap"}, "count": 0, "recent": []},
+  "related": [],
+  "organisation_country": {"code": "DE", "name": "Germany"}
+}
+```
+
+C. Neither a victim nor data types (an announcement):
+
+```json
+{
+  "id": 56, "headline": "OpenAI and Cisco announce ...", "event_type": "announcement", "is_incident": false,
+  "views": 0, "likes": 0, "liked": null,
+  "source_advice": null, "guidance": null,
+  "impact": {"data_types": [], "audience": {"value": "unknown", "label": "Not stated", "evidence": null, "record_id": null, "publisher": null}, "customer_data": {"value": "not_stated", "label": "Not stated", "evidence": null, "record_id": null, "publisher": null}},
+  "organisation_history": null, "related": [], "organisation_country": null
+}
+```
