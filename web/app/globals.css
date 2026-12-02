@@ -5,40 +5,45 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ══ Compromised design tokens ═══════════════════════════════════════════════
-   Near-black on pure white (the default for every visitor), with a dark theme
-   behind the toggle. Colour does work, never decoration: one teal ramp for
-   counts (the calendar's days, the globe's places, the chart's spike months)
-   and one red kept for attacker claims, live state and failing sources only. Contrast ratios are
+   Desk and sheet (option C, the owner's choice on 2026-12-02, the default for every visitor):
+   the menu and header on a blue-grey desk, the content on a near-white sheet laid over it, with
+   a dark theme behind the toggle. Colour does work, never decoration: one deep-blue ramp for
+   counts (the calendar's days, the globe's places, the chart's spike months) and one red kept
+   for attacker claims, live state and failing sources only. Contrast ratios are
    measured and listed in docs/design/checkpoint/README.md.
    shadcn's own variables are mapped onto these, so every primitive follows. */
 :root {
-  /* Re-decided on 2026-11-28 when the owner's logo turned out to be monochrome (the terminal C,
-     #111111 or white): the mark's #111111 as ink on white, a neutral #F4F4F3 for anything held
-     or pressed, and red #D92727 (4.92:1 on white) for attacker claims and failures (a failing
-     source) and nothing else, so a claim never shares its colour with a count (#23). */
-  --c-bg: #ffffff;
-  --c-surface: #f4f4f3;
-  --c-ink: #111111;
-  --c-ink-2: #3b3b3a;
-  --c-ink-3: #61615f;
-  --c-rule: #e5e5e2;
-  --c-rule-strong: #111111;
-  --c-accent: #d92727;
+  /* Re-decided on 2026-12-02 (C): the sheet #F8F9FB under near-black ink #15171C, a cool
+     #EBEFF2 for anything held or pressed, and red #C81F1F (5.43:1 on the sheet, 4.63:1 on the
+     desk) for attacker claims and failures (a failing source) and nothing else, so a claim never
+     shares its colour with a count (#23). */
+  --c-bg: #f8f9fb;
+  --c-surface: #ebeff2;
+  --c-ink: #15171c;
+  --c-ink-2: #3e434b;
+  --c-ink-3: #5e646d;
+  --c-rule: #dce0e4;
+  --c-rule-strong: #15171c;
+  --c-accent: #c81f1f;
   --c-accent-soft: #fef5f4;
-  --c-focus: #111111;
+  --c-focus: #15171c;
+  /* The ground's relations: the menu's ground (shell), anything lifted off the page (the menu's
+     current place, fields, pills, popovers: raised) and a picture's waiting ground (pic). */
+  --c-shell: #e2e8ee;
+  --c-raised: #fbfcfd;
+  --c-pic: #ebeff2;
 
-  /* The incident log's day ramp (#18): one teal hue, light to dark, for 1, 2, 3 and 4 or more
-     incidents (dataviz ordinal check passed: one hue, monotone lightness, light end clears the
-     ground). On white: 2.27, 3.67, 6.13 and 10.49:1. Teal, not the Bencho block's blue and
-     violet, and far from the muted red that marks attacker claims and live state. "None
-     recorded" (--c-heat-0) is a warm grey fill outside the ramp; days with no data (before tracking
-     began, or still to come in the year) are a fainter empty cell in --c-heat-untracked. */
-  --c-heat-0: #e5e5e2;
-  --c-heat-1: #6fb9b0;
-  --c-heat-2: #3a9389;
-  --c-heat-3: #1d6d65;
-  --c-heat-4: #0e4743;
-  --c-heat-untracked: #f3f3f1;
+  /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
+     1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
+     attacker claims and live state. "None recorded" (--c-heat-0) is a cool grey fill outside
+     the ramp; days with no data (before tracking began, or still to come in the year) are a
+     fainter empty cell in --c-heat-untracked. Measured in scripts/contrast.mjs. */
+  --c-heat-0: #e3e7eb;
+  --c-heat-1: #a9bfe5;
+  --c-heat-2: #678ccf;
+  --c-heat-3: #3456a3;
+  --c-heat-4: #1d3168;
+  --c-heat-untracked: #f1f4f6;
 
   /* Motion: one small set of durations and one curve for every interaction. */
   --motion-fast: 140ms; /* hover, focus, colour */
@@ -48,9 +53,9 @@
 
   --background: var(--c-bg);
   --foreground: var(--c-ink);
-  --card: var(--c-bg);
+  --card: var(--c-raised);
   --card-foreground: var(--c-ink);
-  --popover: var(--c-surface);
+  --popover: var(--c-raised);
   --popover-foreground: var(--c-ink);
   --primary: var(--c-ink);
   --primary-foreground: var(--c-bg);
@@ -80,14 +85,17 @@
   --c-accent: #ef5a55;
   --c-accent-soft: #2a1312;
   --c-focus: #f5f5f4;
+  --c-shell: #18181b;
+  --c-raised: #232327;
+  --c-pic: #18181b;
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
      #111; on the brand's #09090B each is a touch higher). */
   --c-heat-0: #27272b;
-  --c-heat-1: #2a5a55;
-  --c-heat-2: #3c8a82;
-  --c-heat-3: #62b8ae;
-  --c-heat-4: #a9e3dc;
+  --c-heat-1: #2e4774;
+  --c-heat-2: #5171ab;
+  --c-heat-3: #7e9fd9;
+  --c-heat-4: #c0d2f1;
   --c-heat-untracked: #141417;
 }
 
@@ -123,6 +131,9 @@
   --color-rule: var(--c-rule);
   --color-rule-strong: var(--c-rule-strong);
   --color-surface: var(--c-surface);
+  --color-shell: var(--c-shell);
+  --color-raised: var(--c-raised);
+  --color-pic: var(--c-pic);
   --color-red-ink: var(--c-accent);
   --color-red-soft: var(--c-accent-soft);
 
@@ -169,13 +180,14 @@
 
 /* ══ Event tile ══════════════════════════════════════════════════════════════
    Five restrained grounds, one per organisation (picked by name), each a small
-   step off the page in light and dark, with a hairline inside the edge. */
+   step off the page in light and dark, with a hairline inside the edge. Light: cooled on
+   2026-12-02 to sit on the blue-grey sheet (C), a step below it like a picture's ground. */
 :root {
-  --tile-1: #f1f1ef; /* stone */
-  --tile-2: #edf0eb; /* sage */
-  --tile-3: #eceef2; /* slate */
-  --tile-4: #f5f0e7; /* sand */
-  --tile-5: #f4ede9; /* clay */
+  --tile-1: #eceef0; /* stone */
+  --tile-2: #e7ede9; /* sage */
+  --tile-3: #e5eaf0; /* slate */
+  --tile-4: #efece6; /* sand */
+  --tile-5: #eee8e6; /* clay */
 }
 .dark {
   --tile-1: #1f1e1c;
@@ -355,19 +367,6 @@
 .theme-track { scrollbar-width: none; overscroll-behavior-x: contain; }
 .theme-track::-webkit-scrollbar { display: none; }
 
-/* ══ A warm ground, for the owner's sign-off only (#23: colour is not decided) ═════════════
-   Not reachable from the interface: the screenshots set it on <html> to show the same page on a
-   warm ground like the reference's, beside the white one. */
-:root.ground-warm:not(.dark) {
-  --c-bg: #f6f2ec;
-  --c-surface: #ece6dc;
-  --c-rule: #ddd5c8;
-  /* the claim red a step darker on the warm ground, so it keeps AA there too (5.13:1; 4.61:1 on
-     the warm surface) */
-  --c-accent: #c81f1f;
-  --background: var(--c-bg);
-}
-
 /* A picture shown whole (too small for its frame, or far from its shape): centred on the
    neutral ground, never enlarged past its own size by much, and kept clear of a band laid over
    the frame's foot (--pic-foot, set by the featured post). */
@@ -376,7 +375,7 @@
   padding: 6% 8% calc(var(--pic-foot, 6%)) 8%;
 }
 /* shown whole, the picture brings its own neutral ground (over the mark beneath it) */
-.post-pic-img[data-fit="contain"] { background: var(--c-surface); }
+.post-pic-img[data-fit="contain"] { background: var(--c-pic); }
 
 /* The featured post with no photo to cover the frame (a logo shown whole, or the organisation's
    mark): no fade on an empty ground; the headline stays where it is, at the frame's foot, set in
@@ -384,3 +383,11 @@
    shown whole keeps clear of it (--pic-foot). */
 [data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band { background: none; }
 [data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band h2 { color: var(--c-ink); }
+
+/* ══ Desk and sheet (option C, the owner's choice, 2026-12-02) ══════════════════════════════
+   The menu and the header sit on a blue-grey desk; the reading column is a near-white sheet laid
+   on it, its corner rounded where it meets the menu. Pictures wait on a step below the sheet.
+   Counts in one deep blue ramp, far from the claim red. */
+body { background: var(--c-shell); }
+.sheet { background: var(--c-bg); border-radius: 20px 20px 0 0; }
+@media (min-width: 1024px) { .sheet { border-radius: 20px 0 0 0; } }

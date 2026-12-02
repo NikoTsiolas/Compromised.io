@@ -1,127 +1,172 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T00:44:04.875128+00:00",
+  "generatedAt": "2026-12-02T22:36:40.645355+00:00",
   "title": "Design System: Compromised",
   "extensions": {
     "colorMeta": {
-      "paper-white": {
+      "sheet": {
         "role": "neutral",
-        "displayName": "Paper White",
-        "canonical": "#ffffff",
+        "displayName": "Sheet",
+        "canonical": "#f8f9fb",
         "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#aeaeae",
-          "#d1d1d1",
-          "#eeeeee"
+          "#0d0d0f",
+          "#262628",
+          "#424244",
+          "#626365",
+          "#858688",
+          "#aaabad",
+          "#d0d1d3",
+          "#edeef0"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#e2e8ee",
+        "tonalRamp": [
+          "#0a0e12",
+          "#23272b",
+          "#3e4348",
+          "#5f6469",
+          "#81878c",
+          "#a6abb1",
+          "#ccd2d8",
+          "#e9eff5"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#fbfcfd",
+        "tonalRamp": [
+          "#0d0d0e",
+          "#262627",
+          "#424243",
+          "#626364",
+          "#858687",
+          "#aaabac",
+          "#d0d1d2",
+          "#edeeef"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Surface Grey",
-        "canonical": "#f4f4f3",
+        "displayName": "Surface",
+        "canonical": "#ebeff2",
         "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454544",
-          "#666665",
-          "#898988",
-          "#aeaead",
-          "#d1d1d0",
-          "#eeeeee"
+          "#0b0e10",
+          "#242729",
+          "#404345",
+          "#606466",
+          "#838789",
+          "#a8abae",
+          "#ced1d4",
+          "#ebeff2"
+        ]
+      },
+      "picture-ground": {
+        "role": "neutral",
+        "displayName": "Picture Ground",
+        "canonical": "#ebeff2",
+        "tonalRamp": [
+          "#0b0e10",
+          "#242729",
+          "#404345",
+          "#606466",
+          "#838789",
+          "#a8abae",
+          "#ced1d4",
+          "#ebeff2"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#111111",
+        "canonical": "#15171c",
         "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#aeaeae",
-          "#d1d1d1",
-          "#eeeeee"
+          "#0b0d12",
+          "#24262c",
+          "#404248",
+          "#616369",
+          "#83868d",
+          "#a8abb2",
+          "#ced1d8",
+          "#ebeef6"
         ]
       },
       "ink-2": {
         "role": "neutral",
         "displayName": "Ink 2",
-        "canonical": "#3b3b3a",
+        "canonical": "#3e434b",
         "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454544",
-          "#666665",
-          "#898988",
-          "#aeaead",
-          "#d1d1d0",
-          "#eeeeee"
+          "#090d14",
+          "#22272e",
+          "#3e434b",
+          "#5e646c",
+          "#818790",
+          "#a5abb5",
+          "#cbd1db",
+          "#e9eff9"
         ]
       },
       "ink-3": {
         "role": "neutral",
         "displayName": "Ink 3",
-        "canonical": "#61615f",
+        "canonical": "#5e646d",
         "tonalRamp": [
-          "#0b0b0a",
-          "#262625",
-          "#454544",
-          "#666664",
-          "#898987",
-          "#aeaeac",
-          "#d1d1d0",
-          "#eeeeed"
+          "#090d14",
+          "#22272e",
+          "#3d434b",
+          "#5e646d",
+          "#808790",
+          "#a5abb5",
+          "#cbd1dc",
+          "#e8effa"
         ]
       },
       "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#e5e5e2",
+        "canonical": "#dce0e4",
         "tonalRamp": [
-          "#0b0b0a",
-          "#262625",
-          "#454543",
-          "#666664",
-          "#898987",
-          "#aeaeac",
-          "#d1d1cf",
-          "#eeeeed"
+          "#0b0e10",
+          "#24272a",
+          "#404346",
+          "#606467",
+          "#83878a",
+          "#a7abaf",
+          "#cdd1d5",
+          "#ebeff3"
         ]
       },
       "focus": {
         "role": "neutral",
         "displayName": "Focus Ink",
-        "canonical": "#111111",
+        "canonical": "#15171c",
         "tonalRamp": [
-          "#0b0b0b",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#aeaeae",
-          "#d1d1d1",
-          "#eeeeee"
+          "#0b0d12",
+          "#24262c",
+          "#404248",
+          "#616369",
+          "#83868d",
+          "#a8abb2",
+          "#ced1d8",
+          "#ebeef6"
         ]
       },
       "claim-red": {
         "role": "primary",
         "displayName": "Claim Red",
-        "canonical": "#d92727",
+        "canonical": "#c81f1f",
         "tonalRamp": [
-          "#2a0000",
-          "#570000",
-          "#890002",
-          "#be1018",
-          "#e54d44",
-          "#ff8276",
-          "#ffafa3",
-          "#ffd4c9"
+          "#220101",
+          "#4e0405",
+          "#7e0f0f",
+          "#ac312b",
+          "#d5584e",
+          "#f88477",
+          "#fbc0b8",
+          "#fee9e6"
         ]
       },
       "claim-red-soft": {
@@ -129,74 +174,14 @@
         "displayName": "Claim Red Soft",
         "canonical": "#fef5f4",
         "tonalRamp": [
-          "#0d0a0a",
-          "#292525",
-          "#494343",
-          "#6b6463",
-          "#8e8786",
-          "#b2acab",
-          "#d5cfcf",
-          "#f2eded"
-        ]
-      },
-      "warm-ground": {
-        "role": "neutral",
-        "displayName": "Warm Ground (sign-off only)",
-        "canonical": "#f6f2ec",
-        "tonalRamp": [
-          "#0c0b09",
-          "#282623",
-          "#474541",
-          "#696661",
-          "#8c8984",
-          "#b0ada9",
-          "#d3d0cd",
-          "#f0eeeb"
-        ]
-      },
-      "warm-surface": {
-        "role": "neutral",
-        "displayName": "Warm Surface (sign-off only)",
-        "canonical": "#ece6dc",
-        "tonalRamp": [
-          "#0d0b08",
-          "#292621",
-          "#48443e",
-          "#6a655d",
-          "#8d8880",
-          "#b2ada6",
-          "#d4d0ca",
-          "#f1eee9"
-        ]
-      },
-      "warm-hairline": {
-        "role": "neutral",
-        "displayName": "Warm Hairline (sign-off only)",
-        "canonical": "#ddd5c8",
-        "tonalRamp": [
-          "#0d0b07",
-          "#2a2620",
-          "#49443c",
-          "#6c655a",
-          "#8f887d",
-          "#b3ada4",
-          "#d5d0c8",
-          "#f2eee7"
-        ]
-      },
-      "claim-red-warm": {
-        "role": "primary",
-        "displayName": "Claim Red, Warm",
-        "canonical": "#c81f1f",
-        "tonalRamp": [
-          "#280000",
-          "#550000",
-          "#870006",
-          "#bb1d1d",
-          "#e25247",
-          "#ff8578",
-          "#ffb1a5",
-          "#ffd5ca"
+          "#110c0b",
+          "#2b2524",
+          "#474040",
+          "#696160",
+          "#8c8483",
+          "#b1a9a8",
+          "#d7cfce",
+          "#f5eceb"
         ]
       },
       "night-ground": {
@@ -204,14 +189,44 @@
         "displayName": "Night Ground",
         "canonical": "#09090b",
         "tonalRamp": [
-          "#0b0b0c",
-          "#262628",
-          "#454547",
-          "#666668",
-          "#89898b",
-          "#aeaeb0",
-          "#d1d1d3",
-          "#eeeef0"
+          "#0d0d0f",
+          "#262629",
+          "#424245",
+          "#636366",
+          "#868689",
+          "#aaaaad",
+          "#d0d0d4",
+          "#eeeef1"
+        ]
+      },
+      "night-desk": {
+        "role": "neutral",
+        "displayName": "Night Desk",
+        "canonical": "#18181b",
+        "tonalRamp": [
+          "#0d0d10",
+          "#262629",
+          "#424245",
+          "#636366",
+          "#86868a",
+          "#aaaaae",
+          "#d0d0d5",
+          "#eeeef2"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised",
+        "canonical": "#232327",
+        "tonalRamp": [
+          "#0d0d10",
+          "#26262a",
+          "#424246",
+          "#636367",
+          "#85868b",
+          "#aaaaaf",
+          "#d0d0d6",
+          "#eeeef3"
         ]
       },
       "night-surface": {
@@ -219,14 +234,14 @@
         "displayName": "Night Surface",
         "canonical": "#18181b",
         "tonalRamp": [
-          "#0b0b0c",
-          "#262628",
-          "#454547",
-          "#666669",
-          "#89898c",
-          "#adadb1",
-          "#d1d1d3",
-          "#eeeef0"
+          "#0d0d10",
+          "#262629",
+          "#424245",
+          "#636366",
+          "#86868a",
+          "#aaaaae",
+          "#d0d0d5",
+          "#eeeef2"
         ]
       },
       "night-ink": {
@@ -234,14 +249,14 @@
         "displayName": "Night Ink",
         "canonical": "#f5f5f4",
         "tonalRamp": [
-          "#0b0b0b",
+          "#0d0d0d",
           "#262626",
-          "#454544",
-          "#666665",
-          "#898988",
-          "#aeaead",
+          "#424242",
+          "#636362",
+          "#868685",
+          "#ababaa",
           "#d1d1d0",
-          "#eeeeee"
+          "#eeeeed"
         ]
       },
       "night-ink-2": {
@@ -249,14 +264,14 @@
         "displayName": "Night Ink 2",
         "canonical": "#c7c7c4",
         "tonalRamp": [
-          "#0b0b0a",
-          "#262625",
-          "#454543",
-          "#666664",
-          "#898987",
-          "#aeaeac",
-          "#d1d1cf",
-          "#eeeeed"
+          "#0d0d0b",
+          "#272724",
+          "#424240",
+          "#636361",
+          "#868683",
+          "#ababa8",
+          "#d1d1ce",
+          "#efefeb"
         ]
       },
       "night-ink-3": {
@@ -264,14 +279,14 @@
         "displayName": "Night Ink 3",
         "canonical": "#9c9c98",
         "tonalRamp": [
-          "#0b0b0a",
-          "#272724",
-          "#454542",
-          "#666663",
-          "#898986",
-          "#aeaeab",
-          "#d1d1ce",
-          "#eeeeec"
+          "#0d0d0b",
+          "#272723",
+          "#43433f",
+          "#636360",
+          "#868682",
+          "#ababa7",
+          "#d1d1cd",
+          "#efefea"
         ]
       },
       "night-hairline": {
@@ -279,14 +294,14 @@
         "displayName": "Night Hairline",
         "canonical": "#2a2a2d",
         "tonalRamp": [
-          "#0b0b0c",
-          "#262628",
-          "#454547",
-          "#666669",
-          "#89898c",
-          "#adadb0",
-          "#d1d1d3",
-          "#eeeef0"
+          "#0d0d10",
+          "#262629",
+          "#424245",
+          "#636366",
+          "#868689",
+          "#aaaaae",
+          "#d0d0d4",
+          "#eeeef2"
         ]
       },
       "claim-red-night": {
@@ -294,104 +309,164 @@
         "displayName": "Claim Red, Night",
         "canonical": "#ef5a55",
         "tonalRamp": [
-          "#260000",
-          "#520002",
-          "#820f16",
-          "#b52a2c",
-          "#db5853",
-          "#f98980",
-          "#ffb4ab",
-          "#ffd7cf"
+          "#220102",
+          "#4e0307",
+          "#7e0e14",
+          "#ac3130",
+          "#d55852",
+          "#f8847b",
+          "#fbc0ba",
+          "#fee9e6"
         ]
       },
       "count-0": {
         "role": "secondary",
         "displayName": "Count None",
-        "canonical": "#e5e5e2",
+        "canonical": "#e3e7eb",
         "tonalRamp": [
-          "#0b0b0a",
-          "#262625",
-          "#454543",
-          "#666664",
-          "#898987",
-          "#aeaeac",
-          "#d1d1cf",
-          "#eeeeed"
+          "#0b0e10",
+          "#24272a",
+          "#404346",
+          "#606467",
+          "#83878a",
+          "#a7abaf",
+          "#cdd1d5",
+          "#ebeff3"
         ]
       },
       "count-1": {
         "role": "secondary",
-        "displayName": "Count Teal 1",
-        "canonical": "#6fb9b0",
+        "displayName": "Count Blue 1",
+        "canonical": "#a9bfe5",
         "tonalRamp": [
-          "#062624",
-          "#0e4743",
-          "#1d6d65",
-          "#3a9389",
-          "#6fb9b0",
-          "#a9e3dc",
-          "#d4f0ec",
-          "#eef9f7"
+          "#010b26",
+          "#152643",
+          "#304262",
+          "#506485",
+          "#7287aa",
+          "#96acd1",
+          "#bcd2f9",
+          "#e6effe"
         ]
       },
       "count-2": {
         "role": "secondary",
-        "displayName": "Count Teal 2",
-        "canonical": "#3a9389",
+        "displayName": "Count Blue 2",
+        "canonical": "#678ccf",
         "tonalRamp": [
-          "#062624",
-          "#0e4743",
-          "#1d6d65",
-          "#3a9389",
-          "#6fb9b0",
-          "#a9e3dc",
-          "#d4f0ec",
-          "#eef9f7"
+          "#00092b",
+          "#04215b",
+          "#1f3f7c",
+          "#3f62a1",
+          "#6186c8",
+          "#84abf0",
+          "#bad2fc",
+          "#e6effe"
         ]
       },
       "count-3": {
         "role": "secondary",
-        "displayName": "Count Teal 3",
-        "canonical": "#1d6d65",
+        "displayName": "Count Blue 3",
+        "canonical": "#3456a3",
         "tonalRamp": [
-          "#062624",
-          "#0e4743",
-          "#1d6d65",
-          "#3a9389",
-          "#6fb9b0",
-          "#a9e3dc",
-          "#d4f0ec",
-          "#eef9f7"
+          "#000139",
+          "#041c65",
+          "#1d3c87",
+          "#3c5fad",
+          "#5d83d4",
+          "#81a9fd",
+          "#bcd1fb",
+          "#e7effe"
         ]
       },
       "count-4": {
         "role": "secondary",
-        "displayName": "Count Teal 4 or more",
-        "canonical": "#0e4743",
+        "displayName": "Count Blue 4 or more",
+        "canonical": "#1d3168",
         "tonalRamp": [
-          "#062624",
-          "#0e4743",
-          "#1d6d65",
-          "#3a9389",
-          "#6fb9b0",
-          "#a9e3dc",
-          "#d4f0ec",
-          "#eef9f7"
+          "#010237",
+          "#0f2156",
+          "#293f77",
+          "#48619c",
+          "#6a84c3",
+          "#8da9ea",
+          "#bdd1fd",
+          "#e7effe"
         ]
       },
       "count-untracked": {
         "role": "secondary",
         "displayName": "Count Untracked",
-        "canonical": "#f3f3f1",
+        "canonical": "#f1f4f6",
         "tonalRamp": [
-          "#0b0b0b",
-          "#262625",
-          "#454544",
-          "#666664",
-          "#898988",
-          "#aeaeac",
-          "#d1d1d0",
-          "#eeeeed"
+          "#0c0e0f",
+          "#252728",
+          "#404344",
+          "#616465",
+          "#848688",
+          "#a8abad",
+          "#ced1d3",
+          "#eceff1"
+        ]
+      },
+      "night-count-1": {
+        "role": "secondary",
+        "displayName": "Night Count Blue 1",
+        "canonical": "#2e4774",
+        "tonalRamp": [
+          "#00092c",
+          "#0e244e",
+          "#29416e",
+          "#486392",
+          "#6a87b8",
+          "#8eacdf",
+          "#b9d2fe",
+          "#e6efff"
+        ]
+      },
+      "night-count-2": {
+        "role": "secondary",
+        "displayName": "Night Count Blue 2",
+        "canonical": "#5171ab",
+        "tonalRamp": [
+          "#00092b",
+          "#082255",
+          "#234076",
+          "#43629b",
+          "#6586c2",
+          "#88abe9",
+          "#bad2fc",
+          "#e6effe"
+        ]
+      },
+      "night-count-3": {
+        "role": "secondary",
+        "displayName": "Night Count Blue 3",
+        "canonical": "#7e9fd9",
+        "tonalRamp": [
+          "#000a2a",
+          "#092353",
+          "#254173",
+          "#456398",
+          "#6686bf",
+          "#8aabe6",
+          "#b8d2fe",
+          "#e6efff"
+        ]
+      },
+      "night-count-4": {
+        "role": "secondary",
+        "displayName": "Night Count Blue 4",
+        "canonical": "#c0d2f1",
+        "tonalRamp": [
+          "#030c21",
+          "#19263e",
+          "#34435c",
+          "#54647f",
+          "#7687a3",
+          "#9aacc9",
+          "#c0d2f1",
+          "#e6effe"
         ]
       }
     },
@@ -513,7 +588,7 @@
       "refersTo": "command",
       "description": "The one action style: a hairline pill for See all, Watch, Share, Copy a plain summary, Report a problem.",
       "html": "<button class=\"ds-command\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><polyline points=\"16 6 12 2 8 6\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"15\"/></svg>Share</button>",
-      "css": ".ds-command{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:9999px;border:1px solid var(--c-rule,#e5e5e2);background:transparent;color:var(--c-ink,#111111);font:500 14px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer;transition:border-color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-command:hover{border-color:var(--c-ink,#111111)}.ds-command:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}.ds-command[aria-pressed=true]{border-color:var(--c-ink,#111111)}"
+      "css": ".ds-command{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:9999px;border:1px solid var(--c-rule,#dce0e4);background:transparent;color:var(--c-ink,#15171c);font:500 14px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer;transition:border-color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-command:hover{border-color:var(--c-ink,#15171c)}.ds-command:focus-visible{outline:2px solid var(--c-focus,#15171c);outline-offset:2px}.ds-command[aria-pressed=true]{border-color:var(--c-ink,#15171c)}"
     },
     {
       "name": "Round command",
@@ -521,7 +596,7 @@
       "refersTo": "command-round",
       "description": "A theme row's previous and next: a 40px hairline circle with an arrow.",
       "html": "<button class=\"ds-round\" aria-label=\"Next\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button><button class=\"ds-round\" disabled aria-label=\"Previous\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></svg></button>",
-      "css": ".ds-round{display:inline-grid;place-items:center;width:40px;height:40px;margin-right:8px;border-radius:9999px;border:1px solid var(--c-rule,#e5e5e2);background:transparent;color:var(--c-ink,#111111);cursor:pointer;transition:border-color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-round:hover:not(:disabled){border-color:var(--c-ink,#111111)}.ds-round:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}.ds-round:disabled{color:var(--c-ink-3,#61615f);cursor:default}"
+      "css": ".ds-round{display:inline-grid;place-items:center;width:40px;height:40px;margin-right:8px;border-radius:9999px;border:1px solid var(--c-rule,#dce0e4);background:transparent;color:var(--c-ink,#15171c);cursor:pointer;transition:border-color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-round:hover:not(:disabled){border-color:var(--c-ink,#15171c)}.ds-round:focus-visible{outline:2px solid var(--c-focus,#15171c);outline-offset:2px}.ds-round:disabled{color:var(--c-ink-3,#5e646d);cursor:default}"
     },
     {
       "name": "Choice",
@@ -529,7 +604,7 @@
       "refersTo": "choice",
       "description": "A pick-one list as words; the chosen one in ink and underlined, no fill or border.",
       "html": "<nav class=\"ds-choices\"><a class=\"ds-choice\" aria-current=\"page\" href=\"#\">Latest</a><a class=\"ds-choice\" href=\"#\">Trending</a></nav>",
-      "css": ".ds-choices{display:flex;gap:20px}.ds-choice{min-height:32px;display:inline-flex;align-items:center;font:400 15px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3b3b3a);text-decoration:none;text-underline-offset:6px;text-decoration-thickness:1px;transition:color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-choice:hover{color:var(--c-ink,#111111)}.ds-choice[aria-current]{color:var(--c-ink,#111111);text-decoration-line:underline}.ds-choice:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}"
+      "css": ".ds-choices{display:flex;gap:20px}.ds-choice{min-height:32px;display:inline-flex;align-items:center;font:400 15px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3e434b);text-decoration:none;text-underline-offset:6px;text-decoration-thickness:1px;transition:color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-choice:hover{color:var(--c-ink,#15171c)}.ds-choice[aria-current]{color:var(--c-ink,#15171c);text-decoration-line:underline}.ds-choice:focus-visible{outline:2px solid var(--c-focus,#15171c);outline-offset:2px}"
     },
     {
       "name": "Side menu",
@@ -537,7 +612,7 @@
       "refersTo": "side-menu",
       "description": "The 240px left menu on the surface grey: icon-and-word rows, the current place in the page's ground, themes under a small heading.",
       "html": "<nav class=\"ds-menu\"><a class=\"ds-menu-row\" aria-current=\"page\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Home</a><a class=\"ds-menu-row\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/></svg>Everything</a><p class=\"ds-menu-head\">Themes</p><a class=\"ds-menu-row ds-menu-sub\" href=\"#\">Data breaches</a><a class=\"ds-menu-row ds-menu-sub\" href=\"#\">Update now</a></nav>",
-      "css": ".ds-menu{display:flex;flex-direction:column;gap:2px;width:240px;padding:24px 12px;background:var(--c-surface,#f4f4f3);box-sizing:border-box}.ds-menu-row{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:10px;font:400 15px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3b3b3a);text-decoration:none;transition:color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-menu-row:hover{color:var(--c-ink,#111111)}.ds-menu-row[aria-current]{background:var(--c-bg,#ffffff);color:var(--c-ink,#111111);font-weight:500}.ds-menu-row:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:2px}.ds-menu-head{margin:22px 0 4px;padding:0 12px;font:700 13px/18px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-3,#61615f)}.ds-menu-sub{padding-left:42px}"
+      "css": ".ds-menu{display:flex;flex-direction:column;gap:2px;width:240px;padding:24px 12px;background:var(--c-shell,#e2e8ee);box-sizing:border-box}.ds-menu-row{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:10px;font:400 15px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3e434b);text-decoration:none;transition:color 140ms cubic-bezier(0.22,1,0.36,1)}.ds-menu-row:hover{color:var(--c-ink,#15171c)}.ds-menu-row[aria-current]{background:var(--c-raised,#fbfcfd);color:var(--c-ink,#15171c);font-weight:500}.ds-menu-row:focus-visible{outline:2px solid var(--c-focus,#15171c);outline-offset:2px}.ds-menu-head{margin:22px 0 4px;padding:0 12px;font:700 13px/18px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-3,#5e646d)}.ds-menu-sub{padding-left:42px}"
     },
     {
       "name": "Featured post",
@@ -545,7 +620,7 @@
       "refersTo": "featured-picture",
       "description": "The featured incident: a 20px-cornered picture with the headline in white on the legibility shade over its foot.",
       "html": "<article class=\"ds-featured\"><div class=\"ds-featured-pic\"><div class=\"ds-featured-band\"><h2>Retailer confirms customer records were taken in a break-in</h2></div></div><p class=\"ds-featured-what\">The company says names, emails and order histories were copied from a support system.</p><p class=\"ds-meta\">Data breach · Example Retail</p><p class=\"ds-meta\"><b>Confirmed by the company</b> · First reported <span class=\"ds-fig\">2 Dec</span></p></article>",
-      "css": ".ds-featured{max-width:560px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-featured-pic{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#8a9aa6,#c9c2b4)}.ds-featured-band{position:absolute;inset:auto 0 0 0;padding:96px 28px 24px;background:linear-gradient(to top,rgb(17 17 17 / .86) 0%,rgb(17 17 17 / .8) 62%,rgb(17 17 17 / 0) 100%)}.ds-featured-band h2{margin:0;color:#fff;font:700 30px/36px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-0.02em}.ds-featured-what{margin:16px 0 8px;font-size:16px;line-height:24px;color:var(--c-ink-2,#3b3b3a)}.ds-meta{margin:0 0 4px;font-size:13px;line-height:18px;color:var(--c-ink-3,#61615f)}.ds-meta b{font-weight:500;color:var(--c-ink,#111111)}.ds-fig{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}"
+      "css": ".ds-featured{max-width:560px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-featured-pic{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#8a9aa6,#c9c2b4)}.ds-featured-band{position:absolute;inset:auto 0 0 0;padding:96px 28px 24px;background:linear-gradient(to top,rgb(17 17 17 / .86) 0%,rgb(17 17 17 / .8) 62%,rgb(17 17 17 / 0) 100%)}.ds-featured-band h2{margin:0;color:#fff;font:700 30px/36px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-0.02em}.ds-featured-what{margin:16px 0 8px;font-size:16px;line-height:24px;color:var(--c-ink-2,#3e434b)}.ds-meta{margin:0 0 4px;font-size:13px;line-height:18px;color:var(--c-ink-3,#5e646d)}.ds-meta b{font-weight:500;color:var(--c-ink,#15171c)}.ds-fig{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}"
     },
     {
       "name": "Post card",
@@ -553,7 +628,7 @@
       "refersTo": "post-card",
       "description": "A card in a theme row or a grid: picture, headline, one line, kind and who, how sure and when. No frame.",
       "html": "<article class=\"ds-card\"><div class=\"ds-card-pic\"></div><h3><a href=\"#\">Phone maker fixes a flaw attackers are already using</a></h3><p class=\"ds-card-what\">An update closes a hole that let a booby-trapped message run code.</p><p class=\"ds-card-meta\">Security flaw · Example Phones</p><p class=\"ds-card-meta\"><span class=\"ds-claim\">Claimed by attackers</span> · <span class=\"ds-fig\">1 Dec</span></p></article>",
-      "css": ".ds-card{max-width:320px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-card-pic{aspect-ratio:3/2;border-radius:16px;background:var(--c-surface,#f4f4f3)}.ds-card h3{margin:12px 0 0;font:700 17px/23px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-0.01em}.ds-card h3 a{color:var(--c-ink,#111111);text-decoration:none}.ds-card h3 a:hover,.ds-card h3 a:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.ds-card-what{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--c-ink-2,#3b3b3a)}.ds-card-meta{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--c-ink-3,#61615f)}.ds-card-meta+.ds-card-meta{margin-top:2px}.ds-claim{font-weight:500;color:var(--c-accent,#d92727)}.ds-fig{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}"
+      "css": ".ds-card{max-width:320px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-card-pic{aspect-ratio:3/2;border-radius:16px;background:var(--c-pic,#ebeff2)}.ds-card h3{margin:12px 0 0;font:700 17px/23px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-0.01em}.ds-card h3 a{color:var(--c-ink,#15171c);text-decoration:none}.ds-card h3 a:hover,.ds-card h3 a:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.ds-card-what{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--c-ink-2,#3e434b)}.ds-card-meta{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--c-ink-3,#5e646d)}.ds-card-meta+.ds-card-meta{margin-top:2px}.ds-claim{font-weight:500;color:var(--c-accent,#c81f1f)}.ds-fig{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}"
     },
     {
       "name": "Latest row",
@@ -561,7 +636,7 @@
       "refersTo": "latest-thumbnail",
       "description": "A 96px thumbnail with 12px corners, a bold headline and one meta line.",
       "html": "<article class=\"ds-latest\"><div class=\"ds-latest-pic\"></div><div><h3>Hospital group says patient systems are back after an attack</h3><p>Reported by 3 outlets · <span class=\"ds-fig\">30 Nov</span></p></div></article>",
-      "css": ".ds-latest{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;max-width:380px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-latest-pic{aspect-ratio:4/3;border-radius:12px;background:var(--c-surface,#f4f4f3)}.ds-latest h3{margin:0 0 4px;font:700 15px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink,#111111)}.ds-latest p{margin:0;font-size:13px;line-height:18px;color:var(--c-ink-3,#61615f)}.ds-fig{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}"
+      "css": ".ds-latest{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;max-width:380px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-latest-pic{aspect-ratio:4/3;border-radius:12px;background:var(--c-pic,#ebeff2)}.ds-latest h3{margin:0 0 4px;font:700 15px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink,#15171c)}.ds-latest p{margin:0;font-size:13px;line-height:18px;color:var(--c-ink-3,#5e646d)}.ds-fig{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}"
     },
     {
       "name": "Term",
@@ -569,7 +644,7 @@
       "refersTo": "term-popover",
       "description": "A term kept as written with a dotted underline; its explanation in an ink popover.",
       "html": "<p class=\"ds-term-text\">Attackers used a <button class=\"ds-term\">zero-day</button> in the VPN.</p><div class=\"ds-term-pop\"><b>zero-day</b><p>A flaw attackers knew about and used before the maker had a fix ready.</p><a href=\"#\">All terms</a></div>",
-      "css": ".ds-term-text{font:400 16px/24px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3b3b3a)}.ds-term{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;text-decoration:underline dotted 1px var(--c-ink-3,#61615f);text-underline-offset:3px}.ds-term:hover{text-decoration-color:var(--c-ink,#111111)}.ds-term:focus-visible{outline:2px solid var(--c-focus,#111111);outline-offset:1px;border-radius:2px}.ds-term-pop{width:300px;padding:14px;border-radius:12px;background:var(--c-ink,#111111);color:var(--c-bg,#ffffff);font:400 14px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;box-shadow:0 4px 6px -1px rgb(0 0 0 / .1),0 2px 4px -2px rgb(0 0 0 / .1)}.ds-term-pop p{margin:6px 0}.ds-term-pop a{font-size:13px;color:inherit;opacity:.8;text-underline-offset:4px}.ds-term-pop a:hover{opacity:1}"
+      "css": ".ds-term-text{font:400 16px/24px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-2,#3e434b)}.ds-term{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;text-decoration:underline dotted 1px var(--c-ink-3,#5e646d);text-underline-offset:3px}.ds-term:hover{text-decoration-color:var(--c-ink,#15171c)}.ds-term:focus-visible{outline:2px solid var(--c-focus,#15171c);outline-offset:1px;border-radius:2px}.ds-term-pop{width:300px;padding:14px;border-radius:12px;background:var(--c-ink,#15171c);color:var(--c-bg,#f8f9fb);font:400 14px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;box-shadow:0 4px 6px -1px rgb(0 0 0 / .1),0 2px 4px -2px rgb(0 0 0 / .1)}.ds-term-pop p{margin:6px 0}.ds-term-pop a{font-size:13px;color:inherit;opacity:.8;text-underline-offset:4px}.ds-term-pop a:hover{opacity:1}"
     },
     {
       "name": "Note field",
@@ -577,14 +652,14 @@
       "refersTo": "note-field",
       "description": "The report form's optional note: hairline, 8px corners, ink border on focus.",
       "html": "<label class=\"ds-field-label\" for=\"ds-note\">Anything to add (optional)</label><textarea id=\"ds-note\" class=\"ds-field\" rows=\"3\"></textarea>",
-      "css": ".ds-field-label{display:block;margin-bottom:4px;font:400 13px/18px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-3,#61615f)}.ds-field{width:300px;padding:8px 10px;border:1px solid var(--c-rule,#e5e5e2);border-radius:8px;background:var(--c-bg,#ffffff);color:var(--c-ink,#111111);font:400 14px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-field:focus-visible{outline:none;border-color:var(--c-ink,#111111)}"
+      "css": ".ds-field-label{display:block;margin-bottom:4px;font:400 13px/18px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--c-ink-3,#5e646d)}.ds-field{width:300px;padding:8px 10px;border:1px solid var(--c-rule,#dce0e4);border-radius:8px;background:transparent;color:var(--c-ink,#15171c);font:400 14px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif}.ds-field:focus-visible{outline:none;border-color:var(--c-ink,#15171c)}"
     }
   ],
   "narrative": {
     "northStar": "The Four-Answer Feed",
-    "overview": "A calm feed that answers four plain questions per incident, never a security news front page. One featured incident is told large, the latest sit beside it, then rows by what a reader should do. Every post, at every size, gives its answers in the same order and the same words: what happened, who is affected, how sure we are, what to do. The look is quiet on purpose: neutral ink on a white ground, one surface grey for the menu and anything held, pictures with soft corners, and words before decoration. It refuses the security-news default of a dense headline wall with category tags, tickers and threat imagery.\n\nThe shell is a light left menu beside content that uses the whole width, with the owner's lockup centred over the content and search at the right. Density is a reading density, not a dashboard's: spacing separates where a box would elsewhere, a hairline parts the large blocks, and the instruments (globe, calendar, charts) live on Trends, not on the first page.\n\nColour is not decided. The owner will choose from `docs/design/checkpoint/palette-options.png`; until then the system is neutral ink, with the teal count ramp used only on Trends and red kept for attacker claims and failures. A warm ground exists only to show the owner the same page on a warm paper for sign-off; no reader can reach it.",
+    "overview": "**Creative North Star: \"The Four-Answer Feed\"**\n\nA calm feed that answers four plain questions per incident, never a security news front page. One featured incident is told large, the latest sit beside it, then rows by what a reader should do. Every post, at every size, gives its answers in the same order and the same words: what happened, who is affected, how sure we are, what to do. The look is quiet on purpose: the menu and header on a blue-grey desk, the content on a near-white sheet laid over it, pictures with soft corners, and words before decoration. It refuses the security-news default of a dense headline wall with category tags, tickers and threat imagery.\n\nThe shell is a light left menu beside content that uses the whole width, with the owner's lockup centred over the content and search at the right. Density is a reading density, not a dashboard's: spacing separates where a box would elsewhere, a hairline parts the large blocks, and the instruments (globe, calendar, charts) live on Trends, not on the first page.\n\nColour was decided on 2026-12-02: the owner chose option C, \"desk and sheet\", from three token sets shown side by side (the owner's words on the site before it: \"a bit too white\"). The sheet is the layout's ground, not a card: everything a reader reads sits on it, the menu and header sit on the desk around it, and nothing else is boxed. Counts are one deep blue ramp on Trends; red stays for attacker claims and failures.",
     "keyCharacteristics": [
-      "Neutral ink on white, one surface grey, red only for claims and failures; colour pending the owner's choice.",
+      "A near-white sheet on a blue-grey desk, cool greys for what is held, deep blue only for counts, red only for claims and failures.",
       "The Helvetica Neue system stack throughout; monospace only for times, counts and identifiers.",
       "Pictures carry the page: 20px featured, 16px cards, 12px thumbnails, no frames around cards.",
       "A 240px left menu, content up to 1560px, a bottom bar and a menu sheet on phones.",
@@ -593,18 +668,18 @@
     ],
     "rules": [
       {
-        "name": "The Undecided Colour Rule",
-        "body": "No new hue enters the system until the owner picks from the palette options. Neutral ink does the work; teal stays on Trends.",
+        "name": "The Desk-and-Sheet Rule",
+        "body": "There are two grounds and only two: the desk (menu, header) and the sheet (everything read). The sheet is the layout's ground, not a card: it carries no border or shadow, nothing inside it is boxed to imitate it, and no third tinted panel is laid on it. A control that must lift (a field, a popover, the tab bar) takes the raised fill, never a mix of ink over the page, which reads as dull grey on a tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Hue-Per-Job Rule",
+        "body": "Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; no further hue enters without the owner.",
         "section": "colors"
       },
       {
         "name": "The Claim Red Rule",
-        "body": "Red marks an attacker claim or a failure and nothing else: never a count, a brand accent, a link or a highlight. On the warm ground it steps darker.",
-        "section": "colors"
-      },
-      {
-        "name": "The Sign-Off Ground Rule",
-        "body": "The warm ground is a screenshot variant for the owner's choice, never a theme a reader can switch to.",
+        "body": "Red marks an attacker claim or a failure and nothing else: never a count, a brand accent, a link or a highlight.",
         "section": "colors"
       },
       {
@@ -641,7 +716,8 @@
       "**Do** put kind and who in a quiet ink-3 line under the headline.",
       "**Do** keep pictures at 20px featured, 16px cards and pictures, 12px thumbnails and popovers.",
       "**Do** keep the shell at a 240px menu and content up to 1560px, with the tab bar and menu sheet on phones.",
-      "**Do** set red only for attacker claims and failures, a step darker on the warm ground."
+      "**Do** set red only for attacker claims and failures.",
+      "**Do** put what is read on the sheet and the menu and header on the desk; lift a field, a popover or the tab bar on the raised fill."
     ],
     "donts": [
       "**Don't** use glow, gradient washes, decorative dots or uppercase mono labels (the owner's bans). The featured fade is a legibility shade, nothing more.",
@@ -649,7 +725,8 @@
       "**Don't** write a caption that repeats its heading.",
       "**Don't** add a third control style, a framed card, or a box where spacing can separate.",
       "**Don't** put the globe, calendar or charts on the first page; they belong on Trends.",
-      "**Don't** add a hue before the owner chooses the palette, or use teal outside Trends.",
+      "**Don't** add a hue beyond the count blue and the claim red, or use the count blue outside Trends.",
+      "**Don't** frame the sheet, give it a shadow, or lay a third tinted panel on it.",
       "**Don't** ship a font file or a display face without the owner's decision.",
       "**Don't** show a photo on an attacker claim; its mark stands in."
     ]

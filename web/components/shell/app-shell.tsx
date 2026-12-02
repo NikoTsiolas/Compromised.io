@@ -49,7 +49,7 @@ export function AppShell({
               <Link
                 href="/search"
                 aria-label="Search"
-                className="grid size-10 place-items-center rounded-full bg-surface text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink md:hidden"
+                className="grid size-10 place-items-center rounded-full bg-raised text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink md:hidden"
               >
                 <Search aria-hidden className="size-[18px]" strokeWidth={1.75} />
               </Link>
@@ -60,10 +60,13 @@ export function AppShell({
             </div>
           </header>
         </ViewTransition>
-        <main id="main" className={`${CONTENT} flex-1 pt-4 pb-10 lg:pt-8`}>
-          {children}
-        </main>
-        <SiteFooter status={status} />
+        {/* the reading sheet: the page's own ground under the content and the footer */}
+        <div className="sheet flex flex-1 flex-col">
+          <main id="main" className={`${CONTENT} flex-1 pt-4 pb-10 lg:pt-8`}>
+            {children}
+          </main>
+          <SiteFooter status={status} />
+        </div>
       </div>
       <BottomTabBar
         current={current}

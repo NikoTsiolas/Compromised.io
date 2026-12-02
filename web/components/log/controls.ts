@@ -15,4 +15,4 @@ export const command =
 /** A text field (#24's sign-in and My services): a hairline box, the label above it. Not a
  * third control style: it is where a reader types, and commands stay hairline pills. */
 export const field =
-  "h-11 w-full min-w-0 rounded-[10px] border border-rule bg-transparent px-3.5 text-[16px] leading-6 text-ink outline-none transition-colors duration-(--motion-fast) placeholder:text-ink-3 hover:border-ink-3 focus-visible:border-ink";
+  "h-11 w-full min-w-0 rounded-[10px] border border-rule bg-raised px-3.5 text-[16px] leading-6 text-ink outline-none transition-colors duration-(--motion-fast) placeholder:text-ink-3 hover:border-ink-3 focus-visible:border-ink";

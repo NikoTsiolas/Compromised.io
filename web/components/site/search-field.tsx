@@ -27,7 +27,7 @@ export function SearchField() {
         if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
       }}
       data-open={open || undefined}
-      className="group/sek relative h-10 w-[104px] overflow-hidden rounded-full bg-surface transition-[width] duration-[320ms] ease-[cubic-bezier(0.3,1.25,0.4,1)] data-open:w-72"
+      className="group/sek relative h-10 w-[104px] overflow-hidden rounded-full bg-raised transition-[width] duration-[320ms] ease-[cubic-bezier(0.3,1.25,0.4,1)] data-open:w-72"
     >
       <Search
         aria-hidden

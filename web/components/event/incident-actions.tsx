@@ -173,7 +173,7 @@ export function ReportProblem({ eventId }: { eventId: number }) {
       <PopoverContent
         side="bottom"
         align="start"
-        className="w-[min(340px,calc(100vw-32px))] gap-3 rounded-[12px] bg-background p-4 text-ink ring-1 ring-rule"
+        className="w-[min(340px,calc(100vw-32px))] gap-3 rounded-[12px] bg-raised p-4 text-ink ring-1 ring-rule"
       >
         {state === "sent" ? (
           <p className="text-[15px] leading-[22px]" role="status">
@@ -213,7 +213,7 @@ export function ReportProblem({ eventId }: { eventId: number }) {
                 maxLength={500}
                 rows={3}
                 onChange={(e) => setNote(e.target.value)}
-                className="rounded-[8px] border border-rule bg-background px-2.5 py-2 text-[14px] leading-5 text-ink focus-visible:border-ink focus-visible:outline-none"
+                className="rounded-[8px] border border-rule bg-transparent px-2.5 py-2 text-[14px] leading-5 text-ink focus-visible:border-ink focus-visible:outline-none"
               />
             </div>
             {state === "error" && (

@@ -1,3 +1,42 @@
+# Colour decided: desk and sheet (option C, 2026-12-02)
+
+The owner found the rebuilt site "a bit too white" and chose option C, "desk and sheet", from
+three token sets shown on the first page, an incident and Trends. The menu and header sit on a
+blue-grey desk (`#e2e8ee`); everything read sits on a near-white sheet (`#f8f9fb`) laid over it,
+rounded 20px at the top-left beside the menu (both top corners on phones). Ink is `#15171c`,
+`#3e434b`, `#5e646d`; anything held is `#ebeff2`; fields, popovers, the menu's current place and
+the phone tab bar lift on a raised `#fbfcfd`; a picture waits on `#ebeff2`. Counts moved from
+teal to one deep blue (`#a9bfe5`, `#678ccf`, `#3456a3`, `#1d3168`); the claim red is a step
+darker (`#c81f1f`) so it keeps AA on the tint. In the dark the sheet is the recessed panel
+(`#09090b`) inside a lighter desk (`#18181b`). The decision and its rules are in `web/DESIGN.md`.
+
+Applied by hand on top of the tabbed incident page and the sign-in and My services screens, which
+the option's patch predated. Beyond the patch: text fields, the report popover, the chart's
+tooltip and the lookup's command lift on the raised fill; the phone tab bar has its own raised
+fill with the chosen item on the desk colour (a mix of ink over the tint read as dull grey); the
+five no-picture tile grounds were cooled to sit on the sheet; the warm sign-off ground is gone.
+
+| Page | 1440 | Phone |
+|---|---|---|
+| First page | [light](colour-c-home-1440-light.png), [dark](colour-c-home-1440-dark.png) | [light](colour-c-home-phone-light.png) |
+| An incident (Overview) | [light](colour-c-incident-1440-light.png) | [light](colour-c-incident-phone-light.png), [dark](colour-c-incident-phone-dark.png) |
+| Trends | [light](colour-c-trends-1440-light.png) | [light](colour-c-trends-phone-light.png) |
+| My services, signed out | [light](colour-c-my-services-1440-light.png) | [light](colour-c-my-services-phone-light.png) |
+
+Measured with `node web/scripts/contrast.mjs` (every pair passes; the script fails below a
+pair's floor):
+
+| Pair | Light | Dark |
+|---|---|---|
+| Body text (ink-2) on the sheet | 9.45:1 | 11.74:1 |
+| Grey text (ink-3) on the sheet | 5.66:1 | 7.22:1 |
+| Grey text (ink-3) on the desk | 4.83:1 | 6.43:1 |
+| Claim red on the sheet | 5.43:1 | 5.93:1 |
+| Claim red on the desk | 4.63:1 | 5.28:1 |
+| Ink on the raised fill (fields, tab bar) | 17.46:1 | 14.35:1 |
+| Placeholder (ink-3) on the raised fill | 5.81:1 | 5.68:1 |
+| Two incidents (count-2) on the sheet, non-text | 3.20:1 | 4.07:1 |
+
 # Design checkpoint: posts as source cards (ticket #19), with the owner's later notes
 
 Taken on 2026-11-28 from a production build of `claude/ticket-18-incident-log-0afe47` with real
