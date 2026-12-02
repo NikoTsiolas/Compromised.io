@@ -2,7 +2,8 @@
 
 Every client has a token bucket per budget: it holds a minute's worth of requests and refills
 steadily, so a client can burst up to its per-minute budget and then continues at that rate.
-The lookup (POST /v1/lookup) has its own, smaller budget. A refused request is answered 429
+The lookup (POST /v1/lookup) and a reader's report (POST /v1/reports, #23) share their own,
+smaller budget. A refused request is answered 429
 with Retry-After before it reaches any route or the database. /healthz is never limited (the
 platform's health check calls it).
 
@@ -145,7 +146,7 @@ class RateLimit:
         kind, who = client_key(
             headers, peer, proxy_header=self.proxy_header, web_token=self.web_token
         )
-        is_lookup = scope["path"] == "/v1/lookup"
+        is_lookup = scope["path"] in ("/v1/lookup", "/v1/reports")
         if kind == "web":
             budget, per_minute = "web", self.budgets.web_per_minute
         elif is_lookup:

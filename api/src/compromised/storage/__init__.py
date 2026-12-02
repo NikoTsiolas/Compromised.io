@@ -62,6 +62,16 @@ def reset_for_tests(conn: psycopg.Connection) -> None:
 # --- writes -----------------------------------------------------------------------------------
 
 
+def add_report(conn: psycopg.Connection, event_id: int, reason: str, note: str | None) -> bool:
+    """Store a reader's report about an event (#23). False when no such event exists."""
+    row = conn.execute(
+        "insert into reports (event_id, reason, note)"
+        " select id, %s, %s from events where id = %s returning id",
+        (reason, note, event_id),
+    ).fetchone()
+    return row is not None
+
+
 def upsert_source(conn: psycopg.Connection, source: Source) -> None:
     """Mirror a registry entry into the sources table, keeping its health columns."""
     conn.execute(

@@ -8,13 +8,21 @@ from dataclasses import asdict
 from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
 from time import monotonic as system_monotonic
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from psycopg_pool import ConnectionPool
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictStr, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+)
 
 from compromised import catalog, config, health, incident_log, storage, widgets
 from compromised.http_guards import HttpGuards
@@ -316,6 +324,17 @@ class LookupIn(BaseModel):
     )
 
 
+class ReportIn(BaseModel):
+    """A reader's report of a problem with an incident (#23): the event, one reason from a fixed
+    set, and an optional short note. Any other field is refused, so a report can carry nothing
+    else about the reader."""
+
+    model_config = ConfigDict(extra="forbid")
+    event_id: StrictInt
+    reason: Literal["wrong_organisation", "wrong_details", "duplicate", "not_an_incident", "other"]
+    note: Annotated[StrictStr, Field(max_length=500)] | None = None
+
+
 class MatchOut(BaseModel):
     key: str | None  # the catalog key; None for a name only the stored events use
     name: str
@@ -600,6 +619,28 @@ def create_app(
                     )
                 )
         return LookupOut(window_days=lookup_storage.LOOKUP_DAYS, results=results)
+
+    @app.post("/v1/reports", status_code=201)
+    async def report(request: Request, response: Response):
+        """A reader's report of a problem with an incident (#23), stored for the team to review.
+        Nothing about the reader is kept; the answer may not be cached."""
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            body = ReportIn.model_validate(json.loads(await request.body()))
+        except (ValueError, ValidationError):
+            raise HTTPException(
+                status_code=422,
+                detail="Send an event id, one of the listed reasons and at most 500 characters of note.",
+                headers={"Cache-Control": "no-store"},
+            ) from None
+        note = (body.note or "").strip() or None
+        with request.app.state.pool.connection() as conn:
+            stored = storage.add_report(conn, body.event_id, body.reason, note)
+        if not stored:
+            raise HTTPException(
+                status_code=404, detail="No such event.", headers={"Cache-Control": "no-store"}
+            )
+        return {"stored": True}
 
     @app.get("/v1/lookup/names", response_model=CatalogNamesOut)
     def lookup_names(response: Response):

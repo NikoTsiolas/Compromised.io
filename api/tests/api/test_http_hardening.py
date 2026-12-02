@@ -61,8 +61,17 @@ def test_every_route_is_covered_by_the_caching_table(client):
         for route in client.app.routes
         if getattr(route, "include_in_schema", False) and route.path.startswith(("/v1", "/h"))
     }
-    covered = {p.split("?")[0] for _, p, _ in CACHING} | {"/v1/events/{event_id}"}
+    covered = {p.split("?")[0] for _, p, _ in CACHING} | {"/v1/events/{event_id}", "/v1/reports"}
     assert paths <= covered, f"declare caching for: {sorted(paths - covered)}"
+
+
+def test_a_report_is_never_cached_whatever_the_answer(client):
+    """A reader's report (#23) is about one reader's view of one incident: never kept."""
+    refused = client.post("/v1/reports", json={"event_id": 1, "reason": "spam"})
+    missing = client.post("/v1/reports", json={"event_id": 999999, "reason": "duplicate"})
+
+    assert (refused.status_code, refused.headers["cache-control"]) == (422, "no-store")
+    assert (missing.status_code, missing.headers["cache-control"]) == (404, "no-store")
 
 
 def test_one_event_may_be_cached_for_a_minute_and_errors_are_never_cached(client):

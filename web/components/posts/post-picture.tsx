@@ -19,6 +19,7 @@ export function PostPicture({
   morph = false,
   eager = false,
   size = "large",
+  caption = false,
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -28,6 +29,8 @@ export function PostPicture({
   eager?: boolean;
   /** How large the mark is drawn when there is no photo. */
   size?: "large" | "small";
+  /** Credit the photo under it ("Image: publisher"), only while a photo shows. */
+  caption?: boolean;
 }) {
   const photo = photoOf(item);
   const [failed, setFailed] = useState(false);
@@ -70,5 +73,12 @@ export function PostPicture({
       )}
     </div>
   );
-  return morph ? <MediaMorph id={item.id}>{inner}</MediaMorph> : inner;
+  const framed = morph ? <MediaMorph id={item.id}>{inner}</MediaMorph> : inner;
+  if (!caption) return framed;
+  return (
+    <figure>
+      {framed}
+      {showPhoto && <figcaption className="mt-2 text-[13px] leading-[18px] text-ink-3">Image: {photo.publisher}</figcaption>}
+    </figure>
+  );
 }

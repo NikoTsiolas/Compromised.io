@@ -118,7 +118,7 @@ test("the page shows the AI summary with its label, the advice from the source a
     "AI summarySynthetic summary: a serious flaw in Chrome has been fixed in an update.",
   );
   await expect(event).toContainText(
-    "Advice from source Synthetic action: install the latest Chrome update.",
+    "What to do, from the source: Synthetic action: install the latest Chrome update.",
   );
   const details = page.getByRole("region", { name: "Technical details" });
   await expect(details).toContainText("CVE identifiers");
@@ -173,7 +173,7 @@ test("the page has a title and description for sharing, from stored text, with n
   await context.close();
 });
 
-test("the description is the AI summary when there is one", async ({ page: visitor, browser }) => {
+test("the share description carries the summary, how sure we are and what to do", async ({ page: visitor, browser }) => {
   await openEvent(visitor, CHROME);
   // Read as a link preview does: the address loaded on its own by a preview bot, which gets the
   // metadata in the head (a visit from the first page can leave that page's description there
@@ -182,10 +182,13 @@ test("the description is the AI summary when there is one", async ({ page: visit
   const page = await context.newPage();
   await page.goto(visitor.url());
 
-  await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
-    "content",
-    "Synthetic summary: a serious flaw in Chrome has been fixed in an update.",
-  );
+  // (#23) The link preview answers what happened, how sure, and what to do, in plain words.
+  for (const meta of ['head meta[name="description"]', 'head meta[property="og:description"]']) {
+    await expect(page.locator(meta)).toHaveAttribute(
+      "content",
+      /^Synthetic summary: a serious flaw in Chrome has been fixed in an update\. (Confirmed|Flaw confirmed|Reported)[^.]*\. What to do: Synthetic action: install the latest Chrome update\.$/,
+    );
+  }
   await context.close();
 });
 
@@ -243,4 +246,49 @@ test("the event page is the post's family: the headline, its evidence, then the 
   expect(parts.slice(-2)).toEqual(["How it happened", "Technical details"]);
   expect(parts).toContain("Timeline");
   expect(parts.indexOf("Timeline")).toBeLessThan(parts.indexOf("Technical details"));
+});
+
+// #23: the incident page leads with the four answers, in order, then the record; its actions
+// menu holds what a reader does with an incident.
+test("the incident page leads with the four answers, in order, then the timeline and the details", async ({ page }) => {
+  await openEvent(page, ONEPASSWORD);
+  const parts = await page.getByRole("main").locator("h2").allTextContents();
+  expect(parts.slice(0, 5)).toEqual(["What happened", "Who is affected", "How sure we are", "What to do", "Timeline"]);
+  await expect(page.getByRole("main")).toContainText("No source has said what to do yet.");
+  await expect(page.getByRole("main")).toContainText("Everything about 1Password");
+});
+
+test("the actions: Watch, Share, a plain summary, the sources and a report of a problem", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await openEvent(page, ONEPASSWORD);
+  const actions = page.getByRole("complementary", { name: "Actions for this incident" });
+  await expect(actions.getByRole("list", { name: "Actions" }).getByRole("listitem")).toHaveText([
+    "Watch 1Password",
+    "Share",
+    "Copy a plain summary",
+    "Open the sources",
+    "Report a problem",
+  ]);
+  await actions.getByRole("button", { name: "Watch 1Password" }).click();
+  await expect(actions.getByRole("button", { name: "Watch 1Password" })).toHaveAttribute("aria-pressed", "true");
+
+  await actions.getByRole("button", { name: "Copy a plain summary" }).click();
+  await expect(actions.getByRole("status")).toHaveText("Summary copied");
+  const summary = await page.evaluate(() => navigator.clipboard.readText());
+  expect(summary.split("\n")[0]).toBe(ONEPASSWORD);
+  expect(summary).toContain("Who is affected: 1Password");
+  expect(summary).toContain("How sure: Reported by 3 news outlets.");
+  expect(summary).toMatch(/\/events\/\d+$/);
+
+  await actions.getByRole("link", { name: "Open the sources" }).click();
+  await expect(page).toHaveURL(/#event-timeline$/);
+
+  await actions.getByRole("button", { name: "Report a problem" }).click();
+  const form = page.locator("[data-slot=popover-content]");
+  await form.getByRole("button", { name: "Send the report" }).click();
+  await expect(form.getByRole("alert")).toHaveText("Choose what is wrong.");
+  await form.getByRole("radio", { name: "A detail is wrong" }).check();
+  await form.getByLabel("Anything to add (optional)").fill("The date is a day off.");
+  await form.getByRole("button", { name: "Send the report" }).click();
+  await expect(form.getByRole("status")).toContainText("The report is with the team");
 });

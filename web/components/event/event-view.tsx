@@ -1,91 +1,193 @@
-// One event's own page (#11, redesigned for #19, restructured 2026-12-01 with the posts): the
-// same post at its head (the event's headline, one line of metadata, the evidence with every
-// outlet linked and, here only, its evidence confidence with how it is worked out a click away,
-// then the reports' pictures, Watch and Share); then what a reader came for, as a record rather
-// than an article: what happened in plain words, what to do if a source says so, every report in
-// the order it was published with each publisher's headline linking out, how it happened, and
-// the technical details last. Each part is a row with its name at the left (above it on phones).
-// Every string from the API is rendered as React text, never as HTML.
+// One incident's own page (#11; rebuilt for #23 on the owner's words, 2026-12-01: "very detailed
+// and nothing overly verbose", "easy to act on and share", with "an actions menu"). It leads with
+// the four answers every post gives, in the same order and plain words (lib/post.ts): what
+// happened, who is affected, how sure we are (in words, then the evidence confidence with how it
+// is worked out a click away), and what to do. Then the timeline of reports, each publisher's
+// headline linking out; then how it happened; the technical details last. The actions (Watch,
+// Share, copy a plain summary, open the sources, report a problem) hold in view beside the
+// record on a desktop and sit under the headline on a phone. Every string from the API is
+// rendered as React text, never as HTML.
+import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { SourceCard } from "@/components/bencho-pro/source-card/source-card";
+import { IncidentActions } from "@/components/event/incident-actions";
 import { LocalTime } from "@/components/feed/local-time";
-import { AiLabel, summaryText, TechnicalFacts } from "@/components/feed/story-parts";
+import { AiLabel, TechnicalFacts } from "@/components/feed/story-parts";
+import { PostPicture } from "@/components/posts/post-picture";
+import { Todo } from "@/components/posts/todo";
+import { Term, WithTerms } from "@/components/terms/term";
 import type { FeedItem } from "@/lib/feed";
+import { answer } from "@/lib/post";
+import { trustTerm } from "@/lib/terms";
+import { cn } from "@/lib/utils";
 
 export function EventView({ item }: { item: FeedItem }) {
-  // A release (#21) says what it holds first, then its summary.
-  const summary = item.release ? { text: item.release.summary, ai: false } : summaryText(item);
+  const a = answer(item);
   const how = Boolean(item.attackVector) || Boolean(item.threatActors?.length);
+  const outlets = item.sources.filter((s, i) => item.sources.findIndex((x) => x.publisher === s.publisher) === i);
+  const sureTerm = a.sure ? trustTerm(a.sure.words) : undefined;
 
   return (
-    <div className="mx-auto max-w-[880px]">
-      <SourceCard item={item} details={null} page />
+    <article aria-labelledby="event-title" className="grid grid-cols-1 gap-x-14 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="min-w-0 max-w-[820px]">
+        <p className="text-[14px] leading-5 text-ink-3" data-slot="kind">
+          {[a.kind, a.who].filter(Boolean).join(" · ")}
+        </p>
+        <h1
+          id="event-title"
+          className="mt-2 text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[38px] sm:leading-[44px]"
+        >
+          {a.headline}
+        </h1>
+        <p className="mt-3 text-[14px] leading-5 text-ink-3">
+          First reported <LocalTime iso={item.publishedAt} style="short" className="font-mono text-[13px]" />
+          {" · "}
+          {item.sources.length} {item.sources.length === 1 ? "report" : "reports"}
+          {item.investigating && " · Under investigation"}
+        </p>
 
-      <div className="mt-10 border-t border-rule">
-        {summary && (
+        <div className="mt-6 lg:hidden">
+          <IncidentActions item={item} eventId={Number(item.id)} />
+        </div>
+
+        <div className="mt-6">
+          <PostPicture item={item} morph eager caption className="aspect-[16/9] rounded-[20px]" />
+        </div>
+
+        <div className="mt-8 border-t border-rule">
           <Part id="event-what" title="What happened">
-            <p className="max-w-[64ch] text-[17px] leading-[27px] text-ink">
-              {summary.ai && <AiLabel />}
-              {summary.text}
+            {a.what ? (
+              <p className="text-[17px] leading-[27px] text-ink">
+                {a.what.ai && <AiLabel />}
+                <WithTerms text={a.what.text} />
+              </p>
+            ) : (
+              <p className="text-[17px] leading-[27px] text-ink-2">No source has described it in more detail yet.</p>
+            )}
+          </Part>
+
+          <Part id="event-who" title="Who is affected">
+            <p className="text-[17px] leading-[27px] text-ink">
+              {a.who ?? "The reports name no organisation."}
+              {item.organization && (
+                <>
+                  {" "}
+                  <Link
+                    href={`/everything?company=${encodeURIComponent(item.organization)}`}
+                    className="text-[15px] text-ink-2 underline decoration-rule underline-offset-4 hover:decoration-ink"
+                  >
+                    Everything about {item.organization}
+                  </Link>
+                </>
+              )}
             </p>
           </Part>
-        )}
 
-        {item.actionLine && (
-          <Part id="event-do" title="What to do">
-            <p className="max-w-[64ch] text-[17px] leading-[27px] font-bold text-ink">
-              <span className="text-[13px] font-normal text-ink-3">Advice from source </span>
-              {item.actionLine}
-            </p>
-          </Part>
-        )}
-
-        <Part id="event-timeline" title="Timeline">
-          {/* Every source, in the order they published, at the time they published. */}
-          <ol aria-labelledby="event-timeline" className="flex flex-col gap-4">
-            {item.sources.map((source) => (
-              <li key={source.url} className="flex flex-col gap-1 text-[15px] leading-[22px]">
-                <span className="font-mono text-xs leading-4 text-ink-3">
-                  <LocalTime iso={source.publishedAt} style="full" />
-                  {" · "}
-                  {source.claim ? "Attacker claim, via " : ""}
-                  {source.publisher}
-                </span>
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ink underline decoration-rule decoration-1 underline-offset-[3px] hover:decoration-ink"
-                >
-                  {source.headline}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </Part>
-
-        {how && (
-          // The values only: the part's own name says what they are.
-          <Part id="event-how" title="How it happened">
-            <div className="flex flex-col gap-1 text-[15px] leading-[22px] text-ink">
-              {item.attackVector && <p>{item.attackVector}</p>}
-              {item.threatActors && item.threatActors.length > 0 && (
-                // A source's attribution, as text. Never a place on the globe.
-                <p>
-                  <span className="text-ink-3">Named by a source: </span>
-                  {item.threatActors.join(", ")}
+          <Part id="event-sure" title="How sure we are">
+            <div className="flex flex-col gap-2 text-[17px] leading-[27px]" role="group" aria-label="Evidence">
+              {a.sure && (
+                <p className={cn("font-bold", a.sure.claimed ? "text-red-ink" : "text-ink", a.sure.disputed && "line-through")}>
+                  {sureTerm ? <Term term={sureTerm}>{a.sure.words}</Term> : a.sure.words}.
+                </p>
+              )}
+              <p className="text-ink-2">
+                Read at{" "}
+                {outlets.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && (i === outlets.length - 1 ? " and " : ", ")}
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={s.headline}
+                      className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink"
+                    >
+                      {s.claim ? `${s.publisher} (attacker claim)` : s.publisher}
+                    </a>
+                  </span>
+                ))}
+                .
+              </p>
+              {item.trust && (
+                <p className="text-[15px] leading-[22px] text-ink-2">
+                  {/* said whole to a screen reader: the label, the score and the outlets together */}
+                  <span className="sr-only" aria-label="Trust" role="note">
+                    {item.trust.label} · {item.trust.score}/100 · Sources: {item.trust.sources.join(", ")}
+                  </span>
+                  <span aria-hidden>
+                    Evidence confidence <span className="font-mono font-bold text-ink tabular">{item.trust.score}</span>
+                    <span className="font-mono text-[13px]">/100</span>
+                    {" · "}
+                  </span>
+                  <Link href="/how-we-score" className="underline decoration-rule underline-offset-4 hover:decoration-ink">
+                    How we score
+                  </Link>
                 </p>
               )}
             </div>
           </Part>
-        )}
 
-        <Part id="event-technical" title="Technical details" region>
-          <TechnicalFacts item={item} sources={false} only="technical" className="" />
-        </Part>
+          <Part id="event-do" title="What to do">
+            {a.todo ? (
+              <Todo item={item} />
+            ) : (
+              <p className="text-[17px] leading-[27px] text-ink-2">No source has said what to do yet.</p>
+            )}
+          </Part>
+
+          <Part id="event-timeline" title="Timeline">
+            {/* Every source, in the order they published, at the time they published. */}
+            <ol aria-labelledby="event-timeline" className="flex flex-col gap-4">
+              {item.sources.map((source) => (
+                <li key={source.url} className="flex flex-col gap-1 text-[15px] leading-[22px]">
+                  <span className="font-mono text-xs leading-4 text-ink-3">
+                    <LocalTime iso={source.publishedAt} style="full" />
+                    {" · "}
+                    {source.claim ? "Attacker claim, via " : ""}
+                    {source.publisher}
+                  </span>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-ink underline decoration-rule decoration-1 underline-offset-[3px] hover:decoration-ink"
+                  >
+                    {source.headline}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </Part>
+
+          {how && (
+            // The values only: the part's own name says what they are.
+            <Part id="event-how" title="How it happened">
+              <div className="flex flex-col gap-1 text-[15px] leading-[22px] text-ink">
+                {item.attackVector && <p>{item.attackVector}</p>}
+                {item.threatActors && item.threatActors.length > 0 && (
+                  // A source's attribution, as text. Never a place on the globe.
+                  <p>
+                    <span className="text-ink-3">Named by a source: </span>
+                    {item.threatActors.join(", ")}
+                  </p>
+                )}
+              </div>
+            </Part>
+          )}
+
+          <Part id="event-technical" title="Technical details" region>
+            <TechnicalFacts item={item} sources={false} only="technical" className="" />
+          </Part>
+        </div>
       </div>
-    </div>
+
+      {/* the actions, held in view beside the record on a desktop */}
+      <aside className="max-lg:hidden" aria-label="Actions for this incident">
+        <div className="sticky top-6">
+          <IncidentActions item={item} eventId={Number(item.id)} />
+        </div>
+      </aside>
+    </article>
   );
 }
 
@@ -105,13 +207,14 @@ function Part({
   const Tag = region ? "section" : "div";
   return (
     <Tag
+      id={region ? undefined : `${id}-part`}
       aria-labelledby={region ? id : undefined}
-      className="grid gap-x-10 gap-y-3 border-b border-rule py-6 md:grid-cols-[180px_minmax(0,1fr)]"
+      className="grid scroll-mt-6 gap-x-10 gap-y-3 border-b border-rule py-6 md:grid-cols-[180px_minmax(0,1fr)]"
     >
       <h2 id={id} className="text-[15px] leading-[22px] font-bold text-ink">
         {title}
       </h2>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 max-w-[68ch]">{children}</div>
     </Tag>
   );
 }

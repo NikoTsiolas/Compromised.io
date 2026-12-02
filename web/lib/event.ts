@@ -22,14 +22,18 @@ const DESCRIPTION_LIMIT = 200;
  * excerpt, else the trust label and who reported it. Whitespace collapsed, cut at a word.
  */
 export function describeEvent(event: EventDetail): string {
+  // (#23) A link preview answers the post's questions in plain words: what happened, how sure we
+  // are, and what to do when a source says. The summary gives way to the other two when space runs
+  // short.
   const excerpt = event.sources.find((s) => s.excerpt.trim())?.excerpt;
   const publishers = [...new Set(event.sources.map((s) => s.publisher))].join(", ");
-  const text =
-    event.summary ||
-    excerpt ||
-    [event.trust?.label, publishers && `Sources: ${publishers}`].filter(Boolean).join(". ") ||
-    event.title;
-  return clip(text.replace(/\s+/g, " ").trim(), DESCRIPTION_LIMIT);
+  const what = (event.summary || excerpt || event.title).replace(/\s+/g, " ").trim();
+  const sure = event.trust ? `${event.trust.label.replace(/[.\s]+$/, "")}.` : publishers ? `Sources: ${publishers}.` : "";
+  const todo = event.action_line ? `What to do: ${event.action_line.replace(/\s+/g, " ").trim()}` : "";
+  const rest = [sure, todo].filter(Boolean).join(" ");
+  const room = DESCRIPTION_LIMIT - (rest ? rest.length + 1 : 0);
+  const head = room > 40 ? clip(what, room) : "";
+  return clip([head, rest].filter(Boolean).join(" "), DESCRIPTION_LIMIT + 120);
 }
 
 function clip(text: string, limit: number): string {

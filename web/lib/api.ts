@@ -420,6 +420,34 @@ export async function lookUpNames(
   return response.json();
 }
 
+/** The reasons a reader can give when reporting a problem with an incident (#23). */
+export const REPORT_REASONS = {
+  wrong_organisation: "It names the wrong organisation",
+  wrong_details: "A detail is wrong",
+  duplicate: "It repeats another incident",
+  not_an_incident: "It is not a security incident",
+  other: "Something else",
+} as const;
+export type ReportReason = keyof typeof REPORT_REASONS;
+
+/** Sends a reader's report about an incident; nothing about the reader goes with it. */
+export async function sendReport(
+  report: { event_id: number; reason: ReportReason; note?: string },
+  reader?: string | null,
+): Promise<"stored" | "refused" | "unknown"> {
+  const response = await fetch(new URL("/v1/reports", API_URL), {
+    method: "POST",
+    headers: { "content-type": "application/json", ...apiHeaders(reader) },
+    body: JSON.stringify(report),
+    cache: "no-store",
+  });
+  refusedForRate(response);
+  if (response.status === 201) return "stored";
+  if (response.status === 404) return "unknown";
+  if (response.status === 422) return "refused";
+  throw new Error(`/v1/reports request failed: HTTP ${response.status}`);
+}
+
 export async function getCatalogNames(): Promise<{ names: CatalogName[] }> {
   return getJson(new URL("/v1/lookup/names", API_URL));
 }
