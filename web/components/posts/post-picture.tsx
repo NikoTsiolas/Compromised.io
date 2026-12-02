@@ -35,17 +35,22 @@ export function PostPicture({
   const photo = photoOf(item);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  // A publisher's picture that is too small for the frame, or far from its shape (a wide logo
-  // graphic, a banner), is shown whole on the neutral ground rather than cropped and blown up
-  // (the coordinator, 2026-12-02: SAP's 500x200 logo read as "AP" in the featured frame).
+  // A publisher's picture too small for its frame (a logo graphic, a small banner) is shown whole
+  // on the neutral ground rather than blown up and cropped (the coordinator, 2026-12-02: SAP's
+  // 500x200 logo read as "AP" in the featured frame). An ordinary photo still covers: the finish
+  // review found a looser shape test shrank 16:9 photos in 4:3 thumbnails.
   const [fit, setFit] = useState<"cover" | "contain">("cover");
   const img = useRef<HTMLImageElement>(null);
   const judge = (el: HTMLImageElement) => {
     const box = el.parentElement!;
     const frame = box.clientWidth / Math.max(1, box.clientHeight);
     const own = el.naturalWidth / Math.max(1, el.naturalHeight);
+    // Too small (under 60% of the frame's width), or a shape far from the frame's (over 1.5
+    // times wider or taller, as a 500x200 logo is; a 16:9 or 1.91:1 photo is at most 1.43 off
+    // any of our frames, so photos still cover).
     const small = el.naturalWidth < box.clientWidth * 0.6;
-    setFit(small || Math.abs(Math.log(own / frame)) > Math.log(1.3) ? "contain" : "cover");
+    const farShape = Math.abs(Math.log(own / frame)) > Math.log(1.5);
+    setFit(small || farShape ? "contain" : "cover");
   };
   // An image that settled before React attached its handlers never fires load or error again.
   useEffect(() => {
@@ -97,7 +102,7 @@ export function PostPicture({
             setLoaded(true);
           }}
           onError={() => setFailed(true)}
-          className="post-pic-img absolute inset-0 size-full bg-surface object-cover"
+          className="post-pic-img absolute inset-0 size-full object-cover"
         />
       )}
     </div>

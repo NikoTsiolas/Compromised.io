@@ -354,3 +354,12 @@
   object-fit: contain;
   padding: 6% 8% calc(var(--pic-foot, 6%)) 8%;
 }
+/* shown whole, the picture brings its own neutral ground (over the mark beneath it) */
+.post-pic-img[data-fit="contain"] { background: var(--c-surface); }
+
+/* The featured post with no photo to cover the frame (a logo shown whole, or the organisation's
+   mark): no fade on an empty ground; the headline stays where it is, at the frame's foot, set in
+   ink on the plain ground, so nothing moves when a photo turns out to be a logo or fails. A logo
+   shown whole keeps clear of it (--pic-foot). */
+[data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band { background: none; }
+[data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band h2 { color: var(--c-ink); }

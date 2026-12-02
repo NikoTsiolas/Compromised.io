@@ -84,7 +84,8 @@ test("the first page: the featured incident's headline over its picture, Latest 
   const headline = featured.getByRole("heading", { level: 2 });
   await expect(headline).toBeVisible();
   expect(titles.has((await headline.textContent())!)).toBe(true);
-  // Over the picture's lower part.
+  // Over the picture's lower part (on a fade over a photo; in ink on the plain ground over a mark
+  // or a logo shown whole).
   const pic = (await featured.locator(".post-pic").boundingBox())!;
   const h = (await headline.boundingBox())!;
   expect(h.y).toBeGreaterThan(pic.y + pic.height / 2);
