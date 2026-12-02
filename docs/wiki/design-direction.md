@@ -260,3 +260,8 @@ As of `NikoTsiolas/Compromised.io@eafd223` on branch `claude/ticket-18-incident-
 - Decisions the session made, open to change: the primary button is "Watch <organisation>" or "Read the first report", not a recommended step; no bottom action bar on phones; "Open the sources" removed and "Report a problem" moved to the page foot.
 - Not present on that date: country and "what data was involved" (the API sends neither); Watch saves to the browser's list even when signed in; Mobbin had no Gamma marketplace screens, so Contra, Relevance AI and Skillshare detail pages were used; no Bencho block was used.
 - Weak points Claude told Niko on that date: "What to do" is one line or an admission that no source has said, until the general-guidance engine exists; some summaries are raw publisher excerpts ending mid-sentence.
+
+## Colour decided and back navigation, 2026-12-02
+- 2026-12-02: Niko chose "C, desk and sheet" from the three options recorded above. As of `NikoTsiolas/Compromised.io@cfad2da` the menu and header sit on `#e2e8ee`, content on a near-white sheet `#f8f9fb` with a rounded top-left corner, counts in deep blue replacing teal, and the claim red darkened to `#c81f1f`; `web/DESIGN.md` records the decision.
+- As of `b22235b`: every inner page has a way back at the top left (Niko: "when I click into one of these things, there's no back button anywhere"), and the incident page's Evidence confidence cell no longer leaks its tooltip text or doubles the score when copied.
+- Both were merged into `mvp` at `7f1f944` on Niko's word ("Yes, merge both"); CI was green on the branch before the merge.
