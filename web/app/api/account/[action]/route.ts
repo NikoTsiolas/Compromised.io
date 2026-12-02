@@ -19,6 +19,9 @@ import {
 import { readerAddress } from "@/lib/reader";
 
 const MAX_FORM_BYTES = 16 * 1024;
+// Session and service ids are UUIDs. Anything else is refused before it reaches a URL, so no
+// value (such as "..") can turn a request about one id into a request about another path.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(request: NextRequest, ctx: RouteContext<"/api/account/[action]">) {
@@ -115,7 +118,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/account
     }
 
     case "remove-service": {
-      const id = encodeURIComponent(field("id") ?? "");
+      const id = field("id") ?? "";
+      if (!UUID.test(id)) return go("/my-services");
       await accountApi(`/v1/account/services/${id}`, { method: "DELETE", session, csrf, reader });
       return go("/my-services");
     }
@@ -133,7 +137,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/account
     }
 
     case "end-session": {
-      const id = encodeURIComponent(field("id") ?? "");
+      const id = field("id") ?? "";
+      if (!UUID.test(id)) return go("/my-services");
       await accountApi(`/v1/account/sessions/${id}`, { method: "DELETE", session, csrf, reader });
       return go("/my-services");
     }
