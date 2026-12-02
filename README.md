@@ -89,6 +89,11 @@ Useful extras:
 - `pnpm worker:once` runs a single pass over every source and exits.
 - `pnpm db:reclassify` re-derives every stored event's category, organization and tabs after a
   change to the classifier rules or the alias catalog (`api/src/compromised/data/catalog.json`).
+- `pnpm db:regroup` re-derives every stored incident after a migration or a change to the rules:
+  flaws into patch releases, then every event's type, roles with their evidence, organisation,
+  tabs and trust, then merges reports the grouping rules now tie together (each merge is
+  printed; an emptied incident's address redirects to where its reports went). Run it once
+  after `pnpm db:migrate` on a database filled before issue #22; a second run moves nothing.
 - http://127.0.0.1:8000/docs is the API's interactive documentation (development only).
 - http://localhost:3000/preview shows the page filled with clearly labelled **sample** data. It
   exists only in development; production builds do not contain it.
