@@ -106,9 +106,11 @@ def test_a_report_is_never_cached_whatever_the_answer(client):
 
 @pytest.mark.parametrize(("method", "path"), ACCOUNT_ROUTES)
 def test_no_account_answer_is_ever_cached(client, method, path):
-    path = path.replace("{session_id}", "00000000-0000-4000-8000-000000000000").replace(
-        "{service_id}", "00000000-0000-4000-8000-000000000000"
-    ).replace("{event_id}", "1")
+    path = (
+        path.replace("{session_id}", "00000000-0000-4000-8000-000000000000")
+        .replace("{service_id}", "00000000-0000-4000-8000-000000000000")
+        .replace("{event_id}", "1")
+    )
     response = client.request(method, path, json={} if method == "POST" else None)
 
     assert response.status_code in (401, 422), response.text

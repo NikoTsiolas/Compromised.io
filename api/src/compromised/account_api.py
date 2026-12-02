@@ -329,6 +329,27 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
                 raise _refuse(404, NOT_FOUND)
         return Response(status_code=204, headers=NO_STORE)
 
+    # --- likes (docs/api-incident-substance.md) ---------------------------------------------------
+
+    def like(request: Request, event_id: int, liked: bool):
+        with pool(request).connection() as conn:
+            session = changing(request, conn)
+            live = storage.live_event_id(conn, event_id)
+            if live is None:
+                raise _refuse(404, NOT_FOUND)
+            likes = storage.set_like(conn, session.account_id, live, liked, now())
+        return {"likes": likes, "liked": liked}
+
+    @route("post", "/v1/events/{event_id}/like")
+    def like_event(request: Request, event_id: int):
+        """Like an incident: one per account, so liking it again changes nothing."""
+        return like(request, event_id, True)
+
+    @route("delete", "/v1/events/{event_id}/like")
+    def unlike_event(request: Request, event_id: int):
+        """Take a like back; taking back one that is not there changes nothing."""
+        return like(request, event_id, False)
+
     # --- the curated feed ------------------------------------------------------------------------
 
     @route("get", "/v1/account/feed")
