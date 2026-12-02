@@ -7,6 +7,7 @@ from datetime import datetime
 import psycopg
 from psycopg.rows import dict_row
 
+from compromised import matching
 from compromised.records import Event
 from compromised.storage import EVENT_COLUMNS, events_from_rows
 
@@ -26,20 +27,18 @@ def stored_organization(conn: psycopg.Connection, name: str) -> str | None:
 
 def events_about(
     conn: psycopg.Connection,
+    interest: matching.Interest,
     *,
-    keys: list[str],
-    organization: str | None,
     since: datetime,
     limit: int = EVENTS_PER_NAME,
 ) -> list[Event]:
-    """Incidents (not commentary) published since ``since`` whose organization is one of the
-    catalog ``keys`` or, case aside, is ``organization``; newest first."""
+    """Incidents published since ``since`` that involve ``interest`` (compromised.matching, the
+    rule the curated feed shares); newest first."""
+    involves, params = matching.condition(interest)
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(
-            f"select {EVENT_COLUMNS} from events"
-            " where not commentary and published_at >= %s"
-            " and (organization_key = any(%s) or lower(organization) = lower(%s))"
+            f"select {EVENT_COLUMNS} from events where {involves} and published_at >= %s"
             " order by published_at desc, id desc limit %s",
-            (since, keys, organization, limit),
+            [*params, since, limit],
         ).fetchall()
         return events_from_rows(cur, rows)

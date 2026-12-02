@@ -16,7 +16,7 @@ from fastapi.responses import RedirectResponse
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictStr, ValidationError
 
-from compromised import catalog, config, health, storage, widgets
+from compromised import account_api, catalog, config, health, matching, storage, widgets
 from compromised.http_guards import HttpGuards
 from compromised.logs import AccessLog
 from compromised.pipeline import scope, verifier
@@ -322,6 +322,7 @@ def create_app(
         per_minute=settings.rate_limit_per_minute,
         lookup_per_minute=settings.rate_limit_lookup_per_minute,
         web_per_minute=settings.rate_limit_web_per_minute,
+        sign_in_per_hour=settings.rate_limit_sign_in_per_hour,
     )
     # The browser suite's seeded events are from November 2026; it fixes the API's clock with
     # TEST_NOW so the lookup's window, Trending, the widgets and source health never depend on
@@ -496,19 +497,12 @@ def create_app(
                 org = known.resolve(name)
                 if org is not None:
                     match = MatchOut(key=org.key, name=org.name, logo_key=org.logo)
-                    keys = [org.key, *(p.key for p in known.products_of(org.key))]
-                    organization = org.name
+                    interest = matching.interest_in(key=org.key)
                 else:
                     stored = lookup_storage.stored_organization(conn, name)
                     match = MatchOut(key=None, name=stored, logo_key=None) if stored else None
-                    keys, organization = [], stored
-                events = (
-                    lookup_storage.events_about(
-                        conn, keys=keys, organization=organization, since=since
-                    )
-                    if match
-                    else []
-                )
+                    interest = matching.interest_in(name=stored)
+                events = lookup_storage.events_about(conn, interest, since=since) if match else []
                 results.append(
                     LookupResultOut(
                         name=name,
@@ -628,6 +622,9 @@ def create_app(
     @app.get("/healthz")
     def healthz():
         return {"ok": True}
+
+    # Accounts, My services and the curated feed (#24).
+    account_api.register(app, settings, now)
 
     return app
 

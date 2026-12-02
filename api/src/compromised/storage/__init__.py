@@ -54,7 +54,8 @@ def migrate(database_url: str) -> list[str]:
 def reset_for_tests(conn: psycopg.Connection) -> None:
     conn.execute(
         "truncate article_previews, source_record_revisions, source_records, events, sources,"
-        " enrichment_usage, kev_catalog_entries, kev_catalog"
+        " enrichment_usage, kev_catalog_entries, kev_catalog,"
+        " sign_in_links, sessions, account_services, accounts"
         " restart identity cascade"
     )
 
@@ -623,20 +624,31 @@ def list_events(
 
     ``tab`` keeps only events in that feed tab; None lists every stored event.
     """
+    if tab is None:
+        return list_events_where(conn, "true", [], limit=limit, cursor=cursor)
+    return list_events_where(conn, "tabs @> array[%s]::text[]", [tab], limit=limit, cursor=cursor)
+
+
+def list_events_where(
+    conn: psycopg.Connection,
+    condition: str,
+    params: list,
+    *,
+    limit: int = 20,
+    cursor: str | None = None,
+) -> EventPage:
+    """Events matching the SQL ``condition`` (with its ``params``), newest first, paginated by
+    the same cursor as ``list_events``. The curated feed (#24) lists through this."""
     limit = max(1, min(limit, MAX_PAGE_SIZE))
-    params: list = []
-    conditions = []
+    conditions = [f"({condition})"]
+    params = list(params)
     if cursor is not None:
         published_at, event_id = decode_cursor(cursor)
         conditions.append("(published_at, id) < (%s, %s)")
         params += [published_at, event_id]
-    if tab is not None:
-        conditions.append("tabs @> array[%s]::text[]")
-        params.append(tab)
-    where = f"where {' and '.join(conditions)}" if conditions else ""
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(
-            f"select {EVENT_COLUMNS} from events {where}"
+            f"select {EVENT_COLUMNS} from events where {' and '.join(conditions)}"
             " order by published_at desc, id desc limit %s",
             [*params, limit + 1],
         ).fetchall()
