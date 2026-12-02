@@ -32,6 +32,7 @@ import { GlideTip } from "@/components/bencho-pro/glide-tip";
 import { ArrivalFade } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { CornerActions, type CornerAction } from "@/components/feed/corner-actions";
+import { lettermark } from "@/components/feed/event-tile";
 import { LocalTime } from "@/components/feed/local-time";
 import { LogoMark } from "@/components/feed/logo-mark";
 import { copyWithSelection, shareOrCopy, type Outcome } from "@/components/feed/post-actions";
@@ -123,6 +124,12 @@ export function SourceCard({
   // One sentence: a release says what it holds; otherwise the summary, or the first report's
   // own excerpt.
   const sentence = item.release ? { text: item.release.summary, ai: false } : summaryText(item);
+  // The tile's lettermark: when there is no logo, and when the logo fails to load (#20).
+  const letter = (
+    <span className="scard-tile-letter" aria-hidden>
+      {lettermark(item.organization ?? category ?? "Security incident")}
+    </span>
+  );
 
   /* touch: a sideways swipe on the picture steps; an up or down one scrolls the page */
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -276,11 +283,15 @@ export function SourceCard({
               ) : (
                 <span className="scard-tile" data-slot="tile">
                   {item.logo ? (
-                    <LogoMark logo={item.logo} className="scard-tile-logo" />
+                    <LogoMark
+                      logo={item.logo}
+                      use="tile"
+                      className="scard-tile-logo"
+                      imageClassName="scard-tile-image"
+                      fallback={letter}
+                    />
                   ) : (
-                    <span className="scard-tile-letter" aria-hidden>
-                      {(item.organization ?? category ?? "Security incident").slice(0, 1).toUpperCase()}
-                    </span>
+                    letter
                   )}
                 </span>
               )}

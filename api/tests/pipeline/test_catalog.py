@@ -1,6 +1,7 @@
 """The curated alias dictionary is data (src/compromised/data/catalog.json), not code."""
 
 import json
+import re
 from importlib import resources
 
 from compromised import catalog
@@ -24,12 +25,53 @@ def test_every_entry_has_a_logo_key_a_people_use_flag_and_at_least_one_alias():
             "vendor",
             "people_use",
             "logo",
+            "domain",
             "country",
         }, entry
         assert isinstance(entry["country"], str), entry["key"]
         assert isinstance(entry["people_use"], bool), entry["key"]
         assert isinstance(entry["logo"], str) and entry["logo"], entry["key"]
         assert entry["aliases"], entry["key"]
+
+
+# A bare hostname: lowercase labels of letters, digits and inner hyphens, at least one dot, a
+# letter-only top-level label; no scheme, "www.", port, path, query or trailing dot.
+BARE_HOSTNAME = re.compile(r"^(?!www\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+
+
+def test_every_domain_is_a_bare_hostname_or_empty():
+    # #20: the web app builds the logo service's address from this field, so anything but a
+    # hostname (a URL, a path, a stray space) would ask for the wrong logo or none.
+    entries = raw_catalog()["organizations"]
+    filled = [e for e in entries if e["domain"]]
+    assert len(filled) >= 300
+    for e in entries:
+        assert isinstance(e["domain"], str), e["key"]
+        assert e["domain"] == "" or BARE_HOSTNAME.match(e["domain"]), (e["key"], e["domain"])
+    for bad in (
+        "https://microsoft.com",
+        "www.microsoft.com",
+        "microsoft.com/",
+        "Microsoft.com",
+        "microsoft",
+        "microsoft.com.",
+        " microsoft.com",
+        "-x.com",
+        "x.com:443",
+    ):
+        assert not BARE_HOSTNAME.match(bad), bad
+
+
+def test_products_map_to_the_logo_their_readers_know():
+    domains = {o.key: o.domain for o in catalog.load().organizations}
+    assert domains["microsoft"] == "microsoft.com"
+    assert domains["windows"] == "windows.com"
+    assert domains["microsoft-office"] == "office.com"
+    assert domains["1password"] == "1password.com"
+    # A product with no site of its own and no own mark anywhere wears its vendor's logo;
+    # one whose own mark Simple Icons draws (Safari) has no domain, so that mark shows.
+    assert domains["microsoft-teams"] == "microsoft.com"
+    assert domains["safari"] == ""
 
 
 def test_keys_are_unique_vendors_exist_and_no_alias_points_at_two_entries():

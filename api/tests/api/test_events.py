@@ -119,6 +119,7 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         "affected_organization": "1Password",
         "organization_key": "1password",
         "organization_vendor": None,
+        "organization_domain": "1password.com",
         "logo_key": "1password",
         "tabs": ["all", "breaches"],
         # Ingested without an enricher (rules only, #8).
@@ -135,11 +136,12 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
     }
 
     claim = client.get("/v1/events", params={"tab": "ransomware", "limit": 1}).json()["events"][0]
-    assert (claim["affected_organization"], claim["organization_key"], claim["logo_key"]) == (
-        "Exceptional Healthcare Inc.",
-        None,
-        None,
-    )
+    assert (
+        claim["affected_organization"],
+        claim["organization_key"],
+        claim["logo_key"],
+        claim["organization_domain"],
+    ) == ("Exceptional Healthcare Inc.", None, None, None)
 
 
 def test_an_event_lists_every_source_earliest_first_with_its_count(client):
@@ -385,3 +387,13 @@ def test_a_release_and_an_organisation_hit_carry_their_new_fields(conn, database
         assert (qdir["organization_confidence"], qdir["organization_hit"]) == ("weak", False)
         page = client.get(f"/v1/events/{windows['id']}").json()
         assert page["release"] == windows["release"]
+
+
+def test_an_event_carries_the_web_address_whose_logo_readers_know(client):
+    # #20: the web app asks the logo service for this address; a product with its own site and
+    # mark has its own (Windows), and it comes from the catalog, never from headline text.
+    windows = _event(client, "[Synthetic test item] Windows zero-day exploited in attacks")
+    detail = client.get(f"/v1/events/{windows['id']}").json()
+
+    assert windows["organization_domain"] == "windows.com"
+    assert detail["organization_domain"] == "windows.com"

@@ -102,19 +102,29 @@ def test_recently_exploited_lists_flaws_in_products_people_use_newest_first(kev,
             "cve": "CVE-0000-0601",
             "product": "Firefox",
             "logo_key": "firefox",
+            "domain": "firefox.com",
             "added_on": "2026-06-03",
         },
         {
             "cve": "CVE-0000-0306",
             "product": "Windows",
             "logo_key": "windows",
+            "domain": "windows.com",
             "added_on": "2026-03-24",
         },
-        {"cve": "CVE-0000-0303", "product": "iOS", "logo_key": "ios", "added_on": "2026-03-12"},
+        {
+            "cve": "CVE-0000-0303",
+            "product": "iOS",
+            "logo_key": "ios",
+            # iOS has no site of its own and its own mark is drawn from its logo key (#20).
+            "domain": None,
+            "added_on": "2026-03-12",
+        },
         {
             "cve": "CVE-0000-0302",
             "product": "Chrome",
             "logo_key": "chrome",
+            "domain": "google.com",
             "added_on": "2026-03-05",
         },
     ]
@@ -152,6 +162,7 @@ def test_most_reported_counts_reported_events_and_leaves_out_attacker_claims(con
         "name": "1Password",
         "key": "1password",
         "logo_key": "1password",
+        "domain": "1password.com",
         "count": 1,
     }
 

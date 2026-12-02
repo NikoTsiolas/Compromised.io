@@ -103,6 +103,21 @@
 
 .scard-tile-letter { font-size: 40px; line-height: 1; font-weight: 700; color: var(--c-ink-3); }
 
+/* Brandfetch's logo (#20): shapes vary from a 6:1 wordmark to a square symbol, so each is sized
+   to the same area (a 16% square of the card's width), capped so a wide one keeps clear space at
+   the sides. Never stretched or cropped; it fades in once loaded, so nothing jumps. */
+.scard-tile { container-type: size; }
+.scard-tile-image {
+  width: min(46cqw, calc(16cqw * sqrt(var(--logo-ar, 1))));
+  height: min(42cqh, calc(16cqw / sqrt(var(--logo-ar, 1))));
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out, ease-out);
+}
+.scard-tile-image[data-loaded] { opacity: 1; }
+/* the brand's square icon, when it has no full logo: an app icon's corners, a step smaller */
+.scard-tile-image[data-shape="icon"] { width: 13cqw; height: 13cqw; border-radius: 22%; }
+
 .scard-caption {
   display: flex;
   align-items: center;

@@ -51,6 +51,8 @@ export type FeedEvent = {
   organization_key: string | null;
   /** The affected product's vendor ("Microsoft" for Windows), or null (#14). */
   organization_vendor?: string | null;
+  /** The web address whose logo readers know for the organisation, from the catalog (#20). */
+  organization_domain?: string | null;
   logo_key: string | null;
   tabs: string[];
   /** Plain-language summary written by the model; show it labelled "AI summary". */
@@ -191,7 +193,14 @@ export type RecentlyExploited = {
 
 export type MostReported = {
   window_days: number;
-  items: { name: string; key: string | null; logo_key: string | null; count: number }[];
+  items: {
+    name: string;
+    key: string | null;
+    logo_key: string | null;
+    /** Its web address for the logo service (#20). */
+    domain?: string | null;
+    count: number;
+  }[];
   /** What is counted, in one sentence (#21). */
   rule?: string;
 };

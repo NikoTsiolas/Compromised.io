@@ -3,6 +3,8 @@
 // guidance) populated by invented values. A banner on every screen says so. Built only in
 // development or with SAMPLE_PREVIEW=1 (see next.config.ts), never in production.
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { HomeView } from "@/components/home/home-view";
 import { IngestionBadge } from "@/components/ingestion-status";
@@ -20,11 +22,6 @@ export const metadata: Metadata = {
 };
 
 export default function SamplePreview() {
-  const items = SAMPLE_ITEMS.map((item) => ({
-    ...item,
-    name: SAMPLE_NAMES[item.id],
-    tabs: SAMPLE_TABS_OF[item.id],
-  })).map(withLogo);
   return (
     <>
       <SampleBanner />
@@ -34,8 +31,22 @@ export default function SamplePreview() {
           <IngestionBadge status={SAMPLE_STATUS.status} lastSuccessAt={SAMPLE_STATUS.last_success_at} now={SAMPLE_NOW} />
         }
       >
-        <HomeView items={items} now={SAMPLE_NOW} />
+        <Suspense fallback={null}>
+          <SampleHome />
+        </Suspense>
       </AppShell>
     </>
   );
+}
+
+async function SampleHome() {
+  // Rendered per request, like the real first page, so it draws logos when the logo service's
+  // client ID is set where it runs (#20), not as it was where it was built.
+  await connection();
+  const items = SAMPLE_ITEMS.map((item) => ({
+    ...item,
+    name: SAMPLE_NAMES[item.id],
+    tabs: SAMPLE_TABS_OF[item.id],
+  })).map(withLogo);
+  return <HomeView items={items} now={SAMPLE_NOW} />;
 }

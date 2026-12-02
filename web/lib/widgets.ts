@@ -35,7 +35,7 @@ export async function loadWidgetFigures(): Promise<WidgetFigures> {
       reported?.items.map((o) => ({
         name: o.name,
         count: o.count,
-        logo: resolveLogo(o.logo_key),
+        logo: resolveLogo(o.logo_key, o.domain, o.name),
       })) ?? null,
   };
 }
@@ -46,7 +46,11 @@ export async function loadCompaniesByPeriod(): Promise<CompaniesByPeriod> {
     RACE_PERIODS.map((days) => orNull(getMostReported(days))),
   );
   const figures = (r: MostReported | null): OrganisationFigure[] | null =>
-    r?.items.map((o) => ({ name: o.name, count: o.count, logo: resolveLogo(o.logo_key) })) ?? null;
+    r?.items.map((o) => ({
+      name: o.name,
+      count: o.count,
+      logo: resolveLogo(o.logo_key, o.domain, o.name),
+    })) ?? null;
   return { 7: figures(seven), 30: figures(thirty), 90: figures(ninety) };
 }
 

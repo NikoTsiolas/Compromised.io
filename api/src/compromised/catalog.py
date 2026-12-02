@@ -26,6 +26,10 @@ class Organization:
     # ISO 3166-1 alpha-2 code of where the organisation is headquartered (a product: its
     # vendor's); "" when not known with confidence. Used only to place it on the globe (#18).
     country: str = ""
+    # The web address whose logo readers know for it (#20), a bare hostname; "" when not known
+    # with confidence. A product with its own site and mark has its own (windows.com); one
+    # without either, its vendor's. The web app asks the logo service for it.
+    domain: str = ""
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,12 @@ class Catalog:
 
     def by_key(self, key: str) -> Organization | None:
         return _index(self).get(key)
+
+    def domain_for(self, key: str | None) -> str | None:
+        """The web address whose logo readers know for ``key`` (#20); None when the key is not
+        in the catalog or its address is not known with confidence."""
+        entry = self.by_key(key) if key else None
+        return (entry.domain or None) if entry else None
 
     def by_name(self, name: str) -> Organization | None:
         """The entry one of whose aliases is exactly ``name`` (case-insensitive), if any."""
@@ -124,6 +134,7 @@ def load() -> Catalog:
                 people_use=o["people_use"],
                 logo=o["logo"],
                 country=o.get("country", ""),
+                domain=o.get("domain", ""),
             )
             for o in raw["organizations"]
         ),
