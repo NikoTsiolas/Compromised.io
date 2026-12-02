@@ -228,3 +228,15 @@ def test_the_verdict_request_wraps_the_sources_and_limits_the_levels():
     schema = request["output_config"]["format"]["schema"]
     assert schema["properties"]["level"]["enum"] == ["act_now", "worth_checking"]
     assert schema["additionalProperties"] is False
+
+
+def test_a_verdict_row_needs_only_the_five_shared_columns(conn):
+    # The email-and-teams branch reads (and its tests write) only these five.
+    event_id = store(conn, record("therecord", *NOTHING_SAID))
+    conn.execute("delete from event_verdicts where event_id = %s", (event_id,))
+    conn.execute(
+        "insert into event_verdicts (event_id, level, reason, ai_assisted, decided_at)"
+        " values (%s, 'act_now', 'A reason.', true, %s)",
+        (event_id, NOW),
+    )
+    assert storage.get_event(conn, event_id).verdict["level"] == "act_now"

@@ -16,3 +16,11 @@ create table shares (
     expires_at timestamptz not null
 );
 create index shares_account on shares (account_id);
+
+-- Defaults for the verdict's own bookkeeping columns (018), so a row inserted with only the five
+-- columns the email-and-teams branch reads (event_id, level, reason, ai_assisted, decided_at) is
+-- valid. The pipeline always writes every column; such a row is replaced on the next refresh.
+alter table event_verdicts alter column fingerprint set default '';
+alter table event_verdicts alter column rule_level set default 'not_enough_known';
+alter table event_verdicts alter column rule_reason set default '';
+alter table event_verdicts alter column assessable set default false;
