@@ -1,3 +1,6 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 // Shared settings for the browser suite. Every value can be overridden by environment variable,
 // so several checkouts can run the suite at once against their own database and ports.
 export const databaseUrl =
@@ -18,3 +21,7 @@ export const webServerToken = "browser-suite-token";
 export const suiteNow = new Date("2026-11-28T12:00:00Z");
 /** The incident log's fixed "now" in the browser suite (#18): two days after the samples. */
 export const LOG_NOW = "2026-11-28T12:00:00Z";
+
+// Accounts (#24): the API's development mail sink writes sign-in emails here as JSON files, and
+// the account spec reads its link from them. Outside the repository; one folder per API port.
+export const mailSinkDir = join(tmpdir(), `compromised-e2e-mail-${apiPort}`);

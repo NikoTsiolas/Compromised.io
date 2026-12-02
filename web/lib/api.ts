@@ -179,6 +179,9 @@ export type KevMonth = {
 export type ExploitedByMonth = {
   months: KevMonth[];
   spike_rule: string;
+  /** #22: "cisa_date_added": a month counts the flaws CISA added to its catalog that month. */
+  date_basis: string;
+  date_basis_label: string;
   catalog: {
     version: string | null;
     declared_count: number | null;

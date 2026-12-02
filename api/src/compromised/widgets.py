@@ -6,8 +6,13 @@ when it is asked for, so it can never drift from what it counts.
   events, which hold only the last 30 days.
 - The spike rule (``SPIKE_RULE``), applied here so the API and the chart agree.
 - Recently exploited: the newest catalog entries in a product on the "people use" list.
-- Most reported organisations ("Companies hit most"): distinct feed events per organisation over
-  the last 30 days in which that organisation was actually hit (pipeline.scope.HIT_RULE, #21).
+- Most reported organisations ("Companies hit most"): distinct incidents per evidenced victim
+  over the last 30 days (pipeline.scope.HIT_RULE, #21, #22).
+- Hit counts (#22): incidents with an evidenced victim per UTC day over a period, with their
+  total. "The last N days" means one thing for every figure (``period``): N whole UTC calendar
+  days ending today, so the total, the days and "Companies hit most" count the same incidents.
+- The monthly chart's date basis (``DATE_BASIS``): the day CISA added a flaw to its catalog,
+  not the day exploitation began.
 
 Trending belongs to ticket #10. The sector and service-outage chart views wait for the owner's
 confirmation and are not built.
@@ -15,7 +20,7 @@ confirmation and are not built.
 
 import math
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 import psycopg
 
@@ -26,6 +31,11 @@ SPIKE_RULE = (
     "A month is a spike when its count is at least one standard deviation (population) above"
     " the average of the months shown, provided at least three months are shown and they are"
     " not all equal."
+)
+DATE_BASIS = "cisa_date_added"
+DATE_BASIS_LABEL = (
+    "Counted by the date CISA added each flaw to its Known Exploited Vulnerabilities catalog,"
+    " not the date exploitation began."
 )
 NOTABLE_PER_MONTH = 3
 RECENTLY_EXPLOITED = 5
@@ -166,6 +176,16 @@ class OrganisationCount:
     count: int  # distinct events naming it in the window
 
 
+def period(now: datetime, days: int) -> tuple[datetime, datetime]:
+    """ "The last ``days`` days" as every figure counts it (#22): ``days`` whole UTC calendar
+    days ending with today, as [since, until). Before #22 the most-reported widget counted the
+    last 30 x 24 hours while the incident log's calendar counted calendar days, so a headline
+    total and the sum of a breakdown could differ by the incidents of a part-day."""
+    today = now.astimezone(UTC).date()
+    since = datetime.combine(today - timedelta(days=days - 1), time(), tzinfo=UTC)
+    return since, datetime.combine(today + timedelta(days=1), time(), tzinfo=UTC)
+
+
 def most_reported(
     conn: psycopg.Connection,
     *,
@@ -173,19 +193,47 @@ def most_reported(
     days: int = MOST_REPORTED_DAYS,
     limit: int = MOST_REPORTED,
 ) -> list[OrganisationCount]:
-    """Organisations named in the most distinct events published in the last ``days`` days.
+    """Evidenced victims (pipeline.roles) named in the most distinct incidents of the period.
 
-    Only events in which the organisation was actually hit count (pipeline.scope.HIT_RULE, #21):
-    an incident on the main feed (the All tab) that a source other than an attacker reported,
-    naming the organisation surely, that is a breach, leak or attack on it. So commentary,
-    research, flaws in its products and attacker claims that no one else reported never count. A claim that
-    a news outlet or official source also reported counts once, as a reported event.
-    Ties go to the organisation with the more recent event.
+    Only incidents counted as an organisation hit (pipeline.scope.HIT_RULE, #22): an incident on
+    the main feed, reported by more than an attacker, whose sources' own words or structured
+    fields say the organisation was breached, attacked or hit. A product's maker, a reporter or
+    an organisation merely mentioned never counts. Ties go to the organisation with the more
+    recent incident. The period is ``period(now, days)``.
     """
-    rows = storage.events_per_organisation(
-        conn, since=now - timedelta(days=days), until=now, limit=limit
-    )
+    since, until = period(now, days)
+    rows = storage.events_per_organisation(conn, since=since, until=until, limit=limit)
     return [OrganisationCount(**r) for r in rows]
+
+
+@dataclass(frozen=True)
+class HitDay:
+    date: date
+    count: int
+    incidents: list[int]  # event ids, newest first
+
+
+@dataclass(frozen=True)
+class HitCounts:
+    since: datetime
+    until: datetime
+    total: int  # always the sum of the days' counts
+    days: list[HitDay]  # oldest first, ending today
+
+
+def hit_counts(conn: psycopg.Connection, *, now: datetime, days: int) -> HitCounts:
+    """Incidents with an evidenced victim on each UTC day of the period, by the day their
+    earliest source published them, and their total. The globe's places and the calendar must
+    count exactly these (storage.hit_incidents)."""
+    since, until = period(now, days)
+    by_day: dict[date, list[int]] = {}
+    for row in storage.hit_incidents(conn, since=since, until=until):
+        by_day.setdefault(row["published_at"].astimezone(UTC).date(), []).append(row["id"])
+    out = [
+        HitDay(date=d, count=len(by_day.get(d, [])), incidents=by_day.get(d, []))
+        for d in (since.date() + timedelta(days=n) for n in range(days))
+    ]
+    return HitCounts(since=since, until=until, total=sum(d.count for d in out), days=out)
 
 
 def _add_months(month: date, n: int) -> date:

@@ -21,6 +21,7 @@ from compromised.pipeline.enricher import (
     ModelUnavailable,
     UntrustedItem,
 )
+from compromised.pipeline.roles import EVENT_TYPES
 
 MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 2048  # thinking counts toward it; the reply itself is well under 500 tokens
@@ -53,6 +54,12 @@ install an update): that action as one short imperative sentence, under {ACTION_
 characters. Otherwise null. Never invent an action.
 - action_quote: the exact words of the item that state that action, copied character for \
 character; null when action_line is null.
+- event_type: what kind of event the item reports, one of: {", ".join(EVENT_TYPES)}. \
+research, announcement, legal_policy and commentary are not incidents.
+- victim: the organisation the item says was itself breached, attacked, hacked or hit, written \
+exactly as the item names it; null when the item says no named organisation was hit. Never the \
+maker of a flawed product, a researcher, a company reporting on a threat, or one merely \
+mentioned. It is checked against the item's own words and dropped when they do not say so.
 
 You do not judge whether the report is true or how reliable its source is."""
 

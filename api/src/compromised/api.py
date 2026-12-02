@@ -24,11 +24,21 @@ from pydantic import (
     ValidationError,
 )
 
-from compromised import catalog, config, health, incident_log, storage, widgets
+from compromised import (
+    account_api,
+    catalog,
+    config,
+    health,
+    incident_log,
+    matching,
+    storage,
+    widgets,
+)
 from compromised.http_guards import HttpGuards
 from compromised.logs import AccessLog
 from compromised.pipeline import scope, verifier
 from compromised.pipeline.classifier import CATEGORIES
+from compromised.pipeline.roles import EVENT_TYPES
 from compromised.pipeline.scope import TABS
 from compromised.ratelimit import Budgets, RateLimit
 from compromised.sources import REGISTRY, TIER_WEIGHT, Tier, by_id
@@ -93,14 +103,35 @@ class ReleaseOut(BaseModel):
     summary: str  # one line from counts, e.g. "33 flaws rated critical by Microsoft, ..."
 
 
+class RoleOut(BaseModel):
+    """One role in an incident (#22) with the evidence for it: the source record and its
+    publisher, and the record's own words (``field`` None) or a structured field's value."""
+
+    name: str
+    key: str | None  # catalog key, when the organisation or product is in the catalog
+    record_id: int | None
+    publisher: str | None
+    evidence: str
+    field: str | None  # "victim", "product" or "vendor" for a structured source's field
+
+
+class RolesOut(BaseModel):
+    # The organisations a source's words or fields say were breached, attacked or hit. Empty
+    # unless there is such evidence; never filled from a mention alone.
+    victims: list[RoleOut]
+    products: list[RoleOut]  # the software or service involved
+    vendors: list[RoleOut]  # who maintains it
+    reporters: list[RoleOut]  # who discovered or described it (not the publisher)
+
+
 class EventOut(BaseModel):
     id: int
-    # The incident's name from a fixed template, organisation plus plain category ("1Password
-    # data breach"), computed here so every page agrees (#18, incident_log.incident_name); since
-    # #21 the title itself for a release or a weakly named organisation.
-    name: str
-    # The earliest source's headline; for a release, a fixed title from counts (#21): "Microsoft's
-    # security updates for Windows, 10 November 2026: 33 critical flaws".
+    # The incident's displayed headline (#22): the specific event in a publisher's own words,
+    # the earliest source's headline; a fixed template only for a structured source's entry and
+    # a patch release or exploited-flaw batch (#21). Never "<organisation> <category>". Show
+    # the organisation and the type beside it, from ``roles`` and ``event_type``.
+    headline: str
+    # The same value as ``headline``, kept for existing clients.
     title: str
     published_at: UtcTimestamp
     first_seen_at: UtcTimestamp
@@ -136,9 +167,17 @@ class EventOut(BaseModel):
     # the incident by its title (the publisher's headline), not "<organisation> <category>".
     # None when no organisation is known.
     organization_confidence: str | None
-    # Counted by "Companies hit most", the globe and the calendar (scope.HIT_RULE).
+    # Counted by "Companies hit most", the globe and the calendar (scope.HIT_RULE): since #22, an
+    # incident with at least one evidenced victim (``roles.victims``).
     organization_hit: bool
     release: ReleaseOut | None
+    # Incident truth (#22). What kind of event this is (pipeline.roles.EVENT_TYPES), separate from
+    # its topic (``category``); research, announcements, legal or policy news and commentary are
+    # not incidents and appear in no incident view or count.
+    event_type: str
+    event_type_label: str
+    is_incident: bool
+    roles: RolesOut
 
 
 class EventDetailOut(EventOut):
@@ -240,6 +279,10 @@ class KevCatalogOut(BaseModel):
 class ExploitedByMonthOut(BaseModel):
     months: list[MonthOut]  # oldest first; empty until the catalog has been fetched
     spike_rule: str
+    # What a month's count is dated by (#22): "cisa_date_added", the day CISA added the flaw to
+    # its catalog, not when exploitation began. Show ``date_basis_label`` with the chart.
+    date_basis: str
+    date_basis_label: str
     catalog: KevCatalogOut | None
 
 
@@ -260,7 +303,7 @@ class OrganisationOut(BaseModel):
     key: str | None
     logo_key: str | None
     domain: str | None  # its web address for its logo (#20), from the catalog
-    count: int  # distinct reported events naming it in the window
+    count: int  # distinct incidents in the window in which it is an evidenced victim
 
 
 class IncidentRefOut(BaseModel):
@@ -311,6 +354,9 @@ class DaysOut(BaseModel):
 
 class MostReportedOut(BaseModel):
     window_days: int
+    # The window counted (#22, widgets.period): whole UTC days, [since, until).
+    since: UtcTimestamp
+    until: UtcTimestamp
     items: list[OrganisationOut]
     # What is counted, in one sentence for the widget's explanation (#21, scope.HIT_RULE).
     rule: str
@@ -367,6 +413,24 @@ class CatalogNameOut(BaseModel):
 
 class CatalogNamesOut(BaseModel):
     names: list[CatalogNameOut]
+
+
+class HitDayOut(BaseModel):
+    date: date  # a UTC calendar day
+    count: int
+    incidents: list[int]  # event ids, newest first
+
+
+class HitCountsOut(BaseModel):
+    """Incidents with an evidenced victim per UTC day (#22). ``total`` is always the sum of the
+    days' counts; the globe, the calendar and "Companies hit most" count from the same set."""
+
+    days_requested: int
+    since: UtcTimestamp
+    until: UtcTimestamp
+    total: int
+    days: list[HitDayOut]  # oldest first, ending today
+    rule: str
 
 
 LOOKUP_REFUSED = (
@@ -428,6 +492,7 @@ def create_app(
         per_minute=settings.rate_limit_per_minute,
         lookup_per_minute=settings.rate_limit_lookup_per_minute,
         web_per_minute=settings.rate_limit_web_per_minute,
+        sign_in_per_hour=settings.rate_limit_sign_in_per_hour,
     )
     # The browser suite's seeded events are from November 2026; it fixes the API's clock with
     # TEST_NOW so the lookup's window, Trending, the widgets and source health never depend on
@@ -602,19 +667,12 @@ def create_app(
                 org = known.resolve(name)
                 if org is not None:
                     match = MatchOut(key=org.key, name=org.name, logo_key=org.logo)
-                    keys = [org.key, *(p.key for p in known.products_of(org.key))]
-                    organization = org.name
+                    interest = matching.interest_in(key=org.key)
                 else:
                     stored = lookup_storage.stored_organization(conn, name)
                     match = MatchOut(key=None, name=stored, logo_key=None) if stored else None
-                    keys, organization = [], stored
-                events = (
-                    lookup_storage.events_about(
-                        conn, keys=keys, organization=organization, since=since
-                    )
-                    if match
-                    else []
-                )
+                    interest = matching.interest_in(name=stored)
+                events = lookup_storage.events_about(conn, interest, since=since) if match else []
                 results.append(
                     LookupResultOut(
                         name=name,
@@ -728,6 +786,8 @@ def create_app(
         return ExploitedByMonthOut(
             months=[MonthOut.model_validate(asdict(m)) for m in history.months],
             spike_rule=widgets.SPIKE_RULE,
+            date_basis=widgets.DATE_BASIS,
+            date_basis_label=widgets.DATE_BASIS_LABEL,
             catalog=KevCatalogOut.model_validate(asdict(history.catalog))
             if history.catalog
             else None,
@@ -749,13 +809,17 @@ def create_app(
         # The incident log's periods (#18): its sidebar switches between them like the globe.
         days: int = widgets.MOST_REPORTED_DAYS,
     ):
+        at = now()
         if days not in MOST_REPORTED_PERIODS:
             raise HTTPException(status_code=422, detail="days must be 7, 30 or 90")
         with request.app.state.pool.connection() as conn:
-            top = widgets.most_reported(conn, now=now(), days=days)
+            top = widgets.most_reported(conn, now=at, days=days)
         response.headers["Cache-Control"] = "public, max-age=60"
+        since, until = widgets.period(at, days)
         return MostReportedOut(
             window_days=days,
+            since=since,
+            until=until,
             items=[
                 OrganisationOut.model_validate(
                     {**asdict(o), "domain": catalog.load().domain_for(o.key)}
@@ -802,9 +866,30 @@ def create_app(
             rule=scope.HIT_RULE,
         )
 
+    @app.get("/v1/widgets/hit-counts", response_model=HitCountsOut)
+    def hit_counts(
+        request: Request,
+        response: Response,
+        days: Annotated[int, Query(ge=1, le=366)] = widgets.MOST_REPORTED_DAYS,
+    ):
+        with request.app.state.pool.connection() as conn:
+            found = widgets.hit_counts(conn, now=now(), days=days)
+        response.headers["Cache-Control"] = "public, max-age=60"
+        return HitCountsOut(
+            days_requested=days,
+            since=found.since,
+            until=found.until,
+            total=found.total,
+            days=[HitDayOut.model_validate(asdict(d)) for d in found.days],
+            rule=scope.HIT_RULE,
+        )
+
     @app.get("/healthz")
     def healthz():
         return {"ok": True}
+
+    # Accounts, My services and the curated feed (#24).
+    account_api.register(app, settings, now)
 
     return app
 
@@ -821,16 +906,25 @@ def _page_out(page, settings: config.Settings) -> EventPageOut:
 
 
 def _event_fields(event, settings: config.Settings) -> dict:
+    publishers = {s.record_id: s.publisher for s in event.sources}
     return {
         **asdict(event),
-        "name": incident_log.incident_name(
-            event.affected_organization,
-            event.category,
-            event.status,
-            title=event.title,
-            release_kind=event.release_kind,
-            organization_confidence=event.organization_confidence,
-        ),
+        "headline": event.title,
+        "event_type_label": EVENT_TYPES[event.event_type],
+        "roles": {
+            group: [
+                {
+                    "name": r.name,
+                    "key": r.key,
+                    "record_id": r.record_id,
+                    "publisher": publishers.get(r.record_id),
+                    "evidence": r.evidence,
+                    "field": r.field,
+                }
+                for r in getattr(event.roles, group)
+            ]
+            for group in ("victims", "products", "vendors", "reporters")
+        },
         "category_label": CATEGORIES[event.category],
         "source_count": len(event.sources),
         "trust": _trust(event),

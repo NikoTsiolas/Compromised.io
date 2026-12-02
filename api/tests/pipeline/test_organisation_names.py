@@ -72,8 +72,12 @@ def test_a_us_state_is_not_the_organisation_hit(conn):
     ingest_misnamed(conn)
 
     colorado = event(conn, COLORADO)
-    assert colorado.organization_confidence == "weak"
-    assert colorado.organization_hit is False
+    # Since #22 the victim is what the excerpt says hackers breached, the state's app
+    # myColorado; "Colorado Data Breach" in the headline names a state, never a victim.
+    assert [v.name for v in colorado.roles.victims] == ["myColorado"]
+    assert colorado.roles.victims[0].evidence.startswith("Hackers breached")
+    assert colorado.affected_organization == "myColorado"
+    assert colorado.organization_hit is True
 
 
 def test_a_round_up_is_not_an_incident(conn):
@@ -172,9 +176,10 @@ def test_a_catch_all_or_supply_chain_story_counts_as_a_hit_only_when_it_says_so(
 
     hit = {e.title: e.organization_hit for e in storage.list_events(conn, limit=100).events}
     assert hit == {
-        # The servers were compromised: Check Point's own systems were hit.
+        # Superseded by #22: the servers run Check Point's product at "22 distinct
+        # organizations" the excerpt does not name; Check Point is the vendor, not hit.
         "Hackers Compromise 24 Check Point Management Servers in Suspected AI-Driven Attack"
-        " Campaign": True,
+        " Campaign": False,
         # A product announcement, a marketplace removing plugins, and a package-registry
         # campaign: nobody named was hit.
         "OpenAI and Cisco Unveil AI-Assisted Linux Security Tool to Block Exploits Before"

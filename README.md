@@ -89,6 +89,11 @@ Useful extras:
 - `pnpm worker:once` runs a single pass over every source and exits.
 - `pnpm db:reclassify` re-derives every stored event's category, organization and tabs after a
   change to the classifier rules or the alias catalog (`api/src/compromised/data/catalog.json`).
+- `pnpm db:regroup` re-derives every stored incident after a migration or a change to the rules:
+  flaws into patch releases, then every event's type, roles with their evidence, organisation,
+  tabs and trust, then merges reports the grouping rules now tie together (each merge is
+  printed; an emptied incident's address redirects to where its reports went). Run it once
+  after `pnpm db:migrate` on a database filled before issue #22; a second run moves nothing.
 - http://127.0.0.1:8000/docs is the API's interactive documentation (development only).
 - http://localhost:3000/preview shows the page filled with clearly labelled **sample** data. It
   exists only in development; production builds do not contain it.
@@ -148,10 +153,21 @@ code reads one that is not listed there. The ones that matter in production:
 | `ENRICHMENT_DAILY_CAP` | Railway: worker | Most AI calls per day (default 500). |
 | `USER_AGENT` | Railway: worker | How the worker introduces itself to every source. The default names this repository. |
 | `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_LOOKUP_PER_MINUTE`, `RATE_LIMIT_WEB_PER_MINUTE` | Railway: API | Requests per minute per visitor (120), lookups per minute per visitor (20), and the website server's own budget for page views (3000). Defaults are sensible. |
+| `RATE_LIMIT_SIGN_IN_PER_HOUR` | Railway: API | Sign-in emails one visitor can ask for in an hour (10). Each address also gets at most 3 in 15 minutes and 10 a day, whoever asks. |
+| `MAIL_PROVIDER` | Railway: API | `resend` to send sign-in emails. Empty in production means no email, so signing in is off and the rest of the site works as before. `sink` (development and tests only, refused in production) writes each email to a file instead of sending it. |
+| `RESEND_API_KEY` | Railway: API | The Resend API key (starts with `re_`). Never in a file that is committed. |
+| `MAIL_FROM` | Railway: API | The sender, on the domain you verified at Resend, e.g. `Compromised <sign-in@yourdomain.com>`. |
+| `SITE_URL` | Railway: API | The site's own address, e.g. `https://yourdomain.com`, for the link in sign-in emails. Signing in stays off in production until it is set. |
+| `MAIL_SINK_DIR` | development only | Where the development sink writes emails (default `api/.mail-sink`, ignored by git). |
 | `PUBLISHER_IMAGES`, `PUBLISHER_IMAGES_OFF_FOR` | Railway: API | Show publishers' own pictures (`on`), or not, everywhere or for named sources. |
 | `GROUPING_*` | Railway: worker | How readily several reports join one event. Defaults come from real samples. |
 | `PORT`, `HOST` | (Railway sets `PORT`) | Where the API listens. Leave unset on Railway. |
 | `SAMPLE_PREVIEW` | never in production | Builds the sample `/preview` page into a production build; the test suite only. |
+
+To try signing in on your own computer, nothing needs setting: with `pnpm dev`, go to
+`http://localhost:3000/sign-in`, ask for a link, and open the newest file in `api/.mail-sink/`;
+the link is in it. No email is sent. (`/sign-in` and `/my-services` are bare placeholder pages
+until the designed screens replace them.)
 
 ## Turning on AI summaries
 
@@ -299,6 +315,10 @@ above live in the dashboard.
 - [ ] `https://api.yourdomain.com/docs` answers 404 (the interactive documentation is off).
 - [ ] `/v1/status` shows sources turning `ok`; the header's status dot on the site is live.
 - [ ] Optional: `ANTHROPIC_API_KEY` on the worker; its log says `enrichment on`.
+- [ ] Accounts (optional until you want sign-in): on `api`, `MAIL_PROVIDER=resend`,
+      `RESEND_API_KEY`, `MAIL_FROM` on your verified domain and `SITE_URL`; then
+      `https://api.yourdomain.com/v1/auth/status` says `{"sign_in":true}`. Before that, put up
+      the privacy notice (docs/wiki/accounts-and-privacy.md says what it must cover).
 - [ ] Rate limiting sees real visitors. From your own computer, run the check below against your
       own API. Some `429` lines mean Railway replaces a forged `X-Real-IP` (as it should); if
       all 130 are `200`, forged headers get through: remove `TRUSTED_PROXY_HEADER` from the

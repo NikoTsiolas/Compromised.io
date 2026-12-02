@@ -41,8 +41,29 @@ CACHING = [
     # The incident log's globe and calendar (#18).
     ("GET", "/v1/places", "public, max-age=60"),
     ("GET", "/v1/days", "public, max-age=60"),
+    ("GET", "/v1/widgets/hit-counts", "public, max-age=60"),
     ("POST", "/v1/lookup", "no-store"),
+    ("GET", "/v1/auth/status", "public, max-age=60"),
     ("GET", "/healthz", "no-store"),
+]
+
+# Accounts (#24): every answer is about one reader, so none may be kept by any cache, whether it
+# succeeds or is refused. Checked here signed out (refused); the account suites check the
+# successful answers.
+ACCOUNT_ROUTES = [
+    ("POST", "/v1/auth/links"),
+    ("POST", "/v1/auth/sessions"),
+    ("POST", "/v1/auth/sign-out"),
+    ("GET", "/v1/account"),
+    ("DELETE", "/v1/account"),
+    ("GET", "/v1/account/sessions"),
+    ("DELETE", "/v1/account/sessions/{session_id}"),
+    ("GET", "/v1/account/services"),
+    ("POST", "/v1/account/services"),
+    ("POST", "/v1/account/services/import"),
+    ("DELETE", "/v1/account/services/{service_id}"),
+    ("GET", "/v1/account/feed"),
+    ("GET", "/v1/account/export"),
 ]
 
 
@@ -61,7 +82,11 @@ def test_every_route_is_covered_by_the_caching_table(client):
         for route in client.app.routes
         if getattr(route, "include_in_schema", False) and route.path.startswith(("/v1", "/h"))
     }
-    covered = {p.split("?")[0] for _, p, _ in CACHING} | {"/v1/events/{event_id}", "/v1/reports"}
+    covered = (
+        {p.split("?")[0] for _, p, _ in CACHING}
+        | {p for _, p in ACCOUNT_ROUTES}
+        | {"/v1/events/{event_id}", "/v1/reports"}
+    )
     assert paths <= covered, f"declare caching for: {sorted(paths - covered)}"
 
 
@@ -72,6 +97,17 @@ def test_a_report_is_never_cached_whatever_the_answer(client):
 
     assert (refused.status_code, refused.headers["cache-control"]) == (422, "no-store")
     assert (missing.status_code, missing.headers["cache-control"]) == (404, "no-store")
+
+
+@pytest.mark.parametrize(("method", "path"), ACCOUNT_ROUTES)
+def test_no_account_answer_is_ever_cached(client, method, path):
+    path = path.replace("{session_id}", "00000000-0000-4000-8000-000000000000").replace(
+        "{service_id}", "00000000-0000-4000-8000-000000000000"
+    )
+    response = client.request(method, path, json={} if method == "POST" else None)
+
+    assert response.status_code in (401, 422), response.text
+    assert response.headers["cache-control"] == "no-store"
 
 
 def test_one_event_may_be_cached_for_a_minute_and_errors_are_never_cached(client):

@@ -12,6 +12,11 @@ Order of evidence (spec #1, "Deduplicator"), first hit wins:
    source (one feed's own items about one organization are separate stories). Records
    that name CVEs never join an event whose records name only other CVEs: those are different
    flaws in one product, and their headlines are often near-identical templates.
+5. Shared distinctive terms (#22, pipeline.shared_terms): a publisher's report joins an event
+   another publisher reported within the window when they share terms no other event in the
+   window uses, at least one of them a count, a product or package name, a CVE or a named
+   actor ("13 ... packages", "NuGet", "job", "assessments"). This catches one campaign that two
+   outlets described with different organisation readings and different wording.
 Otherwise the record starts an event of its own. An event's title is always its earliest
 record's original headline. The same organization alone never merges.
 """
@@ -22,9 +27,10 @@ from datetime import timedelta
 import psycopg
 
 from compromised import config, storage
-from compromised.pipeline import batches, scope
+from compromised.pipeline import batches, scope, shared_terms
 from compromised.pipeline.extractor import extract
 from compromised.records import SourceRecord
+from compromised.sources import REGISTRY
 
 
 @dataclass(frozen=True)
@@ -65,6 +71,10 @@ def _matching_event(conn, record: SourceRecord, rules: config.Grouping) -> int |
     if key is not None:
         # A batched flaw joins its batch or starts it; it never joins a news story by headline.
         return storage.event_with_batch_key(conn, key)
+    return _by_organisation(conn, record, rules) or _by_shared_terms(conn, record)
+
+
+def _by_organisation(conn, record: SourceRecord, rules: config.Grouping) -> int | None:
     affected = extract(record)
     if affected is not None:
         window = timedelta(hours=rules.organization_window_hours)
@@ -79,6 +89,61 @@ def _matching_event(conn, record: SourceRecord, rules: config.Grouping) -> int |
             threshold=rules.headline_similarity,
         )
     return None
+
+
+def _comparable_sources() -> list[str]:
+    return [s.id for s in REGISTRY if shared_terms.comparable_source(s.id)]
+
+
+def _by_shared_terms(
+    conn, record: SourceRecord, rule: shared_terms.Rule | None = None, *, exclude: int | None = None
+) -> int | None:
+    """The event that shares distinctive terms with ``record`` (pipeline.shared_terms), the one
+    sharing the most if several; ``exclude`` is the record's own event when regrouping."""
+    rule = rule or shared_terms.Rule()
+    if not shared_terms.comparable(record):
+        return None
+    near = [
+        (event_id, other)
+        for event_id, other in storage.records_near(
+            conn,
+            published_at=record.published_at,
+            window=rule.window,
+            source_ids=_comparable_sources(),
+        )
+        if event_id != exclude and other.canonical_url != record.canonical_url
+    ]
+    found = shared_terms.best_match(record, near, rule)
+    return found[0] if found else None
+
+
+def regroup_by_evidence(conn: psycopg.Connection, record_id: int) -> int:
+    """Move a stored publisher's report into an earlier event that the organisation-and-headline
+    rule or shared distinctive terms (#22) now tie it to; used by compromised.regroup to
+    re-derive events stored before these rules. Returns the record's event id."""
+    record = storage.record_by_id(conn, record_id)
+    current = storage.record_event(conn, record_id)
+    if batches.key_for(record) is not None or not shared_terms.comparable(record):
+        return current
+    rules = config.Grouping.from_env()
+    organisation = storage.event_organisation(conn, current)
+    target = None
+    if organisation:
+        target = storage.event_with_similar_headline(
+            conn,
+            organization=organisation,
+            source_id=record.source_id,
+            headline=record.headline,
+            published_at=record.published_at,
+            cves=record.cves,
+            window=timedelta(hours=rules.organization_window_hours),
+            threshold=rules.headline_similarity,
+            exclude_event=current,
+        )
+    target = target or _by_shared_terms(conn, record, exclude=current)
+    if target is None or not storage.event_is_earlier(conn, target, current):
+        return current
+    return move_record(conn, record_id, target)
 
 
 def move_record(conn: psycopg.Connection, record_id: int, to_event_id: int | None = None) -> int:

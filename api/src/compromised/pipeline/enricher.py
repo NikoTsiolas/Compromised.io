@@ -8,6 +8,13 @@ the affected organization, whether the item is commentary, a one-to-two sentence
 action line with the words of the input that state it. Anything else, an extra field included,
 rejects the whole reply.
 
+It may also propose an event type and a victim (#22). The type never turns research, an
+announcement, legal or policy news or commentary into an incident. The victim is kept only when
+the words of the event's records bind that name to being breached, attacked or hit, by the same
+check the rules use (pipeline.roles.victim_evidence, applied in pipeline.scope); otherwise it is
+dropped. The model can name an organisation the rules' capitalisation checks could not confirm,
+never one the text does not say was hit.
+
 What it may change: the category and commentary flag, and the organization only when the rules
 found none and the input names it. The action line is kept only when its quote appears in the
 input. Verification status and score (#7) are not in the reply and never written here.
@@ -32,6 +39,7 @@ from compromised import catalog, storage
 from compromised.pipeline import classifier, scope
 from compromised.pipeline.classifier import CATEGORIES
 from compromised.pipeline.normalizer import plain_text
+from compromised.pipeline.roles import EVENT_TYPES
 
 log = logging.getLogger("compromised.enricher")
 
@@ -89,6 +97,10 @@ class Reply(BaseModel):
     summary: _text(SUMMARY_LIMIT)
     action_line: _text(ACTION_LIMIT) | None
     action_quote: _text(QUOTE_LIMIT) | None
+    # #22. Optional here so replies stored or written before #22 still validate; the schema sent
+    # to the model requires them.
+    event_type: Literal[tuple(EVENT_TYPES)] | None = None  # type: ignore[valid-type]
+    victim: _text(ORGANIZATION_LIMIT) | None = None
 
 
 # The schema sent to the API with the request. Length limits are enforced by ``Reply`` here,
@@ -103,6 +115,8 @@ REPLY_SCHEMA = {
         "summary": {"type": "string"},
         "action_line": _NULLABLE_STRING,
         "action_quote": _NULLABLE_STRING,
+        "event_type": {"type": "string", "enum": list(EVENT_TYPES)},
+        "victim": _NULLABLE_STRING,
     },
     "required": [
         "category",
@@ -111,6 +125,8 @@ REPLY_SCHEMA = {
         "summary",
         "action_line",
         "action_quote",
+        "event_type",
+        "victim",
     ],
     "additionalProperties": False,
 }
@@ -125,6 +141,8 @@ class Enrichment:
     organization: str | None
     summary: str
     action_line: str | None
+    event_type: str | None = None  # #22: checked again in pipeline.scope
+    victim: str | None = None  # #22: kept only with evidence (pipeline.scope)
 
 
 class Rejected(ValueError):
@@ -149,6 +167,8 @@ def check(raw: str, item: UntrustedItem) -> Enrichment:
         organization=_named_in_input(reply.affected_organization, source_text),
         summary=summary,
         action_line=_stated_action(reply.action_line, reply.action_quote, source_text),
+        event_type=reply.event_type,
+        victim=_named_in_input(reply.victim, source_text),
     )
 
 

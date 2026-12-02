@@ -1,17 +1,18 @@
-"""The incident log's figures (#18): incident names, where incidents are placed on the globe, and
-how many were recorded each day.
+"""The incident log's figures (#18): where incidents are placed on the globe, and how many were
+recorded each day.
 
 Rules (docs/wiki/design-direction.md, "Fifth direction: incident log"):
-- An incident is named by a fixed template, its organisation plus a plain category ("1Password
-  data breach"), never by a publisher's headline and never by the model. Every page uses this
-  name, so it is computed here and sent with each event.
-- An incident is placed where its affected organisation is based, never where an attack came
+- An incident is named by its headline (#22: the earliest publisher's own words, or a fixed
+  template for a structured entry or a release), never "<organisation> <category>".
+- An incident is placed where its first evidenced victim is based, never where an attack came
   from. Location comes only from structured data: the catalog's country for the organisation
   (its headquarters; for a product, its vendor's), else a country a source states in its own
   structured field (Ransomware.live's victim country). Headline text is never read for a place.
   Anything else is counted as not placed.
-- The log's incidents are the All tab's (storage.log_incidents): commentary never counts, and an
-  attacker claim nobody else reported is not in it.
+- The log's incidents are those counted as an organisation hit (storage.hit_incidents, #22): an
+  incident with an evidenced victim, on the All tab, reported by more than an attacker. The
+  globe, the calendar and "Companies hit most" count exactly these, over one period
+  (widgets.period: whole UTC days ending today), so every total is the sum of its parts.
 - Days are UTC calendar days of an incident's ``published_at``, the time its earliest source
   published it: the day it first became public, which does not move as later reports join.
 - Tracking began ``READ_BACK_DAYS`` before the first check of any source: on that check the
@@ -23,57 +24,17 @@ Rules (docs/wiki/design-direction.md, "Fifth direction: incident log"):
 
 import json
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from importlib import resources
 
 import psycopg
 
-from compromised import catalog, storage
+from compromised import catalog, storage, widgets
 from compromised.sources import REGISTRY
 
-# What kind of incident each category is, in plain words, as the end of a name.
-CATEGORY_NOUNS: dict[str, str] = {
-    "data_breach": "data breach",
-    "ransomware": "ransomware attack",
-    "zero_day": "zero-day flaw",
-    "active_exploitation": "flaw under attack",
-    "vulnerability": "security flaw",
-    "supply_chain": "supply chain attack",
-    "malware": "malware attack",
-    "espionage": "spying campaign",
-    "credential_leak": "password leak",
-    "cloud_security": "cloud security incident",
-    "ai_security": "AI security incident",
-    "research": "security research",
-    "other": "security incident",
-}
-UNKNOWN_ORGANISATION = "organisation not named"
 # How far back the first check reads the sources that are read back at all (30 days).
 READ_BACK_DAYS = max(s.backfill_days or 0 for s in REGISTRY)
-
-
-def incident_name(
-    organization: str | None,
-    category: str,
-    status: str | None,
-    *,
-    title: str | None = None,
-    release_kind: str | None = None,
-    organization_confidence: str | None = "strong",
-) -> str:
-    """'<Organisation> <plain category>'. An attacker's unconfirmed claim says so ("... ransomware
-    claim"); with no organisation, '<Category>, organisation not named'. Since #21 a release, or
-    an incident whose organisation is named only weakly, is named by its own title (a release's
-    fixed title, or the publisher's headline): the template would claim more than is known."""
-    if title and (release_kind or organization_confidence != "strong"):
-        return title
-    noun = CATEGORY_NOUNS.get(category, CATEGORY_NOUNS["other"])
-    if status == "claimed" and category == "ransomware":
-        noun = "ransomware claim"
-    if not organization or organization == "unknown":
-        return f"{noun[0].upper()}{noun[1:]}, {UNKNOWN_ORGANISATION}"
-    return f"{organization} {noun}"
 
 
 @dataclass(frozen=True)
@@ -129,28 +90,17 @@ class Places:
 
 
 def _ref(row: dict) -> IncidentRef:
-    return IncidentRef(
-        id=row["id"],
-        name=incident_name(
-            row["organization"],
-            row["category"],
-            row["status"],
-            title=row.get("title"),
-            release_kind=row.get("release_kind"),
-            organization_confidence=row.get("organization_confidence"),
-        ),
-        published_at=row["published_at"],
-    )
+    return IncidentRef(id=row["id"], name=row["title"], published_at=row["published_at"])
 
 
 def places(conn: psycopg.Connection, *, now: datetime, days: int) -> Places:
-    """Incidents published in the last ``days`` days, grouped by where they are placed."""
-    since = now - timedelta(days=days)
-    rows = storage.log_incidents(conn, since=since, until=now)
+    """Incidents of the last ``days`` days (widgets.period), grouped by where they are placed."""
+    since, until = widgets.period(now, days)
+    rows = storage.hit_incidents(conn, since=since, until=until)
     by_country: dict[str, list[IncidentRef]] = {}
     unplaced = []
     for row in rows:
-        country = country_of(row["organization_key"], row["source_country"])
+        country = country_of(row["victim_key"], row["source_country"])
         if country is None:
             unplaced.append(_ref(row))
         else:
@@ -167,7 +117,7 @@ def places(conn: psycopg.Connection, *, now: datetime, days: int) -> Places:
         for c, refs in ((countries()[code], refs) for code, refs in by_country.items())
     ]
     out.sort(key=lambda p: (-p.count, p.name))
-    return Places(days=days, since=since, until=now, total=len(rows), places=out, unplaced=unplaced)
+    return Places(days=days, since=since, until=until, total=len(rows), places=out, unplaced=unplaced)
 
 
 @dataclass(frozen=True)
@@ -186,14 +136,12 @@ class Days:
 
 def per_day(conn: psycopg.Connection, *, now: datetime, days: int) -> Days:
     """Incidents recorded on each of the last ``days`` UTC days, today included."""
-    today = now.astimezone(UTC).date()
-    first = today - timedelta(days=days - 1)
-    start = datetime.combine(first, time(), tzinfo=UTC)
-    end = datetime.combine(today + timedelta(days=1), time(), tzinfo=UTC)
+    start, end = widgets.period(now, days)
+    first = start.date()
     began = storage.first_fetch_at(conn)
     first_tracked = began.astimezone(UTC).date() - timedelta(days=READ_BACK_DAYS) if began else None
     by_day: dict[date, list[IncidentRef]] = {}
-    for row in storage.log_incidents(conn, since=start, until=end):
+    for row in storage.hit_incidents(conn, since=start, until=end):
         by_day.setdefault(row["published_at"].astimezone(UTC).date(), []).append(_ref(row))
     out = []
     for n in range(days):
