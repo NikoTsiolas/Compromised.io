@@ -14,8 +14,8 @@
 :root {
   /* Re-decided on 2026-11-28 when the owner's logo turned out to be monochrome (the terminal C,
      #111111 or white): the mark's #111111 as ink on white, a neutral #F4F4F3 for anything held
-     or pressed, and red #D92727 (4.92:1 on white) for attacker claims, live state and failing
-     sources and nothing else, so a claim never shares its colour with a count. */
+     or pressed, and red #D92727 (4.92:1 on white) for attacker claims and failures (a failing
+     source) and nothing else, so a claim never shares its colour with a count (#23). */
   --c-bg: #ffffff;
   --c-surface: #f4f4f3;
   --c-ink: #111111;

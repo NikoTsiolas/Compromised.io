@@ -80,7 +80,10 @@ An incident's description is its summary, then how sure we are, then what to do 
 
 ## Calls made while the owner was away (each can be overruled)
 1. **Featured rule** (`lib/featured.ts`, with the seam for #24): among incidents in which an organisation was itself hit, within 48 hours of the newest, the one with the most independent sources. A picture breaks a tie, then the newest.
-2. **The featured headline sits on a flat dark band, not a gradient fade.** The owner banned gradient washes. White text on the band keeps 9.6:1 even over a white photo.
+2. **The featured headline sits on a soft dark fade over a covering photo, as the direction contract says.**
+   - It is a legibility shade, not decoration: at least 80% ink behind the words, so white text keeps AA over a white photo. The owner banned gradient washes used as colour.
+   - With no photo covering the frame (a logo shown whole, or the organisation's mark), there is no fade, and the headline stays at the frame's foot in ink.
+   - A picture too small for its frame, or more than 1.5 times off its shape, is shown whole on the neutral ground.
 3. **"Affects services people use most"** means incidents at organisations the catalog knows by their mark. It will become "For your services" with #24.
 4. **My services shows this browser's watch list until accounts arrive,** which keeps the old Watching feature working.
 5. **Report a problem became a real endpoint** rather than a dead button.
@@ -92,4 +95,4 @@ An incident's description is its summary, then how sure we are, then what to do 
 - **Ink-2:** 11.2:1 and 10.1:1.
 - **Ink-3:** 6.2:1 and 5.6:1, and at least 5.0:1 on the menu's ground.
 - **Claim red:** 4.92:1 on white. On the warm ground it is a step darker (#C81F1F), at 5.13:1, and 4.61:1 on the warm surface.
-- **White text on the featured band:** at least 7.5:1.
+- **White text on the featured fade** (80% ink or more behind the words): at least 7.5:1.

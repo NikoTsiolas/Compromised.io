@@ -8,7 +8,8 @@ related_targets: []
 # Home, the first page (`/`), and the site's shell
 
 Scope: the shell every page shares (a left menu, the lockup centred at the top, search) and the
-first page (issue #23, replacing the three-column incident log of #18/#19). Mode: Read (a reader
+first page (issue #23, replacing the three-column incident log of #18/#19); the incident page,
+Everything, the themes and Trends share the shell and the first page's cards. Mode: Read (a reader
 comes to understand whether something they use was hit). Code-led: a Read surface; no comps.
 
 Audience and job: an ordinary person, a tech employee who is not security-savvy, and a security
@@ -20,10 +21,13 @@ Constraints: the owner's words, 2026-12-01: "more of a newsletter feed sort of t
 posts, dynamic, modern, and using the whole screen", "the menu on the left hand side similar to
 how Perplexity has theirs", "the Compromised logo in the top middle", must not "look too much
 like Security Affairs". No globe, calendar or charts here (Trends). Helvetica Neue system stack,
-monospace only for times, counts and identifiers; red only for attacker claims and failures;
-colour undecided (neutral ink, the current count colour; white and warm grounds for sign-off);
-no box where spacing can separate, one list treatment, one control style, no caption repeating
-its heading, no glow, gradient wash, decorative dots or uppercase mono labels.
+monospace only for times, counts and identifiers; red only for attacker claims and failures (a
+step darker on the warm ground); colour undecided (neutral ink, the teal count ramp on Trends
+only; the owner chooses from docs/design/checkpoint/palette-options.png; the warm ground is for
+sign-off screenshots only); no box where spacing can separate, one list treatment, two control
+styles (choice and command), no kicker above a heading, no caption repeating its heading, every
+widget with a one-line purpose; no glow, gradient wash, decorative dots or uppercase mono labels
+(the featured fade is a legibility shade only). The system is recorded in DESIGN.md.
 
 ## Direction contract
 

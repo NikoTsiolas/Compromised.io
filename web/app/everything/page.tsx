@@ -8,13 +8,12 @@ import { Suspense } from "react";
 import { X } from "lucide-react";
 
 import { FeedRowsSkeleton } from "@/components/bencho-pro/home-skeleton";
-import { command } from "@/components/log/controls";
+import { choice, command } from "@/components/log/controls";
 import { PostGrid } from "@/components/posts/post-grid";
 import { AppShell } from "@/components/shell/app-shell";
 import { listEvents } from "@/lib/api";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { withLogo } from "@/lib/logos";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Everything · Compromised" };
 
@@ -57,7 +56,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
             key={o.label}
             href={o.href}
             aria-current={o.on ? "page" : undefined}
-            className={cn("min-h-8 decoration-1 underline-offset-[6px]", o.on ? "text-ink underline" : "text-ink-2 hover:text-ink")}
+            className={choice(o.on)}
           >
             {o.label}
           </Link>
