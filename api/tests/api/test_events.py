@@ -108,7 +108,16 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
         k: event[k]
         for k in event
         if k
-        not in {"id", "sources", "source_count", "published_at", "trust", "image", "investigating", "roles"}
+        not in {
+            "id",
+            "sources",
+            "source_count",
+            "published_at",
+            "trust",
+            "image",
+            "investigating",
+            "roles",
+        }
     } == {
         "headline": ONEPASSWORD_BC,
         "title": ONEPASSWORD_BC,

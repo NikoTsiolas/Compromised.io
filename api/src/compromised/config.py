@@ -141,6 +141,8 @@ def _test_now() -> datetime | None:
     if not raw or os.environ.get("ENVIRONMENT", "development") != "test":
         return None
     return datetime.fromisoformat(raw).astimezone(UTC)
+
+
 def _mail_provider() -> str | None:
     """MAIL_PROVIDER, lower case. Unset outside production means the development sink, so a
     local checkout can sign in with no setup; unset in production means no email at all."""

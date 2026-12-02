@@ -117,7 +117,9 @@ def places(conn: psycopg.Connection, *, now: datetime, days: int) -> Places:
         for c, refs in ((countries()[code], refs) for code, refs in by_country.items())
     ]
     out.sort(key=lambda p: (-p.count, p.name))
-    return Places(days=days, since=since, until=until, total=len(rows), places=out, unplaced=unplaced)
+    return Places(
+        days=days, since=since, until=until, total=len(rows), places=out, unplaced=unplaced
+    )
 
 
 @dataclass(frozen=True)

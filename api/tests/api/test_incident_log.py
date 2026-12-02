@@ -54,7 +54,10 @@ def test_places_put_each_incident_where_its_organisation_is_based(log, database_
     assert body["total"] == 5
     # Fabrikam Freight has no country in the catalog or in any source: counted, never guessed.
     assert body["unplaced"] == 1
-    assert names(body["unplaced_incidents"]) == ["Fabrikam Freight data breach"]
+    # Each incident is named by its headline (#22).
+    assert names(body["unplaced_incidents"]) == [
+        "[Synthetic test item] Fabrikam Freight data breach exposes shipping records"
+    ]
     assert [(p["country"], p["name"], p["count"]) for p in body["places"]] == [
         ("CA", "Canada", 2),
         ("US", "United States", 2),
@@ -62,12 +65,14 @@ def test_places_put_each_incident_where_its_organisation_is_based(log, database_
     canada, united_states = body["places"]
     assert (canada["lat"], canada["lon"]) == (56.1, -106.3)
     # Newest first within a place.
-    assert names(canada["incidents"]) == ["Shopify data breach", "1Password data breach"]
-    # Adobe from the catalog; Exceptional Healthcare from Ransomware.live's own country field.
-    assert names(united_states["incidents"]) == [
-        "Exceptional Healthcare Inc. ransomware attack",
-        "Adobe data breach",
+    assert names(canada["incidents"]) == [
+        "[Synthetic test item] Shopify data breach exposes merchant details",
+        "[Synthetic test item] 1Password data breach exposes customer email addresses",
     ]
+    # Adobe from the catalog; Exceptional Healthcare from Ransomware.live's own country field.
+    exceptional, adobe = names(united_states["incidents"])
+    assert "Exceptional Healthcare" in exceptional
+    assert adobe == "[Synthetic test item] Adobe data breach leaks account records"
     assert set(united_states["incidents"][0]) == {"id", "name", "published_at"}
 
 
@@ -112,8 +117,8 @@ def test_days_count_incidents_by_the_day_they_first_became_public(log, database_
     # Commentary on 21 November and the two unreported claims on 26 November never count.
     assert counted == {"2026-10-19": 1, "2026-11-20": 2, "2026-11-22": 2, "2026-11-26": 1}
     assert names(days["2026-11-20"]["incidents"]) == [
-        "Adobe data breach",
-        "1Password data breach",
+        "[Synthetic test item] Adobe data breach leaks account records",
+        "[Synthetic test item] 1Password data breach exposes customer email addresses",
     ]
 
 
@@ -160,23 +165,16 @@ def test_days_window_is_bounded(log, database_url):
         assert client.get("/v1/days", params={"days": 367}).status_code == 422
 
 
-def test_every_event_carries_its_incident_name(log, database_url):
+def test_an_incident_is_named_by_its_headline_never_a_template(log, database_url):
+    # #22 retired "<organisation> <category>": a template claimed more than the sources said.
     with client_at(database_url) as client:
         events = client.get("/v1/events", params={"limit": 100}).json()["events"]
-        claims = client.get("/v1/events", params={"tab": "ransomware"}).json()["events"]
-        one = client.get(f"/v1/events/{events[0]['id']}").json()
+        body = client.get("/v1/places").json()
 
-    by_title = {e["title"]: e["name"] for e in events}
-    assert by_title["[Synthetic test item] Adobe data breach leaks account records"] == (
-        "Adobe data breach"
-    )
-    # The headline stays as published; the name is the template.
-    assert one["name"] == events[0]["name"]
-    assert one["title"] != one["name"]
-    claim_names = {e["name"] for e in claims}
-    # A claim nobody else reported says it is a claim.
-    assert any(n.endswith("ransomware claim") for n in claim_names)
-    assert "Exceptional Healthcare Inc. ransomware attack" in claim_names
+    assert all("name" not in e and e["headline"] == e["title"] for e in events)
+    refs = [i for p in body["places"] for i in p["incidents"]] + body["unplaced_incidents"]
+    by_id = {e["id"]: e["headline"] for e in events}
+    assert refs and all(i["name"] == by_id[i["id"]] for i in refs)
 
 
 def test_a_fixed_test_clock_is_honoured_only_in_the_test_environment(
@@ -203,7 +201,8 @@ HIT_FETCH = datetime(2026, 11, 28, 19, 54, 32, tzinfo=UTC)
 @pytest.fixture
 def mixed(conn):
     """Real samples (#21): a month of Microsoft and CISA KEV flaws, the misnamed stories, and
-    BleepingComputer's capture. Of these, only the 1Password breach is an organisation hit."""
+    BleepingComputer's capture. Of these, the 1Password breach and (since #22, its excerpt
+    saying hackers breached the app) myColorado are organisations hit."""
     ingest(
         conn,
         by_id("msrc-update-guide"),
@@ -229,33 +228,39 @@ def test_the_globe_counts_only_organisations_actually_hit_and_says_so(mixed, dat
     named = [i["name"] for p in body["places"] for i in p["incidents"]] + [
         i["name"] for i in body["unplaced_incidents"]
     ]
-    # Windows, Office or PAN-OS flaws are not their makers being hit; the misnamed stories name
-    # their organisation only weakly.
-    assert named == ["1Password data breach"]
-    assert body["total"] == 1
+    # Windows, Office or PAN-OS flaws are not their makers being hit; Q-Dir and the Air Force
+    # stories name no organisation as breached.
+    assert sorted(named) == [
+        "100,000 Potentially Impacted by Colorado Data Breach",
+        "1Password customer data stolen after employee GitHub account breach",
+    ]
+    assert body["total"] == 2
     assert body["rule"] == HIT_RULE
 
 
 def test_the_calendar_counts_only_organisations_actually_hit_and_says_so(mixed, database_url):
     with client_at(database_url, HIT_FETCH) as client:
         body = client.get("/v1/days", params={"days": 30}).json()
-    assert sum(d["count"] for d in body["days"]) == 1
-    assert [i["name"] for d in body["days"] for i in d["incidents"]] == ["1Password data breach"]
+    assert sum(d["count"] for d in body["days"]) == 2
+    assert sorted(i["name"] for d in body["days"] for i in d["incidents"]) == [
+        "100,000 Potentially Impacted by Colorado Data Breach",
+        "1Password customer data stolen after employee GitHub account breach",
+    ]
     assert body["rule"] == HIT_RULE
 
 
-def test_a_release_or_a_weakly_named_organisation_is_named_by_its_title(mixed, database_url):
+def test_the_globe_the_calendar_and_hit_counts_count_the_same_incidents(mixed, database_url):
+    # #22: one set (storage.hit_incidents) and one window (widgets.period) for every figure.
     with client_at(database_url, HIT_FETCH) as client:
-        events = client.get("/v1/events", params={"limit": 100}).json()["events"]
-    by_title = {e["title"]: e for e in events}
-    release = by_title[
-        "Microsoft's security updates for Windows, 10 November 2026: 33 critical flaws"
-    ]
-    assert release["name"] == release["title"]
-    weak = by_title["Q-Dir and DesktopOK Windows utilities compromised to push Python RAT"]
-    assert weak["organization_confidence"] == "weak"
-    assert weak["name"] == weak["title"]
-    # A strongly named organisation keeps the template.
-    assert by_title["1Password customer data stolen after employee GitHub account breach"][
-        "name"
-    ] == ("1Password data breach")
+        places = client.get("/v1/places", params={"days": 30}).json()
+        days = client.get("/v1/days", params={"days": 30}).json()
+        hits = client.get("/v1/widgets/hit-counts", params={"days": 30}).json()
+
+    globe = {i["id"] for p in places["places"] for i in p["incidents"]} | {
+        i["id"] for i in places["unplaced_incidents"]
+    }
+    calendar = {i["id"] for d in days["days"] for i in d["incidents"]}
+    counted = {i for d in hits["days"] for i in d["incidents"]}
+    assert globe == calendar == counted
+    assert places["total"] == sum(p["count"] for p in places["places"]) + places["unplaced"]
+    assert (places["since"], places["until"]) == (hits["since"], hits["until"])
