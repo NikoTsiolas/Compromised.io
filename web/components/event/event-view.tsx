@@ -84,6 +84,22 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const placed = detail.organisation_history ? detail.organisation_country : null;
   const place = Boolean(placed && COUNTRY_POINTS[placed.code]);
 
+  const incidentActions = (
+    <IncidentActions
+      item={item}
+      sharer={reader.csrf ? { csrf: reader.csrf, displayName: reader.displayName ?? null } : null}
+      inServices={
+        reader.services && item.organization
+          ? reader.services.some((n) => n.toLowerCase() === item.organization!.toLowerCase() || n === item.organizationKey)
+          : null
+      }
+      extras={{
+        verdict: detail.verdict ? { label: detail.verdict.label, reason: detail.verdict.reason, ai: detail.verdict.ai_assisted } : null,
+        steps: guidance?.steps.map((s) => s.title) ?? [],
+      }}
+    />
+  );
+
   return (
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
       <header className={cn("grid grid-cols-1 gap-x-12 gap-y-5", picture && "xl:grid-cols-[minmax(0,1fr)_360px]")} data-slot="header">
@@ -106,21 +122,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               {item.dateKind === "listed" ? <>Added to CISA&rsquo;s list on {utcDay(item.publishedAt)}</> : <>First reported <LocalTime iso={item.publishedAt} style="day" /></>}
             </span>
           </p>
-          <div className="mt-4">
-            <IncidentActions
-              item={item}
-              sharer={reader.csrf ? { csrf: reader.csrf, displayName: reader.displayName ?? null } : null}
-              inServices={
-                reader.services && item.organization
-                  ? reader.services.some((n) => n.toLowerCase() === item.organization!.toLowerCase() || n === item.organizationKey)
-                  : null
-              }
-              extras={{
-                verdict: detail.verdict ? { label: detail.verdict.label, reason: detail.verdict.reason, ai: detail.verdict.ai_assisted } : null,
-                steps: guidance?.steps.map((s) => s.title) ?? [],
-              }}
-            />
-          </div>
+          {/* on a phone the actions follow the verdict, so how sure it is stays above the fold */}
+          <div className="mt-4 max-sm:hidden">{incidentActions}</div>
         </div>
         {picture && (
           // the picture beside the headline on a desktop; narrower, it follows What to do
@@ -138,13 +141,14 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
       <section
         aria-label="At a glance"
         className={cn(
-          "verdict mt-6 grid grid-cols-2 gap-x-6 gap-y-6 border-t-[3px] border-b border-b-rule pt-6 pb-6 sm:gap-x-10 xl:items-center",
+          "verdict mt-6 grid grid-cols-[minmax(0,1fr)_120px] gap-x-4 gap-y-6 border-t-[3px] sm:grid-cols-2 border-b border-b-rule pt-6 pb-6 sm:gap-x-10 xl:items-center",
           place ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,250px)_minmax(0,250px)]" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,270px)]",
         )}
         data-slot={detail.verdict ? "verdict" : "glance"}
         data-level={detail.verdict?.level}
       >
-        <div className="col-span-2 min-w-0 xl:col-span-1">
+        {/* a phone: the gauge beside the verdict, the globe under both (round 4 audit) */}
+        <div className="min-w-0 sm:col-span-2 xl:col-span-1">
           {detail.verdict ? (
             <Verdict verdict={detail.verdict} customersOf={customersOf} />
           ) : (
@@ -161,6 +165,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               <span data-tile="trust">
                 <span
                   role="img"
+                  className="max-sm:sr-only"
                   aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}
                 >
                   {item.trust.sources.slice(0, 3).join(", ")}
@@ -174,9 +179,13 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </div>
         )}
         {place && (
-          <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center" captionClassName="max-xl:order-first" />
+          <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center max-sm:col-span-2" captionClassName="max-xl:order-first" />
         )}
       </section>
+
+      {/* a phone: the actions, then the picture, before What to do (round 4 audit: the picture
+          came only after the steps) */}
+      <div className="mt-5 sm:hidden">{incidentActions}</div>
 
       <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-12 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
         <div className="flex min-w-0 flex-col gap-12">
@@ -184,8 +193,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             <Steps event={Number(item.id)} guidance={guidance} advice={advice} progress={detail.progress ?? null} csrf={reader.csrf} />
           </Part>
 
-          {photoOf(item) && (
-            <div className="xl:hidden" data-slot="anchor-narrow">
+          {picture && (
+            <div className="xl:hidden max-sm:order-first" data-slot="anchor-narrow">
               <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
             </div>
           )}

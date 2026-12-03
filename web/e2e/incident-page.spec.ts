@@ -218,6 +218,12 @@ test("on a phone, what to do and the story come before the side column, and the 
   const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
   expect(await top("[data-slot=verdict]")).toBeLessThan(await top("[data-section=event-do]"));
   expect(await top("[data-section=event-do]")).toBeLessThan(await top("[data-section=event-reports]"));
+  // how sure it is beside the verdict and clear of the tab bar at the fold, then the picture,
+  // then What to do (round 4 audit)
+  const gauge = (await page.locator("#event-sure-part").boundingBox())!;
+  expect(gauge.y + gauge.height).toBeLessThan(844 - 96);
+  expect(await top("#event-sure-part")).toBeLessThan(await top("[data-slot=anchor-narrow]"));
+  expect(await top("[data-slot=anchor-narrow]")).toBeLessThan(await top("[data-section=event-do]"));
   expect(await top("[data-section=event-timeline]")).toBeLessThan(await top("[data-section=event-reports]"));
   const bar = page.getByRole("navigation", { name: "Tab bar" });
   await expect(bar).toBeInViewport();

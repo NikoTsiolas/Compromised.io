@@ -30,7 +30,7 @@ export function Verdict({ verdict, customersOf }: { verdict: VerdictData; custom
         >
           <Icon className="size-[22px]" strokeWidth={2} />
         </span>
-        <h2 id="verdict-level" className="text-[1.875rem] leading-[2.375rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.5rem] sm:leading-[2.875rem]">
+        <h2 id="verdict-level" className="text-[1.625rem] leading-[2rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.5rem] sm:leading-[2.875rem]">
           {verdict.label || shown.label}
         </h2>
       </div>

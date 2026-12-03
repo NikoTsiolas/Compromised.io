@@ -26,7 +26,7 @@
   width: 100%;
   max-width: 260px;
 }
-@media (max-width: 639.98px) { .gag { max-width: 170px; } .gag-figure { font-size: 40px; } }
+@media (max-width: 639.98px) { .gag { max-width: 120px; } .gag-figure { font-size: 48px; } .gag-title { font-size: 0.75rem; line-height: 1rem; } }
 
 
 .gag-title { margin-top: 2px; text-align: center; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; }
