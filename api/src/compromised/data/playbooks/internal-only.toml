@@ -1,0 +1,44 @@
+id = "internal-only"
+title = "The company's own code or files were taken"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "nothing-needed-now"
+title = "You do not need to change anything now"
+detail = "{organisation} says no customer data was involved, so there is no password or card to change because of this incident."
+why = "Acting on a breach that did not touch your data costs time and can lead you to scam sites."
+effort = "No time now"
+when = ["customer_data:no"]
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "watch-for-official-notice"
+title = "Watch for an update from {organisation}"
+detail = "Check {organisation}'s own website or messages for whether customers are affected, reaching the site yourself rather than through a link."
+why = "The first reports of an attack often change as the company investigates."
+effort = "No time now"
+unless = ["customer_data:no"]
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "install-updates"
+title = "Install {organisation}'s updates promptly"
+detail = "If you use {organisation}'s software, keep automatic updates on and install new ones soon after they arrive."
+why = "Stolen source code can help attackers find flaws, which the maker then fixes in updates."
+effort = "2 minutes"
+when = ["data:source_code"]
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "watch-for-scam-messages"
+title = "Be wary of messages about this incident"
+detail = "Treat emails, texts and calls that mention {organisation} or this incident with suspicion, and do not click their links."
+why = "Criminals use news of an attack to make their messages look genuine."
+effort = "No time now"
+source_url = "https://www.ncsc.gov.uk/guidance/suspicious-email-actions"
+source_name = "NCSC (UK)"

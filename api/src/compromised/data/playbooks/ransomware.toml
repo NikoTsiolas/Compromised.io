@@ -1,0 +1,52 @@
+id = "ransomware"
+title = "Ransomware at a company you use"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "wait-for-official-word"
+title = "Wait for {organisation} to say what was taken"
+detail = "Rely on {organisation}'s own website and messages for what happened and who is affected, reaching them yourself rather than through a link in a message."
+why = "Attackers exaggerate what they took to pressure the company; the company's notice is what counts."
+effort = "No time now"
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "avoid-leak-sites"
+title = "Do not look for the stolen files"
+detail = "Do not search for or visit the sites where attackers post stolen data, and do not contact the attackers."
+why = "Those sites are run by criminals and can carry malware; visiting them puts you at risk."
+effort = "No time now"
+source_url = "https://www.cisa.gov/stopransomware"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "watch-for-scam-messages"
+title = "Be wary of messages about this attack"
+detail = "Treat emails, texts and calls that mention {organisation} or the attack with suspicion, and never pay or share details because of one."
+why = "Criminals contact customers after an attack, posing as the company or as the attackers."
+effort = "No time now"
+source_url = "https://www.ncsc.gov.uk/guidance/suspicious-email-actions"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "change-reused-passwords"
+title = "Change your password if you reuse it"
+detail = "If the password you use for {organisation} is also used anywhere else, change it on those other sites."
+why = "If account details were taken, a reused password lets criminals into your other accounts."
+effort = "10 minutes"
+unless = ["claim"]
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "expect-disruption"
+title = "Expect delays from {organisation}"
+detail = "Services, deliveries or support may be slow or offline for a while; use {organisation}'s official channels for updates."
+why = "Ransomware often forces a company to shut systems down while it recovers."
+effort = "No time now"
+unless = ["claim"]
+source_url = "https://www.cisa.gov/stopransomware"
+source_name = "CISA (US)"

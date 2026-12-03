@@ -65,6 +65,10 @@ class Settings:
     web_server_token: str | None = None
     # Sign-in links per client per hour (#24), on top of the per-address limits in accounts.py.
     rate_limit_sign_in_per_hour: int = 10
+    rate_limit_engagement_per_minute: int = 30
+    # Serve general guidance from playbooks not yet reviewed (data/playbooks, reviewed = false).
+    # Default: yes in development and tests, no in production (SERVE_UNREVIEWED_GUIDANCE).
+    serve_unreviewed_guidance: bool = True
     # Email (#24, compromised.mail). "resend" sends through Resend with resend_api_key; "sink"
     # writes each message to a file in mail_sink_dir (development and tests; refused in
     # production). None: no email can be sent, so signing in is off and the site stays readable.
@@ -128,6 +132,11 @@ def _from_env() -> Settings:
         trusted_proxy_header=os.environ.get("TRUSTED_PROXY_HEADER", "").strip() or None,
         web_server_token=os.environ.get("WEB_SERVER_TOKEN", "").strip() or None,
         rate_limit_sign_in_per_hour=_int("RATE_LIMIT_SIGN_IN_PER_HOUR", 10),
+        rate_limit_engagement_per_minute=_int("RATE_LIMIT_ENGAGEMENT_PER_MINUTE", 30),
+        serve_unreviewed_guidance=_flag(
+            "SERVE_UNREVIEWED_GUIDANCE",
+            os.environ.get("ENVIRONMENT", "development") != "production",
+        ),
         mail_provider=_mail_provider(),
         resend_api_key=os.environ.get("RESEND_API_KEY", "").strip() or None,
         mail_from=os.environ.get("MAIL_FROM", "").strip() or "Compromised <sign-in@localhost>",
@@ -156,6 +165,13 @@ def _default_site_url() -> str | None:
     if os.environ.get("ENVIRONMENT", "development") == "production":
         return None
     return "http://localhost:3000"
+
+
+def _flag(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in ("1", "true", "yes", "on")
 
 
 def _int(name: str, default: int) -> int:

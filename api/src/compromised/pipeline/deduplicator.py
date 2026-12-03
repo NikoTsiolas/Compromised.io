@@ -162,7 +162,7 @@ def move_record(conn: psycopg.Connection, record_id: int, to_event_id: int | Non
             return to_event_id
         storage.set_record_event(conn, record_id, to_event_id)
         for event_id in (from_event_id, to_event_id):
-            if storage.delete_event_if_empty(conn, event_id):
+            if storage.delete_event_if_empty(conn, event_id, into=to_event_id):
                 # The emptied event's page address now leads to where its record went (#11).
                 storage.redirect_event(conn, event_id, to_event_id)
             else:

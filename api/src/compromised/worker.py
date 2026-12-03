@@ -26,6 +26,8 @@ from compromised.pipeline import ParseError, ingest, msrc
 from compromised.pipeline.enricher import Enricher
 from compromised.pipeline.fetcher import FetchError, FetchPolicy, FetchResult, Validators, fetch
 from compromised.pipeline.previews import fill_previews
+from compromised.pipeline.tailor import Tailorer
+from compromised.pipeline.verdict import Assessor
 from compromised.sources import MSRC_SUG, REGISTRY, Source, allowed_hosts
 
 log = logging.getLogger("compromised.worker")
@@ -78,6 +80,8 @@ async def run_once(
     now: datetime | None = None,
     enricher: Enricher | None = None,
     sug: Source = MSRC_SUG,
+    tailorer: Tailorer | None = None,
+    assessor: Assessor | None = None,
 ) -> dict[str, PollOutcome]:
     """Fetch and store each source once, recording its health; then enrich what still waits.
     ``sug`` is where MSRC ratings are looked up (its own row in ``sources`` holds the lookup's
@@ -101,6 +105,16 @@ async def run_once(
             enricher.enrich_pending(conn)
         except Exception:  # enrichment must never stop ingestion
             log.exception("enrichment pass failed")
+    if tailorer is not None:
+        try:
+            tailorer.tailor_pending(conn)
+        except Exception:  # nor may tailoring the general guidance
+            log.exception("guidance tailoring pass failed")
+    if assessor is not None:
+        try:
+            assessor.assess_pending(conn)
+        except Exception:  # nor the verdict
+            log.exception("verdict pass failed")
     # Records are stored before any article page is asked for a preview image, so a preview
     # can never hold up or undo ingestion. Publishers are worked through in parallel, each one
     # politely in sequence.
@@ -280,6 +294,34 @@ def enricher_from(settings: config.Settings) -> Enricher | None:
     )
 
 
+def tailorer_from(settings: config.Settings) -> Tailorer | None:
+    """The guidance tailorer when an API key is configured; None means the rules' choice only.
+    It shares the enrichment's daily cap."""
+    if not settings.anthropic_api_key:
+        return None
+    from compromised.pipeline.claude import MODEL, ClaudeClient
+
+    return Tailorer(
+        ClaudeClient(settings.anthropic_api_key),
+        daily_cap=settings.enrichment_daily_cap,
+        model=MODEL,
+    )
+
+
+def assessor_from(settings: config.Settings) -> Assessor | None:
+    """The verdict assessor when an API key is configured; None means the rules' verdict only.
+    It shares the enrichment's daily cap."""
+    if not settings.anthropic_api_key:
+        return None
+    from compromised.pipeline.claude import MODEL, ClaudeClient
+
+    return Assessor(
+        ClaudeClient(settings.anthropic_api_key),
+        daily_cap=settings.enrichment_daily_cap,
+        model=MODEL,
+    )
+
+
 def policy_from(settings: config.Settings) -> FetchPolicy:
     return FetchPolicy(user_agent=settings.user_agent, allowed_hosts=allowed_hosts())
 
@@ -287,6 +329,8 @@ def policy_from(settings: config.Settings) -> FetchPolicy:
 async def run_forever(settings: config.Settings) -> None:
     policy = policy_from(settings)
     enricher = _announced_enricher(settings)
+    tailorer = tailorer_from(settings)
+    assessor = assessor_from(settings)
     async with httpx.AsyncClient() as client:
         while True:
             try:
@@ -294,7 +338,13 @@ async def run_forever(settings: config.Settings) -> None:
                     sources = due(conn, REGISTRY, now=datetime.now(UTC))
                     if sources:
                         await run_once(
-                            conn, client=client, policy=policy, sources=sources, enricher=enricher
+                            conn,
+                            client=client,
+                            policy=policy,
+                            sources=sources,
+                            enricher=enricher,
+                            tailorer=tailorer,
+                            assessor=assessor,
                         )
             except Exception:
                 log.exception("pass failed")
@@ -328,6 +378,8 @@ def main(argv: list[str] | None = None) -> None:
                         client=client,
                         policy=policy_from(settings),
                         enricher=_announced_enricher(settings),
+                        tailorer=tailorer_from(settings),
+                        assessor=assessor_from(settings),
                     )
 
         asyncio.run(once())
