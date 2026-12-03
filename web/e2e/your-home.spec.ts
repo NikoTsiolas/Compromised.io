@@ -122,6 +122,52 @@ test("with large text, service names on Home wrap instead of being cut", async (
   expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
 });
 
+// Round 1 desktop audit (Marco): Home could not say what was new since his last visit.
+test("each service tile dates its latest report and marks what is new since the last visit", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("compromised:watching:v1", JSON.stringify(["1Password", "Acme Payroll"]));
+    if (!sessionStorage.getItem("seeded")) {
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("compromised:home-visit:v1", "2020-01-01T00:00:00Z");
+    }
+  });
+  await page.goto("/");
+  const tiles = page.locator("[data-slot=glance] [data-slot=service]");
+  // Newest change first: the service with reports before the one with none.
+  await expect(tiles.first()).toContainText("1Password");
+  await expect(tiles.first().locator("[data-slot=latest-report]")).toContainText(/Latest report \d{1,2} \w{3} \d{4}/);
+  await expect(tiles.first().locator("[data-slot=new-since]")).toHaveText("New since your last visit");
+  await expect(tiles.last()).toContainText("No reports in our log");
+  // A reload in the same tab keeps the marks; the next visit starts from this one.
+  await page.reload();
+  await expect(tiles.first().locator("[data-slot=new-since]")).toBeVisible();
+  expect(Date.parse(await page.evaluate(() => localStorage.getItem("compromised:home-visit:v1") ?? ""))).toBeGreaterThan(
+    Date.parse("2026-01-01"),
+  );
+});
+
+test("a first visit marks nothing as new", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("compromised:watching:v1", JSON.stringify(["1Password"])));
+  await page.goto("/");
+  await expect(page.locator("[data-slot=glance] [data-slot=latest-report]").first()).toBeVisible();
+  await expect(page.locator("[data-slot=new-since]")).toHaveCount(0);
+});
+
+test("an incident whose steps were started here leads Home's Next", async ({ page }) => {
+  await page.goto("/everything");
+  await page
+    .getByRole("heading", { name: "1Password customer data stolen after employee GitHub account breach", exact: true })
+    .first()
+    .getByRole("link")
+    .click();
+  const id = /\/events\/(\d+)$/.exec(page.url())![1];
+  const answer = await page.request.post("/api/for-you", {
+    data: { services: ["1Password", "Google", "Microsoft", "Chrome", "WhatsApp", "Apple"], started: { [id]: ["not-a-step"] } },
+  });
+  expect(answer.ok()).toBe(true);
+  expect((await answer.json()).lead?.id).toBe(id);
+});
+
 test("signed in, Home's one h1 comes before its other headings", async ({ page }) => {
   await signInWith(page, ["1Password"]);
   await page.goto("/");

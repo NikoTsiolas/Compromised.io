@@ -13,6 +13,7 @@ import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { HomeHeading, HomeView } from "@/components/home/home-view";
 import { YourHome, type YourHomeData } from "@/components/home/your-home";
+import type { ProgressService } from "@/components/account/account-view";
 import { accountApi, currentSession, type Service } from "@/lib/account";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { AppShell } from "@/components/shell/app-shell";
@@ -68,14 +69,23 @@ const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 async function yours(): Promise<YourHomeData | null> {
   const session = await currentSession();
   if (!session) return null;
-  const [me, services, feed] = await Promise.all([
+  const [me, services, feed, progress] = await Promise.all([
     orNull(accountApi("/v1/account", { session })),
     orNull(accountApi("/v1/account/services", { session })),
     orNull(accountApi("/v1/account/feed", { session })),
+    orNull(accountApi("/v1/account/progress", { session })),
   ]);
   if (me?.status !== 200 || services?.status !== 200) return null;
   const items = feed?.status === 200 ? (feed.body as EventPage).events.map(toFeedItem).map(withLogo) : [];
-  const lead = pickLead(items);
+  // Incidents whose steps the reader started and has not finished lead Home's "Next".
+  const started = new Set(
+    progress?.status === 200
+      ? (progress.body as { services: ProgressService[] }).services.flatMap((s) =>
+          s.incidents.filter((i) => i.done_count > 0 && !i.handled).map((i) => String(i.id)),
+        )
+      : [],
+  );
+  const lead = pickLead(items, started);
   return {
     services: (services.body as { services: Service[] }).services.map((s) => s.name),
     items,

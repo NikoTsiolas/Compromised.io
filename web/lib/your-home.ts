@@ -6,9 +6,16 @@ import type { FeedItem } from "@/lib/feed";
 
 const URGENCY = { act_now: 0, worth_checking: 1 } as const;
 
-/** The newest incident with a verdict that asks something of its customers; none when nothing
- * among the reader's services does. Never an incident only "not enough known" about. */
-export function pickLead(items: FeedItem[]): FeedItem | undefined {
+/** The incident Home leads with: one whose steps the reader has started and not finished first
+ * (round 1 audits: Home's "Next" picked an untouched incident over a started one), else the newest
+ * with a verdict that asks something of its customers; none when nothing among the reader's
+ * services does. Never an incident only "not enough known" about, unless the reader started it. */
+export function pickLead(items: FeedItem[], started: ReadonlySet<string> = new Set()): FeedItem | undefined {
+  const rank = (i: FeedItem) => URGENCY[i.verdict?.level as keyof typeof URGENCY] ?? 2;
+  const begun = items
+    .filter((i) => started.has(i.id))
+    .sort((a, b) => rank(a) - rank(b) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
+  if (begun) return begun;
   const asking = items.filter((i) => i.verdict && i.verdict.level in URGENCY);
   return asking.sort(
     (a, b) =>
