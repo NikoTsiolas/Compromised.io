@@ -307,3 +307,7 @@ The audits of 2026-12-02 found verdicts and steps that said more than the source
 - A company that confirms, discloses or notifies about its own breach is its victim, also when its name ends in "Group".
 - Grouping: the same set of two or more CVEs named again within 30 days is one incident; one shared CVE keeps the 7-day window.
 - `pnpm db:rebuild-groups` (`compromised.rebuild`): rebuilds every incident's grouping from its stored records under the current rules, splitting as well as joining; a dry run by default that prints each split and join, `--apply` to make them. An incident's address and what readers attached to it stay with the part holding most of its records; joined incidents redirect and bring their reader data with them.
+
+## 15. Every incident (2026-12-02)
+
+`GET /v1/incidents?limit=&cursor=`: every stored incident, attacker claims included, newest first, paged by `next_cursor` exactly like `/v1/events`, each item the usual event shape. A claim is marked by `trust.status` ("claimed") and its sources' `claim: true`. Left out: commentary, research, announcements, legal or policy news and placeholder claims ("Company #286"), which are not incidents. Cached 15 seconds, like the feed.

@@ -779,6 +779,24 @@ def create_app(
         response.headers["Cache-Control"] = "public, max-age=15"
         return _page_out(page, settings)
 
+    @app.get("/v1/incidents", response_model=EventPageOut)
+    def list_incidents(
+        request: Request,
+        response: Response,
+        limit: Annotated[int, Query(ge=1, le=storage.MAX_PAGE_SIZE)] = 20,
+        cursor: str | None = None,
+    ):
+        """Every stored incident, attacker claims included (each marked by its trust status and
+        its sources' ``claim``), newest first, paged by ``next_cursor``. Commentary, research,
+        announcements, legal news and placeholder claims are not incidents and are left out."""
+        with request.app.state.pool.connection() as conn:
+            try:
+                page = storage.list_incidents(conn, limit=limit, cursor=cursor)
+            except storage.InvalidCursor:
+                raise HTTPException(status_code=400, detail="Invalid cursor") from None
+        response.headers["Cache-Control"] = "public, max-age=15"
+        return _page_out(page, settings)
+
     @app.get("/v1/search", response_model=EventPageOut)
     def search_events(
         request: Request,

@@ -27,6 +27,7 @@ def client(conn, database_url):
 # about one reader and is never kept.
 CACHING = [
     ("GET", "/v1/events", "public, max-age=15"),
+    ("GET", "/v1/incidents", "public, max-age=15"),
     ("GET", "/v1/events?tab=trending", "public, max-age=30"),
     ("GET", "/v1/trending", "public, max-age=30"),
     ("GET", "/v1/search?q=windows", "public, max-age=30"),

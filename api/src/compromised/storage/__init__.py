@@ -1244,6 +1244,15 @@ def list_events(
     return list_events_where(conn, "tabs @> array[%s]::text[]", [tab], limit=limit, cursor=cursor)
 
 
+def list_incidents(
+    conn: psycopg.Connection, *, limit: int = 20, cursor: str | None = None
+) -> EventPage:
+    """Every stored incident, attacker claims included, newest first, by the feed's cursor:
+    not commentary, research, announcements or legal news, nor a placeholder claim
+    (pipeline.claims), which are not incidents."""
+    return list_events_where(conn, "is_incident and not commentary", [], limit=limit, cursor=cursor)
+
+
 def list_events_where(
     conn: psycopg.Connection,
     condition: str,
