@@ -124,6 +124,33 @@ test("with large text, service names on Home wrap instead of being cut", async (
   expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
 });
 
+// Round 1 audits: the picker's count and Done sat four screens down on a phone; the browser's
+// own clear cross; IT products first; 'Add "Chase"' beside JPMorgan Chase.
+test("the picker on a phone: everyday services first, a sticky count with Done, its own Clear, no Add for a known name", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/services");
+  const list = page.getByRole("list", { name: "Companies and apps" });
+  await expect(list.getByRole("button").first()).toBeVisible();
+  const firstNames = await list.getByRole("button").evaluateAll((b) => b.slice(0, 12).map((x) => x.textContent ?? ""));
+  for (const it of ["GitHub", ".NET", "NGINX", "VMware vSphere", "Cisco"]) expect(firstNames.join("|")).not.toContain(it);
+
+  await expect(page.locator("[data-slot=chosen-bar]")).toHaveCount(0);
+  await list.getByRole("button").first().click();
+  const bar = page.locator("[data-slot=chosen-bar]");
+  await expect(bar).toContainText("1 chosen");
+  await expect(bar).toBeInViewport();
+  await expect(bar.getByRole("link", { name: "Done" })).toHaveAttribute("href", "/");
+
+  const search = page.getByRole("searchbox", { name: /companies and apps/ });
+  await search.fill("Chase");
+  await expect(list).toContainText("JPMorgan Chase");
+  await expect(page.locator("[data-slot=add-typed]")).toHaveCount(0);
+  await page.locator("[data-slot=clear-search]").click();
+  await expect(search).toHaveValue("");
+  await search.fill("Acme Payroll");
+  await expect(page.locator("[data-slot=add-typed]")).toBeVisible();
+});
+
 // Round 1 desktop audit (Marco): Home could not say what was new since his last visit.
 test("each service tile dates its latest report and marks what is new since the last visit", async ({ page }) => {
   await page.addInitScript(() => {

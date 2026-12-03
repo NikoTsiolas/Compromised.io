@@ -172,6 +172,14 @@
   h1, h2, h3, h4, p, li, dd {
     overflow-wrap: break-word;
   }
+  /* The browser's own blue clear cross belongs to no design: search fields that need one draw
+     their own "Clear" (the picker). */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
   :focus-visible {
     outline: 2px solid var(--c-focus);
     outline-offset: 2px;
