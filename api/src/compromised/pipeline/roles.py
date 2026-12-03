@@ -483,8 +483,13 @@ def _valid_victim(name: str, record: SourceRecord, *, in_headline: bool) -> bool
         return False
     if any(a.name.casefold() == name.casefold() for a in cat.threat_actors) or cat.actors_in(name):
         return False
-    if {w.casefold() for w in _words(name)} & {"apt", "group", "gang", "hackers", "attackers"}:
-        return False  # "Cold Relic APT ...": the attacker, never the victim
+    words = {w.casefold() for w in _words(name)}
+    if words & {"apt", "gang", "hackers", "attackers"} or (
+        "group" in words and words & {"threat", "hacking", "hacker", "ransomware", "cyber", "apt"}
+    ):
+        # "Cold Relic APT ...": the attacker, never the victim. "Flight Centre Travel Group" is a
+        # company: a group is an attacker only when its name says so.
+        return False
     if in_headline and _title_case(record.headline) and not _known(name, record):
         # "Attackers in Binance Breach": a title-case headline capitalises every word, so a
         # name is trusted only when something else gives it too.

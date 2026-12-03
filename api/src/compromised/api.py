@@ -257,6 +257,7 @@ class GuidanceStepOut(BaseModel):
     detail: str
     why: str
     effort: str
+    kind: Literal["action", "note"]  # a note is something to know, shown without a tick box
     source_url: str
     source_name: str
     done_by: int = 0  # readers who ticked it on this incident: a count only

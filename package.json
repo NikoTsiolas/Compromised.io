@@ -10,6 +10,7 @@
     "db:migrate": "uv run --directory api python -m compromised.storage migrate",
     "db:regroup": "dotenv -e .env -- uv run --directory api python -m compromised.regroup",
     "db:reclassify": "dotenv -e .env -- uv run --directory api python -m compromised.reclassify",
+    "db:rebuild-groups": "dotenv -e .env -- uv run --directory api python -m compromised.rebuild",
     "worker:once": "dotenv -e .env -- uv run --directory api python -m compromised.worker --once",
     "test": "pnpm test:api && pnpm test:e2e",
     "test:api": "uv run --directory api pytest",

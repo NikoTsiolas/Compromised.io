@@ -67,6 +67,9 @@ class Step:
     source_name: str
     when: tuple[str, ...] = ()
     unless: tuple[str, ...] = ()
+    # "action": something to do; "note": something to know or not to do ("Wait for ... to say",
+    # "Do not look for the stolen files"), which a page shows without a tick box.
+    kind: str = "action"
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,7 @@ def playbooks() -> dict[str, Playbook]:
                 id=s["id"],
                 when=tuple(s.get("when", ())),
                 unless=tuple(s.get("unless", ())),
+                kind=_kind(s.get("kind", "action"), data["id"], s["id"]),
                 **{k: s[k] for k in STEP_FIELDS},
             )
             for s in data["steps"]
@@ -160,6 +164,8 @@ class Situation:
                 return bool(NO_FIX.search(self.text))
             case "us":
                 return self.us
+            case "password_manager":
+                return bool(PASSWORD_MANAGER.search(self.text))
         raise ValueError(f"unknown condition {condition!r}")
 
 
@@ -176,6 +182,8 @@ def choose_playbook(s: Situation) -> str | None:
         return "personal-data"
     if s.event_type == "supply_chain":
         return "tampered-software"
+    if s.event_type in FLAW_TYPES and not s.catalogued and HOSTED.search(s.text):
+        return "hosted-service"
     if s.event_type in FLAW_TYPES or s.catalogued:
         if not (s.products or s.vendors or _is_product(s.organisation)):
             return "flaw-not-named"
@@ -240,6 +248,14 @@ NO_FIX = re.compile(
     r"(?i)\bunpatched\b|\bno (?:patch|fix|update)\b|\bnot yet (?:been )?(?:patched|fixed)\b"
     r"|\bwithout a (?:patch|fix)\b|\byet to (?:be )?(?:patched|fixed)\b|\byet to release a (?:patch|fix)"
 )
+# The organisation hit is a password manager (#8: "pCloud confirms password manager hack").
+PASSWORD_MANAGER = re.compile(r"(?i)\bpassword manager\b")
+# The flaw is in a service its maker runs for customers, fixed on the maker's side (#44 Hex.pm's
+# "production servers" of "the package registry", #63 GL.iNet's "remote management service").
+HOSTED = re.compile(
+    r"(?i)\bproduction servers\b|\b(?:remote[- ]management|cloud|hosted|online) service\b"
+    r"|\bpackage registry\b|\bmaintains the service\b|\bon its (?:own )?(?:side|servers)\b"
+)
 US_ONLY_DATA = re.compile(r"(?i)\bsocial security numbers?\b|\bSSNs?\b")
 
 
@@ -254,6 +270,12 @@ def fill(text: str, organisation: str | None, product: str | None) -> str:
     return text.replace("{organisation}", organisation or SLOT_FALLBACK["organisation"]).replace(
         "{product}", product or SLOT_FALLBACK["product"]
     )
+
+
+def _kind(value: str, playbook_id: str, step_id: str) -> str:
+    if value not in {"action", "note"}:
+        raise ValueError(f"step {playbook_id}/{step_id}: kind must be action or note")
+    return value
 
 
 def render(playbook_id: str, step_ids, organisation: str | None, product: str | None) -> list[dict]:
@@ -272,6 +294,7 @@ def render(playbook_id: str, step_ids, organisation: str | None, product: str | 
                 "detail": fill(step.detail, organisation, product),
                 "why": fill(step.why, organisation, product),
                 "effort": step.effort,
+                "kind": step.kind,
                 "source_url": step.source_url,
                 "source_name": step.source_name,
             }

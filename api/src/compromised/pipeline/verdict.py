@@ -106,6 +106,8 @@ REASONS = {
     " not confirmed; anyone with the software should update it.",
     "tampered": "Sources say copies of this software were tampered with to carry harmful code, so"
     " anyone who installed it recently should check.",
+    "hosted": "Sources say the flaw was in a service its maker runs, so the maker fixes it on its"
+    " side; customers should watch for its notice.",
     "unnamed_flaw": "The sources do not name the affected software clearly enough to say who"
     " should act.",
     "no_data": "The company says no customer data was involved.",
@@ -228,6 +230,7 @@ def by_rules(
     suspected: bool = False,
     catalogued: bool = False,
     named: bool = True,
+    hosted: bool = False,
 ) -> Verdict | None:
     """The rules' verdict, or None for what is not an incident. ``product`` is the first product
     role (pipeline.roles.Role) for a flaw's basis. ``exploited`` is confirmed exploitation
@@ -247,6 +250,7 @@ def by_rules(
         "suspected": suspected,
         "catalogued": catalogued,
         "named": named,
+        "hosted": hosted,
     }
     stated = bool(kinds) or impact.customer_data != "not_stated" or impact.audience != "unknown"
     # A flaw CISA lists as exploited is judged as a flaw even inside a breach story (#57).
@@ -307,6 +311,8 @@ def by_rules(
         return verdict("worth_checking", "personal", None, _data_basis(impact, personal) + extra)
     if event_type == "supply_chain":
         return verdict("worth_checking", "tampered", None, extra)
+    if flaw and hosted and not catalogued:
+        return verdict("worth_checking", "hosted", None, extra)
     if flaw and not named:
         # Which software is not clear from the sources: claim nothing, name nothing.
         return verdict("not_enough_known", "unnamed_flaw", None, [])

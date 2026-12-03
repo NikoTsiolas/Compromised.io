@@ -5,11 +5,22 @@ reviewer = ""
 reviewed_on = ""
 
 [[steps]]
+id = "change-master-password"
+title = "Change the master password for {organisation}"
+detail = "If you use {organisation}, open its app yourself (not through a link in a message), change the master password, and remove any connected device you do not recognise."
+why = "The master password protects every password stored in it."
+effort = "10 minutes"
+when = ["password_manager"]
+source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/password-managers"
+source_name = "NCSC (UK)"
+
+[[steps]]
 id = "watch-for-official-notice"
 title = "Watch for a notice from {organisation}"
 detail = "If you have an account with {organisation}, look for an email or a notice on its website saying whether your information was involved, reaching the site yourself rather than through a link."
 why = "The company is the first to know what was taken, and it must tell the people affected."
 effort = "No time now"
+kind = "note"
 source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
 source_name = "NCSC (UK)"
 
@@ -19,6 +30,7 @@ title = "Be wary of messages about this attack"
 detail = "Treat emails, texts and calls that mention {organisation} or this attack with suspicion, and do not click their links or share codes."
 why = "Criminals use news of an attack to make their messages look genuine."
 effort = "No time now"
+kind = "note"
 source_url = "https://www.ncsc.gov.uk/guidance/suspicious-email-actions"
 source_name = "NCSC (UK)"
 
