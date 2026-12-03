@@ -1,7 +1,7 @@
 // What Home shows a returning reader (v1 layouts, #29, mock A): the incident among their services
 // that most needs them, and its steps. Server-side only (it reads the API).
 import { accountApi } from "@/lib/account";
-import { getEvent, type EventDetail } from "@/lib/api";
+import { getEvent, isNote, type EventDetail } from "@/lib/api";
 import type { FeedItem } from "@/lib/feed";
 
 const URGENCY = { act_now: 0, worth_checking: 1 } as const;
@@ -37,7 +37,7 @@ export async function leadSteps(id: string, session: string | null): Promise<Lea
     id,
     // steps that take no time are things to keep in mind, never the next thing to do
     steps: detail.guidance.steps
-      .filter((s) => !/^no time/i.test(s.effort))
+      .filter((s) => !isNote(s))
       .map((s) => ({ id: s.id, title: s.title, effort: s.effort, doneBy: s.done_by ?? 0 })),
     done: session ? (detail.progress?.done ?? []) : null,
   };
