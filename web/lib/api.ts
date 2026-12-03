@@ -162,7 +162,14 @@ export type GuidanceStep = {
   source_name?: string;
   /** Signed-in readers who ticked it on this incident: a count only. */
   done_by?: number;
+  /** "note": something to know or not to do, shown without a tick box (claude/regroup-rebuild). */
+  kind?: "action" | "note";
 };
+
+/** Whether a step is a note rather than something to tick: the API's `kind` when it sends one,
+ * else its old sign, an effort of "No time now" or "None". */
+export const isNote = (step: { kind?: string; effort: string }) =>
+  step.kind ? step.kind === "note" : /^(no time|none)/i.test(step.effort);
 
 /** General guidance for this kind of incident, from a playbook (contract section 3). */
 export type Guidance = {

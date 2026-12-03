@@ -13,7 +13,7 @@ import { Quote } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ProgressTracker } from "@/components/bencho-pro/progress-tracker";
-import type { Guidance, Progress } from "@/lib/api";
+import { isNote, type Guidance, type Progress } from "@/lib/api";
 
 const storeKey = (event: number) => `compromised:steps:${event}`;
 
@@ -138,7 +138,7 @@ export function Steps({
             effort: step.effort,
             // a step that takes no time is something to keep in mind, not to tick (the round 2
             // audit: "Wait for … to say what was taken" as a tickbox read as busywork)
-            note: /^no time/i.test(step.effort),
+            note: isNote(step),
             sourceUrl: step.source_url,
             sourceName: step.source_name,
             people: (base[step.id] ?? 0) + (signedIn && done.includes(step.id) ? 1 : 0),

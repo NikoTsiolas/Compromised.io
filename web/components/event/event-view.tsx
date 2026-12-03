@@ -33,7 +33,7 @@ import { Verdict } from "@/components/incident/verdict";
 import { PlaceGlobe } from "@/components/incident/place-globe";
 import { PostPicture } from "@/components/posts/post-picture";
 import { Term } from "@/components/terms/term";
-import { REACTION_KINDS, type EventDetail, type Reactions as Counts } from "@/lib/api";
+import { isNote, REACTION_KINDS, type EventDetail, type Reactions as Counts } from "@/lib/api";
 import { COUNTRY_POINTS } from "@/lib/country-points";
 import { eventPath } from "@/lib/event";
 import type { FeedItem } from "@/lib/feed";
@@ -70,7 +70,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const guidance = detail.guidance ?? null;
   const advice = detail.source_advice ?? (item.actionLine ? { text: item.actionLine, publisher: item.publisher, url: item.url } : null);
   // steps to tick; one that takes no time is a note, not counted (components/incident/steps.tsx)
-  const stepsCount = guidance?.steps.filter((s) => !/^no time/i.test(s.effort)).length ?? 0;
+  const stepsCount = guidance?.steps.filter((s) => !isNote(s)).length ?? 0;
   // the organisation the API's stated country belongs to: the victim, else the one it is filed under
   const placeOf = item.victims?.[0]?.name ?? item.organization ?? null;
   // Only where someone was hit: for a flaw with no victim the API's country is the maker's
