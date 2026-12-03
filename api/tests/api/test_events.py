@@ -163,6 +163,7 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
             "ai_assisted": False,
             "model": None,
         },
+        "date_kind": "reported",  # a press report's date, not a catalog listing
     }
     assert [(v["name"], v["evidence"]) for v in event["roles"]["victims"]] == [
         ("1Password", "1Password customer data stolen")

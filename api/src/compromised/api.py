@@ -223,6 +223,9 @@ class EventOut(BaseModel):
     # One plain verdict for a customer of the affected organisation (pipeline.verdict); None for
     # what is not an incident.
     verdict: VerdictOut | None
+    # What ``published_at`` is: "listed" when the earliest source is CISA's catalog of exploited
+    # flaws (the date CISA added it, not when the flaw was first reported), else "reported".
+    date_kind: Literal["listed", "reported"]
 
 
 class SourceAdviceOut(BaseModel):
@@ -605,10 +608,15 @@ class LookupOut(BaseModel):
 
 
 class CatalogNameOut(BaseModel):
-    key: str
+    key: str | None  # None for an organisation known only from its incidents
     name: str
     aliases: list[str]  # other names it is known by
     logo_key: str | None
+    # On the catalog's "people use" list; the catalog part of the list is ordered by it, people
+    # use first, so a picker can lead with consumer services.
+    people_use: bool
+    # Not in the catalog: an organisation with an evidenced incident (a victim the feed shows).
+    from_incidents: bool
 
 
 class CatalogNamesOut(BaseModel):
@@ -1021,10 +1029,16 @@ def create_app(
         return {"stored": True}
 
     @app.get("/v1/lookup/names", response_model=CatalogNamesOut)
-    def lookup_names(response: Response):
-        """Every organization and product the catalog knows, for suggestions the browser
-        filters itself: what a reader types is never sent to find them."""
-        response.headers["Cache-Control"] = "public, max-age=3600"
+    def lookup_names(request: Request, response: Response):
+        """Every organization and product the catalog knows, people use first, then every
+        organisation with an evidenced incident the catalog does not know, for suggestions the
+        browser filters itself: what a reader types is never sent to find them."""
+        response.headers["Cache-Control"] = "public, max-age=300"
+        known = catalog.load()
+        listed = sorted(known.organizations, key=lambda o: not o.people_use)
+        with request.app.state.pool.connection() as conn:
+            hit = storage.hit_organisations(conn)
+        extra = [n for n in hit if known.resolve(n) is None]
         return CatalogNamesOut(
             names=[
                 CatalogNameOut(
@@ -1032,8 +1046,21 @@ def create_app(
                     name=o.name,
                     aliases=[a for a in o.aliases if a != o.name],
                     logo_key=o.logo,
+                    people_use=o.people_use,
+                    from_incidents=False,
                 )
-                for o in catalog.load().organizations
+                for o in listed
+            ]
+            + [
+                CatalogNameOut(
+                    key=None,
+                    name=n,
+                    aliases=[],
+                    logo_key=None,
+                    people_use=False,
+                    from_incidents=True,
+                )
+                for n in extra
             ]
         )
 
@@ -1291,6 +1318,9 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "organization_domain": catalog.load().domain_for(event.organization_key),
         "reactions": reactions.counts(event.reactions),
         "verdict": substance.verdict_out(event.verdict, publishers),
+        "date_kind": (
+            "listed" if event.sources and event.sources[0].source_id == "cisa-kev" else "reported"
+        ),
         "release": (
             {"kind": event.release_kind, "summary": event.release_summary}
             if event.release_kind
