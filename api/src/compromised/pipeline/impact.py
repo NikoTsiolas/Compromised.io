@@ -301,6 +301,13 @@ def is_claim(record) -> bool:
     )
 
 
+def describes_a_flaw(record) -> bool:
+    """A catalog or advisory entry describes a weakness ("Use of Hard-coded Credentials",
+    "Cleartext Storage of Passwords"), never data that was taken: its words are not read for
+    what was involved."""
+    return classifier.source_prior(record.source_id) in {"exploited", "advisory"}
+
+
 def _read(found: _Found, sentence: str, record_id: int | None) -> None:
     if m := _CUSTOMER_DATA_DENIED.search(sentence):
         found.customer_no = found.customer_no or Evidence(
@@ -339,7 +346,7 @@ def extract(records, *, event_type: str, products=()) -> Impact:
         return Impact()
     found = _Found()
     for record in records:
-        if is_claim(record):
+        if is_claim(record) or describes_a_flaw(record):
             continue
         parts = (plain_text(record.headline), plain_text(record.excerpt))
         for sentence in (s for part in parts for s in _sentences(part)):

@@ -77,7 +77,7 @@ there is nothing), every new list is always present (empty when there is nothing
 - `generated_at`: when this guidance was chosen; it changes only when the incident's evidence changes materially (its type, the data involved, who is affected, the organisation or product named).
 - `model`: `"claude-haiku-5-5"` when AI-assisted, else null.
 
-Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update`, `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
+Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update` (a flaw in something people use), `workplace-software` (a flaw in software businesses run, led by "At work, tell your IT team"; added 2026-12-02), `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
 
 ## 4. `impact`
 
@@ -223,15 +223,18 @@ C. Neither a victim nor data types (an announcement):
 }
 ```
 
-- `level`: `act_now` (Act now), `worth_checking` (Worth checking), `no_action` (No action needed), `not_enough_known` (Not enough known yet). About a customer of the affected organisation in general; never a statement that this reader was affected.
+- `level`, in this order everywhere (both halves of version 1, `config.VERDICT_LEVELS`): `act_now` (Act now), `worth_checking` (Worth checking), `not_enough_known` (Not enough known yet), `no_action` (No action needed). **Changed 2026-12-02 (verdict tightening):** the order of the last two was swapped to match the email-and-teams half. About a customer of the affected organisation in general; never a statement that this reader was affected.
 - Rules first (`pipeline/verdict.py`), with no key:
   - passwords, login details, payment cards or bank details evidenced: `act_now` (also the floor);
   - government ID or health information evidenced: `worth_checking` (also the floor);
   - other personal data, or customer data stated as involved: `worth_checking`;
-  - a flaw exploited in the wild: `act_now`, floor `worth_checking`; any other flaw (vulnerability, patch, supply chain) in a product: `worth_checking`;
+  - **Changed 2026-12-02 (verdict tightening).** A flaw (vulnerability, exploitation, patch, supply chain) is `act_now` only when both hold: a source confirms attackers are using it (CISA's catalog of exploited flaws, a structured "exploited" field, or a sentence saying so with no "suspected", "may", "could" or the like in it; "zero-day" alone is not confirmation), and it is in something ordinary people use and update themselves (a product, or with no product named its vendor, on the catalog's `people_use` list in `data/catalog.json`). Then the floor is `worth_checking`.
+  - a confirmed exploited flaw in anything else (software businesses run): `worth_checking`, floor and ceiling `worth_checking`, reason "Attackers are already using this flaw in software that businesses run, so IT teams who run it should update it; most people have nothing to do."; an unconfirmed flaw there: `worth_checking`, ceiling `worth_checking`, reason "A flaw has been reported in software that businesses run, so IT teams who run it should check for updates; most people have nothing to do.";
+  - an unconfirmed flaw in something people use: `worth_checking`;
+  - the words of a catalog or advisory entry ("Use of Hard-coded Credentials") describe the kind of flaw and are not read for data taken;
   - the company says no customer data was involved and only its own files are named: `no_action`;
   - otherwise, including an attacker's claim nobody else reported: `not_enough_known`.
-- With a key, Claude Haiku proposes the level and one sentence of reason from the wrapped, untrusted headlines and excerpts and the `impact` fields. Kept only if: the level is not below `floor`; `no_action` only when a source says no customer data was involved; the reason is plain text of at most 200 characters with no link and no "you" or "your" (it describes customers in general); and the sources say something about what was involved or it is a flaw. When the sources say nothing, the verdict is the rules' (`not_enough_known`) and the model is not asked. Then `ai_assisted` is true and `model` is set.
+- With a key, Claude Haiku proposes the level and one sentence of reason from the wrapped, untrusted headlines and excerpts and the `impact` fields. Kept only if: the level is not below `floor` nor above the rules' ceiling (stored in `event_verdicts.ceiling`, not in the API: `worth_checking` for software businesses run, so the model never makes one `act_now`); `no_action` only when a source says no customer data was involved; the reason is plain text of at most 200 characters with no link and no "you" or "your" (it describes customers in general); and the sources say something about what was involved or it is a flaw. When the sources say nothing, the verdict is the rules' (`not_enough_known`) and the model is not asked. Then `ai_assisted` is true and `model` is set.
 - `basis`: the evidence it rests on, each `{kind: data_type | audience | customer_data | flaw, value, label, evidence, record_id, publisher}`; empty for `not_enough_known`.
 - `floor`: the lowest level the evidence allows, or null.
 - `generated_at`: when the level or reason last changed; regenerated only when the evidence changes. Never touches trust status or the confidence score.

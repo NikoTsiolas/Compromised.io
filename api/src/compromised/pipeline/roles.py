@@ -978,7 +978,55 @@ def products(record: SourceRecord, victims, reporters, vendors) -> tuple[list[Ro
                     evidence=f"{record.headline[start:end]} (catalog: made by {maker.name})",
                 )
             )
-    return _unique(found), _unique(makers)
+    return _own_app(record, _unique(found), _unique(makers), vendors)
+
+
+# Catalog keys of systems other software runs on. In "WhatsApp Patches ... Android Bug" the bug
+# is in WhatsApp's Android app: Android names where it runs, not what was fixed.
+PLATFORMS = frozenset(
+    {"android", "ios", "ipados", "iphone", "ipad", "macos", "windows", "chromeos", "linux"}
+)
+
+
+def _own_app(record: SourceRecord, found: list[Role], makers: list[Role], speakers: list[Role]):
+    """Products with a platform named by a headline whose speaker fixes something it does not
+    make taken out: a speaker that is itself a catalog product (WhatsApp) is the product, made by
+    its catalog vendor (Meta); any other speaker (Meta, which makes several apps) leaves no
+    product rather than a guess."""
+    cat = catalog.load()
+    speaker_keys = {s.key for s in speakers if s.key}
+    if not speaker_keys:
+        return found, makers
+    out, gone = [], set()
+    for product in found:
+        entry = cat.by_key(product.key) if product.key else None
+        if (
+            entry is None
+            or entry.key not in PLATFORMS
+            or entry.vendor in speaker_keys
+            or entry.key in speaker_keys
+        ):
+            out.append(product)
+            continue
+        gone.add(entry.vendor)
+        for speaker in speakers:
+            own = cat.by_key(speaker.key) if speaker.key else None
+            if own is None or own.vendor is None:
+                continue
+            out.append(replace(speaker, role="product"))
+            maker = cat.by_key(own.vendor)
+            if maker is not None:
+                makers.append(
+                    Role(
+                        role="vendor",
+                        name=maker.name,
+                        key=maker.key,
+                        record_id=record.record_id,
+                        evidence=f"{speaker.name} (catalog: made by {maker.name})",
+                    )
+                )
+    makers = [m for m in makers if m.key not in gone]
+    return _unique(out), _unique(makers)
 
 
 FLAWED = [
@@ -1046,11 +1094,50 @@ def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
     return out
 
 
+# A headline phrase that is not a name: it ends on a word that joins a clause ("AI Agents Zip
+# From Flaw"), starts with a verb in the past tense ("... and Gained Root Access"), or is a
+# description of a kind of software ("Medical-Imaging Software").
+NOT_A_NAME_END = frozenset({"from", "to", "in", "of", "for", "with", "via", "into", "after", "on"})
+KIND_OF_SOFTWARE = frozenset(
+    {
+        "software",
+        "app",
+        "apps",
+        "application",
+        "applications",
+        "server",
+        "servers",
+        "tool",
+        "tools",
+        "platform",
+        "platforms",
+        "systems",
+        "devices",
+    }
+)
+
+
+def _not_a_name(name: str) -> bool:
+    words = _words(name)
+    if not words:
+        return True
+    if words[-1].casefold() in NOT_A_NAME_END:
+        return True
+    if len(words) > 1 and re.fullmatch(r"[A-Z][a-z]+ed", words[0]) and not _entry(name):
+        return True
+    return (
+        len(words) <= 2
+        and words[-1].casefold() in KIND_OF_SOFTWARE
+        and catalog.load().first_in(name) is None
+    )
+
+
 def _flawed_name(raw: str, match: re.Match) -> list[tuple[str, str]]:
     name = _trim(_after_verbs(raw), frozenset({"rce", "http/2"}))
     if (
         not name
         or _is_generic(name)
+        or _not_a_name(name)
         or catalog.load().is_not_organization(name)
         or re.fullmatch(r"(?i)cve-[\d-]+|security|exploit\w*|hackers?|attackers?", name)
     ):
@@ -1246,7 +1333,9 @@ def for_record(record: SourceRecord) -> Found:
         # Not an incident: whoever it names was not hit by it.
         victims = []
     product_roles, makers = products(record, victims, reporters, vendors)
-    vendors = _unique(vendors + makers)
+    # A speaker that turned out to be the product (WhatsApp) is not also its own maker.
+    product_keys = {p.key for p in product_roles if p.key}
+    vendors = _unique([v for v in vendors if not (v.key and v.key in product_keys)] + makers)
     return Found(
         event_type=kind,
         victims=tuple(victims),

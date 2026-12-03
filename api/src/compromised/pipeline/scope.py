@@ -337,9 +337,10 @@ def save_substance(conn: psycopg.Connection, event_id: int, records, facts: Even
             event_type=facts.event_type,
             is_incident=facts.is_incident and not facts.commentary,
             impact=found,
-            exploited=facts.exploited,
+            exploited=verdict_rules.confirmed_exploitation(records),
             claim_only=facts.claim_only,
             product=products[0] if products else None,
+            people_use=verdict_rules.people_use(facts.roles),
         ),
     )
 

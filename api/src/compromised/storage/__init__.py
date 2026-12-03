@@ -729,13 +729,14 @@ def save_verdict(conn: psycopg.Connection, event_id: int, verdict) -> None:
     same = bool(row and row["level"] == level and row["reason"] == reason)
     conn.execute(
         "insert into event_verdicts as v (event_id, level, reason, ai_assisted, decided_at, basis,"
-        " floor, fingerprint, rule_level, rule_reason, assessable)"
-        " values (%s, %s, %s, %s, case when %s then %s else now() end, %s, %s, %s, %s, %s, %s)"
+        " floor, fingerprint, rule_level, rule_reason, assessable, ceiling)"
+        " values (%s, %s, %s, %s, case when %s then %s else now() end, %s, %s, %s, %s, %s, %s,"
+        " %s)"
         " on conflict (event_id) do update set level = excluded.level, reason = excluded.reason,"
         " ai_assisted = excluded.ai_assisted, decided_at = excluded.decided_at,"
         " basis = excluded.basis, floor = excluded.floor, fingerprint = excluded.fingerprint,"
         " rule_level = excluded.rule_level, rule_reason = excluded.rule_reason,"
-        " assessable = excluded.assessable,"
+        " assessable = excluded.assessable, ceiling = excluded.ceiling,"
         " ai_attempts = case when v.fingerprint = excluded.fingerprint then v.ai_attempts"
         "   else 0 end",
         (
@@ -751,6 +752,7 @@ def save_verdict(conn: psycopg.Connection, event_id: int, verdict) -> None:
             verdict.level,
             verdict.reason,
             verdict.assessable,
+            verdict.ceiling,
         ),
     )
 

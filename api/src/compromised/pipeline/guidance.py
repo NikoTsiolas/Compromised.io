@@ -24,6 +24,8 @@ from dataclasses import dataclass
 from functools import cache
 from importlib import resources
 
+from compromised import catalog
+from compromised.pipeline import verdict as verdict_rules
 from compromised.pipeline.impact import INTERNAL, PERSONAL, Impact
 from compromised.pipeline.normalizer import plain_text
 
@@ -119,6 +121,8 @@ class Situation:
     products: tuple[str, ...] = ()
     vendors: tuple[str, ...] = ()
     organisation: str | None = None  # the organisation the incident is filed under, if strong
+    # A flaw is in something ordinary people use (pipeline.verdict.people_use).
+    people_use: bool = False
     text: str = ""  # the press and official sources' headlines and excerpts
 
     def holds(self, condition: str) -> bool:
@@ -156,7 +160,7 @@ def choose_playbook(s: Situation) -> str | None:
     if kinds & PERSONAL:
         return "personal-data"
     if s.event_type in FLAW_TYPES:
-        return "software-update"
+        return "software-update" if s.people_use else "workplace-software"
     if s.event_type in {"ransomware", "attacker_claim"} or s.category == "ransomware":
         return "ransomware"
     if PHISHING.search(s.text):
@@ -196,10 +200,10 @@ def choose(s: Situation) -> Choice | None:
         return None
     steps = eligible(playbooks()[playbook_id], s)[:MAX_STEPS]
     organisation = s.victims[0] if s.victims else s.organisation
-    if playbook_id == "software-update" and s.vendors:
+    if playbook_id in {"software-update", "workplace-software"} and s.vendors:
         organisation = s.vendors[0]
     product = s.products[0] if s.products else None
-    if product is None and s.event_type in FLAW_TYPES:
+    if product is None and s.event_type in FLAW_TYPES and _is_product(s.organisation):
         product = s.organisation
     return Choice(
         playbook=playbook_id,
@@ -207,6 +211,13 @@ def choose(s: Situation) -> Choice | None:
         organisation=organisation,
         product=product,
     )
+
+
+def _is_product(name: str | None) -> bool:
+    """Whether a name is a product in the catalog (WhatsApp), not only a company that makes
+    several (Meta): only a product may stand in for one the sources did not name."""
+    entry = catalog.load().resolve(name) if name else None
+    return bool(entry and entry.vendor)
 
 
 def fill(text: str, organisation: str | None, product: str | None) -> str:
@@ -254,8 +265,9 @@ def situation_for(records, facts, impact: Impact, *, is_claim) -> Situation:
         is_incident=facts.is_incident and not facts.commentary,
         impact=impact,
         category=facts.category,
-        exploited=facts.exploited,
+        exploited=verdict_rules.confirmed_exploitation(records),
         claim_only=facts.claim_only,
+        people_use=verdict_rules.people_use(roles),
         victims=tuple(v.name for v in roles.victims) if roles else (),
         products=tuple(p.name for p in roles.products) if roles else (),
         vendors=tuple(v.name for v in roles.vendors) if roles else (),
