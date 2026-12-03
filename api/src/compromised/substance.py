@@ -213,6 +213,22 @@ def organisation_history(conn: psycopg.Connection, event: Event) -> dict | None:
     }
 
 
+def _own_cves(conn: psycopg.Connection, event: Event) -> list[str]:
+    """The flaws an incident is about, for "same flaw" links: those of its catalog or advisory
+    entries when it has any (a Patch Tuesday story inside it may name other makers' flaws,
+    #134), else all its sources name; none for a report naming many (#172)."""
+    from compromised.pipeline import classifier
+
+    own = {
+        cve
+        for r in storage.event_records(conn, event.id)
+        if classifier.source_prior(r.source_id) in {"exploited", "advisory"}
+        for cve in r.cves
+    }
+    cves = sorted(own) if own else list(event.cves)
+    return cves if len(cves) < storage.LIST_CVES else []
+
+
 def related(conn: psycopg.Connection, event: Event, *, exclude: list[int]) -> list[dict]:
     products = event.roles.products
     if not (products or event.cves or event.threat_actors):
@@ -222,8 +238,7 @@ def related(conn: psycopg.Connection, event: Event, *, exclude: list[int]) -> li
         event.id,
         product_keys=[p.key for p in products if p.key],
         product_names=[p.name for p in products],
-        # A report naming many flaws (a threat tracker, a list) links to none of them (#172).
-        cves=list(event.cves) if len(event.cves) < storage.LIST_CVES else [],
+        cves=_own_cves(conn, event),
         actors=list(event.threat_actors),
         exclude=exclude,
         limit=RELATED_LIMIT,
