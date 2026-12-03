@@ -94,7 +94,14 @@ export type Account = {
   session: { id: string; signed_in_at: string; fresh_until: string };
 };
 
-export type Service = { id: string; key: string | null; name: string; logo_key: string | null };
+export type Service = {
+  id: string;
+  key: string | null;
+  name: string;
+  logo_key: string | null;
+  /** The most urgent verdict among the incidents that involve it, or null (contract section 13). */
+  level?: import("@/lib/api").VerdictLevel | null;
+};
 
 export type SessionRow = {
   id: string;
