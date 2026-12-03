@@ -143,7 +143,7 @@ class BasisOut(BaseModel):
 class VerdictOut(BaseModel):
     """For a customer of the affected organisation in general; never about one reader."""
 
-    level: Literal["act_now", "worth_checking", "no_action", "not_enough_known"]
+    level: Literal["act_now", "worth_checking", "not_enough_known", "no_action"]
     label: str
     reason: str
     ai_assisted: bool
@@ -159,6 +159,11 @@ class ProgressOut(BaseModel):
     done_count: int
     total: int
     handled: bool
+
+
+class FirstStepOut(BaseModel):
+    id: str
+    title: str
 
 
 class EventOut(BaseModel):
@@ -223,12 +228,21 @@ class EventOut(BaseModel):
     # One plain verdict for a customer of the affected organisation (pipeline.verdict); None for
     # what is not an incident.
     verdict: VerdictOut | None
+    # What a feed card shows under the verdict (overnight audit 2026-12-02): the first general
+    # step, as on the incident page; None where the page has no general guidance.
+    first_step: FirstStepOut | None
+    # Written by fixed rules, not AI, for an entry of CISA's catalog of exploited flaws
+    # (pipeline.plain_words): a plain sentence, and the catalog's stock advice in plain words.
+    # None for everything else. Show ``summary`` (AI) when present, else ``plain_summary``.
+    plain_summary: str | None
+    action_plain: str | None
 
 
 class SourceAdviceOut(BaseModel):
     """What a source says to do, and where it says so. Shown before general guidance."""
 
     text: str
+    plain: str | None  # the same advice in plain words by fixed rules, when they have it
     publisher: str | None
     record_id: int | None
     url: str | None
@@ -1291,6 +1305,9 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "organization_domain": catalog.load().domain_for(event.organization_key),
         "reactions": reactions.counts(event.reactions),
         "verdict": substance.verdict_out(event.verdict, publishers),
+        "first_step": substance.first_step(
+            event, serve_unreviewed=settings.serve_unreviewed_guidance
+        ),
         "release": (
             {"kind": event.release_kind, "summary": event.release_summary}
             if event.release_kind

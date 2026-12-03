@@ -268,3 +268,20 @@ C. Neither a victim nor data types (an announcement):
 - `GET /v1/account` gains `display_name` (null until set). The display name is never the email address and is in the export.
 - A share token is 22 random URL-safe characters; only its SHA-256 is stored, with the incident, the sharing account, whether it is anonymous, and when it was made and ends. The URL carries nothing else. `shared_by` is the sharer's current display name unless the share is anonymous or no name is set (then null). Deleting the account deletes its shares; the export lists them (incident, anonymous, created, ends; not the token, which is not stored).
 - Signed-out sharing is the plain incident link; nothing to call.
+
+## 12. Card fields and plain words (added 2026-12-02, overnight audit findings 3, 4 and 22)
+
+On every event in every list (`/v1/events`, `/v1/search`, `/v1/trending`, the curated and "for you" feeds) and on the detail, with no extra request per card:
+
+```json
+"verdict": {"level": "worth_checking", "label": "Worth checking", "reason": "Attackers are already using this flaw in software that businesses run, so IT teams who run it should update it; most people have nothing to do.", "ai_assisted": false, "caution": "...", "basis": [], "floor": "worth_checking", "generated_at": "2026-12-02T10:00:00Z", "model": null},
+"first_step": {"id": "tell-your-it-team", "title": "At work, tell your IT team"},
+"plain_summary": "Attackers are already using a flaw that lets attackers reach files they should not in Gateway, made by Acme Systems. CISA added it to its list of exploited flaws on 20 November 2026.",
+"action_plain": "Install the latest Gateway update from Acme Systems, or follow its advice if there is no update yet. If neither exists, stop using it until there is."
+```
+
+- A card shows `verdict.label` and `verdict.reason` (the verdict, section 9), then `first_step.title`. `first_step` is the first step of the incident's general guidance (section 3), the same one the page shows first, including the AI-tailored order when it applies. It is null where the page has no guidance: not an incident, commentary, or (production by default) a playbook not yet reviewed. Research has no verdict and no first step, so a card there shows neither and never "no source has said yet".
+- `plain_summary` and `action_plain` are written by fixed rules, not AI, for an entry of CISA's catalog of exploited flaws (`pipeline/plain_words.py`); null for everything else. Show `summary` (the model's, labelled AI) when present, else `plain_summary`. The headline stays the publisher's.
+- `source_advice` (detail) gains `plain`, the same as `action_plain`: the source's own words stay in `text`.
+- `verdict.level` is listed in the order act_now, worth_checking, not_enough_known, no_action (section 9).
+- Attacker claims: a placeholder ("Company #286", "Coming Soon .... (test.org)", a masked name) is not stored, and one stored before is not an incident and appears nowhere; a claimed name is shown without a ticker, a web address in brackets or a glued acronym; one group's claims about one victim within two weeks are one incident (`pipeline/claims.py`).

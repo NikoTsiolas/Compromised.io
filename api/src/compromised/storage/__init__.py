@@ -531,6 +531,15 @@ def registered_sources(conn: psycopg.Connection, source_ids) -> dict[str, dict]:
     return {r["id"]: r for r in rows}
 
 
+def save_plain_words(
+    conn: psycopg.Connection, event_id: int, summary: str | None, action: str | None
+) -> None:
+    conn.execute(
+        "update events set plain_summary = %s, action_plain = %s where id = %s",
+        (summary, action, event_id),
+    )
+
+
 def save_action_line(
     conn: psycopg.Connection, event_id: int, action_line: str | None, record_id: int | None = None
 ) -> None:
@@ -1214,7 +1223,8 @@ EVENT_COLUMNS = (
     " organization_key, logo_key, tabs, summary, action_line, enrichment_state,"
     " status, status_label, score, score_sources, cves, threat_actors, attack_vector,"
     " organization_confidence, organization_hit, release_kind, release_summary,"
-    " event_type, is_incident, impact, action_record_id, view_count"
+    " event_type, is_incident, impact, action_record_id, view_count, plain_summary,"
+    " action_plain"
 )
 
 
@@ -1224,6 +1234,7 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
     roles = _roles_for(cur, [r["id"] for r in rows])
     reactions = _reactions_for(cur, [r["id"] for r in rows])
     verdicts = _verdicts_for(cur, [r["id"] for r in rows])
+    guidance = _guidance_for(cur, [r["id"] for r in rows])
     return [
         Event(
             id=r["id"],
@@ -1259,6 +1270,9 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
             views=r["view_count"],
             reactions=reactions.get(r["id"], {}),
             verdict=verdicts.get(r["id"]),
+            guidance=guidance.get(r["id"]),
+            plain_summary=r["plain_summary"],
+            action_plain=r["action_plain"],
         )
         for r in rows
     ]
@@ -1276,6 +1290,16 @@ def _reactions_for(cur, event_ids: list[int]) -> dict[int, dict[str, int]]:
     for r in rows:
         out.setdefault(r["event_id"], {})[r["kind"]] = r["n"]
     return out
+
+
+def _guidance_for(cur, event_ids: list[int]) -> dict[int, dict]:
+    """Each event's stored general guidance (event_guidance), for its card's first step."""
+    if not event_ids:
+        return {}
+    rows = cur.execute(
+        "select * from event_guidance where event_id = any(%s)", (event_ids,)
+    ).fetchall()
+    return {r["event_id"]: r for r in rows}
 
 
 def _verdicts_for(cur, event_ids: list[int]) -> dict[int, dict]:

@@ -24,7 +24,15 @@ from dataclasses import dataclass, replace
 import psycopg
 
 from compromised import catalog, storage
-from compromised.pipeline import batches, claims, classifier, guidance, search_terms, verifier
+from compromised.pipeline import (
+    batches,
+    claims,
+    classifier,
+    guidance,
+    plain_words,
+    search_terms,
+    verifier,
+)
 from compromised.pipeline import impact as impact_rules
 from compromised.pipeline import roles as role_rules
 from compromised.pipeline import verdict as verdict_rules
@@ -323,6 +331,9 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     storage.save_roles(conn, event_id, facts.roles or role_rules.Found(event_type=facts.event_type))
     storage.save_release(conn, event_id, release)
     storage.save_action_line(conn, event_id, *action_for(records, facts, ai))
+    storage.save_plain_words(
+        conn, event_id, plain_words.summary(records), plain_words.action(records)
+    )
     save_substance(conn, event_id, records, facts)
     save_search_terms(conn, event_id, records, facts)
     # Commentary (newsletters, podcasts, opinion) is not an incident: no label and no score.
