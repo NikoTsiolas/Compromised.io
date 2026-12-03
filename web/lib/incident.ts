@@ -39,6 +39,19 @@ export const VERDICT: Record<VerdictLevel, { label: string; icon: LucideIcon; to
   not_enough_known: { label: "Not enough known yet", icon: Clock3, tone: "unknown" },
 };
 
+/** What each verdict level means, in a reader's words, from the API's own rules
+ * (docs/api-incident-substance.md, section 9). Always about customers in general. */
+export const VERDICT_MEANING: Record<VerdictLevel, string> = {
+  act_now:
+    "The most urgent of our four levels. The reports say passwords, login details, card or bank details were involved, or that attackers are already using a flaw, so customers in general should take the steps soon.",
+  worth_checking:
+    "The second of our four levels. The reports say personal details were involved, or that a flaw was found in a product, so customers in general should look at the steps when they can.",
+  no_action:
+    "The company says no customer data was involved and only its own files were named, so customers in general have nothing to do.",
+  not_enough_known:
+    "The reports do not yet say what was involved or who is affected. The level changes as more is reported.",
+};
+
 /** The data a source says was involved (contract section 4's fixed vocabulary). */
 export const DATA_TYPE_ICON: Record<string, LucideIcon> = {
   passwords: KeyRound,

@@ -58,6 +58,15 @@ test("shared by name: the link says who sent it and opens the summary, the verdi
   await expect(other.locator("[data-slot=shared-by]")).toHaveText("Shared with you by Sam Tester");
   await expect(other.getByRole("heading", { level: 1 })).toContainText("1Password");
   await expect(other.locator("[data-slot=verdict]")).toBeVisible();
+  // (round 1 audits) What Compromised is, near the top; what happened and its picture; and what
+  // the verdict means, at the verdict.
+  await expect(other.locator("[data-slot=what-compromised-is]")).toContainText("This page asks you for nothing.");
+  await expect(other.locator("[data-slot=shared-what]")).toContainText("What happened");
+  await expect(other.locator("header [data-media]")).toBeVisible();
+  const meaning = other.locator("[data-slot=verdict-meaning]");
+  await meaning.getByText(/^What “.+” means$/).click();
+  await expect(meaning).toContainText("customers in general, not about you");
+  await expect(meaning.getByRole("link", { name: "How we decide" })).toHaveAttribute("href", "/how-we-score");
   await expect(other.locator("[data-section=event-do]").getByRole("checkbox").first()).toBeVisible();
   await expect(other.getByRole("group", { name: "Evidence" }).getByRole("link").first()).toHaveAttribute("href", /^https:\/\//);
   await expect(other.getByRole("link", { name: /The full incident/ })).toHaveAttribute("href", /^\/events\/\d+$/);
