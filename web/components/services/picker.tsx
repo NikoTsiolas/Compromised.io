@@ -147,7 +147,7 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
           {shown.map((n) => {
             const on = has(n.name);
             return (
-              <li key={n.key}>
+              <li key={n.key || `name:${n.name}`}>
                 <button
                   type="button"
                   aria-pressed={on}

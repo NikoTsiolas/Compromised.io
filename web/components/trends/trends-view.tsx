@@ -84,9 +84,9 @@ export function TrendsView({
             </a>
           </p>
 
-          {/* The calendar starts where the data starts, so while there are few weeks it is narrow;
-              the day's incidents (or the busiest days) sit beside it instead of an empty band. */}
-          <div className="mt-10 grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-2" data-slot="calendar-band">
+          {/* The whole year, as the owner asked (2026-11-28: "like GitHub"); under it the chosen
+              day's incidents, or the busiest days to choose from. */}
+          <div className="mt-10 flex flex-col gap-8" data-slot="calendar-band">
             <CalendarPanel days={days} chosen={day} onChoose={setDay} />
             {chosen ? (
               <div className="flex flex-col gap-3" data-slot="day">
@@ -106,7 +106,7 @@ export function TrendsView({
                     The busiest days
                   </h2>
                   <p className="mt-1 text-[0.875rem] leading-5 text-ink-2">Choose one, or a day on the calendar, to see its incidents.</p>
-                  <ul className="mt-3 flex flex-col border-t border-rule">
+                  <ul className="mt-3 grid grid-cols-1 gap-x-12 border-t border-rule lg:grid-cols-2">
                     {busiest.map((d) => (
                       <li key={d.date} className="border-b border-rule">
                         <button

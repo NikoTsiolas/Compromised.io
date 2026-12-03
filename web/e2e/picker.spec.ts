@@ -39,6 +39,31 @@ test("search has its own Clear, and a name already listed under another spelling
   await expect(page.locator("[data-slot=add-typed]")).toBeVisible();
 });
 
+// Audit, 2026-12-03: names from our incident log have no catalog key; keyed by a null key, React
+// left a dozen unrelated tiles on screen beside "1 match".
+test("a search leaves only the matching tiles, the count says how many, and no key repeats", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await page.goto("/services");
+  const search = page.getByRole("searchbox", { name: /companies and apps/ });
+  const tiles = page.getByRole("list", { name: list }).getByRole("button");
+  for (const q of ["Chase", "Microsoft 365", "Flight", "1Password"]) {
+    await search.fill(q);
+    const heading = page.getByRole("heading", { level: 2, name: /^\d+ match(es)?$/ });
+    await expect(heading).toBeVisible();
+    const n = Number((await heading.textContent())!.split(" ")[0]);
+    await expect(tiles).toHaveCount(n);
+    for (const text of await tiles.allTextContents()) {
+      const t = text.toLowerCase();
+      expect(t.includes(q.toLowerCase()) || t.includes(`includes ${q.toLowerCase()}`)).toBe(true);
+    }
+  }
+  await search.fill("");
+  expect(errors.filter((e) => /same key/i.test(e))).toEqual([]);
+});
+
 test("no tile shows a letter disc in place of a mark", async ({ page }) => {
   await page.goto("/services");
   const tiles = page.getByRole("list", { name: list }).getByRole("button");

@@ -48,7 +48,7 @@ test("Trends holds the instruments, each with what it counts in a line, and the 
   await expect(page.locator("[data-slot=rule]")).toHaveText(days.rule);
   await expect(page.getByText(days.rule, { exact: true })).toHaveCount(1);
   // (baseline audit, 2026-12-02, #12) The rule and the sources' health sit at the foot, not at
-  // the top: the rule after the instruments, and the sources behind one disclosure.
+  // the top.
   const calendarTop = (await calendar(page).boundingBox())!.y;
   expect((await page.locator("[data-slot=rule]").boundingBox())!.y).toBeGreaterThan(calendarTop);
   expect((await page.getByRole("region", { name: "Sources" }).boundingBox())!.y).toBeGreaterThan(calendarTop);
@@ -166,19 +166,21 @@ test("the calendar counts stored incidents per day; choosing a day lists that da
   expect(first_tracked_day).toBe("2026-10-29");
   await expect(calendar(page).locator("[data-slot=tracking]")).toContainText("Since 29 Oct");
 
-  // From the week tracking began to the last day of data (baseline audit, 2026-12-02, #11: most
-  // of a whole year was empty squares), with one tab stop: Home is Monday 26 October, in the week
-  // tracking began and before it, End is the last day, ArrowUp the day before.
-  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day, since 29 Oct/ });
+  // The calendar year, January to December (the owner, 2026-11-28: "like GitHub"), with one tab
+  // stop: Home is 1 January (before tracking began), End is 31 December (still to come), ArrowUp
+  // the day before.
+  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day, this year/ });
   await grid.focus();
   await page.keyboard.press("Home");
   const status = calendar(page).locator("[aria-live=polite]").first();
-  await expect(status).toHaveText(/^Mon 26 Oct: Not tracked yet$/);
+  await expect(status).toHaveText(/^Thu 1 Jan: Not tracked yet$/);
   await page.keyboard.press("End");
-  await expect(status).not.toHaveText(/Still to come/);
+  await expect(status).toHaveText(/^Thu 31 Dec: Still to come$/);
 
   const last = days.length - 1;
-  const ahead = 0;
+  const ahead = Math.round(
+    (Date.UTC(2026, 11, 31) - Date.parse(`${days[last].date}T00:00:00Z`)) / 86_400_000,
+  );
   const quiet = [...days.keys()].reverse().find((i) => days[i].tracked && days[i].count === 0)!;
   const busy = [...days.keys()].reverse().find((i) => days[i].count > 0)!;
   const upFromEnd = async (n: number) => {
