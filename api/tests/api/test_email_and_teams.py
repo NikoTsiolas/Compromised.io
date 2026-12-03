@@ -252,6 +252,70 @@ def test_a_webhook_url_is_never_returned_or_logged(api, owner, log_lines):
     )
 
 
+CHANNEL_NAME = "Use the channel's name, without a web address."
+
+
+@pytest.mark.parametrize(
+    ("typed", "stored"),
+    [
+        ("#it-alerts", "#it-alerts"),
+        ("# it-alerts", "#it-alerts"),
+        ("  #security_news ", "#security_news"),
+        ("it alerts", "it alerts"),
+        ("IT & Security", "IT & Security"),
+    ],
+)
+def test_a_channel_name_may_start_with_a_hash(api, owner, typed, stored):
+    team = create_team(api, owner)
+
+    response = api.post(
+        f"/v1/teams/{team['id']}/channels",
+        json={"kind": "slack", "url": SLACK, "label": typed},
+        headers=owner.headers(),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["label"] == stored
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "",
+        "#",
+        "# ",
+        "##it-alerts",
+        "it#alerts",
+        "#evil.com",
+        "#https://evil",
+        "#www-evil",
+        "#mail me@evil",
+        "#" + "x" * 60,
+        "#<b>alerts</b>",
+        "#alerts\u0007",
+    ],
+)
+def test_a_channel_name_cannot_carry_a_link(api, owner, label):
+    team = create_team(api, owner)
+
+    response = api.post(
+        f"/v1/teams/{team['id']}/channels",
+        json={"kind": "slack", "url": SLACK, "label": label},
+        headers=owner.headers(),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == CHANNEL_NAME
+
+
+@pytest.mark.parametrize("name", ["#Riverside", "Riverside_Dental"])
+def test_a_team_name_still_refuses_channel_characters(api, owner, name):
+    response = api.post("/v1/teams", json={"name": name}, headers=owner.headers())
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Use the company's name, without a web address."
+
+
 @pytest.mark.parametrize(
     "url",
     [
