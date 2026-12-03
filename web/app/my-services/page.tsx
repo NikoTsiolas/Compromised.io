@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { AccountView, type ProgressService } from "@/components/account/account-view";
+import { AccountView, type EmailPrefs, type ProgressService } from "@/components/account/account-view";
 import { FeedRowsSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { MyServicesView } from "@/components/services/my-services-view";
 import { AppShell } from "@/components/shell/app-shell";
@@ -47,6 +47,7 @@ async function Mine({ searchParams }: Pick<PageProps<"/my-services">, "searchPar
     getCatalogNames().catch(() => ({ names: [] })),
     accountApi("/v1/account/progress", { session }).catch(() => null),
   ]);
+  const email = await accountApi("/v1/account/email", { session }).catch(() => null);
   const page = feed.status === 200 ? (feed.body as EventPage) : { events: [], next_cursor: null };
   return (
     <AccountView
@@ -58,6 +59,7 @@ async function Mine({ searchParams }: Pick<PageProps<"/my-services">, "searchPar
       suggestions={names.names.map((n) => n.name)}
       problem={typeof params.error === "string" ? params.error : null}
       firstVisit={Boolean(params.new)}
+      email={email?.status === 200 ? (email.body as EmailPrefs) : null}
       progress={progress?.status === 200 ? (progress.body as { services: ProgressService[] }).services : []}
     />
   );

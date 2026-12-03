@@ -47,11 +47,13 @@ function writeTrail(trail: Step[]) {
 export function placeName(path: string): string {
   if (path === "/") return "Home";
   if (path.startsWith("/events/")) return "Previous incident";
+  if (path.startsWith("/teams/") && path !== "/teams/confirm") return "Team";
   if (path.startsWith("/t/")) return themeById(path.slice(3))?.label ?? "Theme";
   const names: Record<string, string> = {
     "/everything": "Everything",
     "/my-services": "My services",
     "/services": "Your services",
+    "/teams": "Teams",
     "/trends": "Trends",
     "/terminology": "Terminology",
     "/about": "About",
@@ -67,6 +69,8 @@ export function placeName(path: string): string {
 export function parentOf(path: string): string {
   if (path === "/sign-in/link") return "/sign-in";
   if (path === "/everything") return "/everything";
+  if (path.startsWith("/teams/") && path !== "/teams/confirm") return "/teams";
+  if (path === "/teams") return "/my-services";
   return "/";
 }
 

@@ -137,10 +137,15 @@ test("signed in, a tick is kept on the account and counted for everyone; reactio
   await signInWith(first);
   await open(first, ADOBE);
   const step = section(first, "event-do").getByRole("list", { name: "Steps" }).getByRole("listitem").first();
+  // (the count shows at once; wait for the account to have kept the tick before reloading)
+  const saved = first.waitForResponse((r) => new URL(r.url()).pathname === "/api/engage" && r.ok());
   await step.getByRole("checkbox").click();
+  await saved;
   await expect(step.locator("[data-slot=done-by]")).toHaveText("1 person has done this");
   const useful = first.locator("[data-slot=reactions]").getByRole("button", { name: /^Useful/ });
+  const reacted = first.waitForResponse((r) => new URL(r.url()).pathname === "/api/engage" && r.ok());
   await useful.click();
+  await reacted;
   await expect(useful).toHaveAttribute("aria-pressed", "true");
   await expect(useful).toHaveText(/Useful\s*1$/);
 

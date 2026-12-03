@@ -340,6 +340,9 @@ Signed in, Share opens a popover (16px corners, raised): "Who it says it is from
 - Progress tracker (progress-tracker.tsx): What to do as one card the width of the main column: "n of m done", a 10px bar in done green, 28px circles, wrapping 17px step titles, time and people as small chips, "Why and where from" behind a disclosure, Mark all as done / Untick all. Saved ticks are drawn as they are; motion plays only for a change made on the page.
 - Dot globe (dot-globe.tsx, place-globe.tsx): the organisation's stated country at the Trends globe's point, a 5px mark and ring in the verdict hue, "Based in" and the name beside it; under the picture on a desktop, after What to do on a phone; none without a country. Turns to the place once, then rests; drag to turn.
 
+### Teams and email
+Teams (/teams, /teams/<id>) use the same sheet and controls as My services, without the mocks' tinted tiles and panels: a 44px title, one line of who and where it posts, then the tools at a glance as neutral tiles with a verdict tag (or "No incidents in 30 days"), the incidents that could affect them, and beside them, for owners, where we post, colleagues' weekly email and the people in it, each under a hairline. Every change is a plain form post. "None of this means your company was affected" is said once, beside the count. Email links (/email/unsubscribe, /email/never, /teams/confirm) are one short page each with one primary button; opening them changes nothing.
+
 ### Reactions
 Hairline pills with a line icon and the word (Useful, Not useful, Thanks, Surprised, Angry, Done), never emoji; a count in ink-3 only when above zero; a pressed reaction takes an ink border on the raised fill. Signed out they are plain counts with "Sign in to react". Views sit beside them, an eye icon and the real count, shown once there are some.
 

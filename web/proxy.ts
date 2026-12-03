@@ -10,9 +10,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { lookUpEvent } from "@/lib/api";
 import { eventPath } from "@/lib/event";
 
-export const config = { matcher: "/events/:id" };
+export const config = { matcher: ["/events/:id", "/email/unsubscribe"] };
 
 export async function proxy(request: NextRequest) {
+  // One-click unsubscribe (RFC 8058, docs/api-email-and-teams.md): mail providers POST to the
+  // link itself, which is also a page, so the post is handed to its route handler.
+  if (request.nextUrl.pathname === "/email/unsubscribe") {
+    if (request.method !== "POST") return NextResponse.next();
+    const to = request.nextUrl.clone();
+    to.pathname = "/api/email/unsubscribe";
+    return NextResponse.rewrite(to);
+  }
   const id = request.nextUrl.pathname.split("/")[2] ?? "";
   const found = await lookUpEvent(id);
   if (found.kind === "moved") {

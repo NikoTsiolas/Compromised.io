@@ -97,7 +97,9 @@ test("My services lists the incidents whose steps the reader has started", async
   // (listed per service, so the reader keeps 1Password)
   await signInWith(page, ["1Password"]);
   await openOnePassword(page);
+  const saved = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/engage" && r.ok());
   await page.locator("[data-section=event-do]").getByRole("checkbox").first().click();
+  await saved;
   await expect(page.locator("[data-section=event-do]").getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
   await page.goto("/my-services");
   const ticked = page.locator("[data-slot=ticked]");

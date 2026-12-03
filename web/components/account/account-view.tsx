@@ -18,8 +18,11 @@ const PROBLEMS: Record<string, string> = {
   service: "That is not a service we can add. Choose one from the suggestions, or type its name.",
   import: "The watch list could not be added. Please try again.",
   fresh: "For this, sign in again first: it needs a sign-in in the last 10 minutes.",
+  email: "Your email choices could not be saved. Please try again.",
   name: "That name cannot be used. Use 1 to 40 letters, digits, spaces and . ' -, and no email address or link.",
 };
+
+export type EmailPrefs = { alerts: boolean; digest: boolean; alert_levels: string[]; digest_day: string; sending: boolean };
 
 export type ProgressService = {
   name: string;
@@ -38,6 +41,7 @@ export function AccountView({
   problem,
   firstVisit,
   progress = [],
+  email = null,
   now,
 }: {
   account: Account;
@@ -50,6 +54,8 @@ export function AccountView({
   firstVisit: boolean;
   /** Incidents on which the reader ticked a step, per service (GET /v1/account/progress). */
   progress?: ProgressService[];
+  /** The reader's own email choices (GET /v1/account/email); null when they cannot be read. */
+  email?: EmailPrefs | null;
   now?: Date;
 }) {
   const csrf = account.csrf_token;
@@ -183,6 +189,51 @@ export function AccountView({
           Signed in as <span data-testid="account-email" className="text-ink">{account.email}</span>.{" "}
           <Link href="/about#accounts" className={link}>
             What we keep
+          </Link>
+        </p>
+
+        {email && (
+          <>
+            <h3 id="email" className="mt-8 scroll-mt-6 text-[15px] leading-5 font-bold text-ink">
+              Email
+            </h3>
+            <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
+              We email you at once only when we say Act now or Worth checking about one of your services. Everything else waits for the
+              weekly email, on {email.digest_day.charAt(0).toUpperCase() + email.digest_day.slice(1)}s. Both start off.
+            </p>
+            {!email.sending && (
+              <p className="mt-1 text-[14px] leading-[21px] text-ink-2" data-slot="email-off">
+                Email isn&rsquo;t switched on yet. Your choice is kept for when it is.
+              </p>
+            )}
+            <form method="post" action="/api/account/email" className="mt-3 flex flex-col gap-2" data-slot="email-prefs">
+              <input type="hidden" name="csrf" value={csrf} />
+              <label className="flex items-start gap-3 text-[15px] leading-[22px] text-ink">
+                <input type="checkbox" name="alerts" defaultChecked={email.alerts} className="mt-1 size-[18px] accent-(--c-ink)" />
+                <span>
+                  Alerts
+                  <span className="block text-[13px] leading-[18px] text-ink-3">An email when one of your services has an incident that asks something of its customers.</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 text-[15px] leading-[22px] text-ink">
+                <input type="checkbox" name="digest" defaultChecked={email.digest} className="mt-1 size-[18px] accent-(--c-ink)" />
+                <span>
+                  Weekly email
+                  <span className="block text-[13px] leading-[18px] text-ink-3">The week&rsquo;s incidents involving your services, in one email. Nothing in a quiet week.</span>
+                </span>
+              </label>
+              <button type="submit" className={`${command} mt-1 self-start`}>
+                Save email choices
+              </button>
+            </form>
+          </>
+        )}
+
+        <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Teams</h3>
+        <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
+          Share a list of your company&rsquo;s tools, post their incidents to Slack or Microsoft Teams, and send colleagues a weekly email.{" "}
+          <Link href="/teams" className={link}>
+            Your teams
           </Link>
         </p>
 

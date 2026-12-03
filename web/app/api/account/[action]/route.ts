@@ -136,6 +136,18 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/account
       return go(answer.status === 200 ? "/my-services?imported=1" : "/my-services?error=import");
     }
 
+    case "email": {
+      // v1 (#27): the reader's own alerts and weekly email; both start off.
+      const answer = await accountApi("/v1/account/email", {
+        method: "PUT",
+        body: { alerts: field("alerts") === "on", digest: field("digest") === "on" },
+        session,
+        csrf,
+        reader,
+      });
+      return go(answer.status === 200 ? "/my-services?emailed=1#email" : "/my-services?error=email#email");
+    }
+
     case "display-name": {
       // v1 layouts (#29): the name a share link can carry; empty clears it.
       const value = (field("display_name") ?? "").trim();
