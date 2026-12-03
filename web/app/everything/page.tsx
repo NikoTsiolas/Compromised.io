@@ -49,6 +49,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
       title={who ? `Everything about ${who}` : "Everything"}
       purpose={`Every incident in our feed, whoever it touches. ${order}`}
       items={items}
+      lead={!from}
       empty={who ? `Nothing about ${who} yet.` : "Nothing yet. Incidents appear here as soon as sources report them."}
     >
       <nav aria-label="Order" className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] leading-5">

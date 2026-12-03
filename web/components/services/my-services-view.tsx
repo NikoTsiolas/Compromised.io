@@ -6,38 +6,46 @@
 // does. Signed in, components/account/account-view.tsx shows the account's list instead.
 import Link from "next/link";
 
-import { command } from "@/components/log/controls";
+import { command, primary } from "@/components/log/controls";
 import { PostCard } from "@/components/posts/home-posts";
-import { CalmPage } from "@/components/shell/calm-page";
 import type { FeedItem } from "@/lib/feed";
 import { unwatch, useWatchlist, watchesSubject } from "@/lib/watchlist";
 
 export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }) {
   const list = useWatchlist();
   if (list.length === 0) {
+    // The same words and the one action Home's prompt gives (the desktop audit: this page was
+    // half empty, and its instruction disagreed with Home's), then the newest incidents, so the
+    // page is never a blank.
     return (
-      <CalmPage
-        title="My services"
-        action={
-          <>
-            <Link href="/lookup" className={command}>
-              Check the services you use
-            </Link>
-            <Link href="/sign-in" className={command}>
-              Sign in
-            </Link>
-          </>
-        }
-      >
-        <p>
-          Choose the apps, shops and services you use, and this page shows only the incidents that
-          touch them.
+      <div className="flex flex-col" data-slot="my-services-empty">
+        <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">My services</h1>
+        <p className="mt-2 max-w-[64ch] text-[1rem] leading-6 text-ink-2">
+          See the apps and shops you use first. Pick them in about 20 seconds; they are kept in this browser, no account needed.
         </p>
-        <p>
-          You are not signed in. Press Watch on any incident to add its organisation here, kept in
-          this browser; sign in to keep your list on every device.
-        </p>
-      </CalmPage>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href="/services" className={primary}>
+            Choose your services
+          </Link>
+          <Link href="/sign-in" className={command}>
+            Sign in to keep them on every device
+          </Link>
+        </div>
+        {items.length > 0 && (
+          <section aria-labelledby="newest-title" className="mt-12 border-t border-rule pt-8">
+            <h2 id="newest-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+              Meanwhile, the newest incidents
+            </h2>
+            <ul aria-label="Newest incidents" className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+              {items.slice(0, 6).map((item) => (
+                <li key={item.id} className="flex min-w-0">
+                  <PostCard item={item} now={now} scope="newest" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     );
   }
   const shown = items.filter((i) => watchesSubject(list, { organization: i.organization, vendor: i.vendor }));

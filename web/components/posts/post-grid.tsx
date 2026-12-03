@@ -2,6 +2,7 @@
 // then the posts as cards in as many columns as the screen holds (one on a phone, up to four on a
 // wide desktop), newest first or as ranked. The cards are the first page's, so a post looks the
 // same wherever it is met.
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
 import { PostCard } from "@/components/posts/home-posts";
@@ -13,6 +14,7 @@ export function PostGrid({
   items,
   now,
   empty,
+  lead = false,
   children,
 }: {
   title: string;
@@ -23,6 +25,8 @@ export function PostGrid({
   empty: ReactNode;
   /** Anything between the heading and the posts (a chip that clears a filter). */
   children?: ReactNode;
+  /** The first post leads at twice the width, so the grid is not a wall of equal cards. */
+  lead?: boolean;
 }) {
   return (
     <div className="flex flex-col">
@@ -35,8 +39,8 @@ export function PostGrid({
         <div className="mt-10 max-w-[56ch] text-[1rem] leading-6 text-ink-2">{empty}</div>
       ) : (
         <ul aria-label={title} className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {items.map((item) => (
-            <li key={item.id} className="flex min-w-0">
+          {items.map((item, i) => (
+            <li key={item.id} className={cn("flex min-w-0", lead && i === 0 && "sm:col-span-2")} data-lead={(lead && i === 0) || undefined}>
               <PostCard item={item} now={now} scope="grid" />
             </li>
           ))}

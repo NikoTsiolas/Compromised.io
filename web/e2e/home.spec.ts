@@ -206,14 +206,16 @@ test("My services shows the incidents about the services this reader watches, or
 }) => {
   await page.goto("/my-services");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("My services");
-  await expect(page.getByRole("link", { name: "Check the services you use" })).toHaveAttribute("href", "/lookup");
+  // the same one action as Home's first-visit prompt, and the newest incidents so it is never blank
+  await expect(page.getByRole("link", { name: "Choose your services" })).toHaveAttribute("href", "/services");
+  await expect(page.getByRole("list", { name: "Newest incidents" }).getByRole("article").first()).toBeVisible();
   await page.evaluate(() => localStorage.setItem("compromised:watching:v1", JSON.stringify(["1Password"])));
   await page.reload();
   const list = page.getByRole("list", { name: "Incidents you watch" });
   await expect(list.getByRole("article").first()).toBeVisible();
   for (const card of await list.getByRole("article").all()) await expect(card).toContainText("1Password");
   await page.getByRole("button", { name: /^1Password.*stop watching/ }).click();
-  await expect(page.getByRole("link", { name: "Check the services you use" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Choose your services" })).toBeVisible();
 });
 
 test("a picture too small or too far from its frame's shape is shown whole on the ground, not cropped", async ({ page }) => {
