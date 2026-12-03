@@ -17,6 +17,10 @@ Order of evidence (spec #1, "Deduplicator"), first hit wins:
    window uses, at least one of them a count, a product or package name, a CVE or a named
    actor ("13 ... packages", "NuGet", "job", "assessments"). This catches one campaign that two
    outlets described with different organisation readings and different wording.
+6. An attacker claim (Ransomware.live) joins the earliest event holding the same group's claim
+   about the same victim within two weeks, named the same or one name the start of the other
+   ("Thomas More University" and "... of Applied Sciences"; pipeline.claims). Claims never join
+   by the rules above.
 Otherwise the record starts an event of its own. An event's title is always its earliest
 record's original headline. The same organization alone never merges.
 """
@@ -27,7 +31,7 @@ from datetime import timedelta
 import psycopg
 
 from compromised import config, storage
-from compromised.pipeline import batches, scope, shared_terms
+from compromised.pipeline import batches, claims, classifier, scope, shared_terms
 from compromised.pipeline.extractor import extract
 from compromised.records import SourceRecord
 from compromised.sources import REGISTRY
@@ -71,7 +75,43 @@ def _matching_event(conn, record: SourceRecord, rules: config.Grouping) -> int |
     if key is not None:
         # A batched flaw joins its batch or starts it; it never joins a news story by headline.
         return storage.event_with_batch_key(conn, key)
+    if classifier.source_prior(record.source_id) == "claim":
+        return _by_claimed_victim(conn, record)
     return _by_organisation(conn, record, rules) or _by_shared_terms(conn, record)
+
+
+def _by_claimed_victim(conn, record: SourceRecord, *, exclude: int | None = None) -> int | None:
+    """The earliest event holding a claim by the same group about the same victim
+    (pipeline.claims.same_victim) within ``claims.WINDOW``: a group often relists one victim
+    under a longer or shorter name. ``exclude`` is the record's own event when regrouping."""
+    metadata = record.metadata or {}
+    group, victim = metadata.get("group_key"), metadata.get("victim")
+    if not (isinstance(group, str) and isinstance(victim, str)) or claims.is_placeholder(victim):
+        return None
+    for event_id, other in storage.records_near(
+        conn, published_at=record.published_at, window=claims.WINDOW, source_ids=[record.source_id]
+    ):
+        theirs = other.metadata or {}
+        if (
+            event_id != exclude
+            and other.canonical_url != record.canonical_url
+            and theirs.get("group_key") == group
+            and claims.same_victim(victim, str(theirs.get("victim") or ""))
+        ):
+            return event_id
+    return None
+
+
+def regroup_claim(conn: psycopg.Connection, record_id: int) -> int:
+    """Move a stored attacker claim into an earlier event holding the same group's claim about
+    the same victim (``_by_claimed_victim``); used by compromised.regroup. Returns the record's
+    event id."""
+    record = storage.record_by_id(conn, record_id)
+    current = storage.record_event(conn, record_id)
+    target = _by_claimed_victim(conn, record, exclude=current)
+    if target is None or not storage.event_is_earlier(conn, target, current):
+        return current
+    return move_record(conn, record_id, target)
 
 
 def _by_organisation(conn, record: SourceRecord, rules: config.Grouping) -> int | None:

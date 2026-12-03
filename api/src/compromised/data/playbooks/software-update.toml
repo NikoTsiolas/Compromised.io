@@ -5,11 +5,23 @@ reviewer = ""
 reviewed_on = ""
 
 [[steps]]
+id = "update-from-app-store"
+title = "Update {product} from your app store"
+detail = "On an Android phone open the Google Play Store, on an iPhone or iPad the App Store; find {product} and install its latest update."
+why = "The update closes the flaw."
+effort = "5 minutes"
+when = ["mobile_app"]
+unless = ["no_fix"]
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
+source_name = "CISA (US)"
+
+[[steps]]
 id = "update-now"
 title = "Update {product}"
 detail = "If you use {product}, install the latest update from its maker, through the app's own update setting or the maker's website."
-why = "The update closes the flaw that attackers use."
+why = "The update closes the flaw."
 effort = "10 minutes"
+unless = ["mobile_app", "no_fix"]
 source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
@@ -20,7 +32,18 @@ detail = "Attackers are already using this flaw, so update {product} before othe
 why = "Flaws in active use are the ones most likely to be used against you."
 effort = "10 minutes"
 when = ["exploited"]
+unless = ["no_fix"]
 source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "no-fix-yet"
+title = "No fix yet: watch for one"
+detail = "Sources say there is no update for {product} yet. Keep automatic updates on, and follow any temporary advice its maker gives until a fix arrives."
+why = "A fix usually follows a public report, and the maker's advice limits the risk until then."
+effort = "2 minutes"
+when = ["no_fix"]
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
 [[steps]]
@@ -39,14 +62,4 @@ detail = "If {product} is something your workplace runs, point your IT team to t
 why = "Servers and business systems are usually updated by the people who manage them."
 effort = "2 minutes"
 source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-source_name = "CISA (US)"
-
-[[steps]]
-id = "reinstall-from-official-source"
-title = "Reinstall only from the official source"
-detail = "If you installed {product} during the affected period, remove it and reinstall it from the maker's official site once the maker says its downloads are clean."
-why = "In a supply-chain attack the copy you downloaded may itself carry the malicious code."
-effort = "15 minutes"
-when = ["type:supply_chain"]
-source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
 source_name = "CISA (US)"

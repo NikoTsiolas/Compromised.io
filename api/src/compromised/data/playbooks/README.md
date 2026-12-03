@@ -15,14 +15,16 @@ Fields of a step:
   Conditions: `data:<kind>` (a kind of data the sources say was involved, from
   `pipeline/impact.py`), `data:personal` (any personal kind), `audience:<who>`,
   `customer_data:yes|no|not_stated`, `type:<event type>`, `exploited`, `has_product`,
-  `has_victim`, `claim` (only an attacker says so).
+  `has_victim`, `claim` (only an attacker says so). `exploited` means a source confirms
+  attackers are using the flaw; a suspicion is not enough.
 - `{organisation}` and `{product}` are filled with the names the sources give; when they give
   none they read "the company" and "the affected software".
 - `source_url` / `source_name`: the guidance the step is drawn from.
 
 Which playbook an incident gets is decided in `pipeline/guidance.py` (`choose_playbook`), in this
 order: payment cards; passwords or login details; other personal data; a flaw in software
-(vulnerability, exploitation, patch, supply chain); ransomware or an attacker's claim; phishing
+(vulnerability, exploitation, patch, supply chain), `software-update` when it is in something on
+the catalog's "people use" list and `workplace-software` (led by telling the IT team) otherwise ransomware or an attacker's claim; phishing
 or scam campaign; source code or internal files only; a service outage; otherwise a company
 attacked with nothing yet said about what was involved. The model, when it runs, may only choose
 among and order these steps and fill the two names; it never writes advice.

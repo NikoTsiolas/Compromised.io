@@ -143,7 +143,7 @@ class BasisOut(BaseModel):
 class VerdictOut(BaseModel):
     """For a customer of the affected organisation in general; never about one reader."""
 
-    level: Literal["act_now", "worth_checking", "no_action", "not_enough_known"]
+    level: Literal["act_now", "worth_checking", "not_enough_known", "no_action"]
     label: str
     reason: str
     ai_assisted: bool
@@ -159,6 +159,11 @@ class ProgressOut(BaseModel):
     done_count: int
     total: int
     handled: bool
+
+
+class FirstStepOut(BaseModel):
+    id: str
+    title: str
 
 
 class EventOut(BaseModel):
@@ -223,12 +228,24 @@ class EventOut(BaseModel):
     # One plain verdict for a customer of the affected organisation (pipeline.verdict); None for
     # what is not an incident.
     verdict: VerdictOut | None
+    # What a feed card shows under the verdict (overnight audit 2026-12-02): the first general
+    # step, as on the incident page; None where the page has no general guidance.
+    first_step: FirstStepOut | None
+    # Written by fixed rules, not AI, for an entry of CISA's catalog of exploited flaws
+    # (pipeline.plain_words): a plain sentence, and the catalog's stock advice in plain words.
+    # None for everything else. Show ``summary`` (AI) when present, else ``plain_summary``.
+    plain_summary: str | None
+    action_plain: str | None
+    # What ``published_at`` is: "listed" when the earliest source is CISA's catalog of exploited
+    # flaws (the date CISA added it, not when the flaw was first reported), else "reported".
+    date_kind: Literal["listed", "reported"]
 
 
 class SourceAdviceOut(BaseModel):
     """What a source says to do, and where it says so. Shown before general guidance."""
 
     text: str
+    plain: str | None  # the same advice in plain words by fixed rules, when they have it
     publisher: str | None
     record_id: int | None
     url: str | None
@@ -605,10 +622,15 @@ class LookupOut(BaseModel):
 
 
 class CatalogNameOut(BaseModel):
-    key: str
+    key: str | None  # None for an organisation known only from its incidents
     name: str
     aliases: list[str]  # other names it is known by
     logo_key: str | None
+    # On the catalog's "people use" list; the catalog part of the list is ordered by it, people
+    # use first, so a picker can lead with consumer services.
+    people_use: bool
+    # Not in the catalog: an organisation with an evidenced incident (a victim the feed shows).
+    from_incidents: bool
 
 
 class CatalogNamesOut(BaseModel):
@@ -1021,10 +1043,16 @@ def create_app(
         return {"stored": True}
 
     @app.get("/v1/lookup/names", response_model=CatalogNamesOut)
-    def lookup_names(response: Response):
-        """Every organization and product the catalog knows, for suggestions the browser
-        filters itself: what a reader types is never sent to find them."""
-        response.headers["Cache-Control"] = "public, max-age=3600"
+    def lookup_names(request: Request, response: Response):
+        """Every organization and product the catalog knows, people use first, then every
+        organisation with an evidenced incident the catalog does not know, for suggestions the
+        browser filters itself: what a reader types is never sent to find them."""
+        response.headers["Cache-Control"] = "public, max-age=300"
+        known = catalog.load()
+        listed = sorted(known.organizations, key=lambda o: not o.people_use)
+        with request.app.state.pool.connection() as conn:
+            hit = storage.hit_organisations(conn)
+        extra = [n for n in hit if known.resolve(n) is None]
         return CatalogNamesOut(
             names=[
                 CatalogNameOut(
@@ -1032,8 +1060,21 @@ def create_app(
                     name=o.name,
                     aliases=[a for a in o.aliases if a != o.name],
                     logo_key=o.logo,
+                    people_use=o.people_use,
+                    from_incidents=False,
                 )
-                for o in catalog.load().organizations
+                for o in listed
+            ]
+            + [
+                CatalogNameOut(
+                    key=None,
+                    name=n,
+                    aliases=[],
+                    logo_key=None,
+                    people_use=False,
+                    from_incidents=True,
+                )
+                for n in extra
             ]
         )
 
@@ -1291,6 +1332,12 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "organization_domain": catalog.load().domain_for(event.organization_key),
         "reactions": reactions.counts(event.reactions),
         "verdict": substance.verdict_out(event.verdict, publishers),
+        "first_step": substance.first_step(
+            event, serve_unreviewed=settings.serve_unreviewed_guidance
+        ),
+        "date_kind": (
+            "listed" if event.sources and event.sources[0].source_id == "cisa-kev" else "reported"
+        ),
         "release": (
             {"kind": event.release_kind, "summary": event.release_summary}
             if event.release_kind

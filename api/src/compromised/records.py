@@ -113,6 +113,10 @@ class Event:
     views: int = 0
     reactions: dict = field(default_factory=dict)  # kind -> count (compromised.reactions)
     verdict: dict | None = None  # the stored row (pipeline.verdict); None for non-incidents
+    guidance: dict | None = None  # the stored event_guidance row, for a card's first step
+    # Plain words by fixed rules for a CISA catalog entry (pipeline.plain_words); else None.
+    plain_summary: str | None = None
+    action_plain: str | None = None
 
 
 @dataclass(frozen=True)

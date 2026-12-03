@@ -1,0 +1,23 @@
+id = "flaw-not-named"
+title = "A flaw in software the sources do not name clearly"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "turn-on-automatic-updates"
+title = "Keep automatic updates on"
+detail = "In the settings of your devices and apps, keep automatic updates on so fixes arrive without you having to look for them."
+why = "Most attacks use flaws that already have a fix people have not installed."
+effort = "2 minutes"
+source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/install-the-latest-software-and-app-updates"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "pass-it-to-it"
+title = "At work, pass it to your IT team"
+detail = "If your workplace might use the systems this report describes, point your IT team to it."
+why = "They can tell whether it applies and act on it."
+effort = "2 minutes"
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"

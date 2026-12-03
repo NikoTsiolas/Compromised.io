@@ -459,6 +459,27 @@ def curated_feed(
     return feed_for(conn, list_services(conn, account_id), limit=limit, cursor=cursor)
 
 
+def highest_levels(conn: psycopg.Connection, services) -> dict:
+    """For each service (by id), the most urgent verdict among the incidents that involve it
+    (the feed's own rule), or None: what its tile shows (2026-12-02 audit, desktop #12)."""
+    from compromised import verdicts
+
+    out = {}
+    for service in services:
+        if not service.interest:
+            out[service.id] = None
+            continue
+        involves, params = matching.condition(service.interest)
+        rows = conn.execute(
+            f"select distinct v.level from events join event_verdicts v on v.event_id = events.id"
+            f" where {involves}",
+            params,
+        ).fetchall()
+        levels = [r[0] for r in rows if r[0] in verdicts.RANK]
+        out[service.id] = max(levels, key=verdicts.RANK.get) if levels else None
+    return out
+
+
 def feed_for(conn: psycopg.Connection, services, *, limit: int, cursor: str | None) -> EventPage:
     """Incidents involving any of ``services`` (anything with an ``interest``), newest first.
     The signed-out "for you" feed lists through this too, with services it never stores."""

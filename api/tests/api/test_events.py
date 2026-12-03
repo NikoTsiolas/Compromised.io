@@ -76,7 +76,7 @@ def test_each_tab_filters_the_feed(client):
     assert tab("breaches") == [FLIGHT_CENTRE, ONEPASSWORD_BC, FIFA]
     assert tab("ransomware") == [
         "Metaencryptor claims Exceptional Healthcare Inc. as a ransomware victim",
-        "Orova claims Technology Investment Joint Stock CompanyTACORP as a ransomware victim",
+        "Orova claims Technology Investment Joint Stock Company TACORP as a ransomware victim",
         "Orova claims E Xing Precision Design as a ransomware victim",
     ]
     assert tab("under-attack") == [WINDOWS_ZERO_DAY]
@@ -163,6 +163,13 @@ def test_events_carry_category_commentary_flag_organization_and_logo_key(client)
             "ai_assisted": False,
             "model": None,
         },
+        "date_kind": "reported",  # a press report's date, not a catalog listing
+        "first_step": {
+            "id": "confirm-official-notice",
+            "title": "Check whether 1Password says you are affected",
+        },
+        "plain_summary": None,  # only for entries of CISA's catalog
+        "action_plain": None,
     }
     assert [(v["name"], v["evidence"]) for v in event["roles"]["victims"]] == [
         ("1Password", "1Password customer data stolen")

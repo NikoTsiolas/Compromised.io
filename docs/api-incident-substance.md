@@ -77,7 +77,7 @@ there is nothing), every new list is always present (empty when there is nothing
 - `generated_at`: when this guidance was chosen; it changes only when the incident's evidence changes materially (its type, the data involved, who is affected, the organisation or product named).
 - `model`: `"claude-haiku-5-5"` when AI-assisted, else null.
 
-Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update`, `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
+Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update` (a flaw in something people use), `workplace-software` (a flaw in software businesses run, led by "At work, tell your IT team"; added 2026-12-02), `tampered-software` (copies of software tampered with: remove it, reinstall from the official source; added 2026-12-02 after the audit), `flaw-not-named` (a flaw whose software the sources do not name clearly: no product named; added 2026-12-02), `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
 
 ## 4. `impact`
 
@@ -223,15 +223,18 @@ C. Neither a victim nor data types (an announcement):
 }
 ```
 
-- `level`: `act_now` (Act now), `worth_checking` (Worth checking), `no_action` (No action needed), `not_enough_known` (Not enough known yet). About a customer of the affected organisation in general; never a statement that this reader was affected.
+- `level`, in this order everywhere (both halves of version 1, `config.VERDICT_LEVELS`): `act_now` (Act now), `worth_checking` (Worth checking), `not_enough_known` (Not enough known yet), `no_action` (No action needed). **Changed 2026-12-02 (verdict tightening):** the order of the last two was swapped to match the email-and-teams half. About a customer of the affected organisation in general; never a statement that this reader was affected.
 - Rules first (`pipeline/verdict.py`), with no key:
   - passwords, login details, payment cards or bank details evidenced: `act_now` (also the floor);
   - government ID or health information evidenced: `worth_checking` (also the floor);
   - other personal data, or customer data stated as involved: `worth_checking`;
-  - a flaw exploited in the wild: `act_now`, floor `worth_checking`; any other flaw (vulnerability, patch, supply chain) in a product: `worth_checking`;
+  - **Changed 2026-12-02 (verdict tightening).** A flaw (vulnerability, exploitation, patch, supply chain) is `act_now` only when both hold: a source confirms attackers are using it (CISA's catalog of exploited flaws, a structured "exploited" field, or a sentence saying so with no "suspected", "may", "could" or the like in it; "zero-day" alone is not confirmation), and it is in something ordinary people use and update themselves (a product, or with no product named its vendor, on the catalog's `people_use` list in `data/catalog.json`). Then the floor is `worth_checking`.
+  - a confirmed exploited flaw in anything else (software businesses run): `worth_checking`, floor and ceiling `worth_checking`, reason "Attackers are already using this flaw in software that businesses run, so IT teams who run it should update it; most people have nothing to do."; an unconfirmed flaw there: `worth_checking`, ceiling `worth_checking`, reason "A flaw has been reported in software that businesses run, so IT teams who run it should check for updates; most people have nothing to do.";
+  - an unconfirmed flaw in something people use: `worth_checking`;
+  - the words of a catalog or advisory entry ("Use of Hard-coded Credentials") describe the kind of flaw and are not read for data taken;
   - the company says no customer data was involved and only its own files are named: `no_action`;
   - otherwise, including an attacker's claim nobody else reported: `not_enough_known`.
-- With a key, Claude Haiku proposes the level and one sentence of reason from the wrapped, untrusted headlines and excerpts and the `impact` fields. Kept only if: the level is not below `floor`; `no_action` only when a source says no customer data was involved; the reason is plain text of at most 200 characters with no link and no "you" or "your" (it describes customers in general); and the sources say something about what was involved or it is a flaw. When the sources say nothing, the verdict is the rules' (`not_enough_known`) and the model is not asked. Then `ai_assisted` is true and `model` is set.
+- With a key, Claude Haiku proposes the level and one sentence of reason from the wrapped, untrusted headlines and excerpts and the `impact` fields. Kept only if: the level is not below `floor` nor above the rules' ceiling (stored in `event_verdicts.ceiling`, not in the API: `worth_checking` for software businesses run, so the model never makes one `act_now`); `no_action` only when a source says no customer data was involved; the reason is plain text of at most 200 characters with no link and no "you" or "your" (it describes customers in general); and the sources say something about what was involved or it is a flaw. When the sources say nothing, the verdict is the rules' (`not_enough_known`) and the model is not asked. Then `ai_assisted` is true and `model` is set.
 - `basis`: the evidence it rests on, each `{kind: data_type | audience | customer_data | flaw, value, label, evidence, record_id, publisher}`; empty for `not_enough_known`.
 - `floor`: the lowest level the evidence allows, or null.
 - `generated_at`: when the level or reason last changed; regenerated only when the evidence changes. Never touches trust status or the confidence score.
@@ -265,3 +268,33 @@ C. Neither a victim nor data types (an announcement):
 - `GET /v1/account` gains `display_name` (null until set). The display name is never the email address and is in the export.
 - A share token is 22 random URL-safe characters; only its SHA-256 is stored, with the incident, the sharing account, whether it is anonymous, and when it was made and ends. The URL carries nothing else. `shared_by` is the sharer's current display name unless the share is anonymous or no name is set (then null). Deleting the account deletes its shares; the export lists them (incident, anonymous, created, ends; not the token, which is not stored).
 - Signed-out sharing is the plain incident link; nothing to call.
+
+## 12. Card fields and plain words (added 2026-12-02, overnight audit findings 3, 4 and 22)
+
+On every event in every list (`/v1/events`, `/v1/search`, `/v1/trending`, the curated and "for you" feeds) and on the detail, with no extra request per card:
+
+```json
+"verdict": {"level": "worth_checking", "label": "Worth checking", "reason": "Attackers are already using this flaw in software that businesses run, so IT teams who run it should update it; most people have nothing to do.", "ai_assisted": false, "caution": "...", "basis": [], "floor": "worth_checking", "generated_at": "2026-12-02T10:00:00Z", "model": null},
+"first_step": {"id": "tell-your-it-team", "title": "At work, tell your IT team"},
+"plain_summary": "Attackers are already using a flaw that lets attackers reach files they should not in Gateway, made by Acme Systems. CISA added it to its list of exploited flaws on 20 November 2026.",
+"action_plain": "Install the latest Gateway update from Acme Systems, or follow its advice if there is no update yet. If neither exists, stop using it until there is."
+```
+
+- A card shows `verdict.label` and `verdict.reason` (the verdict, section 9), then `first_step.title`. `first_step` is the first step of the incident's general guidance (section 3), the same one the page shows first, including the AI-tailored order when it applies. It is null where the page has no guidance: not an incident, commentary, or (production by default) a playbook not yet reviewed. Research has no verdict and no first step, so a card there shows neither and never "no source has said yet".
+- `plain_summary` and `action_plain` are written by fixed rules, not AI, for an entry of CISA's catalog of exploited flaws (`pipeline/plain_words.py`); null for everything else. Show `summary` (the model's, labelled AI) when present, else `plain_summary`. The headline stays the publisher's.
+- `source_advice` (detail) gains `plain`, the same as `action_plain`: the source's own words stay in `text`.
+- `verdict.level` is listed in the order act_now, worth_checking, not_enough_known, no_action (section 9).
+- Attacker claims: a placeholder ("Company #286", "Coming Soon .... (test.org)", a masked name) is not stored, and one stored before is not an incident and appears nowhere; a claimed name is shown without a ticker, a web address in brackets or a glued acronym; one group's claims about one victim within two weeks are one incident (`pipeline/claims.py`).
+
+## 13. Audit corrections (2026-12-02)
+
+The audits of 2026-12-02 found verdicts and steps that said more than the sources. The rule since: a verdict reason, a step and a service match state only what a stored source states. Shapes are unchanged except where marked **new field**.
+
+- **Verdict reasons** (section 9) added: `suspected` ("Sources say the maker suspects this flaw may have been used in attacks, which is not confirmed; anyone with the software should update it.", Worth checking), `tampered` (supply-chain incidents, Worth checking), `unnamed_flaw` (a flaw whose software the sources do not name: Not enough known yet, no product named anywhere). The ID-or-health reason now names the data the source names ("Sources say passport details were involved, ..."). A flaw that CISA lists as exploited is judged as a flaw even inside a breach story.
+- **Steps**: an app on Android or iOS is updated "from your app store" (step `update-from-app-store`); a flaw with no fix yet gets `no-fix-yet` instead of "update"; no step says attackers use a flaw unless a source confirms it; US-only steps (credit freeze, IdentityTheft.gov) appear only when the organisation is in the US or the data named exists only there (Social Security numbers), and a country-neutral `ask-id-issuer` step appears otherwise. Every step reads correctly when the organisation is unknown ("your account with the company").
+- **Not incidents**: round-ups ("ThreatsDay: ..."), columns and video series, and disclosure-policy news have no verdict and no guidance (`event_type` commentary or legal_policy).
+- **Names**: a product taken from a headline must be in the catalog or appear word for word in the excerpt; a structured product is named with its maker ("Drupal Core", "Optimizely Web Experimentation"); a headline names a product only in a flaw story (a breach "through a GitHub account" is not about GitHub).
+- **Grouping**: a record naming three or more CVEs (a threat report, a list) neither joins nor is joined by a shared CVE.
+- **new field** `date_kind` on every event: `"listed"` when the date is the day CISA added the flaw to its catalog (say "Added to CISA's list on ..."), else `"reported"`.
+- **new field** `level` on each service of `GET /v1/account/services`: the most urgent verdict among the incidents that involve the service (the feed's rule), or null; a tile shows it.
+- **new fields** on `GET /v1/lookup/names` items: `people_use` (the catalog part is ordered people use first) and `from_incidents` (true for an organisation with an evidenced incident that the catalog does not know; its `key` and `logo_key` are null, so add it by name). Cached 5 minutes instead of an hour.

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from urllib.parse import urlsplit
 
+from compromised.pipeline import claims
 from compromised.pipeline.parsers import ParseError, parse_rss
 from compromised.records import ParsedItem
 
@@ -130,7 +131,7 @@ def _kev_name(name: str, vendor: str, product: str) -> str:
     return name
 
 
-CLAIM_TITLE = "{group} claims {victim} as a ransomware victim"
+CLAIM_TITLE = claims.TITLE
 # "<emoji> <group> has just published a new victim : <victim>"; the emoji is a ZWJ sequence.
 RANSOMWARE_LIVE_TITLE = re.compile(
     r"^\S+ (?P<group>.+?) has just published a new victim : (?P<victim>.+)$"
@@ -155,6 +156,9 @@ def parse_ransomware_live(body: bytes) -> list[ParsedItem]:
         if not match or link is None:
             continue
         group, victim = match["group"].strip(), match["victim"].strip()
+        if claims.is_placeholder(victim):
+            continue  # "Company #286", "Coming Soon .... (test.org)": names nobody
+        victim = claims.clean_victim(victim)
         slug = (
             GROUP_PATH.match(urlsplit(item.guid).path) if _on_ransomware_live(item.guid) else None
         )
@@ -163,7 +167,7 @@ def parse_ransomware_live(body: bytes) -> list[ParsedItem]:
             ParsedItem(
                 guid=item.guid if _on_ransomware_live(item.guid) else link,
                 link=link,
-                title=CLAIM_TITLE.format(group=group, victim=victim),
+                title=claims.title_for(group, victim),
                 summary_html="",
                 published=item.published,
                 metadata=_present(

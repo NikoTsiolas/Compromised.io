@@ -24,7 +24,15 @@ from dataclasses import dataclass, replace
 import psycopg
 
 from compromised import catalog, storage
-from compromised.pipeline import batches, classifier, guidance, search_terms, verifier
+from compromised.pipeline import (
+    batches,
+    claims,
+    classifier,
+    guidance,
+    plain_words,
+    search_terms,
+    verifier,
+)
 from compromised.pipeline import impact as impact_rules
 from compromised.pipeline import roles as role_rules
 from compromised.pipeline import verdict as verdict_rules
@@ -89,6 +97,9 @@ class EventFacts:
     event_type: str = "other"
     is_incident: bool = True
     roles: role_rules.Found | None = None
+    # Every source is an attacker's claim naming a placeholder ("Company #286"): not an incident,
+    # shown nowhere (pipeline.claims).
+    placeholder: bool = False
 
     @property
     def victims(self):
@@ -96,6 +107,8 @@ class EventFacts:
 
 
 def tabs_for(facts: EventFacts) -> frozenset[str]:
+    if facts.placeholder:
+        return frozenset()
     if facts.commentary or facts.event_type in role_rules.NOT_INCIDENTS - {"research"}:
         return frozenset()
     if facts.event_type == "research":
@@ -146,6 +159,13 @@ def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
     # A sure match in any record beats a weak one in an earlier record.
     affected = next((a for a in found if a.confidence == "strong"), found[0] if found else None)
     truth = role_rules.for_event(records, release_kind=release_kind)
+    placeholder = bool(records) and all(
+        classifier.source_prior(r.source_id) == "claim"
+        and claims.is_placeholder(str((r.metadata or {}).get("victim") or ""))
+        for r in records
+    )
+    if placeholder:
+        truth, affected = replace(truth, victims=()), None
     affected = _affected(affected, truth)
     return EventFacts(
         category=lead.category,
@@ -163,8 +183,9 @@ def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
         critical=any(c.critical for c in classified),
         claim_only=all(c.claim for c in classified),
         event_type=truth.event_type,
-        is_incident=truth.is_incident,
+        is_incident=truth.is_incident and not placeholder,
         roles=truth,
+        placeholder=placeholder,
     )
 
 
@@ -216,7 +237,7 @@ def with_enrichment(facts: EventFacts, ai: dict | None, records=()) -> EventFact
     The model's organisation fills only an unknown one and passes the extractor's guards
     (extractor.judged, #21): refused for a round-up or a reporter, agency, country or threat
     actor, and always a weak match. A round-up stays commentary whatever the model says."""
-    if not ai:
+    if not ai or facts.placeholder:
         return facts
     roundup = bool(records) and classifier.is_roundup(records[0])
     facts = replace(facts, category=ai["category"], commentary=ai["commentary"] or roundup)
@@ -300,6 +321,7 @@ def action_for(records, facts: EventFacts, ai: dict | None) -> tuple[str | None,
 
 def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     records = storage.event_records(conn, event_id)
+    _title_claim(conn, event_id, records)
     ai = storage.enrichment_of(conn, event_id)
     release = batches.describe(records, storage.event_batch_key(conn, event_id))
     rules = facts_for(records, release_kind=release.kind if release else None)
@@ -309,6 +331,9 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     storage.save_roles(conn, event_id, facts.roles or role_rules.Found(event_type=facts.event_type))
     storage.save_release(conn, event_id, release)
     storage.save_action_line(conn, event_id, *action_for(records, facts, ai))
+    storage.save_plain_words(
+        conn, event_id, plain_words.summary(records), plain_words.action(records)
+    )
     save_substance(conn, event_id, records, facts)
     save_search_terms(conn, event_id, records, facts)
     # Commentary (newsletters, podcasts, opinion) is not an incident: no label and no score.
@@ -316,6 +341,21 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     assessment = None if rules.commentary else verifier.assess(records, _registry(conn, records))
     storage.save_trust(conn, event_id, assessment)
     return facts
+
+
+def _title_claim(conn: psycopg.Connection, event_id: int, records) -> None:
+    """An attacker claim's headline is our own template (pipeline.adapters), not a publisher's:
+    an event led by one is titled with the claimed name cleaned (pipeline.claims), so a claim
+    stored before the cleaning reads the same as one stored after it."""
+    if not records:
+        return
+    lead = min(records, key=lambda r: (r.published_at, r.record_id or 0))
+    metadata = lead.metadata or {}
+    if lead.source_id != "ransomware-live" or not metadata.get("victim"):
+        return
+    title = claims.title_for(str(metadata.get("group") or ""), str(metadata["victim"]))
+    if title != lead.headline:
+        storage.set_event_title(conn, event_id, title)
 
 
 def save_substance(conn: psycopg.Connection, event_id: int, records, facts: EventFacts) -> None:
@@ -337,9 +377,15 @@ def save_substance(conn: psycopg.Connection, event_id: int, records, facts: Even
             event_type=facts.event_type,
             is_incident=facts.is_incident and not facts.commentary,
             impact=found,
-            exploited=facts.exploited,
+            exploited=verdict_rules.confirmed_exploitation(records),
             claim_only=facts.claim_only,
             product=products[0] if products else None,
+            people_use=verdict_rules.people_use(facts.roles),
+            suspected=verdict_rules.suspected_exploitation(records),
+            catalogued=verdict_rules.catalogued(records),
+            named=bool(products)
+            or bool(facts.roles and facts.roles.vendors)
+            or guidance._is_product(facts.organization),
         ),
     )
 

@@ -288,7 +288,11 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
         with pool(request).connection() as conn:
             session = current(request, conn)
             listed = accounts.list_services(conn, session.account_id)
-        return {"services": [service_out(s) for s in listed], "limit": accounts.MAX_SERVICES}
+            levels = accounts.highest_levels(conn, listed)
+        return {
+            "services": [{**service_out(s), "level": levels.get(s.id)} for s in listed],
+            "limit": accounts.MAX_SERVICES,
+        }
 
     @route("post", "/v1/account/services", status_code=201)
     async def add_service(request: Request):

@@ -164,6 +164,10 @@ def test_source_advice_comes_first_and_guidance_is_additional(api, conn):
     body = page(api, event_id)
     assert body["source_advice"] == {
         "text": "Apply mitigations per vendor instructions or discontinue use.",
+        "plain": (
+            "Install the latest Windows update from Microsoft, or follow its advice if there is"
+            " no update yet. If neither exists, stop using it until there is."
+        ),
         "publisher": body["sources"][0]["publisher"],
         "record_id": body["sources"][0]["record_id"],
         "url": body["sources"][0]["url"],
