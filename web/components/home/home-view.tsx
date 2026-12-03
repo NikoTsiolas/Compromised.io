@@ -15,6 +15,10 @@ import { pool, wasHit } from "@/lib/sifting";
 const LATEST = 5;
 const ROW = 9;
 
+export function HomeHeading() {
+  return <h1 className="sr-only">Compromised: whether something you use was hit, how sure that is, and what to do</h1>;
+}
+
 type Row = { id: string; title: string; purpose: string; href?: string; items: FeedItem[] };
 
 export function HomeView({
@@ -23,6 +27,7 @@ export function HomeView({
   yours = null,
   exclude = [],
   now,
+  heading = true,
 }: {
   /** The API's own list of incidents (all tabs' "all"), newest first. */
   items: FeedItem[];
@@ -34,6 +39,9 @@ export function HomeView({
   /** Incidents the page already shows above (the reader's own), left out here. */
   exclude?: string[];
   now?: Date;
+  /** The page's one h1; Home draws it itself, above the reader's own part, so headings run in
+   * order (round 1 phone audit: three h2 came before it). */
+  heading?: boolean;
 }) {
   const all = pool(items, views).filter((i) => !exclude.includes(i.id));
   const byTab = (tab: string) => (views?.[tab] ?? all.filter((i) => (i.tabs ?? []).includes(tab)));
@@ -81,7 +89,7 @@ export function HomeView({
 
   return (
     <div className="flex flex-col">
-      <h1 className="sr-only">Compromised: whether something you use was hit, how sure that is, and what to do</h1>
+      {heading && <HomeHeading />}
       {featured ? (
         <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)] xl:gap-x-16">
           <FeaturedPost item={featured} now={now} />

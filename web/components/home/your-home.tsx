@@ -79,7 +79,7 @@ function FirstVisit({ signedIn }: { signedIn: boolean }) {
   return (
     <section
       aria-label="Choose your services"
-      className="mb-6 flex items-center justify-between gap-4 border-b border-rule pb-4 sm:mb-10 sm:pb-6"
+      className="mb-6 flex items-center justify-between gap-x-4 gap-y-3 border-b max-[359px]:flex-wrap border-rule pb-4 sm:mb-10 sm:pb-6"
       data-slot="first-visit"
     >
       <div className="min-w-0">
@@ -175,7 +175,8 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
             ? `Nothing in our log asks anything of their customers right now.`
             : `${asking} of ${services.length} ${asking === 1 ? "has an incident" : "have incidents"} that ${asking === 1 ? "asks" : "ask"} something of customers.`}
       </p>
-      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]" aria-label="Your services">
+      {/* in rem, so large text gives fewer, wider tiles instead of cut names */}
+      <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))]" aria-label="Your services">
         {rows.map(({ name, worst, logo }) => {
           const href = worst ? `/events/${worst.id}` : `/everything?company=${encodeURIComponent(name)}`;
           return (
@@ -188,7 +189,7 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <CompanyAvatar organization={name} logo={logo} size="sm" />
-                  <span className="truncate text-[15px] leading-5 font-medium text-ink">{name}</span>
+                  <span className="min-w-0 text-[15px] leading-5 font-medium [overflow-wrap:anywhere] text-ink">{name}</span>
                 </span>
                 {worst?.verdict ? (
                   <VerdictTag level={worst.verdict.level} label={worst.verdict.label} />

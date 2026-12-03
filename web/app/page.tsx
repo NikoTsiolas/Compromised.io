@@ -11,7 +11,7 @@ import { Suspense, ViewTransition } from "react";
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
-import { HomeView } from "@/components/home/home-view";
+import { HomeHeading, HomeView } from "@/components/home/home-view";
 import { YourHome, type YourHomeData } from "@/components/home/your-home";
 import { accountApi, currentSession, type Service } from "@/lib/account";
 import { IngestionIndicator } from "@/components/ingestion-status";
@@ -116,8 +116,9 @@ async function FirstPage() {
       />
       {/* the reader's services and what asks something of them, then everything else; an
           incident already shown up there is not shown again below */}
+      <HomeHeading />
       <YourHome signedIn={mine} />
-      <HomeView items={items} views={views} exclude={mine ? mine.items.slice(0, 7).map((i) => i.id) : []} />
+      <HomeView heading={false} items={items} views={views} exclude={mine ? mine.items.slice(0, 7).map((i) => i.id) : []} />
     </>
   );
 }

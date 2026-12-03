@@ -96,3 +96,36 @@ test("cards and Latest show each incident's verdict as a mark and a word, never 
     expect(await tag.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   }
 });
+
+// Round 1 phone audit (Ruth): at 200% browser zoom a phone is 195 CSS pixels wide; the lead
+// headline was drawn over the "Choose" band and the page scrolled sideways.
+test("Home at 200% zoom on a phone: no sideways scroll, and the lead headline stays below the prompt", async ({ page }) => {
+  await page.setViewportSize({ width: 195, height: 422 });
+  await page.goto("/");
+  const prompt = await page.locator("[data-slot=first-visit]").boundingBox();
+  const headline = await page.locator("[data-slot=featured] h2").boundingBox();
+  expect(headline!.y).toBeGreaterThanOrEqual(prompt!.y + prompt!.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(195);
+});
+
+test("with large text, service names on Home wrap instead of being cut", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("compromised:watching:v1", JSON.stringify(["1Password", "Microsoft Office"])),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  const name = page
+    .locator("[data-slot=service]", { hasText: "Microsoft Office" })
+    .getByText("Microsoft Office", { exact: true });
+  await expect(name).toBeVisible();
+  expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+});
+
+test("signed in, Home's one h1 comes before its other headings", async ({ page }) => {
+  await signInWith(page, ["1Password"]);
+  await page.goto("/");
+  await expect(page.locator("[data-slot=glance]")).toBeVisible();
+  const first = await page.locator("main").locator("h1, h2, h3").first().evaluate((el) => el.tagName);
+  expect(first).toBe("H1");
+});
