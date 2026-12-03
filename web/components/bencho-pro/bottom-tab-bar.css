@@ -185,3 +185,21 @@
     font-size: 10px;
   }
 }
+/* At 200% zoom on a phone (under 300px wide) five named items cannot fit and Menu fell off the
+   edge (round 4 audit): the icons alone, their names kept for screen readers. */
+@media (max-width: 299.98px) {
+  .tbb-tab,
+  .tbb-tab[data-on] {
+    min-width: 34px;
+    padding: 0 2px;
+  }
+  .tbb-name > span,
+  .tbb-tab[data-on] .tbb-name > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -53,3 +53,24 @@ test("the tab bar's last item opens the whole menu", async ({ page }) => {
   await bar.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Terminology" })).toBeVisible();
 });
+
+// At 200% zoom on a 390 px phone the page is 195 px wide (round 4 audit: Home laid out at 222 px
+// and Menu fell off the bar): nothing scrolls sideways, and every item of the bar, its icon alone
+// with its name for screen readers, stays on the screen.
+test.describe("at 195 px (200% zoom)", () => {
+  test.use({ viewport: { width: 195, height: 422 }, hasTouch: true, isMobile: true });
+
+  for (const [label, path] of PAGES) {
+    test(`${label} does not scroll sideways and the whole bar is on screen`, async ({ page }) => {
+      await page.goto(path);
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(195);
+      const bar = page.getByRole("navigation", { name: "Tab bar" });
+      for (const link of await bar.getByRole("link").all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(195);
+      }
+      await expect(bar.getByRole("button", { name: "Menu" }).or(bar.getByRole("link", { name: "Menu" }))).toBeInViewport();
+    });
+  }
+});

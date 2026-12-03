@@ -109,7 +109,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
           const href = hrefOf(item);
           return (
             <li key={item.id}>
-              <article aria-label={a.headline} className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4">
+              <article aria-label={a.headline} className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 max-[340px]:grid-cols-1">
                 {/* the shape of most publishers' pictures (16:9 to 1.91:1), so a wide graphic,
                     often a logo, keeps its words rather than being cut like a photo */}
                 <PostPicture item={item} size="small" className="aspect-[16/9] rounded-[10px]" />
