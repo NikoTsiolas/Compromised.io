@@ -101,7 +101,12 @@ def test_a_catalog_entry_joins_the_press_story_that_names_its_product(conn):
 
 
 def test_hex_package_managers_breach_reported_twice_is_one_incident(conn):
-    assert len(set(ingest(conn, 22, 44))) == 1
+    assert len(set(ingest(conn, 44, 22))) == 1  # in publication order
+
+
+def test_another_flaw_in_the_same_product_stays_its_own_incident(conn):
+    ids = ingest(conn, 49, 397)
+    assert len(set(ids)) == 2
 
 
 # --- product names in steps -----------------------------------------------------------------------
@@ -248,3 +253,15 @@ def test_reporters_are_never_phrases_or_products(conn, event):
         assert r.name not in {"AI Agents"}
         assert r.name not in products
         assert "Exploit" not in r.name and "Vulnerability" not in r.name
+
+
+def test_63_a_dotted_name_is_never_cut_at_its_dot(conn):
+    e, _, _, _ = view(conn, ingest(conn, 63)[0])
+    assert "GL" not in [p.name for p in e.roles.products]
+    assert e.affected_organization != "GL"
+
+
+def test_40_a_flaw_is_filed_under_its_product_not_a_round_ups_other_names(conn):
+    ids = ingest(conn, 40)
+    e = storage.get_event(conn, ids[0])
+    assert e.affected_organization == "GeoServer"

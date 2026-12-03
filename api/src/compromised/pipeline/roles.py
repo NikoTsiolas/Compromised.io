@@ -1170,13 +1170,14 @@ def _package_products(record: SourceRecord) -> list[tuple[str, str]]:
 # "a previously unknown flaw in MONAI Label, an open-source ...": the excerpt names what the
 # headline only describes.
 EXCERPT_FLAWED = re.compile(
-    rf"(?i:flaw|vulnerability|zero-day|bug) in (?:the )?(?P<name>{NAME})(?=[,.(]| \(| is| that)"
+    rf"(?i:flaw|vulnerability|zero-day|bug) in (?:the )?(?P<name>{NAME})"
+    r"(?=,|\.(?:\s|$)|\(| \(| is| that)"
 )
 
 
 # "Hackers Trojanize Official Q-Dir and DesktopOK Downloads": the tampered software named.
 TAMPERED = re.compile(
-    rf"(?i:trojani[sz]e[ds]?|backdoor(?:s|ed)?|compromise[sd]?|poison(?:s|ed)?) (?:official )?"
+    rf"(?i:trojani[sz]e[ds]?|backdoor(?:s|ed)?|compromise[sd]?|poison(?:s|ed)?) (?i:official )?"
     rf"(?P<name>{NAME}) (?i:downloads|installers?|updates|releases|packages)\b"
 )
 
@@ -1197,6 +1198,10 @@ def _tampered_products(record: SourceRecord) -> list[tuple[str, str]]:
     for match in matches:
         for part in _split_names(match["name"]):
             name = _TRAILING_PLATFORM.sub("", _trim(part, frozenset()))
+            # "WP Connect Plugins Before Malicious": the name ends before the kind of thing.
+            name = re.split(
+                r"\s+(?:Plugins?|Extensions?|Packages?|Before|After|To|For|Releases?)\b", name
+            )[0]
             if name and not _is_generic(name) and name.casefold() in excerpt:
                 out.append((name, match.group(0)))
     return out
@@ -1213,7 +1218,7 @@ def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
             for part in _split_names(match.group("name")):
                 for name, phrase in _flawed_name(part, match):
                     if _entry(name) or re.search(
-                        rf"(?<!\w){re.escape(name.casefold())}(?!\w)", excerpt
+                        rf"(?<![\w.]){re.escape(name.casefold())}(?![\w.])", excerpt
                     ):
                         out.append((name, phrase))
     return out

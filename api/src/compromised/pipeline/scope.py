@@ -31,6 +31,7 @@ from compromised.pipeline import (
     guidance,
     plain_words,
     search_terms,
+    shared_terms,
     verifier,
 )
 from compromised.pipeline import impact as impact_rules
@@ -174,6 +175,30 @@ def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
     ):
         # "Q-Dir and DesktopOK Windows utilities": where the software runs is not who or what
         # the incident is about (#32); it is filed under the product its sources name, if any.
+        affected = None
+    named = {r.name.casefold() for r in truth.products + truth.vendors}
+    if (
+        affected is not None
+        and truth.event_type in FLAW_TYPES | {"supply_chain"}
+        and truth.products
+        and not truth.victims
+        and affected.name.casefold() not in named
+        and not any(affected.name.casefold() in n for n in named)
+        and not any(
+            affected.name.casefold() in r.headline.casefold()
+            for r in records
+            if not shared_terms.names_several_products(r)
+        )
+        and not (
+            affected.key
+            and any(
+                (entry := catalog.load().first_in(p.name)) and entry.key == affected.key
+                for p in truth.products
+            )
+        )
+    ):
+        # "Hackers Exploit Two GeoServer Flaws ..." mentioning Drupal in its excerpt: a flaw is
+        # filed under the product its sources name, not a name no headline gives (#40).
         affected = None
     if affected is None and truth.event_type in FLAW_TYPES | {"supply_chain"} and truth.products:
         first = truth.products[0]

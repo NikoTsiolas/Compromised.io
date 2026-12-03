@@ -57,15 +57,13 @@ FLAW_TYPES = ("vulnerability", "exploitation", "patch_release", "supply_chain")
 
 def condition(interest: Interest, events: str = "events") -> tuple[str, list]:
     """SQL condition (and its parameters) true for an incident in ``events`` that involves
-    ``interest``: through the organisation it is filed under when that is a strong match (never
-    only the platform something runs on, 2026-12-02 audit) or, since #22's roles, through an
+    ``interest``: through the organisation it is filed under or, since #22's roles, through an
     evidenced victim, or the product or vendor of a flaw (``FLAW_TYPES``). A reporter never
     matches. Commentary is never an incident."""
     keys, names = list(interest.keys), list(interest.names)
     sql = (
-        f"(not {events}.commentary and ({events}.organization_confidence is distinct from 'weak'"
-        f" and ({events}.organization_key = any(%s)"
-        f" or lower({events}.organization) in (select lower(n) from unnest(%s::text[]) n))"
+        f"(not {events}.commentary and ({events}.organization_key = any(%s)"
+        f" or lower({events}.organization) in (select lower(n) from unnest(%s::text[]) n)"
         f" or exists (select 1 from event_roles mr where mr.event_id = {events}.id"
         "   and (mr.role = 'victim' or (mr.role in ('product', 'vendor')"
         f"     and {events}.event_type in ({', '.join(repr(t) for t in FLAW_TYPES)})))"

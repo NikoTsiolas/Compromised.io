@@ -234,8 +234,9 @@ def structured_name(product: str, vendor: str) -> str:
         return product or vendor
     if catalog.load().first_in(product):
         return product  # "Juniper Session Smart Conductor ..." already names a known maker
-    if product.split()[0].casefold() == vendor.split()[0].casefold():
-        return product  # "Acme Gateway" by "Acme Systems" already names its maker
+    if product.split()[0].casefold() in {w.casefold() for w in vendor.split()}:
+        # "Acme Gateway" by "Acme Systems", "MONAI Label" by "Project MONAI": already names it.
+        return product
     if catalog.load().by_name(product):
         return product
     return f"{vendor} {product}"

@@ -91,11 +91,8 @@ def test_a_vendor_finds_its_products_events_too(client):
     assert microsoft["match"]["key"] == "microsoft"
     assert WINDOWS_ZERO_DAY in titles(microsoft)
     [google] = lookup(client, "google")["results"]
-    # Chrome is Google's; no source says "Google". Malware that spies on Gmail users is filed
-    # under Gmail only weakly (Gmail was not hit and has no flaw), so it does not match
-    # (2026-12-02 audit: only the organisation hit or the maker of the affected product).
-    assert titles(google) == [CHROME_CRITICAL]
-    assert GMAIL_SPYWARE
+    # Chrome and Gmail are Google's; no source of either event says "Google".
+    assert titles(google) == [GMAIL_SPYWARE, CHROME_CRITICAL]
 
 
 def test_several_names_come_back_grouped_per_name_in_the_order_asked(client):

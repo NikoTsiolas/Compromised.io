@@ -156,6 +156,8 @@ def _by_named_product(conn, record: SourceRecord) -> int | None:
             if not name:
                 continue
             text = f"{record.headline} {record.excerpt}"
+        if record.cves and other.cves and not set(record.cves) & set(other.cves):
+            continue  # another flaw in the same product ("Another Critical ... Flaw", #49)
         if re.search(rf"(?i)(?<!\w){re.escape(name)}(?!\w)", text):
             return event_id
     return None
