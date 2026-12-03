@@ -4,6 +4,7 @@
 // scan ten at a glance. The headline links to the incident.
 import Link from "next/link";
 
+import { ItemDate } from "@/components/feed/item-date";
 import { LocalTime } from "@/components/feed/local-time";
 import { VerdictTag } from "@/components/incident/verdict-tag";
 import { PostPicture } from "@/components/posts/post-picture";
@@ -48,7 +49,7 @@ export function SearchResults({ items }: { items: FeedItem[] }) {
                     </span>
                   )}
                   {a.sure ? " · " : ""}
-                  <LocalTime iso={item.publishedAt} style="day" />
+                  <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} style="day" />
                 </p>
               </div>
             </article>

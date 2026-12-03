@@ -8,6 +8,7 @@ import { VerdictTag } from "@/components/incident/verdict-tag";
 import { ListChecks } from "lucide-react";
 import Link from "next/link";
 
+import { ItemDate } from "@/components/feed/item-date";
 import { LocalTime } from "@/components/feed/local-time";
 import { AiLabel } from "@/components/feed/story-parts";
 import { PostPicture } from "@/components/posts/post-picture";
@@ -117,7 +118,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                 <div className="flex min-w-0 flex-col gap-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[1.125rem] text-ink-3">
                     {item.verdict ? <VerdictTag level={item.verdict.level} label={item.verdict.label} /> : a.kind && <span>{a.kind}</span>}
-                    <LocalTime iso={item.publishedAt} style="short" now={now} />
+                    <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} now={now} />
                   </p>
                   <h3 className="line-clamp-2 text-[0.9375rem] leading-5 font-bold text-ink">
                     {href ? (
@@ -181,7 +182,7 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
       <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-[1.125rem]">
         <Sure item={item} />
         <span className="text-ink-3">
-          · <LocalTime iso={item.publishedAt} style="short" now={now} />
+          · <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} now={now} />
         </span>
       </div>
       <div className="mt-2">

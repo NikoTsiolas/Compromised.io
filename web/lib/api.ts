@@ -545,7 +545,8 @@ export type LookupAnswer = {
 
 /** A catalog entry for the lookup's suggestions, which the browser filters itself. */
 export type CatalogName = {
-  /** Null for an organisation with an incident that the catalog does not know (add it by name). */
+  /** Never null since 2026-12-03; "log:<slug>" (with from_incidents) for an organisation known only
+   * from the incident log, which is added by name, not by this key. */
   key: string | null;
   name: string;
   aliases: string[];

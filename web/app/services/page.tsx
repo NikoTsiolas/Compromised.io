@@ -43,7 +43,9 @@ async function Choose() {
   // catalog, then organisations with an incident that the catalog does not know.
   const names: PickerName[] = catalog.names.map((n, i) => ({
     key: n.key ?? `name:${n.name.toLowerCase()}`,
-    catalogKey: n.key,
+    // An organisation known only from the incident log ("log:<slug>", from_incidents) is added by
+    // its name, never by that key (the incident-substance session, 2026-12-03).
+    catalogKey: n.key && !n.from_incidents && !n.key.startsWith("log:") ? n.key : null,
     name: n.name,
     aliases: n.aliases,
     logo: i < MARKED ? resolveLogo(n.logo_key, null, n.name) : null,

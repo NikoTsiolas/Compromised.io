@@ -14,6 +14,7 @@ import { primary } from "@/components/log/controls";
 import { Steps } from "@/components/incident/steps";
 import { Verdict } from "@/components/incident/verdict";
 import { LocalTime } from "@/components/feed/local-time";
+import { utcDay } from "@/lib/time";
 import { SidePart } from "@/components/incident/side";
 import { AppShell } from "@/components/shell/app-shell";
 import type { Guidance, Verdict as VerdictData } from "@/lib/api";
@@ -29,6 +30,7 @@ type Share = {
     published_at: string;
     summary: string | null;
     plain_summary?: string | null;
+    date_kind?: "listed" | "reported";
     event_type: string | null;
     event_type_label: string | null;
     organisation: string | null;
@@ -92,7 +94,13 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
             <p className="text-[0.875rem] leading-5 text-ink-3">
               {[incident.organisation, incident.event_type_label].filter(Boolean).join(" · ")}
               {incident.organisation || incident.event_type_label ? " · " : ""}
-              First reported <LocalTime iso={incident.published_at} style="day" />
+              {incident.date_kind === "listed" ? (
+                <>Added to CISA&rsquo;s list on {utcDay(incident.published_at)}</>
+              ) : (
+                <>
+                  First reported <LocalTime iso={incident.published_at} style="day" />
+                </>
+              )}
             </p>
             <h1 id="shared-title" className="mt-2 text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
               {incident.headline}
