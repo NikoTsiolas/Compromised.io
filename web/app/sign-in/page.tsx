@@ -67,7 +67,7 @@ function SignInForm({ problem, deleted }: { problem: string | null; deleted: boo
         incidents that involve them. Everything on Compromised stays readable without one.
       </p>
       <form method="post" action="/api/account/sign-in" className="mt-4 flex max-w-[420px] flex-col gap-2">
-        <label htmlFor="email" className="text-[15px] leading-5 font-bold text-ink">
+        <label htmlFor="email" className="text-[0.9375rem] leading-5 font-bold text-ink">
           Email address
         </label>
         <input
@@ -83,11 +83,11 @@ function SignInForm({ problem, deleted }: { problem: string | null; deleted: boo
           className={field}
         />
         {problem && (
-          <p id="email-problem" role="alert" className="text-[15px] leading-[22px] text-red-ink">
+          <p id="email-problem" role="alert" className="text-[0.9375rem] leading-[1.375rem] text-red-ink">
             {problem}
           </p>
         )}
-        <p id="email-use" className="text-[15px] leading-[22px] text-ink-2">
+        <p id="email-use" className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
           We use your address only to send sign-in links. No password.{" "}
           <Link href="/about#accounts" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
             What we keep

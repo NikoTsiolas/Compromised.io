@@ -60,17 +60,17 @@ export function TrendsView({
     <CompanySift.Provider value={toCompany}>
       <ChosenCompany.Provider value={null}>
         <div className="flex flex-col">
-          <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-ink sm:text-[38px] sm:leading-[44px]">
+          <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
             Trends
           </h1>
           {recent !== null && (
-            <p className="mt-2 text-[16px] leading-6 text-ink" data-slot="statement">
+            <p className="mt-2 text-[1rem] leading-6 text-ink" data-slot="statement">
               <span className="font-mono font-bold tabular">{recent}</span> {recent === 1 ? "incident" : "incidents"} in
               the last 30 days.
             </p>
           )}
           {/* What every count on the page counts (#21), said once, as the API says it. */}
-          <p className="mt-1 max-w-[80ch] text-[14px] leading-5 text-pretty text-ink-3" data-slot="rule">
+          <p className="mt-1 max-w-[80ch] text-[0.875rem] leading-5 text-pretty text-ink-3" data-slot="rule">
             {days?.rule ??
               "Counts incidents in which an organisation was itself hit, each reported by a news outlet or an official source."}
           </p>
@@ -84,7 +84,7 @@ export function TrendsView({
                   <X aria-hidden className="size-3.5" strokeWidth={2} />
                   <span className="sr-only">: show every day</span>
                 </button>
-                <div className="text-[15px] leading-[22px]">
+                <div className="text-[0.9375rem] leading-[1.375rem]">
                   <GroupedIncidents items={chosen.incidents} />
                 </div>
               </div>
@@ -98,7 +98,7 @@ export function TrendsView({
               </PlaceChoice.Provider>
               {place && (
                 <div className="mt-5 flex flex-col gap-3" data-slot="place">
-                  <h3 className="text-[15px] leading-5 font-bold text-ink">
+                  <h3 className="text-[0.9375rem] leading-5 font-bold text-ink">
                     Incidents at organisations based in {inPlace(place.name)}
                   </h3>
                   <button type="button" onClick={() => setPlace(null)} className={`${command} self-start`}>
@@ -106,17 +106,17 @@ export function TrendsView({
                     <X aria-hidden className="size-3.5" strokeWidth={2} />
                     <span className="sr-only">: show every place</span>
                   </button>
-                  <div className="text-[15px] leading-[22px]">
+                  <div className="text-[0.9375rem] leading-[1.375rem]">
                     <GroupedIncidents items={atPlace} />
                   </div>
                 </div>
               )}
             </div>
             <section aria-labelledby="chart-title" className="relative z-10 flex min-w-0 flex-col">
-              <h2 id="chart-title" className="text-[15px] leading-5 font-bold text-ink">
+              <h2 id="chart-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
                 Flaws attackers are using
               </h2>
-              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+              <p className="mt-1 text-[0.875rem] leading-5 text-ink-2">
                 Flaws on the US government&rsquo;s list of exploited vulnerabilities (CISA KEV), by month.
                 {frequencyBasis && <> {frequencyBasis}</>}
               </p>
@@ -129,7 +129,7 @@ export function TrendsView({
           <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:grid-cols-2">
             <Companies companies={companies} />
             <section aria-labelledby="sources-title" className="flex min-w-0 flex-col">
-              <h2 id="sources-title" className="text-[15px] leading-5 font-bold text-ink">
+              <h2 id="sources-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
                 Sources
               </h2>
               <div className="mt-3">{sources}</div>

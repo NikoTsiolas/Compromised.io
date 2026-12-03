@@ -30,7 +30,7 @@ import { WITHIN } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Search · Compromised" };
 
-const COUNT = "mt-8 border-b border-rule pb-3 text-[15px] leading-[22px] text-ink-2";
+const COUNT = "mt-8 border-b border-rule pb-3 text-[0.9375rem] leading-[1.375rem] text-ink-2";
 
 type Params = Awaited<PageProps<"/search">["searchParams"]>;
 
@@ -138,7 +138,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
     page = await searchEvents(query);
   } catch (error) {
     return (
-      <p className="py-12 text-[15px] text-ink-2">
+      <p className="py-12 text-[0.9375rem] text-ink-2">
         {error instanceof RefusedSearch
           ? "Those filters could not be applied. Clear them and try again."
           : "Search is unavailable right now. Please try again in a minute."}
@@ -156,7 +156,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
           ? `The newest ${n} results${what}${query.cursor ? ", continued" : ""}. More below.`
           : `${n} ${n === 1 ? "result" : "results"}${what}${query.cursor ? ", continued" : ""}.`}
       </p>
-      <nav aria-label="Show results as" className="mt-3 flex gap-x-5 text-[15px] leading-5">
+      <nav aria-label="Show results as" className="mt-3 flex gap-x-5 text-[0.9375rem] leading-5">
         {[
           { on: !full, label: "Rows", to: href({ ...here, cursor: query.cursor, view: undefined }) },
           { on: full, label: "Full posts", to: href({ ...here, cursor: query.cursor, view: "full" }) },
@@ -182,10 +182,10 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
 function NoResults({ q, clear }: { q?: string; clear?: string }) {
   return (
     <section aria-labelledby="no-results" className="mt-8 max-w-[760px] border-t border-rule pt-8" data-slot="no-results">
-      <h2 id="no-results" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+      <h2 id="no-results" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
         {q ? `Nothing matches “${q}”` : "Nothing matches these filters"}
       </h2>
-      <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-[16px] leading-6 text-ink-2 marker:text-ink-3">
+      <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-[1rem] leading-6 text-ink-2 marker:text-ink-3">
         <li>Check the spelling, or search for the company or app on its own.</li>
         {clear && <li>Fewer filters find more.</li>}
         <li>A company with no incident in our log has no reports here. That does not mean nothing happened.</li>
@@ -200,7 +200,7 @@ function NoResults({ q, clear }: { q?: string; clear?: string }) {
           See every incident
         </Link>
       </div>
-      <h3 className="mt-8 text-[15px] leading-[22px] font-bold text-ink">Or look through a theme</h3>
+      <h3 className="mt-8 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">Or look through a theme</h3>
       <ul aria-label="Themes" className="mt-3 flex flex-wrap gap-2">
         {THEMES.filter((t) => t.tab).map((t) => (
           <li key={t.id}>

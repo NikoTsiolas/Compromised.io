@@ -39,7 +39,7 @@ export default function About() {
         </p>
         {/* What an account keeps (#24): from docs/wiki/accounts-and-privacy.md. Not the privacy
             notice the owner publishes before sign-in is switched on; a plain summary of it. */}
-        <h2 id="accounts" className="mt-6 scroll-mt-6 text-[17px] leading-[27px] font-bold text-ink">
+        <h2 id="accounts" className="mt-6 scroll-mt-6 text-[1.0625rem] leading-[1.6875rem] font-bold text-ink">
           Accounts: what we keep
         </h2>
         <p>

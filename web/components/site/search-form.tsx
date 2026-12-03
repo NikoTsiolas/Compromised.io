@@ -20,9 +20,9 @@ import { WITHIN } from "@/lib/search";
 import { formatDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
-const LABEL = "text-[13px] leading-[18px] font-medium text-ink-2";
+const LABEL = "text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2";
 const SELECT =
-  "h-11 w-full min-w-0 appearance-none rounded-[10px] border border-rule bg-raised pr-9 pl-3 text-[15px] text-ink transition-colors duration-(--motion-fast) hover:border-ink-3 focus-visible:border-ink";
+  "h-11 w-full min-w-0 appearance-none rounded-[10px] border border-rule bg-raised pr-9 pl-3 text-[0.9375rem] text-ink transition-colors duration-(--motion-fast) hover:border-ink-3 focus-visible:border-ink";
 
 /** How sure the reports are, as the cards say it. */
 const SURE_WORDS: Record<string, string> = {
@@ -154,7 +154,7 @@ export function SearchForm({
               <button
                 type="button"
                 onClick={() => setMore(true)}
-                className="self-start text-[14px] leading-5 font-medium text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink"
+                className="self-start text-[0.875rem] leading-5 font-medium text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink"
               >
                 More filters: who reported it, the kind of incident
               </button>

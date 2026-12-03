@@ -95,7 +95,7 @@ export function CompanyRace({
         ))}
       </div>
       {now.length === 0 ? (
-        <p className="mt-3 text-[13px] leading-[18px] text-ink-3">No incidents in this period yet.</p>
+        <p className="mt-3 text-[0.8125rem] leading-[1.125rem] text-ink-3">No incidents in this period yet.</p>
       ) : (
         <ol className="crace-rows" style={{ height: now.length * ROW }} aria-label={`Companies hit most, last ${period} days`}>
           {names.map((name) => {

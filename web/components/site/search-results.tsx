@@ -26,7 +26,7 @@ export function SearchResults({ items }: { items: FeedItem[] }) {
             >
               <PostPicture item={item} size="small" className="aspect-[16/10] rounded-[10px]" />
               <div className="flex min-w-0 flex-col gap-1.5">
-                <h3 className="text-[16px] leading-[22px] font-bold text-ink sm:text-[17px] sm:leading-[23px]" data-slot="result-headline">
+                <h3 className="text-[1rem] leading-[1.375rem] font-bold text-ink sm:text-[1.0625rem] sm:leading-[1.4375rem]" data-slot="result-headline">
                   {href ? (
                     <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                       {a.headline}
@@ -37,11 +37,11 @@ export function SearchResults({ items }: { items: FeedItem[] }) {
                 </h3>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
-                  <span className="text-[13px] leading-[18px] text-ink-3" data-slot="kind">
+                  <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="kind">
                     {[a.kind, a.who ?? a.involves].filter(Boolean).join(" · ")}
                   </span>
                 </div>
-                <p className="text-[13px] leading-[18px] text-ink-3">
+                <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                   {a.sure && (
                     <span className={a.sure.claimed ? "font-medium text-red-ink" : "font-medium text-ink"} data-slot="sure">
                       {a.sure.words}
