@@ -63,7 +63,7 @@ test("filters use the site's words and combine with the query and with each othe
 });
 
 test("dates that came in the address are kept and shown as the site writes them", async ({ page }) => {
-  await page.goto("/search?q=breach&to=2026-11-01");
+  await page.goto("/search?q=breach&source=thehackernews&to=2026-11-01");
   await expect(page.getByLabel("When", { exact: true })).toHaveValue("custom");
   await expect(page.getByLabel("When", { exact: true }).locator("option:checked")).toHaveText("Until 1 Nov 2026");
   // A range that ends before the breaches leaves nothing, and the page says what to try.

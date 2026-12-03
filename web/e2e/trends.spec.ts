@@ -51,8 +51,7 @@ test("Trends holds the instruments, each with what it counts in a line, and the 
   // the top: the rule after the instruments, and the sources behind one disclosure.
   const calendarTop = (await calendar(page).boundingBox())!.y;
   expect((await page.locator("[data-slot=rule]").boundingBox())!.y).toBeGreaterThan(calendarTop);
-  await expect(page.locator("[data-slot=sources] summary")).toBeVisible();
-  await expect(page.locator("[data-slot=sources]")).not.toHaveAttribute("open", "");
+  expect((await page.getByRole("region", { name: "Sources" }).boundingBox())!.y).toBeGreaterThan(calendarTop);
 });
 
 test("the globe counts what it places and says how many incidents are not placed", async ({

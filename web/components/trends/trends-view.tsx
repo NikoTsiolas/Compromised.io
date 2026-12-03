@@ -179,12 +179,13 @@ export function TrendsView({
                 {days?.rule ??
                   "Counts incidents in which an organisation was itself hit, each reported by a news outlet or an official source."}
               </p>
-              <details className="mt-4 group" data-slot="sources">
-                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[0.875rem] leading-5 font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink [&::-webkit-details-marker]:hidden">
-                  Where it comes from, and when each source was last checked
-                </summary>
+              {/* the owner, 2026-12-01: three sources shown, the rest on request */}
+              <section aria-labelledby="sources-title" className="mt-8 flex flex-col" data-slot="sources">
+                <h3 id="sources-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+                  Sources
+                </h3>
                 <div className="mt-3">{sources}</div>
-              </details>
+              </section>
             </section>
           </div>
         </div>

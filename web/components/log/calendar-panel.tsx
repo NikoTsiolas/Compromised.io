@@ -124,7 +124,7 @@ export function CalendarPanel({
   const span =
     shown.length && shown[0].date.endsWith("-01-01")
       ? "this year"
-      : !narrow && days?.first_tracked_day
+      : days?.first_tracked_day && shown.some((d) => d.date === days.first_tracked_day!.slice(0, 10))
         ? `since ${shortDay(days.first_tracked_day)}`
         : `the last ${shown.length} days`;
 
