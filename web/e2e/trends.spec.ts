@@ -38,7 +38,7 @@ test("Trends holds the instruments, each with what it counts in a line, and the 
   const days = await api<{ rule: string }>("/v1/days?days=30");
   await page.goto("/trends");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trends");
-  for (const name of ["Incidents each day", "Where the organisations hit are based", "Flaws attackers are using", "Companies hit most", "Sources"]) {
+  for (const name of ["Incidents each day", "Where the organisations hit are based", "Flaws attackers are using", "Companies hit most", "How we count"]) {
     await expect(page.getByRole("region", { name })).toBeVisible();
   }
   for (const name of ["Where the organisations hit are based", "Flaws attackers are using", "Companies hit most"]) {
@@ -47,6 +47,11 @@ test("Trends holds the instruments, each with what it counts in a line, and the 
   // What every count counts, said once, as the API says it.
   await expect(page.locator("[data-slot=rule]")).toHaveText(days.rule);
   await expect(page.getByText(days.rule, { exact: true })).toHaveCount(1);
+  // (baseline audit, 2026-12-02, #12) The rule and the sources' health sit at the foot, not at
+  // the top.
+  const calendarTop = (await calendar(page).boundingBox())!.y;
+  expect((await page.locator("[data-slot=rule]").boundingBox())!.y).toBeGreaterThan(calendarTop);
+  expect((await page.getByRole("region", { name: "Sources" }).boundingBox())!.y).toBeGreaterThan(calendarTop);
 });
 
 test("the globe counts what it places and says how many incidents are not placed", async ({
@@ -161,8 +166,9 @@ test("the calendar counts stored incidents per day; choosing a day lists that da
   expect(first_tracked_day).toBe("2026-10-29");
   await expect(calendar(page).locator("[data-slot=tracking]")).toContainText("Since 29 Oct");
 
-  // The calendar year, January to December, with one tab stop: Home is 1 January (before
-  // tracking began), End is 31 December (still to come), ArrowUp the day before.
+  // The calendar year, January to December (the owner, 2026-11-28: "like GitHub"), with one tab
+  // stop: Home is 1 January (before tracking began), End is 31 December (still to come), ArrowUp
+  // the day before.
   const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day, this year/ });
   await grid.focus();
   await page.keyboard.press("Home");
@@ -304,6 +310,13 @@ test("Companies hit most ranks the API's counts for the chosen period, each with
         return seen;
       })
       .toEqual(items.slice(0, 6).map((o) => `${o.name}${o.count} ${o.count === 1 ? "incident" : "incidents"}`));
+    // Keyboard focus meets them in the same order (baseline audit, 2026-12-02, #13: it went A to Z).
+    await expect
+      .poll(() => rows.evaluateAll((els) => els.map((el) => el.querySelector(".crace-name")?.textContent ?? "")))
+      .toEqual(items.slice(0, 6).map((o) => o.name));
+    // Bars of one length say nothing: with every count equal, only the figures show.
+    const level = items.slice(0, 6).every((o) => o.count === items[0].count) && Math.min(6, items.length) > 1;
+    await expect(list.locator(".crace-track")).toHaveCount(level ? 0 : Math.min(6, items.length));
   }
 });
 

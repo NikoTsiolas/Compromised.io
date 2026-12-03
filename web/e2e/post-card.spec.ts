@@ -21,7 +21,7 @@ const ONEPASSWORD = "1Password customer data stolen after employee GitHub accoun
 const FLIGHT_CENTRE = "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details";
 
 test("a post without several pictures shows no stepping, and the evidence reaches every report", async ({ page }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const post = card(page, ONEPASSWORD);
   await expect(post.getByRole("button", { name: /picture$/ })).toHaveCount(0);
   await expect(post.getByText(/^\d+ of \d+$/)).toHaveCount(0);
@@ -35,7 +35,7 @@ test("a post without several pictures shows no stepping, and the evidence reache
 test("'Under investigation' shows only when a source says so; a watched company is said neutrally", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   // Security Affairs: Flight Centre "is investigating a third-party breach".
   await expect(card(page, FLIGHT_CENTRE).locator("[data-slot=note]")).toHaveText(["Under investigation"]);
   await expect(card(page, ONEPASSWORD).locator("[data-slot=note]")).toHaveCount(0);
@@ -55,7 +55,7 @@ test("'Under investigation' shows only when a source says so; a watched company 
 test("corner actions come out on hover and on keyboard focus, sit above the post inside its column, and fold away", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const post = card(page, ONEPASSWORD);
   // The fan's group, found by its markup: folded, nothing in it is drawn.
   const corner = post.locator(".cact-fan");
@@ -93,7 +93,7 @@ test("Details opens the technical facts in place; Show only narrows the log; Cop
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const post = card(page, ONEPASSWORD);
   await post.getByRole("button", { name: "Details" }).click();
   await expect(post.getByRole("button", { name: "Details" })).toHaveAttribute("aria-expanded", "true");
@@ -113,7 +113,7 @@ test.describe("with reduced motion, the corner", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("opens at once, with no spring", async ({ page }) => {
-    await page.goto("/search");
+    await page.goto("/search?view=full");
     const post = card(page, ONEPASSWORD);
     await post.getByRole("heading").hover();
     const copy = post.getByRole("group", { name: `More for ${ONEPASSWORD}` }).getByRole("button", { name: "Copy link" });
@@ -130,7 +130,7 @@ test.describe("on a touch phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test("the corner's actions are a menu behind the post's More", async ({ page }) => {
-    await page.goto("/search");
+    await page.goto("/search?view=full");
     const post = card(page, ONEPASSWORD);
     await expect(post.getByRole("group", { name: /^More for / })).toBeHidden();
     const more = post.getByRole("button", { name: `More for ${ONEPASSWORD}` });
@@ -155,7 +155,7 @@ test.describe("on a touch phone", () => {
 test("Watch keeps a company in this browser across a reload, and Watching narrows the log to it", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const watch = card(page, ONEPASSWORD).getByRole("button", { name: "Watch 1Password" });
   await expect(watch).toHaveAttribute("aria-pressed", "false");
   await watch.click();
@@ -184,7 +184,7 @@ test.describe("when the browser refuses local storage", () => {
   test("Watch still works for as long as the page is open, and nothing breaks", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/search");
+    await page.goto("/search?view=full");
     const watch = card(page, FLIGHT_CENTRE).getByRole("button", { name: /^Watch / });
     await watch.click();
     await expect(watch).toHaveAttribute("aria-pressed", "true");
@@ -207,7 +207,7 @@ test("Share uses the browser's share sheet where there is one, with the incident
       },
     });
   });
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   await card(page, ONEPASSWORD).getByRole("button", { name: "Share" }).click();
   const shared = await page.evaluate(() => (window as unknown as { __shared?: ShareData }).__shared);
   expect(shared?.title).toBe(ONEPASSWORD);
@@ -219,7 +219,7 @@ test("without a share sheet, Share copies the link and says so, and nothing move
   await page.addInitScript(() => {
     Object.defineProperty(Navigator.prototype, "share", { value: undefined });
   });
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const post = card(page, ONEPASSWORD);
   const row = () =>
     post.locator(".scard-actions").evaluate((el) => {

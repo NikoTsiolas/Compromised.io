@@ -22,6 +22,8 @@ test("a first visit gets one slim prompt into the picker, and nothing about anyo
 
 test("signed out, the picker keeps choices in this browser and Home then leads with them", async ({ page }) => {
   await page.goto("/services");
+  // the API lists the catalog in its own order, so find the name first
+  await page.getByRole("searchbox", { name: /companies and apps/ }).fill("1Password");
   const tile = page.getByRole("list", { name: "Companies and apps" }).getByRole("button", { name: "1Password", exact: true });
   await tile.click();
   await expect(tile).toHaveAttribute("aria-pressed", "true");
@@ -34,6 +36,7 @@ test("signed out, the picker keeps choices in this browser and Home then leads w
   await expect(page.getByRole("list", { name: "Chosen services" })).toContainText("Acme Payroll");
 
   await page.reload();
+  await page.getByRole("searchbox", { name: /companies and apps/ }).fill("1Password");
   await expect(page.getByRole("list", { name: "Companies and apps" }).getByRole("button", { name: "1Password", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-slot=done]").click();
   await expect(page).toHaveURL(/\/$/);
@@ -67,12 +70,15 @@ test("signed in, the picker keeps choices on the account, and Home reads them fr
   await signInWith(page);
   await page.goto("/services");
   await expect(page.locator("[data-slot=chosen]")).toContainText("Kept on your account.");
+  // the API lists the catalog in its own order, so find the name first
+  await page.getByRole("searchbox", { name: /companies and apps/ }).fill("1Password");
   const tile = page.getByRole("list", { name: "Companies and apps" }).getByRole("button", { name: "1Password", exact: true });
   await tile.click();
   await expect(tile).toHaveAttribute("aria-pressed", "true");
   // Kept on the account, not in this browser.
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await page.getByRole("searchbox", { name: /companies and apps/ }).fill("1Password");
   await expect(page.getByRole("list", { name: "Companies and apps" }).getByRole("button", { name: "1Password", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/");

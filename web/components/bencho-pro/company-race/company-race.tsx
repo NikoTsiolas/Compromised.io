@@ -69,8 +69,16 @@ export function CompanyRace({
   // Every company any period ranks, in one fixed order: the rows never remount.
   const all = new Map<string, OrganisationFigure>();
   for (const p of RACE_PERIODS) for (const c of (companies[p] ?? []).slice(0, SHOWN)) all.set(c.name, c);
-  const names = [...all.keys()].sort();
   const rank = new Map(now.map((c, i) => [c.name, i]));
+  // (Compromised, baseline audit 2026-12-02, #13: keyboard focus visited the rows A to Z while
+  // they were drawn by rank. The shown rows are kept in rank order in the DOM, the hidden ones
+  // after them; keyed, so React moves a row rather than remounting it.)
+  const names = [...all.keys()].sort(
+    (a, b) => (rank.get(a) ?? SHOWN) - (rank.get(b) ?? SHOWN) || a.localeCompare(b),
+  );
+  // (Compromised: when every shown company has the same count, bars of one length say nothing,
+  // so only the figures show.)
+  const level = now.length > 1 && now.every((c) => c.count === now[0].count);
   const count = new Map(now.map((c) => [c.name, c.count]));
   // (Compromised: never less than 5, so with little data, every company at 1, the bars read as
   // short rather than all at full length.)
@@ -95,9 +103,15 @@ export function CompanyRace({
         ))}
       </div>
       {now.length === 0 ? (
-        <p className="mt-3 text-[13px] leading-[18px] text-ink-3">No incidents in this period yet.</p>
+        <p className="mt-3 text-[0.8125rem] leading-[1.125rem] text-ink-3">No incidents in this period yet.</p>
       ) : (
-        <ol className="crace-rows" style={{ height: now.length * ROW }} aria-label={`Companies hit most, last ${period} days`}>
+        <>
+        {level && (
+          <p className="mt-2 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="race-level">
+            Each has {now[0].count} {now[0].count === 1 ? "incident" : "incidents"} in the last {period} days.
+          </p>
+        )}
+        <ol className="crace-rows" style={{ height: now.length * ROW }} aria-label={`Companies hit most, last ${period} days`} data-level={level || undefined}>
           {names.map((name) => {
             const r = rank.get(name);
             const shown = r !== undefined;
@@ -121,15 +135,17 @@ export function CompanyRace({
                   <CompanyAvatar organization={name} logo={all.get(name)?.logo} size="sm" />
                   <span className="crace-mid">
                     <span className="crace-name">{name}</span>
-                    <span aria-hidden className="crace-track">
-                      <span
-                        className="crace-bar"
-                        style={{
-                          width: `${Math.max(6, (n / high) * 100)}%`,
-                          background: `var(--c-heat-${Math.max(1, step(n))})`,
-                        }}
-                      />
-                    </span>
+                    {!level && (
+                      <span aria-hidden className="crace-track">
+                        <span
+                          className="crace-bar"
+                          style={{
+                            width: `${Math.max(6, (n / high) * 100)}%`,
+                            background: `var(--c-heat-${Math.max(1, step(n))})`,
+                          }}
+                        />
+                      </span>
+                    )}
                   </span>
                   <span className="crace-val">
                     <span className="font-mono tabular">{n}</span>
@@ -140,6 +156,7 @@ export function CompanyRace({
             );
           })}
         </ol>
+        </>
       )}
     </div>
   );

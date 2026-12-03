@@ -40,7 +40,7 @@ async function TrendsData() {
       frequencyBasis={widgets.frequencyBasis}
       companies={companies}
       sources={
-        <Suspense fallback={<p className="text-[13px] text-ink-3">Loading sources…</p>}>
+        <Suspense fallback={<p className="text-[0.8125rem] text-ink-3">Loading sources…</p>}>
           <SourceStatus />
         </Suspense>
       }

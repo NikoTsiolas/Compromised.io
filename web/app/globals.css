@@ -170,6 +170,13 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* The browser's blue clear cross belongs to no design; the picker draws its own "Clear". */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
   :focus-visible {
     outline: 2px solid var(--c-focus);
     outline-offset: 2px;

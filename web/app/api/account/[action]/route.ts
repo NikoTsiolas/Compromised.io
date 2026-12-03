@@ -16,6 +16,7 @@ import {
   SESSION_COOKIE,
   sessionCookie,
 } from "@/lib/account";
+import { maskAddress, SENT_TO_COOKIE } from "@/lib/account-cookies";
 import { readerAddress } from "@/lib/reader";
 
 const MAX_FORM_BYTES = 16 * 1024;
@@ -61,6 +62,9 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/account
       if (answer.status === 202) {
         const response = go("/sign-in?sent=1");
         response.cookies.set(BINDING_COOKIE, binding, bindingCookie);
+        // the masked address, for "Check your email" on this browser only (never in the URL)
+        const masked = maskAddress(field("email") ?? "");
+        if (masked) response.cookies.set(SENT_TO_COOKIE, masked, { ...bindingCookie, maxAge: 15 * 60 });
         return response;
       }
       if (answer.status === 503) return go("/sign-in?error=off");

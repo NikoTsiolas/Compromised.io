@@ -48,11 +48,11 @@ export function LinkForm() {
             it was sent to.
           </p>
           {wrong ? (
-            <p role="alert" className="text-[15px] leading-[22px] text-red-ink">
+            <p role="alert" className="text-[0.9375rem] leading-[1.375rem] text-red-ink">
               That is not the address this link was sent to.
             </p>
           ) : null}
-          <label htmlFor="email" className="mt-2 text-[15px] leading-5 font-bold text-ink">
+          <label htmlFor="email" className="mt-2 text-[0.9375rem] leading-5 font-bold text-ink">
             Email address
           </label>
           <input id="email" name="email" type="email" autoComplete="email" required className={field} />
