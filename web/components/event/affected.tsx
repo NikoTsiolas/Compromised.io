@@ -47,8 +47,12 @@ export function Affected({
               <LogoChip item={item} name={v.name} logoKey={v.key} />
               {a.sure?.claimed && <span className="text-ink-2">, named by the attackers</span>}
               <span className="mt-0.5 block text-[0.9375rem] leading-[1.375rem] text-ink-2" data-slot="evidence">
-                {v.field ? `From ${v.publisher ?? "a source"}'s ${v.field} field: ` : `${v.publisher ?? "A source"}: `}
-                &ldquo;{v.evidence}&rdquo;
+                {/* a quote only when it says something (round 3: "1Password Breach" said nothing) */}
+                {v.field
+                  ? `From ${v.publisher ?? "a source"}'s ${v.field} field: “${v.evidence}”`
+                  : v.evidence.trim().split(/\s+/).length >= 6
+                    ? `${v.publisher ?? "A source"}: “${v.evidence}”`
+                    : `Named by ${v.publisher ?? "a source"}`}
               </span>
             </li>
           ))}

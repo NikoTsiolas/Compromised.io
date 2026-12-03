@@ -35,6 +35,7 @@ import { PostPicture } from "@/components/posts/post-picture";
 import { Term } from "@/components/terms/term";
 import { isNote, REACTION_KINDS, type EventDetail, type Reactions as Counts } from "@/lib/api";
 import { COUNTRY_POINTS } from "@/lib/country-points";
+import { utcDay } from "@/lib/time";
 import { eventPath } from "@/lib/event";
 import type { FeedItem } from "@/lib/feed";
 import { answer, organisationInvolved, photoOf, type Answer } from "@/lib/post";
@@ -91,7 +92,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             {a.kind && <span aria-hidden>·</span>}
             <span>
               {/* a CISA catalog entry's date is when CISA listed it, not when it was first reported */}
-              {item.dateKind === "listed" ? "Added to CISA's list on" : "First reported"} <LocalTime iso={item.publishedAt} style="day" />
+              {item.dateKind === "listed" ? <>Added to CISA&rsquo;s list on {utcDay(item.publishedAt)}</> : <>First reported <LocalTime iso={item.publishedAt} style="day" /></>}
             </span>
           </p>
           <div className="mt-4">

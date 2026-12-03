@@ -100,6 +100,8 @@ export type FeedEvent = {
   first_step?: { id: string; title: string } | null;
   /** A plain sentence written by fixed rules for CISA catalog entries; null otherwise. */
   plain_summary?: string | null;
+  /** The source's advice in plain words (CISA entries); null otherwise. */
+  action_plain?: string | null;
   /** "listed": the date is when CISA added it to its list, not when it was first reported. */
   date_kind?: "listed" | "reported";
 };
@@ -125,7 +127,8 @@ export type EventDetail = FeedEvent & {
   /** The signed-in reader's ticked steps; null signed out or with no guidance. */
   progress?: Progress | null;
   /** What a source says to do, with where it came from. Shown before the general guidance. */
-  source_advice?: { text: string; publisher: string; record_id: number; url: string } | null;
+  /** `plain`: the same advice in plain words, written by fixed rules for CISA entries. */
+  source_advice?: { text: string; publisher: string; record_id: number; url: string; plain?: string | null } | null;
   guidance?: Guidance | null;
   impact?: Impact;
   organisation_history?: OrganisationHistory | null;

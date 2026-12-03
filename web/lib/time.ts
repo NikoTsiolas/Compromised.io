@@ -80,3 +80,9 @@ export function formatRelative(iso: string, now: Date = new Date()): string {
   }
   return "just now";
 }
+
+/** A calendar date the API gives as a day (CISA's "added to the list" date), shown as that day
+ * whatever the reader's time zone, so it matches the plain sentence that names it (round 3). */
+export function utcDay(iso: string, withYear = true): string {
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+}

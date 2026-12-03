@@ -65,7 +65,7 @@ export function answer(item: FeedItem): Answer {
     involves,
     sure,
     todo,
-    kind: item.eventType ?? item.categoryName ?? (item.category ? categoryLabel(item.category) : null),
+    kind: plainKind(item.eventType ?? item.categoryName ?? (item.category ? categoryLabel(item.category) : null)),
   };
 }
 
@@ -116,4 +116,15 @@ export function organisationInvolved(item: FeedItem): boolean {
   if (item.victims === undefined) return true;
   const same = (n: string) => n.localeCompare(org, undefined, { sensitivity: "base" }) === 0;
   return [...item.victims.map((v) => v.name), ...(item.products ?? []), ...(item.vendors ?? [])].some(same);
+}
+
+/** The API's labels for a kind of event, in the words a reader uses (round 3 audit: "Exploitation
+ * in the wild" and "Patch release" were jargon). */
+const PLAIN_KIND: Record<string, string> = {
+  "Exploitation in the wild": "Flaw being used in attacks",
+  "Patch release": "Update released",
+  "Vulnerability disclosure": "Flaw reported",
+};
+export function plainKind(kind: string | null): string | null {
+  return kind ? (PLAIN_KIND[kind] ?? kind) : null;
 }

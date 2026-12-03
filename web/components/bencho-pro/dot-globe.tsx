@@ -109,14 +109,16 @@ export function DotGlobe({ lat, lon, label, size = 240 }: { lat: number; lon: nu
     let raf = 0;
     let seen = false;
     let running = false;
-    const style = getComputedStyle(el);
-    const ink = style.color;
-    const mark = style.getPropertyValue("--glb-mark").trim() || ink;
-    const ch = ink.match(/\d+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
-    const onLight = ch[0] + ch[1] + ch[2] < 384;
     const place = toSphere(lat, lon);
 
     const draw = () => {
+      // read at every draw: the theme can change after the first one (round 3: on the dark theme
+      // the land was drawn in the light theme's ink, black on black)
+      const style = getComputedStyle(el);
+      const ink = style.color;
+      const mark = style.getPropertyValue("--glb-mark").trim() || ink;
+      const ch = ink.match(/\d+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
+      const onLight = ch[0] + ch[1] + ch[2] < 384;
       const sa = Math.sin(spin), ca = Math.cos(spin);
       const st = Math.sin(tilt), ct = Math.cos(tilt);
       const view = (p: P3) => {
@@ -175,6 +177,8 @@ export function DotGlobe({ lat, lon, label, size = 240 }: { lat: number; lon: nu
     };
 
     draw();
+    const themed = new MutationObserver(() => draw());
+    themed.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
     const io = new IntersectionObserver(([row]) => {
       seen = row.isIntersecting;
       if (seen) wake();
@@ -220,6 +224,7 @@ export function DotGlobe({ lat, lon, label, size = 240 }: { lat: number; lon: nu
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      themed.disconnect();
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);

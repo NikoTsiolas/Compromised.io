@@ -49,14 +49,14 @@ test("signed out, the picker keeps choices in this browser and Home then leads w
   const lead = page.locator("[data-slot=lead]");
   await expect(lead).toContainText("1Password, one of your services, has an incident.");
   await expect(lead.locator("[data-slot=next-step]")).toContainText(/^Next: /);
-  await expect(lead.getByRole("link", { name: "Continue" })).toHaveAttribute("href", /^\/events\/\d+#event-do-part$/);
+  await expect(lead.getByRole("link", { name: /^(Start|Continue)$/ })).toHaveAttribute("href", /^\/events\/\d+#event-do-part$/);
   // Never a statement that the reader was hit.
   // (A step that asks the reader to check what the company says is an instruction, not that.)
   await expect(page.getByRole("main")).not.toContainText(/(?<!says )you (are|were|may be) (affected|compromised|exposed)/i);
 
   // Ticking the step on the incident moves Home's next step on.
   const first = (await lead.locator("[data-slot=next-step] p").first().textContent())!.replace(/^Next: /, "");
-  await lead.getByRole("link", { name: "Continue" }).click();
+  await lead.getByRole("link", { name: /^(Start|Continue)$/ }).click();
   const step = page.locator("[data-section=event-do]").getByRole("listitem").filter({ hasText: first }).getByRole("checkbox");
   await step.click();
   await page.goto("/");

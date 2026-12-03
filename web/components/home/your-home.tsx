@@ -325,7 +325,7 @@ function Lead({ item, steps, name, signedIn }: { item: FeedItem; steps: LeadStep
             </p>
           </div>
           <Link href={`/events/${item.id}#event-do-part`} className={`${primary} flex-none max-sm:w-full`}>
-            Continue
+            {done.length ? "Continue" : "Start"}
             <ArrowRight aria-hidden className="size-4" />
           </Link>
         </div>

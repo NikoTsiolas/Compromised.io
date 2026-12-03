@@ -3,6 +3,7 @@
 // small picture-and-title rows beside it, then titled rows of cards). Each says the four things a
 // post always says, in the same order and in plain words, read from lib/post.ts: what happened,
 // who is affected, how sure we are, what to do. The headline links to the incident's page.
+import { utcDay } from "@/lib/time";
 import { VerdictTag } from "@/components/incident/verdict-tag";
 import Link from "next/link";
 
@@ -78,8 +79,13 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <Sure item={item} />
           <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
-            {item.dateKind === "listed" ? "Added to CISA's list" : "First reported"}{" "}
-            <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem]" />
+            {item.dateKind === "listed" ? (
+              <>Added to CISA&rsquo;s list {utcDay(item.publishedAt, false)}</>
+            ) : (
+              <>
+                First reported <LocalTime iso={item.publishedAt} style="short" now={now} />
+              </>
+            )}
           </span>
         </div>
         <Todo item={item} />
@@ -123,7 +129,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                       a.kind
                     )}
                     {" · "}
-                    <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem]" />
+                    <LocalTime iso={item.publishedAt} style="short" now={now} />
                   </p>
                 </div>
               </article>
@@ -164,7 +170,7 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
       <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-[1.125rem]">
         <Sure item={item} />
         <span className="text-ink-3">
-          · <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem]" />
+          · <LocalTime iso={item.publishedAt} style="short" now={now} />
         </span>
       </div>
       <div className="mt-2">

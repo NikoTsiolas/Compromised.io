@@ -162,7 +162,8 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     cves: event.cves,
     attackVector: event.attack_vector,
     threatActors: event.threat_actors,
-    actionLine: event.action_line,
+    // the plain version a reader can act on (CISA entries); the source's own words otherwise
+    actionLine: event.action_plain ?? event.action_line,
     inFeed: event.tabs.length > 0,
     tabs: event.tabs,
     hit: event.organization_hit,

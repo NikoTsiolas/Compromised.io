@@ -36,7 +36,7 @@ function writeLocal(event: number, done: string[]) {
   }
 }
 
-export type SourceAdvice = { text: string; publisher: string; url: string };
+export type SourceAdvice = { text: string; publisher: string; url: string; plain?: string | null };
 
 export function Steps({
   event,
@@ -104,7 +104,14 @@ export function Steps({
         <figure className="flex gap-3 border-t border-rule py-5 first:border-t-0 first:pt-0" data-slot="source-advice">
           <Quote aria-hidden className="mt-1 size-5 flex-none text-ink-3" strokeWidth={1.75} />
           <div className="min-w-0">
-            <blockquote className="text-[1.0625rem] leading-[1.625rem] text-ink">{advice.text}</blockquote>
+            {/* in plain words when the API has them; the source's own words a press away */}
+            <blockquote className="text-[1.0625rem] leading-[1.625rem] text-ink">{advice.plain ?? advice.text}</blockquote>
+            {advice.plain && advice.plain !== advice.text && (
+              <details className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3">
+                <summary className="cursor-pointer hover:text-ink">In the source&rsquo;s own words</summary>
+                <p className="mt-1">&ldquo;{advice.text}&rdquo;</p>
+              </details>
+            )}
             <figcaption className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3">
               What{" "}
               <a href={advice.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">

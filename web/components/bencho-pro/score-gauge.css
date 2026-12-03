@@ -32,8 +32,8 @@
 .gag-title { margin-top: 2px; text-align: center; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; }
 
 /* the band: the API's own trust wording, with a dot in the scale's colour at the score */
-.gag-band { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--c-ink-2); font-size: 0.8125rem; line-height: 1.125rem; text-align: center; }
-.gag-band::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--c); }
+.gag-band { display: block; color: var(--c-ink-2); font-size: 0.8125rem; line-height: 1.125rem; text-align: center; }
+.gag-band::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--c); vertical-align: 1px; }
 
 .gag-plot { display: block; width: 100%; height: auto; overflow: visible; }
 

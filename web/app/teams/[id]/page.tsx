@@ -148,7 +148,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                 <input id="tool-name" name="name" list="tool-names" required maxLength={100} placeholder="Add a tool, for example Microsoft 365" className={`${field} w-80 max-w-full`} />
                 <datalist id="tool-names">
                   {catalog.names.map((n) => (
-                    <option key={n.key} value={n.name} />
+                    <option key={n.key ?? n.name} value={n.name} />
                   ))}
                 </datalist>
                 <button type="submit" className={command}>
