@@ -66,3 +66,32 @@ def test_sample_data_refuses_to_load_where_the_service_is_deployed(environment, 
 
     with pytest.raises(SystemExit, match="refusing"):
         seed.main(["bleepingcomputer=tests/fixtures/real/bleepingcomputer.xml"])
+
+
+def test_production_with_email_on_refuses_the_development_link_key(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("WEB_ORIGINS", "https://compromised.example")
+    monkeypatch.setenv("MAIL_PROVIDER", "resend")
+    monkeypatch.delenv("LINK_SIGNING_KEY", raising=False)
+
+    with pytest.raises(SystemExit, match="LINK_SIGNING_KEY"):
+        config.load()
+
+
+def test_production_without_a_webhook_key_has_chat_channels_off(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("WEB_ORIGINS", "https://compromised.example")
+    monkeypatch.delenv("WEBHOOK_ENCRYPTION_KEY", raising=False)
+    monkeypatch.delenv("MAIL_PROVIDER", raising=False)
+
+    assert config.load().webhook_encryption_keys == ()
+    monkeypatch.setenv("WEBHOOK_ENCRYPTION_KEY", config.DEVELOPMENT_WEBHOOK_KEY)
+    with pytest.raises(SystemExit, match="WEBHOOK_ENCRYPTION_KEY"):
+        config.load()
+
+
+def test_alert_levels_must_name_verdicts(monkeypatch):
+    monkeypatch.setenv("ALERT_LEVELS", "act_now,panic")
+
+    with pytest.raises(SystemExit, match="ALERT_LEVELS"):
+        config.load()

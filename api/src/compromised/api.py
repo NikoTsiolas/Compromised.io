@@ -38,6 +38,7 @@ from compromised import (
     shares,
     storage,
     substance,
+    team_api,
     widgets,
 )
 from compromised.http_guards import HttpGuards
@@ -1203,6 +1204,7 @@ def create_app(
 
     # Accounts, My services and the curated feed (#24).
     account_api.register(app, settings, now)
+    team_api.register(app, settings, now)
 
     return app
 
