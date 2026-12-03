@@ -1,0 +1,54 @@
+/* ══ Score gauge (score-gauge.tsx) ════════════════════════════════════════
+   From the Bencho "Score gauge" block (Pro licence, see README.md): a half
+   circle of ticks, lit up to the score. The block's tokens are mapped onto
+   ours on the root, so nothing leaks: --fill-on is ink, --fill-slab and
+   --card the raised fill, --font-ui and --font-head the one face, --signal
+   the focus colour, --pane-edge the hairline. */
+.gag {
+  --fill-on: var(--c-ink);
+  --fill-slab: var(--c-raised);
+  --card: var(--c-raised);
+  --ink: var(--c-ink);
+  --font-ui: inherit;
+  --font-head: inherit;
+  --signal: var(--c-focus);
+  --pane-edge: var(--c-rule);
+  --gag-ink: var(--fill-on);
+  --gag-slab: var(--fill-slab);
+  --gag-mute: var(--c-ink-3);
+  --gag-w6: color-mix(in srgb, var(--fill-on) 6%, var(--fill-slab));
+  --gag-w12: color-mix(in srgb, var(--fill-on) 12%, var(--fill-slab));
+  font-family: var(--font-ui);
+  color: var(--gag-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  padding: 16px 16px 14px;
+  border-radius: 20px;
+  background: var(--gag-slab);
+  box-shadow: 0 0 0 1px var(--pane-edge);
+}
+
+.gag-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.gag-title { font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em; }
+
+/* the band: the API's own trust wording, with a dot in the scale's colour at the score */
+.gag-band { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--gag-w6); color: var(--gag-ink); font-size: 12px; line-height: 26px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+.gag-band::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 2px; background: var(--c); }
+
+.gag-plot { display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; }
+
+.gag-tick { stroke: var(--gag-w12); stroke-width: 3; stroke-linecap: round; transition: stroke 160ms ease; }
+
+.gag-tick[data-on] { stroke: var(--c); }
+
+.gag-knob { fill: var(--c); }
+
+.gag-figure { text-anchor: middle; font-family: var(--font-head); font-size: 44px; font-weight: 700; letter-spacing: -0.02em; fill: var(--gag-ink); font-variant-numeric: tabular-nums; }
+
+.gag-of { text-anchor: middle; font-size: 13px; fill: var(--gag-mute); font-variant-numeric: tabular-nums; }
+
+.gag-note { margin-top: 8px; font-size: 12px; line-height: 17px; color: var(--gag-mute); text-align: center; }
