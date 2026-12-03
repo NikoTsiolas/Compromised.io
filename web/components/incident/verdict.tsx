@@ -27,14 +27,14 @@ export function Verdict({ verdict, customersOf, reports }: { verdict: VerdictDat
         <span
           aria-hidden
           className={cn(
-            "grid size-10 flex-none place-items-center rounded-[10px]",
+            "mt-0.5 grid size-10 flex-none place-items-center rounded-[10px] sm:mt-1 sm:size-11",
             unknown ? "border-[1.5px] border-dashed border-ink-3 text-ink-2" : "verdict-mark text-background",
           )}
         >
           <Icon className="size-[22px]" strokeWidth={2} />
         </span>
         <div className="min-w-0">
-          <h2 id="verdict-level" className="text-[28px] leading-[40px] font-bold tracking-[-0.02em] text-ink sm:text-[32px]">
+          <h2 id="verdict-level" className="text-[30px] leading-[40px] font-bold tracking-[-0.025em] text-ink sm:text-[42px] sm:leading-[48px]">
             {verdict.label || shown.label}
           </h2>
           {customersOf && (
@@ -44,8 +44,8 @@ export function Verdict({ verdict, customersOf, reports }: { verdict: VerdictDat
           )}
         </div>
       </div>
-      <div className="min-w-0 md:pt-1.5">
-        <p className="max-w-[62ch] text-[19px] leading-[29px] text-ink text-pretty sm:text-[20px] sm:leading-[30px]" data-slot="verdict-reason">
+      <div className="min-w-0 md:pt-2">
+        <p className="max-w-[60ch] text-[19px] leading-[28px] font-medium text-ink text-pretty sm:text-[22px] sm:leading-[32px]" data-slot="verdict-reason">
           {verdict.reason}
         </p>
         <p className="mt-2.5 flex items-start gap-2 text-[13px] leading-[19px] text-ink-3" data-slot="verdict-caution">

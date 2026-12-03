@@ -46,7 +46,7 @@ function writeTrail(trail: Step[]) {
 /** What a page is called on the way back to it. */
 export function placeName(path: string): string {
   if (path === "/") return "Home";
-  if (path.startsWith("/events/")) return "Incident";
+  if (path.startsWith("/events/")) return "Previous incident";
   if (path.startsWith("/t/")) return themeById(path.slice(3))?.label ?? "Theme";
   const names: Record<string, string> = {
     "/everything": "Everything",

@@ -1,7 +1,7 @@
 // What a feed row shows, independent of where the values come from (the API, or the clearly
 // labelled sample data on /preview). `undefined` means "this field does not exist yet" and is
 // rendered as a quiet empty state; `null` means "looked for and not known".
-import type { EventDetail, FeedEvent, PublisherImage, Trust, VerificationStatus } from "@/lib/api";
+import type { EventDetail, FeedEvent, PublisherImage, Trust, VerdictLevel, VerificationStatus } from "@/lib/api";
 
 export type { PublisherImage, Trust, VerificationStatus };
 
@@ -100,6 +100,14 @@ export type FeedItem = {
   /** General guidance for what to do when no source says (#23 designs its slot; another
    * ticket writes it, once per incident, labelled as AI-assisted). Not sent by the API yet. */
   guidance?: string | null;
+  /** The verdict's level and label for a customer of the organisation (v1 layouts, #29); null
+   * for non-incidents or before it is assessed. */
+  verdict?: { level: VerdictLevel; label: string } | null;
+  /** Real page views. */
+  views?: number;
+  /** Why a reader's feed holds it: the reader's services it touches (signed-in feed, or the
+   * signed-out feed for the services kept in this browser). */
+  because?: { name: string; key: string | null; role: string }[];
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
@@ -153,6 +161,13 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     hit: event.organization_hit,
     investigating: event.investigating ?? false,
     release: event.release ?? null,
+    verdict: event.verdict ? { level: event.verdict.level, label: event.verdict.label } : null,
+    views: event.views ?? 0,
+    because: (event as FeedEvent & { because?: { name: string; key: string | null; role: string }[] }).because?.map((b) => ({
+      name: b.name,
+      key: b.key,
+      role: b.role,
+    })),
   };
 }
 

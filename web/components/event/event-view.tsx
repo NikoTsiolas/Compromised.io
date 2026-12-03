@@ -77,8 +77,15 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         data-slot="header"
       >
         <div className="min-w-0 max-w-[860px] xl:order-first">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-5 text-ink-3" data-slot="kind">
-            {a.kind && <span className="font-medium text-ink-2">{a.kind}</span>}
+          <h1
+            id="event-title"
+            className="text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[34px] sm:leading-[40px]"
+          >
+            {a.headline}
+          </h1>
+          <StatusLine item={item} a={a} />
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-5 text-ink-3" data-slot="kind">
+            {a.kind && <span>{a.kind}</span>}
             {a.kind && <span aria-hidden>·</span>}
             <span>
               First reported <LocalTime iso={item.publishedAt} style="day" />
@@ -90,13 +97,6 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               </>
             )}
           </p>
-          <h1
-            id="event-title"
-            className="mt-2 text-[28px] leading-[34px] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[38px] sm:leading-[44px]"
-          >
-            {a.headline}
-          </h1>
-          <StatusLine item={item} a={a} />
           <div className="mt-6">
             <IncidentActions
               item={item}
@@ -108,9 +108,9 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </div>
         </div>
         {picture && (
-          // Below the desktop's width a logo alone would take the column's width to show what the
-          // status line's chip already does, so there only a photo leads the page.
-          <div className={cn("min-w-0 max-w-[560px] max-xl:order-first", !photoOf(item) && "max-xl:hidden")} data-slot="anchor">
+          // Beside the headline on a desktop only. Narrower, the headline, the verdict and the first
+          // step come first (D1 at 390), and a photo follows What to do (below).
+          <div className="min-w-0 max-w-[560px] max-xl:hidden" data-slot="anchor">
             <PostPicture
               item={item}
               morph
@@ -144,14 +144,31 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             <Steps event={Number(item.id)} guidance={guidance} advice={advice} progress={detail.progress ?? null} csrf={reader.csrf} />
           </Part>
 
+          {photoOf(item) && (
+            <div className="xl:hidden" data-slot="anchor-narrow">
+              <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+            </div>
+          )}
+
           <Part id="event-what" title="What happened">
             {a.what ? (
-              <ShowMore lines={8}>
-                <p className="text-[17px] leading-[27px] text-ink">
-                  {a.what.ai && <AiLabel />}
-                  <OrgText item={item} text={a.what.text} />
-                </p>
-              </ShowMore>
+              <>
+                <ShowMore lines={8}>
+                  <p className="text-[17px] leading-[27px] text-ink">
+                    {a.what.ai && <AiLabel />}
+                    <OrgText item={item} text={a.what.text} />
+                  </p>
+                </ShowMore>
+                {/* a publisher's excerpt cut off by its own feed: the rest is theirs to read, outside
+                    the clamp so the link always shows whole */}
+                {!a.what.ai && /(…|\.\.\.)$/.test(a.what.text) && item.url && (
+                  <p className="mt-2 text-[15px] leading-[22px]">
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className={cn(link, "text-ink-2")} data-slot="read-on">
+                      Read the rest at {item.publisher}
+                    </a>
+                  </p>
+                )}
+              </>
             ) : (
               <p className="text-[16px] leading-[25px] text-ink-2">The sources give no more detail than the headline.</p>
             )}
@@ -276,7 +293,7 @@ function Sure({ item, a, sureTerm, confirmed }: { item: FeedItem; a: Answer; sur
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
           <p
             className={cn(
-              "inline-flex items-center gap-1.5 text-[19px] leading-7 font-bold text-ink",
+              "text-left text-[19px] leading-7 font-bold text-ink",
               a.sure.claimed && "text-red-ink",
               a.sure.disputed && "line-through",
             )}
@@ -284,7 +301,7 @@ function Sure({ item, a, sureTerm, confirmed }: { item: FeedItem; a: Answer; sur
           >
             {sureTerm ? <Term term={sureTerm}>{a.sure.words}</Term> : a.sure.words}
             {/* a tick only when the organisation itself has said so */}
-            {confirmed && <BadgeCheck aria-label="Confirmed by the organisation" className="size-[18px]" strokeWidth={2} />}
+            {confirmed && <BadgeCheck aria-label="Confirmed by the organisation" className="ml-1.5 inline size-[18px] align-[-3px]" strokeWidth={2} />}
           </p>
           <p className="flex items-baseline gap-3 text-[14px] leading-5 text-ink-3">
             <span data-tile="trust">
