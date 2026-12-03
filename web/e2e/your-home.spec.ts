@@ -102,6 +102,8 @@ test("cards and Latest show each incident's verdict as a mark and a word, never 
 test("Home at 200% zoom on a phone: no sideways scroll, and the lead headline stays below the prompt", async ({ page }) => {
   await page.setViewportSize({ width: 195, height: 422 });
   await page.goto("/");
+  await expect(page.locator("[data-slot=featured] h2")).toBeVisible();
+  await expect(page.locator("[data-slot=first-visit]")).toBeVisible();
   const prompt = await page.locator("[data-slot=first-visit]").boundingBox();
   const headline = await page.locator("[data-slot=featured] h2").boundingBox();
   expect(headline!.y).toBeGreaterThanOrEqual(prompt!.y + prompt!.height);
@@ -160,6 +162,7 @@ test("an incident whose steps were started here leads Home's Next", async ({ pag
     .first()
     .getByRole("link")
     .click();
+  await expect(page).toHaveURL(/\/events\/\d+$/);
   const id = /\/events\/(\d+)$/.exec(page.url())![1];
   const answer = await page.request.post("/api/for-you", {
     data: { services: ["1Password", "Google", "Microsoft", "Chrome", "WhatsApp", "Apple"], started: { [id]: ["not-a-step"] } },
