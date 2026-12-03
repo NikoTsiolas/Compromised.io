@@ -411,3 +411,8 @@ body { background: var(--c-shell); }
 
 /* Below 1024px a focused control scrolls clear of the floating tab bar. */
 @media (max-width: 1023.98px) { html { scroll-padding-bottom: 96px; } }
+
+/* The place on the incident page's globe takes the verdict's hue (components/incident/place-globe.tsx). */
+.place-globe[data-level="act_now"] { --glb-mark: var(--c-verdict-act); }
+.place-globe[data-level="worth_checking"] { --glb-mark: var(--c-verdict-check); }
+.place-globe[data-level="no_action"] { --glb-mark: var(--c-verdict-clear); }

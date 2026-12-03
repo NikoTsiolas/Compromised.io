@@ -1,0 +1,14 @@
+/* ══ Dot globe (dot-globe.tsx) ═══════════════════════════════════
+   From the Bencho "Dot globe" block (Pro licence, see README.md). The
+   canvas draws in this element's own colour: the block's one token,
+   --ink, is the page's ink, so it is dark dots on light and light dots
+   on dark. --glb-mark is the place's mark: the incident's verdict hue,
+   set by the page, or ink. */
+.glb {
+  --ink: var(--c-ink);
+  display: block;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.glb:active { cursor: grabbing; }

@@ -14,7 +14,6 @@
 // page must look finished with no verdict, no guidance and nothing known about what was taken.
 // Every string from the API is rendered as React text, never as HTML. Nothing here says a reader
 // is compromised, and nothing says an organisation was hit unless a source's roles do (#22).
-import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -23,6 +22,7 @@ import { IncidentActions, ReportProblem } from "@/components/event/incident-acti
 import { LogoChip, OrgText } from "@/components/event/logo-chip";
 import { ShowMore } from "@/components/event/show-more";
 import { LocalTime } from "@/components/feed/local-time";
+import { ScoreGauge } from "@/components/bencho-pro/score-gauge";
 import { AiLabel } from "@/components/feed/story-parts";
 import { Involved, InvolvedLine } from "@/components/incident/involved";
 import { Reactions } from "@/components/incident/reactions";
@@ -30,13 +30,15 @@ import { ShareBox } from "@/components/incident/share-box";
 import { Record, Related, Reports } from "@/components/incident/side";
 import { Steps } from "@/components/incident/steps";
 import { Verdict } from "@/components/incident/verdict";
+import { PlaceGlobe } from "@/components/incident/place-globe";
 import { PostPicture } from "@/components/posts/post-picture";
 import { Term } from "@/components/terms/term";
 import { REACTION_KINDS, type EventDetail, type Reactions as Counts } from "@/lib/api";
+import { COUNTRY_POINTS } from "@/lib/country-points";
 import { eventPath } from "@/lib/event";
 import type { FeedItem } from "@/lib/feed";
 import { answer, organisationInvolved, photoOf, type Answer } from "@/lib/post";
-import { termById, trustTerm } from "@/lib/terms";
+import { termById } from "@/lib/terms";
 import { cn } from "@/lib/utils";
 
 /** What the incident was, as a noun phrase for the status sentence, where the type is one. */
@@ -60,7 +62,6 @@ export type Reader = { services: string[] | null; csrf: string | null; displayNa
 
 export function EventView({ item, detail, reader }: { item: FeedItem; detail: EventDetail; reader: Reader }) {
   const a = answer(item);
-  const sureTerm = a.sure ? trustTerm(a.sure.words) : undefined;
   const confirmed = confirmedByOrganisation(item);
   // The picture earns its place only as a real photo or the logo of an organisation involved.
   const picture = Boolean(photoOf(item) || (item.logo && organisationInvolved(item)));
@@ -69,11 +70,14 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const guidance = detail.guidance ?? null;
   const advice = detail.source_advice ?? (item.actionLine ? { text: item.actionLine, publisher: item.publisher, url: item.url } : null);
   const stepsCount = guidance?.steps.length ?? 0;
+  // the organisation the API's stated country belongs to: the victim, else the one it is filed under
+  const placeOf = item.victims?.[0]?.name ?? item.organization ?? null;
+  const place = Boolean(detail.organisation_country && COUNTRY_POINTS[detail.organisation_country.code]);
 
   return (
     <article aria-labelledby="event-title" className="flex flex-col">
       <header
-        className={cn("grid grid-cols-1 gap-x-12 gap-y-6", picture && "xl:grid-cols-[minmax(0,1fr)_380px]")}
+        className={cn("grid grid-cols-1 gap-x-12 gap-y-6", (picture || place) && "xl:grid-cols-[minmax(0,1fr)_380px]")}
         data-slot="header"
       >
         <div className="min-w-0 max-w-[860px] xl:order-first">
@@ -90,7 +94,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             <span>
               First reported <LocalTime iso={item.publishedAt} style="day" />
             </span>
-            {detail.organisation_country && (
+            {/* said once: where the globe names the place, the line does not */}
+            {detail.organisation_country && !place && (
               <>
                 <span aria-hidden>·</span>
                 <span data-slot="country">Based in {detail.organisation_country.name}</span>
@@ -108,18 +113,24 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             />
           </div>
         </div>
-        {picture && (
-          // Beside the headline on a desktop only. Narrower, the headline, the verdict and the first
-          // step come first (D1 at 390), and a photo follows What to do (below).
-          <div className="min-w-0 max-w-[560px] max-xl:hidden" data-slot="anchor">
-            <PostPicture
-              item={item}
-              morph
-              eager
-              caption
-              whole
-              className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]"
-            />
+        {(picture || place) && (
+          // Beside the headline on a desktop only: the picture, and under it where the
+          // organisation is based. Narrower, the headline, the verdict and the first step come
+          // first (D1 at 390), and both follow What to do (below).
+          <div className="flex min-w-0 max-w-[560px] flex-col gap-4 max-xl:hidden">
+            {picture && (
+              <div className="min-w-0" data-slot="anchor">
+                <PostPicture
+                  item={item}
+                  morph
+                  eager
+                  caption
+                  whole
+                  className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]"
+                />
+              </div>
+            )}
+            <PlaceGlobe country={detail.organisation_country} organisation={placeOf} level={detail.verdict?.level} />
           </div>
         )}
       </header>
@@ -148,9 +159,12 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             <Steps event={Number(item.id)} guidance={guidance} advice={advice} progress={detail.progress ?? null} csrf={reader.csrf} />
           </Part>
 
-          {photoOf(item) && (
-            <div className="xl:hidden" data-slot="anchor-narrow">
-              <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+          {(photoOf(item) || place) && (
+            <div className="flex flex-col gap-5 xl:hidden" data-slot="anchor-narrow">
+              {photoOf(item) && (
+                <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+              )}
+              <PlaceGlobe country={detail.organisation_country} organisation={placeOf} level={detail.verdict?.level} size={132} />
             </div>
           )}
         </div>
@@ -201,7 +215,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </Part>
 
           <Part id="event-sure" title="How sure this is">
-            <Sure item={item} a={a} sureTerm={sureTerm} confirmed={confirmed} />
+            <Sure item={item} a={a} confirmed={confirmed} />
           </Part>
 
           {detail.impact && detail.impact.data_types.length > 0 && (
@@ -276,7 +290,7 @@ function StatusLine({ item, a }: { item: FeedItem; a: Answer }) {
 
 /** How sure this is: the API's own label, the score with how it is worked out, and the facts a
  * source states about the incident, each only when the data holds it. */
-function Sure({ item, a, sureTerm, confirmed }: { item: FeedItem; a: Answer; sureTerm: ReturnType<typeof trustTerm>; confirmed: boolean }) {
+function Sure({ item, a, confirmed }: { item: FeedItem; a: Answer; confirmed: boolean }) {
   const hit = item.victims?.[0]?.name;
   const cve = termById("cve");
   const rows: { slot: string; label: ReactNode; value: ReactNode }[] = [];
@@ -300,20 +314,9 @@ function Sure({ item, a, sureTerm, confirmed }: { item: FeedItem; a: Answer; sur
     });
   return (
     <div className="flex flex-col gap-5" data-slot="sure">
+      {item.trust && <ScoreGauge score={item.trust.score} band={item.trust.label} />}
       {a.sure && item.trust && (
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-          <p
-            className={cn(
-              "text-left text-[19px] leading-7 font-bold text-ink",
-              a.sure.claimed && "text-red-ink",
-              a.sure.disputed && "line-through",
-            )}
-            data-slot="trust-label"
-          >
-            {sureTerm ? <Term term={sureTerm}>{a.sure.words}</Term> : a.sure.words}
-            {/* a tick only when the organisation itself has said so */}
-            {confirmed && <BadgeCheck aria-label="Confirmed by the organisation" className="ml-1.5 inline size-[18px] align-[-3px]" strokeWidth={2} />}
-          </p>
           <p className="flex items-baseline gap-3 text-[14px] leading-5 text-ink-3">
             <span data-tile="trust">
               Evidence confidence{" "}
