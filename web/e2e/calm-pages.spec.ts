@@ -17,8 +17,9 @@ test("Terminology: three groups to jump between, trust words and verdicts as the
   await expect(page.locator("#verdicts").locator("xpath=..").locator("[data-slot=verdict-tag]")).toHaveText([
     "Act now",
     "Worth checking",
-    "No action needed",
+    // the API's order (docs/api-incident-substance.md section 9)
     "Not enough known yet",
+    "No action needed",
   ]);
   await expect(page.getByRole("main")).not.toContainText(/you (are|were) (affected|compromised|exposed|safe)/i);
 });
