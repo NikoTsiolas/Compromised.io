@@ -9,6 +9,7 @@
 // which blocks fill, which point is ringed and where the rings start come from the incident's id,
 // so a tile is the same on every visit and two incidents side by side differ. No stock art, no
 // gradients, no glow.
+import { BookOpen, Bug, Database, LockKeyhole, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Family = "records" | "blocks" | "flaws" | "reading";
@@ -117,5 +118,28 @@ export function TypeMotif({ id, eventType, className }: { id: string; eventType?
           return Array.from({ length: 14 }, (_, i) => <circle key={i} cx={cx} cy={cy} r={6 + i * 7} strokeOpacity={0.11} />);
         })()}
     </svg>
+  );
+}
+
+/* ── The mark (2026-12-02, after three audits) ─────────────────────────────
+   The ruled patterns above read as a wall of pale grey panels and their dashes cut through
+   organisation names, so a tile with no logo now carries one solid mark for its kind of event in
+   a square of ink, centred above the name, and nothing is drawn over the name. TypeMotif is kept
+   for the sample preview only. */
+const MARK: Record<Family, LucideIcon> = { records: Database, blocks: LockKeyhole, flaws: Bug, reading: BookOpen };
+
+export function TypeMark({ eventType, size }: { eventType?: string | null; size: "large" | "small" }) {
+  const family = motifFamily(eventType);
+  const Icon = MARK[family];
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid flex-none place-items-center bg-ink-2 text-background",
+        size === "large" ? "size-14 rounded-[14px]" : "size-9 rounded-[10px]",
+      )}
+    >
+      <Icon data-motif={family} className={size === "large" ? "size-7" : "size-[18px]"} strokeWidth={2} />
+    </span>
   );
 }

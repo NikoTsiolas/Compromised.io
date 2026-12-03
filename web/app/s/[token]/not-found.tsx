@@ -1,21 +1,15 @@
-// An unknown or expired shared link (round 1 phone audit, 2026-12-02: Dana's old link from a chat
-// ended on the framework's bare 404). Shared links stop working after a while, so this is a page
-// every old link reaches: it says so plainly and offers search and Home, inside the shell.
+// A shared link that leads nowhere: links last three months, so old ones in a chat end here (the
+// phone audit, 2026-12-02).
 import { AppShell } from "@/components/shell/app-shell";
-import { NotFoundView } from "@/components/shell/not-found-view";
+import { NotHere } from "@/components/site/not-here";
 
-export default function SharedLinkNotFound() {
+export default function SharedNotFound() {
   return (
-    <>
-      <title>Shared link not found · Compromised</title>
-      <AppShell>
-        <NotFoundView title="This shared link has expired or was typed wrong" slot="share-not-found">
-          <p>
-            Links people share from Compromised work for a limited time. Search for the company or
-            the app it was about, or start from Home.
-          </p>
-        </NotFoundView>
-      </AppShell>
-    </>
+    <AppShell>
+      <NotHere
+        title="This shared link has ended"
+        line="Shared links last three months, or this one may have been copied wrong. The incident may still be here: search for the company."
+      />
+    </AppShell>
   );
 }

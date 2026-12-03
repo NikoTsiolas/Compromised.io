@@ -12,16 +12,11 @@ import { Suspense } from "react";
 
 import { primary } from "@/components/log/controls";
 import { Steps } from "@/components/incident/steps";
-import { Verdict, VerdictMeaning } from "@/components/incident/verdict";
-import { AiLabel } from "@/components/feed/story-parts";
+import { Verdict } from "@/components/incident/verdict";
 import { LocalTime } from "@/components/feed/local-time";
 import { SidePart } from "@/components/incident/side";
-import { PostPicture } from "@/components/posts/post-picture";
 import { AppShell } from "@/components/shell/app-shell";
-import { getEvent, type Guidance, type Verdict as VerdictData } from "@/lib/api";
-import { toFeedItem } from "@/lib/feed";
-import { withLogo } from "@/lib/logos";
-import { answer } from "@/lib/post";
+import type { Guidance, Verdict as VerdictData } from "@/lib/api";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
@@ -75,70 +70,55 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
   }
   if (!share) notFound();
   const { incident, verdict, guidance, sources } = share;
-  // The incident itself, for its picture and what happened (the share answer carries neither
-  // a picture nor the reports' own words). Without it the page still says everything else.
-  const detail = await getEvent(String(incident.id)).catch(() => null);
-  const item = detail ? withLogo(toFeedItem(detail)) : null;
-  const what = item
-    ? answer(item).what
-    : incident.summary
-      ? { text: incident.summary, ai: true }
-      : null;
   const outlets = sources.filter((s, i) => sources.findIndex((x) => x.publisher === s.publisher) === i);
   return (
     <article aria-labelledby="shared-title" className="flex flex-col">
-      <div className="flex flex-col gap-1 border-b border-rule pb-4">
-        <p className="text-[15px] leading-[22px] text-ink-2" data-slot="shared-by">
-          {share.shared_by ? (
-            <>
-              Shared with you by <span className="font-bold text-ink">{share.shared_by}</span>
-            </>
-          ) : (
-            "Shared with you"
-          )}
-        </p>
-        {/* who is speaking, before anything else (round 1 phone audit: Dana's "is this a scam
-            page?" was answered only at the foot) */}
-        <p className="text-[14px] leading-5 text-ink-3" data-slot="what-compromised-is">
-          Compromised is a free site that follows reported security incidents at companies and says what their customers can do. This page asks you for nothing.
-        </p>
-      </div>
+      <p className="border-b border-rule pb-4 text-[15px] leading-[22px] text-ink-2" data-slot="shared-by">
+        {share.shared_by ? (
+          <>
+            Shared with you by <span className="font-bold text-ink">{share.shared_by}</span>
+          </>
+        ) : (
+          "Shared with you"
+        )}
+        <span className="block text-[14px] leading-5 text-ink-3">
+          Compromised is a plain-language log of security incidents at companies people use: what happened, how sure it is, and what to do.
+        </span>
+      </p>
       <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <div className="flex min-w-0 max-w-[760px] flex-col gap-10">
-          <header className="grid grid-cols-[minmax(0,1fr)_96px] gap-x-4 gap-y-4 sm:grid-cols-[minmax(0,1fr)_200px] sm:gap-x-8">
-            <div className="flex min-w-0 flex-col">
-              <h1 id="shared-title" className="text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[34px] sm:leading-[40px]">
-                {incident.headline}
-              </h1>
-              <p className="mt-2 text-[14px] leading-5 text-ink-3">
-                {[incident.organisation, incident.event_type_label].filter(Boolean).join(" · ")}
-                {incident.organisation || incident.event_type_label ? " · " : ""}
-                First reported <LocalTime iso={incident.published_at} style="day" />
+          <header>
+            <p className="text-[14px] leading-5 text-ink-3">
+              {[incident.organisation, incident.event_type_label].filter(Boolean).join(" · ")}
+              {incident.organisation || incident.event_type_label ? " · " : ""}
+              First reported <LocalTime iso={incident.published_at} style="day" />
+            </p>
+            <h1 id="shared-title" className="mt-2 text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[34px] sm:leading-[40px]">
+              {incident.headline}
+            </h1>
+            {incident.summary && (
+              <p className="mt-4 text-[17px] leading-[27px] text-ink">
+                <span className="mr-1.5 text-[13px] text-ink-3">AI summary</span>
+                {incident.summary}
               </p>
-            </div>
-            {item ? (
-              <PostPicture item={item} size="small" className="aspect-[4/3] self-start rounded-[12px] sm:aspect-[16/10] sm:rounded-[16px]" />
-            ) : (
-              <span aria-hidden />
-            )}
-            {what && (
-              <section aria-labelledby="shared-what" className="col-span-2" data-slot="shared-what">
-                <h2 id="shared-what" className="text-[15px] leading-[22px] font-bold text-ink">
-                  What happened
-                </h2>
-                <p className="mt-1 text-[17px] leading-[27px] text-ink-2">
-                  {what.ai && <AiLabel />}
-                  {what.text}
-                </p>
-              </section>
             )}
           </header>
           {verdict && (
             <section aria-label="Verdict" className="verdict border-t-[3px] border-b border-b-rule py-6" data-slot="verdict" data-level={verdict.level}>
               <Verdict verdict={verdict} customersOf={incident.organisation} />
-              <div className="mt-2">
-                <VerdictMeaning level={verdict.level} />
-              </div>
+              <details className="mt-3 text-[14px] leading-[21px] text-ink-2" data-slot="verdict-meaning">
+                <summary className="cursor-pointer text-ink-3 hover:text-ink">What the verdicts mean</summary>
+                <dl className="mt-2 grid grid-cols-[150px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+                  <dt className="font-medium text-ink">Act now</dt>
+                  <dd>Something customers should do today, such as change a password.</dd>
+                  <dt className="font-medium text-ink">Worth checking</dt>
+                  <dd>It may touch customers; a quick check settles it.</dd>
+                  <dt className="font-medium text-ink">Not enough known yet</dt>
+                  <dd>Too early to say; it changes as reports come in.</dd>
+                  <dt className="font-medium text-ink">No action needed</dt>
+                  <dd>Reported, but nothing for customers to do.</dd>
+                </dl>
+              </details>
             </section>
           )}
           <section aria-labelledby="shared-do" data-section="event-do">

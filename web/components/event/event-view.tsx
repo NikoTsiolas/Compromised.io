@@ -96,6 +96,11 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             <IncidentActions
               item={item}
               sharer={reader.csrf ? { csrf: reader.csrf, displayName: reader.displayName ?? null } : null}
+              inServices={
+                reader.services && item.organization
+                  ? reader.services.some((n) => n.toLowerCase() === item.organization!.toLowerCase() || n === item.organizationKey)
+                  : null
+              }
               extras={{
                 verdict: detail.verdict ? { label: detail.verdict.label, reason: detail.verdict.reason, ai: detail.verdict.ai_assisted } : null,
                 steps: guidance?.steps.map((s) => s.title) ?? [],
@@ -142,9 +147,9 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
                 <span
                   role="img"
                   aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}
-                  className="tabular"
                 >
-                  {item.trust.score}/100
+                  {item.trust.sources.slice(0, 3).join(", ")}
+                  {item.trust.sources.length > 3 ? ` and ${item.trust.sources.length - 3} more` : ""}
                 </span>
               </span>
               <Link href="/how-we-score" className={cn(link, "text-ink-3")}>
@@ -321,7 +326,7 @@ function Timeline({ item }: { item: FeedItem }) {
     <ol aria-label="Timeline" className="timeline flex max-w-[820px] flex-col">
       {item.sources.map((source) => (
         <li key={source.url} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 pb-5 text-[15px] leading-[22px] last:pb-0">
-          <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-(--c-heat-3)")} />
+          <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-ink-2")} />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-[13px] leading-[18px] text-ink-3">
               <LocalTime iso={source.publishedAt} style="day-time" className="tabular" />

@@ -19,7 +19,6 @@ export type PickerName = { key: string; name: string; aliases: string[]; logo: L
 
 const SHOWN = 48;
 const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { csrf: string; services: Service[] } | null }) {
   const kept = useWatchlist();
@@ -39,15 +38,6 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
   }, [names, q]);
   const shown = q || all ? matches : matches.slice(0, SHOWN);
   const exact = names.some((n) => same(n.name, q) || n.aliases.some((a) => same(a, q)));
-  // The name is already in the list under another spelling (round 1 desktop audit: "Chase"
-  // offered JPMorgan Chase and 'Add "Chase"' side by side), so there is nothing to add.
-  const whole = q ? new RegExp(`(^|\\W)${escape(q)}($|\\W)`, "i") : null;
-  const known =
-    exact ||
-    (whole !== null && matches.some((n) => whole.test(n.name) || n.aliases.some((a) => a.toLowerCase().includes(q.toLowerCase()))));
-  /** The alias a search found a name by, when the name itself does not contain it. */
-  const viaAlias = (n: PickerName) =>
-    q && !n.name.toLowerCase().includes(q.toLowerCase()) ? n.aliases.find((a) => a.toLowerCase().includes(q.toLowerCase())) : undefined;
 
   const send = async (body: Record<string, string>) => {
     setError(null);
@@ -99,10 +89,10 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
           className="mt-6 flex items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (q && !known) addTyped();
+            if (q && !exact) addTyped();
           }}
         >
-          <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-rule bg-raised pr-1.5 pl-4 focus-within:border-ink">
+          <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-rule bg-raised px-4 focus-within:border-ink">
             <Search aria-hidden className="size-[18px] flex-none text-ink-3" strokeWidth={1.75} />
             <span className="sr-only">Search {names.length} companies and apps</span>
             <input
@@ -111,25 +101,13 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${names.length} companies and apps`}
               maxLength={100}
-              className="search-field min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3"
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3"
             />
-            {/* our own clear control, with its word, instead of the browser's blue cross */}
-            {q && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="inline-flex h-9 flex-none items-center gap-1 rounded-full px-3 text-[14px] font-medium text-ink-2 hover:bg-surface hover:text-ink"
-                data-slot="clear-search"
-              >
-                <X aria-hidden className="size-3.5" strokeWidth={2} />
-                Clear
-              </button>
-            )}
           </label>
         </form>
 
         <h2 className="mt-8 text-[15px] leading-[22px] font-bold text-ink">
-          {q ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : "Everyday apps, shops and services first, the most often in our log at the top"}
+          {q ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : "Most often in our log, then A to Z"}
         </h2>
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" aria-label="Companies and apps">
           {shown.map((n) => {
@@ -148,11 +126,6 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
                 >
                   <CompanyAvatar organization={n.name} logo={n.logo} />
                   <span className="line-clamp-2 text-[14px] leading-[19px] font-medium text-ink">{n.name}</span>
-                  {viaAlias(n) && (
-                    <span className="text-[12px] leading-4 text-ink-3" data-slot="alias">
-                      Includes {viaAlias(n)}
-                    </span>
-                  )}
                   {on && (
                     <span aria-hidden className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-ink text-background">
                       <Check className="size-3" strokeWidth={3} />
@@ -163,7 +136,7 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
             );
           })}
         </ul>
-        {q && !known && (
+        {q && !exact && (
           <button type="button" onClick={addTyped} className="mt-4 inline-flex items-center gap-2 text-[15px] leading-6 font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="add-typed">
             <Plus aria-hidden className="size-4" />
             Add &ldquo;{q}&rdquo; to your list
@@ -175,21 +148,16 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
           </button>
         )}
         <p className="mt-6 text-[14px] leading-5 text-ink-3">Cannot find one? Type its name above and add it.</p>
-        {/* On a phone the list is long and the Done button far below it (round 1 phone audit:
-            48 tiles, about four screens), so the count and Done stay in reach, above the tab bar. */}
-        {chosen.length > 0 && (
-          <div
-            className="sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 flex items-center justify-between gap-4 rounded-[16px] bg-raised py-2 pr-2 pl-4 shadow-[0_0_0_1px_color-mix(in_srgb,var(--c-ink)_8%,transparent),0_6px_24px_-8px_color-mix(in_srgb,var(--c-ink)_30%,transparent)] lg:hidden"
-            data-slot="chosen-bar"
-          >
-            <span className="text-[15px] leading-5 font-medium text-ink tabular">
-              {chosen.length} chosen
-            </span>
-            <Link href="/" className={cn(primary, "h-10")}>
-              Done
-            </Link>
-          </div>
-        )}
+        {/* the count and Done stay in reach while the grid scrolls, below the side list's width
+            (the phone audit: they appeared only after four screens of names) */}
+        <div className="sticky bottom-3 z-40 mt-6 flex items-center justify-between gap-3 rounded-full border border-rule bg-raised py-2 pr-2 pl-5 shadow-[0_6px_24px_-8px_color-mix(in_srgb,var(--c-ink)_30%,transparent)] lg:hidden" data-slot="picker-bar">
+          <span className="text-[15px] leading-5 font-medium text-ink tabular">
+            {chosen.length} chosen
+          </span>
+          <Link href="/" className={cn(primary, "h-10 px-4 text-[14px]")}>
+            Done
+          </Link>
+        </div>
       </div>
 
       <aside aria-labelledby="chosen-title" className="min-w-0 lg:sticky lg:top-6 lg:self-start lg:border-l lg:border-rule lg:pl-8" data-slot="chosen">

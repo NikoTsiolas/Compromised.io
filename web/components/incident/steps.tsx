@@ -135,7 +135,10 @@ export function Steps({
             title: step.title,
             detail: step.detail,
             why: step.why,
-            effort: step.effort === "No time now" ? "Ongoing" : step.effort,
+            effort: step.effort,
+            // a step that takes no time is something to keep in mind, not to tick (the round 2
+            // audit: "Wait for … to say what was taken" as a tickbox read as busywork)
+            note: /^no time/i.test(step.effort),
             sourceUrl: step.source_url,
             sourceName: step.source_name,
             people: (base[step.id] ?? 0) + (signedIn && done.includes(step.id) ? 1 : 0),

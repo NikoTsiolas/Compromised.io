@@ -11,9 +11,8 @@ import { Suspense, ViewTransition } from "react";
 import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
-import { HomeHeading, HomeView } from "@/components/home/home-view";
+import { HomeView } from "@/components/home/home-view";
 import { YourHome, type YourHomeData } from "@/components/home/your-home";
-import type { ProgressService } from "@/components/account/account-view";
 import { accountApi, currentSession, type Service } from "@/lib/account";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { AppShell } from "@/components/shell/app-shell";
@@ -77,15 +76,10 @@ async function yours(): Promise<YourHomeData | null> {
   ]);
   if (me?.status !== 200 || services?.status !== 200) return null;
   const items = feed?.status === 200 ? (feed.body as EventPage).events.map(toFeedItem).map(withLogo) : [];
-  // Incidents whose steps the reader started and has not finished lead Home's "Next".
-  const started = new Set(
-    progress?.status === 200
-      ? (progress.body as { services: ProgressService[] }).services.flatMap((s) =>
-          s.incidents.filter((i) => i.done_count > 0 && !i.handled).map((i) => String(i.id)),
-        )
-      : [],
-  );
-  const lead = pickLead(items, started);
+  // an incident the reader started and has not finished comes before one they have not touched
+  type Started = { services: { incidents: { id: number; handled: boolean }[] }[] };
+  const started = progress?.status === 200 ? (progress.body as Started).services.flatMap((p) => p.incidents).filter((i) => !i.handled) : [];
+  const lead = items.find((i) => started.some((s) => String(s.id) === i.id)) ?? pickLead(items);
   return {
     services: (services.body as { services: Service[] }).services.map((s) => s.name),
     items,
@@ -126,9 +120,8 @@ async function FirstPage() {
       />
       {/* the reader's services and what asks something of them, then everything else; an
           incident already shown up there is not shown again below */}
-      <HomeHeading />
       <YourHome signedIn={mine} />
-      <HomeView heading={false} items={items} views={views} exclude={mine ? mine.items.slice(0, 7).map((i) => i.id) : []} />
+      <HomeView items={items} views={views} exclude={mine ? mine.items.slice(0, 7).map((i) => i.id) : []} />
     </>
   );
 }

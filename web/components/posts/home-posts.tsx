@@ -49,14 +49,13 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
   const id = `featured-${item.id}-headline`;
   return (
     <article aria-labelledby={id} data-slot="featured" className="flex min-w-0 flex-col">
-      {/* The picture and the headline share one grid cell, so a long headline (large text, 200%
-          zoom) makes the frame taller instead of spilling over what is above it (round 1 phone
-          audit: SAP's headline was drawn over the Choose band). */}
-      <div className="featured-frame relative grid grid-cols-[minmax(0,1fr)]">
-        <PostPicture item={item} morph eager className="aspect-[4/3] w-full min-w-0 self-stretch rounded-[20px] [grid-area:1/1] [--pic-foot:38%] sm:aspect-[16/10] sm:[--pic-foot:34%]" />
-        {/* the headline over the picture's foot, on a soft dark fade so it reads on any photo */}
-        <div className="featured-band z-[1] self-end rounded-b-[20px] px-5 pt-16 pb-5 [grid-area:1/1] sm:px-7 sm:pt-24 sm:pb-6">
-          <h2 id={id} className="text-[24px] leading-[29px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[30px] sm:leading-[36px] xl:text-[34px] xl:leading-[40px]">
+      {/* The headline on a solid dark strip at the picture's foot. It was set over the picture on
+          a dark fade, which was a gradient (the owner's ban) and, at large text, ran over what
+          followed; the strip grows with its headline. */}
+      <div className="relative overflow-hidden rounded-[20px]">
+        <PostPicture item={item} morph eager className="aspect-[16/10] rounded-none" />
+        <div className="bg-[#15171c] px-5 py-4 sm:px-7 sm:py-5">
+          <h2 id={id} className="text-[22px] leading-[28px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[28px] sm:leading-[34px] xl:text-[32px] xl:leading-[38px]">
             {href ? (
               <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                 {a.headline}
@@ -68,14 +67,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
         </div>
       </div>
       <div className="mt-4 flex max-w-[72ch] flex-col gap-2">
-        {/* the verdict and what it means for customers, as every other post has it (round 1
-            audits: the lead was the only post with no verdict) */}
-        {item.verdict && (
-          <div className="flex flex-col gap-1" data-slot="featured-verdict">
-            <VerdictTag level={item.verdict.level} label={item.verdict.label} className="text-[15px] leading-[22px]" />
-            {item.verdict.reason && <p className="text-[15px] leading-[22px] text-ink">{item.verdict.reason}</p>}
-          </div>
-        )}
+        {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
         {a.what && (
           <p className="line-clamp-3 text-[16px] leading-6 text-ink-2" data-slot="what">
             {a.what.ai && <AiLabel />}
@@ -108,7 +100,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
           const href = hrefOf(item);
           return (
             <li key={item.id}>
-              <article aria-label={a.headline} className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 max-[359px]:grid-cols-1 max-[359px]:gap-2">
+              <article aria-label={a.headline} className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4">
                 {/* the shape of most publishers' pictures (16:9 to 1.91:1), so a wide graphic,
                     often a logo, keeps its words rather than being cut like a photo */}
                 <PostPicture item={item} size="small" className="aspect-[16/9] rounded-[10px]" />
@@ -174,11 +166,9 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
           · <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px]" />
         </span>
       </div>
-      {a.todo && (
-        <div className="mt-2">
-          <Todo item={item} compact />
-        </div>
-      )}
+      <div className="mt-2">
+        <Todo item={item} compact />
+      </div>
     </article>
   );
 }

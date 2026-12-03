@@ -128,8 +128,9 @@ async function Rules() {
         Trending ranks events by how many independent sources covered them recently. Every news
         outlet or official source that reported an event in the last {s.trending.window_hours}{" "}
         hours adds one point, halved for every {s.trending.half_life_hours} hours since its latest
-        report on it. Attackers&apos; own claims add nothing. Nothing else counts: Compromised
-        does not track views, clicks or shares.
+        report on it. Attackers&apos; own claims add nothing. Nothing else counts: views are
+        counted once per reader per half hour and shown on each incident, but they never affect a
+        ranking or a score.
       </p>
     </>
   );

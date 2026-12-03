@@ -40,58 +40,6 @@ const ORDER: Record<VerdictLevel, number> = { act_now: 0, worth_checking: 1, not
 const FOR_YOU = 6;
 const noop = () => () => {};
 
-/** The incidents whose steps this browser has ticked (components/incident/steps.tsx keeps them),
- * by id, with the ticked step ids: sent only to our own /api/for-you to choose the lead. */
-function startedHere(): Record<string, string[]> {
-  const started: Record<string, string[]> = {};
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      const id = key?.match(/^compromised:steps:(\d+)$/)?.[1];
-      if (!id) continue;
-      const list = JSON.parse(localStorage.getItem(key!) ?? "[]") as unknown;
-      if (Array.isArray(list) && list.length) started[id] = list.filter((x): x is string => typeof x === "string");
-    }
-  } catch {
-    // storage blocked: nothing started here
-  }
-  return started;
-}
-
-const VISIT_KEY = "compromised:home-visit:v1";
-const VISIT_SESSION = "compromised:home-visit:this-tab";
-
-/** When this reader last opened Home in this browser before the current visit, or null on a
- * first visit. A visit lasts as long as the tab, so reloading keeps the same "new" marks. */
-function useLastVisit(): number | null {
-  const [last, setLast] = useState<number | null>(null);
-  useEffect(() => {
-    try {
-      const held = sessionStorage.getItem(VISIT_SESSION);
-      let previous: string | null;
-      if (held !== null) previous = held || null;
-      else {
-        previous = localStorage.getItem(VISIT_KEY);
-        sessionStorage.setItem(VISIT_SESSION, previous ?? "");
-        localStorage.setItem(VISIT_KEY, new Date().toISOString());
-      }
-      const at = previous ? Date.parse(previous) : NaN;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the browser's storage is known only here
-      if (!Number.isNaN(at)) setLast(at);
-    } catch {
-      // storage blocked: no "new" marks
-    }
-  }, []);
-  return last;
-}
-
-/** When an incident last had a report: its newest source's date. */
-export function latestReport(item: FeedItem): string {
-  return [item.publishedAt, ...item.sources.map((s) => s.publishedAt)]
-    .filter(Boolean)
-    .reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
-}
-
 export function YourHome({ signedIn }: { signedIn: YourHomeData | null }) {
   const kept = useWatchlist();
   // The browser's list is unknown on the server: signed out, this part is drawn after hydration.
@@ -106,7 +54,7 @@ export function YourHome({ signedIn }: { signedIn: YourHomeData | null }) {
   useEffect(() => {
     if (signedIn || !kept.length) return;
     let live = true;
-    fetch("/api/for-you", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ services: kept, started: startedHere() }) })
+    fetch("/api/for-you", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ services: kept }) })
       .then((r) => (r.ok ? r.json() : { items: [], lead: null }))
       .catch(() => ({ items: [], lead: null }))
       .then((body: { items: FeedItem[]; lead: LeadSteps | null }) => {
@@ -132,7 +80,7 @@ function FirstVisit({ signedIn }: { signedIn: boolean }) {
   return (
     <section
       aria-label="Choose your services"
-      className="mb-6 flex items-center justify-between gap-x-4 gap-y-3 border-b max-[359px]:flex-wrap border-rule pb-4 sm:mb-10 sm:pb-6"
+      className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-rule pb-4 sm:mb-10 sm:pb-6"
       data-slot="first-visit"
     >
       <div className="min-w-0">
@@ -199,23 +147,40 @@ function Because({ item }: { item: FeedItem }) {
   );
 }
 
-/** Each of the reader's services and the most pressing verdict among its incidents in our log. */
+/** When this browser last showed Home: read once, then moved on to now, so "New" means new since
+ * the visit before this one (the desktop audit: a returning reader's first question is what is
+ * new since last time). Kept in this browser only. */
+const VISIT_KEY = "compromised:last-visit";
+function useLastVisit(): number | null {
+  const [last, setLast] = useState<number | null>(null);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(VISIT_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- this browser's own record
+      setLast(raw ? Number(raw) : null);
+      localStorage.setItem(VISIT_KEY, String(Date.now()));
+    } catch {
+      // storage blocked: nothing is marked new
+    }
+  }, []);
+  return last;
+}
+
+/** Each of the reader's services: the most pressing verdict among its incidents in our log, the
+ * date of its latest report, and whether that is new since the last visit; new ones first. */
 function Glance({ services, items, loading }: { services: string[]; items: FeedItem[]; loading: boolean }) {
-  const lastVisit = useLastVisit();
-  // Newest change first (round 1 desktop audit: Marco could not say what was new since last
-  // week); services with nothing in our log keep the order they were chosen in, after the rest.
-  const rows = useMemo(
-    () =>
-      services
-        .map((name, order) => {
-          const mine = items.filter((i) => i.because?.some((b) => b.name.toLowerCase() === name.toLowerCase()));
-          const worst = [...mine].sort((a, b) => ORDER[a.verdict?.level ?? "no_action"] - ORDER[b.verdict?.level ?? "no_action"])[0];
-          const latest = mine.map(latestReport).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
-          return { name, order, worst, latest, logo: mine.find((i) => i.logo?.title === name)?.logo ?? null };
-        })
-        .sort((a, b) => (a.latest && b.latest ? Date.parse(b.latest) - Date.parse(a.latest) : a.latest ? -1 : b.latest ? 1 : a.order - b.order)),
-    [services, items],
-  );
+  const last = useLastVisit();
+  const rows = useMemo(() => {
+    const list = services.map((name) => {
+      const mine = items.filter((i) => i.because?.some((b) => b.name.toLowerCase() === name.toLowerCase()));
+      const worst = [...mine].sort((a, b) => ORDER[a.verdict?.level ?? "no_action"] - ORDER[b.verdict?.level ?? "no_action"])[0];
+      const latest = mine.reduce<string | null>((m, i) => (!m || i.publishedAt > m ? i.publishedAt : m), null);
+      return { name, worst, latest, logo: mine.find((i) => i.logo?.title === name)?.logo ?? null };
+    });
+    return list.sort((a, b) => (b.latest ?? "").localeCompare(a.latest ?? ""));
+  }, [services, items]);
+  const isNew = (latest: string | null) => Boolean(latest && last && Date.parse(latest) > last);
+  const fresh = rows.filter((r) => isNew(r.latest)).length;
   const asking = rows.filter((r) => r.worst?.verdict && ORDER[r.worst.verdict.level] <= 1).length;
   return (
     <section aria-labelledby="glance-title" data-slot="glance">
@@ -227,30 +192,34 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
           Change
         </Link>
       </div>
-      <p className="mt-1 text-[15px] leading-[22px] text-ink-3" aria-live="polite">
+      <p className="mt-1 text-[15px] leading-[22px] text-ink-3" aria-live="polite" data-slot="glance-summary">
         {loading
           ? "Checking our log…"
-          : asking === 0
-            ? `Nothing in our log asks anything of their customers right now.`
-            : `${asking} of ${services.length} ${asking === 1 ? "has an incident" : "have incidents"} that ${asking === 1 ? "asks" : "ask"} something of customers.`}
+          : [
+              fresh > 0 ? `${fresh} with something new since your last visit.` : last ? "Nothing new since your last visit." : null,
+              asking === 0
+                ? "Nothing in our log asks anything of their customers right now."
+                : `${asking} of ${services.length} ${asking === 1 ? "has an incident" : "have incidents"} that ${asking === 1 ? "asks" : "ask"} something of customers.`,
+            ]
+              .filter(Boolean)
+              .join(" ")}
       </p>
-      {/* in rem, so large text gives fewer, wider tiles instead of cut names */}
-      <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))]" aria-label="Your services">
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]" aria-label="Your services">
         {rows.map(({ name, worst, latest, logo }) => {
-          const fresh = lastVisit !== null && latest !== null && Date.parse(latest) > lastVisit;
           const href = worst ? `/events/${worst.id}` : `/everything?company=${encodeURIComponent(name)}`;
+          const fresh = isNew(latest);
           return (
             <li key={name}>
               <Link
                 href={href}
-                className="flex h-full min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-3.5 transition-colors duration-(--motion-fast) hover:border-ink-3"
+                className="flex h-full min-w-0 flex-col gap-2.5 rounded-[12px] border border-rule bg-raised p-3.5 transition-colors duration-(--motion-fast) hover:border-ink-3"
                 data-slot="service"
                 data-state={worst?.verdict?.level ?? "none"}
                 data-new={fresh || undefined}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <CompanyAvatar organization={name} logo={logo} size="sm" />
-                  <span className="min-w-0 text-[15px] leading-5 font-medium [overflow-wrap:anywhere] text-ink">{name}</span>
+                  <span className="min-w-0 text-[15px] leading-5 font-medium break-words text-ink">{name}</span>
                 </span>
                 {worst?.verdict ? (
                   <VerdictTag level={worst.verdict.level} label={worst.verdict.label} />
@@ -258,11 +227,9 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
                   <span className="text-[13px] leading-[18px] text-ink-3">{loading ? "Checking…" : "No reports in our log"}</span>
                 )}
                 {latest && (
-                  <span className="mt-auto flex flex-wrap items-baseline gap-x-2 text-[13px] leading-[18px]" data-slot="latest-report">
-                    {fresh && <span className="font-bold text-ink" data-slot="new-since">New since your last visit</span>}
-                    <span className="text-ink-3">
-                      Latest report <LocalTime iso={latest} style="day" />
-                    </span>
+                  <span className="flex items-center gap-1.5 text-[12px] leading-4 text-ink-3">
+                    {fresh && <span className="rounded-[4px] bg-ink px-1.5 py-px text-[11px] font-bold text-background">New</span>}
+                    Latest report <LocalTime iso={latest} style="day" />
                   </span>
                 )}
               </Link>

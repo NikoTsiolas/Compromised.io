@@ -78,15 +78,14 @@ test("the page shows the organization, trust label with score and sources", asyn
   await expect(event).toContainText("1Password");
   const trust = event.getByRole("img", { name: /^Trust:/ });
   await expect(trust).toHaveAccessibleName(/Reported by 3 news outlets/);
-  await expect(trust).toHaveText("70/100");
-  // Named for what it is, in its own tile, with how it is worked out a click away.
-  await expect(event.getByRole("meter", { name: /^Evidence confidence/ })).toBeVisible();
-  await expect(event.locator("[data-tile=trust]")).toContainText("70/100");
+  // The gauge shows the score; beside it, the outlets it counted (said once, the round 2 audit).
+  await expect(trust).toHaveText("BleepingComputer, Security Affairs, The Hacker News");
+  await expect(event.getByRole("meter", { name: /^Evidence confidence/ })).toHaveAttribute("aria-valuenow", "70");
   await expect(event.getByRole("link", { name: "How we score" }).first()).toHaveAttribute("href", "/how-we-score");
   await expect(trust).toHaveAccessibleName(/Sources: BleepingComputer, Security Affairs, The Hacker News$/);
 });
 
-test("the evidence cell copies as it reads: the score once, no hidden sentence beside it", async ({ page }) => {
+test("the evidence cell copies as it reads: the outlets once, no hidden sentence beside it", async ({ page }) => {
   await openEvent(page, ONEPASSWORD);
   const cell = page.getByRole("main").locator("[data-tile=trust]");
   // What a reader gets by selecting the cell and copying it (Niko's paste of the SAP page read
@@ -99,7 +98,7 @@ test("the evidence cell copies as it reads: the score once, no hidden sentence b
     selection.addRange(range);
     return selection.toString();
   });
-  expect(copied.match(/70\/100/g)).toHaveLength(1);
+  expect(copied.match(/BleepingComputer/g)).toHaveLength(1);
   expect(copied).not.toContain("Sources:");
   expect(copied).not.toContain("Reported by");
 });

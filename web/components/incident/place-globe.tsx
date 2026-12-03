@@ -27,9 +27,8 @@ export function PlaceGlobe({
     <figure className={cn("place-globe flex items-center gap-4", className)} data-level={level ?? undefined} data-slot="place">
       <DotGlobe lat={point[0]} lon={point[1]} size={size} label={`Globe showing ${country.name}${who}`} />
       <figcaption className="min-w-0 text-[14px] leading-5 text-ink-2">
-        <span className="block text-[12px] leading-4 text-ink-3">Based in</span>
         <span className="font-bold text-ink">{country.name}</span>
-        {organisation && <span className="block text-[13px] leading-[18px] text-ink-3">{organisation}</span>}
+        <span className="block text-[13px] leading-[18px] text-ink-3">{organisation ? `Where ${organisation} is based` : "Where it is based"}</span>
       </figcaption>
     </figure>
   );

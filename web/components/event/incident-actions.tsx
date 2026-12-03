@@ -61,15 +61,21 @@ export function IncidentActions({
   item,
   extras,
   sharer = null,
+  inServices = null,
 }: {
   item: FeedItem;
   extras?: PlainExtras;
   /** A signed-in reader: Share opens the share sheet, whose link can carry their display name. */
   sharer?: { csrf: string; displayName: string | null } | null;
+  /** Signed in, whether the organisation is among the reader's services: there is one list, the
+   * account's, so the action adds it there rather than to this browser (the phone audit). */
+  inServices?: boolean | null;
 }) {
   const list = useWatchlist();
   const org = item.organization;
-  const watched = org ? isWatched(list, org) : false;
+  const signedIn = Boolean(sharer);
+  const [added, setAdded] = useState(Boolean(inServices));
+  const watched = org ? (signedIn ? added : isWatched(list, org)) : false;
   const [said, say] = useSaid();
   const here = () => window.location.href.split("#")[0];
 
@@ -96,17 +102,31 @@ export function IncidentActions({
           <button
             type="button"
             aria-pressed={watched}
-            aria-label={`Watch ${org}`}
-            onClick={() => toggleWatch(org)}
+            aria-label={signedIn ? `Add ${org} to your services` : `Watch ${org}`}
+            onClick={async () => {
+              if (!signedIn) return toggleWatch(org);
+              if (added) return;
+              const r = await fetch("/api/services", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ action: "add", name: org, csrf: sharer!.csrf }),
+              }).catch(() => null);
+              if (r?.ok) setAdded(true);
+              else say("Could not add it. Please try again.");
+            }}
             data-slot="primary"
-            className={cn(watched ? cn(command, "h-11 border-ink px-5 text-[15px]") : primary, "max-sm:w-full")}
+            // secondary on a phone, so the verdict and the first step are what the eye meets first
+            className={cn(
+              watched ? cn(command, "h-11 border-ink px-5 text-[15px]") : primary,
+              !watched && "max-sm:border max-sm:border-ink max-sm:bg-transparent max-sm:text-ink",
+            )}
           >
             {watched ? <Check aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-            {watched ? `Watching ${org}` : `Watch ${org}`}
+            {signedIn ? (watched ? `${org} is in your services` : `Add ${org} to your services`) : watched ? `Watching ${org}` : `Watch ${org}`}
           </button>
         ) : (
           item.url && (
-            <a href={item.url} target="_blank" rel="noopener noreferrer" data-slot="primary" className={cn(primary, "max-sm:w-full")}>
+            <a href={item.url} target="_blank" rel="noopener noreferrer" data-slot="primary" className={cn(primary, "max-sm:border max-sm:border-ink max-sm:bg-transparent max-sm:text-ink")}>
               <ExternalLink aria-hidden className="size-4" />
               Read the first report
             </a>
@@ -117,14 +137,14 @@ export function IncidentActions({
             {sharer ? (
               <ShareSheet event={Number(item.id)} title={answer(item).headline} sharer={sharer} say={say} />
             ) : (
-              <button type="button" onClick={share} className={command}>
+              <button type="button" onClick={share} className={cn(command, "pointer-coarse:h-11")}>
                 <Share aria-hidden className="size-4" />
                 Share
               </button>
             )}
           </li>
           <li>
-            <button type="button" onClick={copySummary} className={command}>
+            <button type="button" onClick={copySummary} className={cn(command, "pointer-coarse:h-11")}>
               <ClipboardCopy aria-hidden className="size-4" />
               Copy a plain summary
             </button>
@@ -194,7 +214,7 @@ function ShareSheet({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className={command} data-slot="share">
+      <PopoverTrigger className={cn(command, "pointer-coarse:h-11")} data-slot="share">
         <Share aria-hidden className="size-4" />
         Share
       </PopoverTrigger>

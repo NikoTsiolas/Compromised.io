@@ -16,19 +16,8 @@ const MAX_NAME = 100;
 export async function POST(request: Request) {
   const raw = await request.text();
   let names: unknown;
-  // The incidents whose steps this browser has ticked, by id, with the ticked step ids: used only
-  // to choose which incident Home leads with, never sent on or kept.
-  let started: Record<string, string[]> = {};
   try {
-    const body = raw.length <= MAX_BODY_BYTES ? (JSON.parse(raw) as { services?: unknown; started?: unknown }) : null;
-    names = body?.services ?? null;
-    if (body?.started && typeof body.started === "object" && !Array.isArray(body.started)) {
-      started = Object.fromEntries(
-        Object.entries(body.started as Record<string, unknown>)
-          .filter(([id, done]) => /^\d{1,12}$/.test(id) && Array.isArray(done) && done.every((d) => typeof d === "string"))
-          .slice(0, MAX_SERVICES),
-      ) as Record<string, string[]>;
-    }
+    names = raw.length <= MAX_BODY_BYTES ? (JSON.parse(raw) as { services?: unknown }).services : null;
   } catch {
     names = null;
   }
@@ -50,13 +39,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "For you is unavailable" }, { status, headers: NO_STORE });
   }
   const items = (answer.body as EventPage).events.map(toFeedItem).map(withLogo);
-  // A started incident leads unless every one of its steps is ticked here.
-  let lead = pickLead(items, new Set(Object.keys(started)));
-  let steps = lead ? await leadSteps(lead.id, null) : null;
-  if (lead && steps && started[lead.id] && steps.steps.every((s) => started[lead!.id].includes(s.id))) {
-    const rest = new Set(Object.keys(started).filter((id) => id !== lead!.id));
-    lead = pickLead(items.filter((i) => i.id !== lead!.id), rest);
-    steps = lead ? await leadSteps(lead.id, null) : null;
-  }
-  return Response.json({ items, lead: steps }, { headers: NO_STORE });
+  const lead = pickLead(items);
+  return Response.json({ items, lead: lead ? await leadSteps(lead.id, null) : null }, { headers: NO_STORE });
 }

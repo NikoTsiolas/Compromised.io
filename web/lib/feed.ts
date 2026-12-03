@@ -102,12 +102,18 @@ export type FeedItem = {
   guidance?: string | null;
   /** The verdict's level and label for a customer of the organisation (v1 layouts, #29); null
    * for non-incidents or before it is assessed. */
-  verdict?: { level: VerdictLevel; label: string; reason?: string | null } | null;
+  verdict?: { level: VerdictLevel; label: string } | null;
   /** Real page views. */
   views?: number;
   /** Why a reader's feed holds it: the reader's services it touches (signed-in feed, or the
    * signed-out feed for the services kept in this browser). */
   because?: { name: string; key: string | null; role: string }[];
+  /** The first general step, for a card. */
+  firstStep?: string | null;
+  /** A plain sentence written by fixed rules (CISA catalog entries), never labelled AI. */
+  plainSummary?: string | null;
+  /** "listed": the date is when CISA listed it. */
+  dateKind?: "listed" | "reported";
 };
 
 export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
@@ -136,6 +142,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     organizationKey: event.organization_key ?? null,
     vendor: event.organization_vendor ?? null,
     summary: event.summary,
+    plainSummary: event.plain_summary ?? null,
     category: event.category,
     categoryName: event.category_label,
     logoKey: event.logo_key,
@@ -161,10 +168,10 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     hit: event.organization_hit,
     investigating: event.investigating ?? false,
     release: event.release ?? null,
-    verdict: event.verdict
-      ? { level: event.verdict.level, label: event.verdict.label, reason: event.verdict.reason ?? null }
-      : null,
+    verdict: event.verdict ? { level: event.verdict.level, label: event.verdict.label } : null,
     views: event.views ?? 0,
+    firstStep: event.first_step?.title ?? null,
+    dateKind: event.date_kind,
     because: (event as FeedEvent & { because?: { name: string; key: string | null; role: string }[] }).because?.map((b) => ({
       name: b.name,
       key: b.key,

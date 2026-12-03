@@ -7,10 +7,8 @@
 // It is about customers in general, never about this reader, and says so with the API's caution;
 // one written with a model carries the AI label. "Not enough known yet" is a verdict too, drawn
 // in ink with an outlined mark, because most incidents start there.
-import Link from "next/link";
-
-import type { Verdict as VerdictData, VerdictLevel } from "@/lib/api";
-import { VERDICT, VERDICT_MEANING } from "@/lib/incident";
+import type { Verdict as VerdictData } from "@/lib/api";
+import { VERDICT } from "@/lib/incident";
 import { cn } from "@/lib/utils";
 import { AiTag } from "@/components/incident/steps";
 
@@ -47,27 +45,5 @@ export function Verdict({ verdict, customersOf }: { verdict: VerdictData; custom
         </span>
       </p>
     </div>
-  );
-}
-
-/** "What Worth checking means" (round 1 phone audit: Dana could not find what the verdict meant
- * without leaving a shared link): the level's meaning, and the way to how we decide. */
-export function VerdictMeaning({ level }: { level: VerdictLevel }) {
-  const shown = VERDICT[level] ?? VERDICT.not_enough_known;
-  return (
-    <details className="group text-[15px] leading-[22px]" data-slot="verdict-meaning">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink [&::-webkit-details-marker]:hidden">
-        What &ldquo;{shown.label}&rdquo; means
-      </summary>
-      <div className="mt-1 flex max-w-[60ch] flex-col gap-2 text-ink-2">
-        <p>{VERDICT_MEANING[level] ?? VERDICT_MEANING.not_enough_known}</p>
-        <p className="text-[14px] leading-5">
-          It is about customers in general, not about you.{" "}
-          <Link href="/how-we-score" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
-            How we decide
-          </Link>
-        </p>
-      </div>
-    </details>
   );
 }

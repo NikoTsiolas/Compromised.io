@@ -102,7 +102,7 @@ test("each step says why, how long and where it comes from, with the guidance's 
   await open(page, ONEPASSWORD);
   const todo = section(page, "event-do");
   const steps = todo.getByRole("list", { name: "Steps" }).getByRole("listitem");
-  expect(await steps.count()).toBeGreaterThanOrEqual(2);
+  expect(await steps.count()).toBeGreaterThanOrEqual(1);
   const first = steps.first();
   // The time shows at once; why it helps and where it comes from sit behind one disclosure.
   await expect(first.locator(".prt-meta")).toContainText(/\S/);
@@ -130,11 +130,13 @@ test("signed out, ticks are kept in this browser, the bar counts them, and Mark 
 
   // Saved ticks are drawn as they are on load: the bar says so without replaying anything.
   await expect(section(page, "event-do").getByRole("progressbar", { name: "Steps done on this incident" })).toHaveAttribute("aria-valuenow", "1");
-  await section(page, "event-do").getByRole("button", { name: "Mark all as done" }).click();
-  for (const box of await section(page, "event-do").getByRole("checkbox").all()) await expect(box).toHaveAttribute("aria-checked", "true");
+  // 1Password's other step is something to keep in mind: a note, outside the count, not a box.
+  await expect(section(page, "event-do").locator("[data-slot=notes]")).toContainText("Be wary of messages");
   await expect(section(page, "event-do").locator("[data-slot=tracker] .prt-title")).toHaveText("All done");
   await section(page, "event-do").getByRole("button", { name: "Untick all" }).click();
   await expect(section(page, "event-do").getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
+  await section(page, "event-do").getByRole("button", { name: "Mark all as done" }).click();
+  for (const box of await section(page, "event-do").getByRole("checkbox").all()) await expect(box).toHaveAttribute("aria-checked", "true");
 });
 
 test("signed in, a tick is kept on the account and counted for everyone; reactions are counted for all to see", async ({ browser }) => {
@@ -221,7 +223,10 @@ test("on a phone, what to do and the story come before the side column, and the 
   await expect(bar).toBeInViewport();
   await page.mouse.wheel(0, 600);
   await expect(bar).not.toBeInViewport();
+  // it rests only near the top or the end of the page, never over content in between
   await page.mouse.wheel(0, -200);
+  await expect(bar).not.toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(bar).toBeInViewport();
   const box = (await section(page, "event-do").getByRole("checkbox").first().boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(24);
@@ -319,7 +324,7 @@ test("the organisation's stated country is marked on a globe beside the picture,
   await open(page, ONEPASSWORD);
   const globe = page.getByRole("img", { name: /^Globe showing .+, where 1Password is based$/ });
   await expect(globe).toBeVisible();
-  await expect(page.locator("[data-slot=place]").first()).toContainText("Based in");
+  await expect(page.locator("[data-slot=place]").first()).toContainText("Where 1Password is based");
   await expect(page.locator("main:visible [data-slot=header] [data-slot=kind]")).not.toContainText("Based in");
   // Research with no organisation's country: no globe, and the page still reads finished.
   await page.goto("/t/research");

@@ -140,3 +140,48 @@
     transition: none;
   }
 }
+
+/* Every item says its name (the baseline audit, 2026-12-02: icons without words, except the
+   current one, were guesswork). The name sits under the icon on every item; the chosen one is
+   marked by the tile and by weight. This replaces the block's opening of the chosen item's name. */
+.tbb-tab,
+.tbb-tab[data-on] {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 52px;
+  min-width: 56px;
+  padding: 0 8px;
+}
+.tbb-name,
+.tbb-tab[data-on] .tbb-name {
+  display: block;
+  grid-template-columns: none;
+  transition: none;
+}
+.tbb-name > span,
+.tbb-tab[data-on] .tbb-name > span {
+  display: block;
+  padding-left: 0;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--c-ink-2);
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+.tbb-tab[data-on] .tbb-name > span {
+  font-weight: 700;
+  color: var(--c-ink);
+}
+@media (max-width: 374px) {
+  .tbb-tab,
+  .tbb-tab[data-on] {
+    min-width: 48px;
+    padding: 0 4px;
+  }
+  .tbb-name > span {
+    font-size: 10px;
+  }
+}

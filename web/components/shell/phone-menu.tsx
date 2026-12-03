@@ -19,6 +19,9 @@ export function PhoneMenu({ current, profile }: { current?: Place; profile: Reac
         render={
           <button type="button" className="tbb-tab" aria-label="Menu">
             <Menu className="tbb-icon" size={18} strokeWidth={2} aria-hidden />
+            <span className="tbb-name" aria-hidden="true">
+              <span>Menu</span>
+            </span>
           </button>
         }
       />

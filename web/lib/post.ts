@@ -35,7 +35,9 @@ export function answer(item: FeedItem): Answer {
     ? { text: item.release.summary, ai: false }
     : item.summary
       ? { text: item.summary, ai: true }
-      : item.excerpt
+      : item.plainSummary
+        ? { text: item.plainSummary, ai: false }
+        : item.excerpt
         ? { text: tidyExcerpt(item.excerpt), ai: false }
         : null;
   const claimed = item.trust?.status === "claimed";

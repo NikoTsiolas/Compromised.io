@@ -298,17 +298,18 @@ function WatchlistPanel({
           Your list
         </h2>
         <Link
-          href="/?watching=1"
+          href="/services"
           className="text-xs font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
         >
-          Show in the Feed
+          Change your services
         </Link>
       </div>
       {list.length === 0 ? (
         <p className="mt-2 text-[14px] leading-5 text-ink-2">
           Your list is empty.{" "}
           <span className="text-ink-3">
-            Press Watch on a result, or on a post in the Feed, to keep a name here.
+            Press Watch on a result, or choose your services, to keep a name here. It is the same
+            list Home shows first.
           </span>
         </p>
       ) : (

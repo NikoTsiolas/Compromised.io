@@ -96,6 +96,12 @@ export type FeedEvent = {
   reactions?: Reactions;
   /** Null for non-incidents. */
   verdict?: Verdict | null;
+  /** The first general step, for a card (contract section 13); null with no guidance. */
+  first_step?: { id: string; title: string } | null;
+  /** A plain sentence written by fixed rules for CISA catalog entries; null otherwise. */
+  plain_summary?: string | null;
+  /** "listed": the date is when CISA added it to its list, not when it was first reported. */
+  date_kind?: "listed" | "reported";
 };
 
 /** One role in an incident (#22) and the evidence for it. */

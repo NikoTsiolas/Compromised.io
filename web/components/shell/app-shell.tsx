@@ -37,6 +37,13 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+      {/* the first stop for a keyboard: past the menu to the page (the baseline audit: 17 stops before content) */}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-[15px] font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to the page
+      </a>
       <SideMenu current={current} profile={<Profile current={current} />} />
       <div className="flex min-h-dvh min-w-0 flex-col">
         <ViewTransition name="site-header" default="none">
@@ -51,6 +58,7 @@ export function AppShell({
               <Link
                 href="/search"
                 aria-label="Search"
+                title="Search"
                 className="grid size-10 place-items-center rounded-full bg-raised text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink md:hidden"
               >
                 <Search aria-hidden className="size-[18px]" strokeWidth={1.75} />
@@ -64,7 +72,7 @@ export function AppShell({
         </ViewTransition>
         {/* the reading sheet: the page's own ground under the content and the footer */}
         <div className="sheet flex flex-1 flex-col">
-          <main id="main" className={`${CONTENT} flex-1 pt-4 pb-10 lg:pt-8`}>
+          <main id="main" tabIndex={-1} className={`${CONTENT} flex-1 pt-4 pb-10 outline-none lg:pt-8`}>
             {children}
           </main>
           <SiteFooter status={status} />

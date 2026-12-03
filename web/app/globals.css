@@ -37,6 +37,8 @@
   --c-verdict-act: #b45309;
   --c-verdict-check: #2d5bb0;
   --c-verdict-clear: #1f7a46;
+  /* a step done: a teal no verdict uses (the round 2 audit) */
+  --c-done: #0f766e;
 
   /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
      1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
@@ -96,6 +98,7 @@
   --c-verdict-act: #f59e0b;
   --c-verdict-check: #7ea6ec;
   --c-verdict-clear: #4fbf80;
+  --c-done: #2dd4bf;
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
      #111; on the brand's #09090B each is a touch higher). */
@@ -166,19 +169,6 @@
   }
   body {
     @apply bg-background text-foreground;
-  }
-  /* A long word (a company's name, "Cyberattack," at 200% zoom) breaks rather than pushing the
-     page sideways (round 1 phone audit). */
-  h1, h2, h3, h4, p, li, dd {
-    overflow-wrap: break-word;
-  }
-  /* The browser's own blue clear cross belongs to no design: search fields that need one draw
-     their own "Clear" (the picker). */
-  input[type="search"]::-webkit-search-cancel-button,
-  input[type="search"]::-webkit-search-decoration {
-    -webkit-appearance: none;
-    appearance: none;
-    display: none;
   }
   :focus-visible {
     outline: 2px solid var(--c-focus);
@@ -376,14 +366,6 @@
 @container (min-width: 240px) and (min-height: 150px) { .post-pic-name { display: block; } }
 @media (scripting: none) { .post-pic-img { opacity: 1; } }
 
-/* The featured headline sits on a soft dark fade over the picture's foot, as the direction
-   contract says: a legibility shade, not decoration (the owner's ban is on gradient washes used
-   as colour). It is darkest where the words are: at least 80% ink behind the headline's lines,
-   so white text keeps AA over a white photo, and clear above them. */
-.featured-band {
-  background: linear-gradient(to top, rgb(17 17 17 / 0.86) 0%, rgb(17 17 17 / 0.8) 62%, rgb(17 17 17 / 0) 100%);
-}
-
 /* A theme's row: a scroller with no visible bar; the buttons and a swipe move it. */
 .theme-track { scrollbar-width: none; overscroll-behavior-x: contain; }
 .theme-track::-webkit-scrollbar { display: none; }
@@ -402,22 +384,6 @@
    mark): no fade on an empty ground; the headline stays where it is, at the frame's foot, set in
    ink on the plain ground, so nothing moves when a photo turns out to be a logo or fails. A logo
    shown whole keeps clear of it (--pic-foot). */
-[data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band { background: none; }
-[data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band h2 { color: var(--c-ink); }
-/* The organisation's mark keeps clear of the headline band too, as a logo shown whole does
-   (round 1 phone audit: "SAP" was drawn over "Cyberattack"). Static, so nothing moves when a
-   photo arrives or fails. */
-[data-slot="featured"] .post-pic-tile { padding-bottom: calc(var(--pic-foot, 8%) + 2%); }
-/* Narrower than any phone (a phone at 200% browser zoom): no room for a headline over the
-   picture at all, so it sits under it in ink, whatever the picture turns out to be. */
-@media (max-width: 359.98px) {
-  [data-slot="featured"] .featured-band {
-    grid-area: 2 / 1; padding: 14px 0 0; border-radius: 0; background: none;
-  }
-  [data-slot="featured"] .featured-band h2 { color: var(--c-ink); font-size: 21px; line-height: 26px; }
-  [data-slot="featured"] .post-pic-tile,
-  [data-slot="featured"] .post-pic-img[data-fit="contain"] { padding-bottom: 8%; }
-}
 
 /* ══ Desk and sheet (option C, the owner's choice, 2026-12-02) ══════════════════════════════
    The menu and the header sit on a blue-grey desk; the reading column is a near-white sheet laid
@@ -448,8 +414,8 @@ body { background: var(--c-shell); }
    (done green for steps, evidence blue for how sure and the timeline, the verdict's hue for
    what was involved), never a fill behind text. */
 .part-mark { background: var(--c-ink-2); }
-.part-mark[data-tone="done"] { background: var(--c-verdict-clear); }
-.part-mark[data-tone="evidence"] { background: var(--c-heat-3); }
+.part-mark[data-tone="done"] { background: var(--c-done); }
+.part-mark[data-tone="evidence"] { background: var(--c-ink-2); }
 .part-mark[data-tone="verdict"] { background: var(--verdict, var(--c-ink-2)); }
 /* the timeline's dots on one hairline */
 .timeline > li:not(:last-child)::before {

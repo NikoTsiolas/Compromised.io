@@ -9,16 +9,10 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { lookUpEvent } from "@/lib/api";
 import { eventPath } from "@/lib/event";
-import { themeById } from "@/lib/nav";
 
-export const config = { matcher: ["/events/:id", "/email/unsubscribe", "/t/:theme"] };
+export const config = { matcher: ["/events/:id", "/email/unsubscribe"] };
 
 export async function proxy(request: NextRequest) {
-  // A theme that does not exist gets the site's not-found page with a 404 (app/t/unknown).
-  if (request.nextUrl.pathname.startsWith("/t/")) {
-    const theme = request.nextUrl.pathname.split("/")[2] ?? "";
-    return themeById(theme) ? NextResponse.next() : NextResponse.rewrite(new URL("/t/unknown", request.url));
-  }
   // One-click unsubscribe (RFC 8058, docs/api-email-and-teams.md): mail providers POST to the
   // link itself, which is also a page, so the post is handed to its route handler.
   if (request.nextUrl.pathname === "/email/unsubscribe") {
