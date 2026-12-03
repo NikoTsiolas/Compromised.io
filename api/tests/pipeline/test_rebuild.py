@@ -108,3 +108,29 @@ def test_applying_joins_and_carries_reader_data_into_the_kept_incident(conn, dat
     assert conn.execute(
         "select to_event_id from event_redirects where from_event_id = %s", (second,)
     ).fetchone() == (first,)
+
+
+def test_a_split_incident_keeps_its_address_with_the_part_holding_most_of_its_records(
+    conn, database_url
+):
+    outlook, chromium = merged_wrongly(conn)
+    # Every other #134 record joins the Outlook incident first, as stored before the audit.
+    for rid in [r for r in _all_record_ids(conn) if storage.record_event(conn, r) != outlook]:
+        deduplicator.move_record(conn, rid, outlook)
+    held = record_ids(conn, outlook)
+    rebuild.apply(conn, rebuild.plan(conn, database_url))
+    kept = record_ids(conn, outlook)
+    assert len(kept) > len(held) / 2
+    assert storage.record_by_id(conn, min(kept)).headline.startswith(
+        "Microsoft Office Outlook"
+    ) or (
+        any(
+            storage.record_by_id(conn, r).headline.startswith("Microsoft Office Outlook")
+            for r in kept
+        )
+    )
+    assert chromium not in kept
+
+
+def _all_record_ids(conn):
+    return [r[0] for r in conn.execute("select id from source_records order by id").fetchall()]

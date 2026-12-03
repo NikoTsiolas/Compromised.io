@@ -60,3 +60,21 @@ def test_every_step_says_whether_it_is_an_action_or_a_note():
             assert step.kind in {"action", "note"}, (playbook.id, step.id)
     rendered = guidance.render("internal-only", ["nothing-needed-now"], "Acme", None)
     assert rendered[0]["kind"] == "note"
+
+
+def test_478_and_408_stay_one_incident_after_a_regroup(conn):
+    from compromised import regroup
+
+    ids = ingest(conn, 408, 478)
+    assert len(set(ids)) == 1
+    regroup.regroup(conn)
+    assert len({storage.record_event(conn, r) for r in _last_records(conn, 2)}) == 1
+
+
+def test_137_and_166_naming_the_same_flaws_a_week_apart_are_one_incident(conn):
+    assert len(set(ingest(conn, 137, 166))) == 1
+
+
+def _last_records(conn, n):
+    rows = conn.execute("select id from source_records order by id desc limit %s", (n,)).fetchall()
+    return [r[0] for r in rows]

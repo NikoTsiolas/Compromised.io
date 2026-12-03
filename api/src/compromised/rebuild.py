@@ -94,20 +94,22 @@ def plan(conn: psycopg.Connection, database_url: str) -> Plan:
     for record_id, source_id, guid, url, old_event in stored:
         members.setdefault(new_event[(source_id, guid, url)], []).append((record_id, old_event))
     groups = sorted(members.values(), key=lambda m: m[0][0])
+    # Each stored incident goes to the new group holding most of its records (the earliest on a
+    # tie); a group keeps, of the incidents that go to it, the one it holds most records of.
+    counts = [Counter(old for _, old in g) for g in groups]
+    best_group: dict[int, int] = {}
+    for old in {old for c in counts for old in c}:
+        best_group[old] = max(range(len(groups)), key=lambda i: (counts[i][old], -i))
     out = Plan()
-    kept: set[int] = set()
-    for group in groups:
-        counts = Counter(old for _, old in group)
-        order = {old: i for i, (_, old) in reversed(list(enumerate(group)))}
-        ranked = sorted(counts, key=lambda e: (-counts[e], order[e]))
-        keeps = next((e for e in ranked if e not in kept), None)
-        if keeps is not None:
-            kept.add(keeps)
+    for i, group in enumerate(groups):
+        mine = [old for old, g in best_group.items() if g == i]
+        order = {old: j for j, (_, old) in reversed(list(enumerate(group)))}
+        keeps = min(mine, key=lambda e: (-counts[i][e], order[e])) if mine else None
         out.groups.append(
             Group(
                 records=tuple(r for r, _ in group),
                 keeps=keeps,
-                from_events=tuple(sorted(counts, key=order.get)),
+                from_events=tuple(sorted(counts[i], key=order.get)),
             )
         )
     return out

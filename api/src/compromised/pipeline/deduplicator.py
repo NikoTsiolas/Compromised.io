@@ -227,6 +227,13 @@ def rehome(conn: psycopg.Connection, record_id: int) -> int:
             return event_id
         if storage.event_source_ids(conn, event_id) != {record.source_id}:
             return event_id
+        if record.cves and any(
+            set(other.cves) & set(record.cves)
+            for other in storage.event_records(conn, event_id)
+            if other.record_id != record_id
+        ):
+            # Two catalog entries naming the same flaws (#408/#478) stay one incident.
+            return event_id
         target = storage.event_with_batch_key(conn, key)
         if target is None:
             if storage.event_record_count(conn, event_id) == 1:
