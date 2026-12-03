@@ -131,6 +131,8 @@ export function ProgressTracker({
 
   return (
     <div className="prt" data-notes-only={total === 0 || undefined} data-all={all || undefined} data-live={live || undefined} data-slot="tracker">
+      {/* with only notes there is nothing to count: no "0 of 0 done" (round 4 audit) */}
+      {total > 0 && (
       <div className="prt-head">
         <p className="prt-title" aria-live="polite">
           <Roll value={all ? "All done" : `${n} of ${total} done`} up={up} />
@@ -145,6 +147,8 @@ export function ProgressTracker({
           </svg>
         </span>
       </div>
+      )}
+      {total > 0 && (
       <div className="prt-track">
         <div
           className="prt-bar"
@@ -185,6 +189,7 @@ export function ProgressTracker({
           </span>
         )}
       </div>
+      )}
       <ol className="prt-list" aria-label="Steps">
         {tasks.map((step, i) => {
           const checked = done.includes(step.id);
