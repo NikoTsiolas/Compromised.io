@@ -51,7 +51,7 @@ title = "If you run it yourself, update it"
 detail = "If you look after {product} yourself, for a small business or a club, install the latest update from its maker or ask whoever set it up for you."
 why = "The update closes the flaw."
 effort = "15 minutes"
-unless = ["end_of_life", "no_fix"]
+unless = ["exploited", "end_of_life", "no_fix"]
 source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 

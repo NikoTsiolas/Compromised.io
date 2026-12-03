@@ -18,7 +18,8 @@ def test_every_entry_has_a_logo_key_a_people_use_flag_and_at_least_one_alias():
 
     assert len(entries) >= 300
     for entry in entries:
-        assert set(entry) == {
+        # "everyday" is optional (False only for what people use inside something else, WebKit).
+        assert set(entry) - {"everyday"} == {
             "key",
             "name",
             "aliases",

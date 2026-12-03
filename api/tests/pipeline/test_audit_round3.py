@@ -117,7 +117,7 @@ def test_another_flaw_in_the_same_product_stays_its_own_incident(conn):
     [
         (419, "Update Windows"),
         (438, "Update Microsoft Office"),
-        (414, "Update iOS, macOS, Safari and watchOS"),  # the catalog's names in the excerpt
+        (414, "Update iOS, macOS, Safari and watchOS now"),  # the catalog's names in the excerpt
         (405, "At work, tell your IT team"),
     ],
 )

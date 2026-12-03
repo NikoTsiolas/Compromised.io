@@ -15,12 +15,24 @@ source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-onl
 source_name = "NCSC (UK)"
 
 [[steps]]
+id = "watch-for-organisations-word"
+title = "Watch for what {organisation} says"
+detail = "{organisation} is expected to say what happened and who needs to act; read it on its own website rather than through links in messages."
+why = "Only the organisation knows what was affected and what anyone who relies on it should do."
+effort = "No time now"
+kind = "note"
+unless = ["consumer"]
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
 id = "watch-for-official-notice"
 title = "Watch for a notice from {organisation}"
 detail = "If you have an account with {organisation}, look for an email or a notice on its website saying whether your information was involved, reaching the site yourself rather than through a link."
 why = "The company is the first to know what was taken, and it must tell the people affected."
 effort = "No time now"
 kind = "note"
+when = ["consumer"]
 source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
 source_name = "NCSC (UK)"
 

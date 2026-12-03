@@ -100,6 +100,11 @@ REASONS = {
     " run, so IT teams who run it should update it; most people have nothing to do.",
     "flaw": "A flaw in this software has been reported, so anyone running it should check for"
     " updates.",
+    "no_fix": "Sources say there is no fix for this flaw yet, so anyone running the software should"
+    " follow the maker's advice and watch for an update.",
+    "no_fix_workplace": "Sources say there is no fix yet for this flaw in software that"
+    " businesses run, so IT teams who run it should follow the maker's advice and limit access"
+    " until there is.",
     "flaw_workplace": "A flaw has been reported in software that businesses run, so IT teams who"
     " run it should check for updates; most people have nothing to do.",
     "suspected": "Sources say the maker suspects this flaw may have been used in attacks, which is"
@@ -241,6 +246,7 @@ def by_rules(
     named: bool = True,
     hosted: bool = False,
     blocked: bool = False,
+    no_fix: bool = False,
 ) -> Verdict | None:
     """The rules' verdict, or None for what is not an incident. ``product`` is the first product
     role (pipeline.roles.Role) for a flaw's basis. ``exploited`` is confirmed exploitation
@@ -262,6 +268,7 @@ def by_rules(
         "named": named,
         "hosted": hosted,
         "blocked": blocked,
+        "no_fix": no_fix,
     }
     stated = bool(kinds) or impact.customer_data != "not_stated" or impact.audience != "unknown"
     # A flaw CISA lists as exploited is judged as a flaw even inside a breach story (#57).
@@ -362,13 +369,17 @@ def by_rules(
                     ceiling="worth_checking",
                 )
             return verdict(
-                "worth_checking", "flaw_workplace", None, basis + extra, ceiling="worth_checking"
+                "worth_checking",
+                "no_fix_workplace" if no_fix else "flaw_workplace",
+                None,
+                basis + extra,
+                ceiling="worth_checking",
             )
         if exploited:
             return verdict("act_now", "exploited", "worth_checking", basis + extra)
         if suspected:
             return verdict("worth_checking", "suspected", None, basis + extra)
-        return verdict("worth_checking", "flaw", None, basis + extra)
+        return verdict("worth_checking", "no_fix" if no_fix else "flaw", None, basis + extra)
     if impact.customer_data == "no":
         return verdict("no_action", "no_data", None, _data_basis(impact, kinds) + extra)
     return verdict("not_enough_known", "unknown", None, extra if stated else [])

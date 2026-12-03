@@ -66,7 +66,7 @@ def test_an_attack_with_only_general_guidance(api, conn):
         "title": "A company you may use was attacked",
     }
     assert 2 <= len(g["steps"]) <= 6
-    assert g["steps"][0]["title"] == "Watch for a notice from SAP"
+    assert g["steps"][0]["title"] == "Watch for what SAP says"  # a business: no account to check
     assert g["steps"][0]["kind"] == "note"  # watching for a notice is not something to tick
     assert set(g["steps"][0]) == {
         "id",
@@ -176,7 +176,7 @@ def test_source_advice_comes_first_and_guidance_is_additional(api, conn):
     }
     assert body["action_line"] == body["source_advice"]["text"]
     assert body["guidance"]["playbook"]["id"] == "software-update"
-    assert body["guidance"]["steps"][0]["title"] == "Update Windows"
+    assert body["guidance"]["steps"][0]["title"] == "Update Windows now"
     assert body["impact"]["audience"]["value"] == "product_users"
     assert body["organisation_country"] == {"code": "US", "name": "United States"}
     if related_id != event_id:  # the two flaws may share CISA's same-day batch

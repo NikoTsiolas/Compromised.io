@@ -74,12 +74,12 @@ def test_a_reader_ticks_steps_and_the_page_remembers(api, mail_dir, sap):
 def test_only_a_step_of_the_incidents_playbook_can_be_ticked(api, mail_dir, sap):
     reader = sign_in(api, mail_dir, READER)
     assert tick(api, sap, "send-us-money", reader).status_code == 404
-    assert tick(api, 999999, "watch-for-official-notice", reader).status_code == 404
+    assert tick(api, 999999, "watch-for-organisations-word", reader).status_code == 404
     forged = api.put(
-        f"/v1/events/{sap}/steps/watch-for-official-notice", headers=reader.headers(csrf=False)
+        f"/v1/events/{sap}/steps/watch-for-organisations-word", headers=reader.headers(csrf=False)
     )
     assert forged.status_code == 403
-    assert api.put(f"/v1/events/{sap}/steps/watch-for-official-notice").status_code == 401
+    assert api.put(f"/v1/events/{sap}/steps/watch-for-organisations-word").status_code == 401
 
 
 def test_progress_survives_regenerated_guidance(api, conn, mail_dir, sap):
@@ -98,7 +98,7 @@ def test_the_account_summarises_progress_per_service(api, mail_dir, sap):
     api.post("/v1/account/services", json={"key": "sap"}, headers=reader.headers())
     api.post("/v1/account/services", json={"name": "Corner Bakery"}, headers=reader.headers())
     total = len(steps_of(api, sap)["guidance"]["steps"])
-    tick(api, sap, "watch-for-official-notice", reader)
+    tick(api, sap, "watch-for-organisations-word", reader)
 
     response = api.get("/v1/account/progress", headers=reader.headers())
     assert response.headers["cache-control"] == "no-store"
@@ -119,10 +119,10 @@ def test_the_account_summarises_progress_per_service(api, mail_dir, sap):
 
 def test_progress_is_in_the_export_and_goes_with_the_account(api, conn, mail_dir, sap):
     reader = sign_in(api, mail_dir, READER)
-    tick(api, sap, "watch-for-official-notice", reader)
+    tick(api, sap, "watch-for-organisations-word", reader)
     export = api.get("/v1/account/export", headers=reader.headers()).json()
     [done] = export["steps_done"]
-    assert (done["event_id"], done["step_id"]) == (sap, "watch-for-official-notice")
+    assert (done["event_id"], done["step_id"]) == (sap, "watch-for-organisations-word")
 
     assert api.delete("/v1/account", headers=reader.headers()).status_code == 204
     assert conn.execute("select count(*) from step_progress").fetchone()[0] == 0

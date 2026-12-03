@@ -83,3 +83,7 @@ for them.
 300 characters, structured fields, CVEs) of the incidents the 2026-12-02 audits cited, keyed by
 the event id they had on the local database then. Taken from a copy of that database, not
 fetched again; Ransomware.live descriptions are not in it (they were never stored).
+
+`audit-round3-2026-12-02.json` and `audit-final-2026-12-03.json` hold, the same way, the stored records
+of the incidents the later audit rounds cited, keyed by their event ids on the preview database
+(the final round's after its groups were rebuilt).
