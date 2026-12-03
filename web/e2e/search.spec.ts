@@ -1,6 +1,7 @@
 // Browser seam: search and filters (#10), from the header on desktop and on a phone. Seed: the
 // real BleepingComputer, Security Affairs and The Hacker News captures plus synthetic items
-// (playwright.config.ts).
+// (playwright.config.ts). Since the baseline audit of 2026-12-02: a count, compact rows, filters
+// in the site's own words (themes, how sure, preset dates), and a no-results state with a way on.
 
 import { offline, expect, test, type Page } from "./test";
 
@@ -12,10 +13,9 @@ const FLIGHT_CENTRE =
   "Australia’s Flight Centre Data Breach Exposes Customer Records and Passport Details";
 
 const results = (page: Page) => page.getByRole("region", { name: "Search results" });
-// Each result is the incident log's card (#19); its title is the showing report's headline.
-const headlines = (page: Page) => results(page).getByRole("article").locator(".scard-headline");
+const headlines = (page: Page) => results(page).locator("[data-slot=result-headline]");
 
-test("the header search opens the results for the query", async ({ page }) => {
+test("the header search opens the results for the query, with a count", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open search" }).click();
   await page.getByRole("searchbox", { name: "Search" }).fill("1Password");
@@ -23,74 +23,93 @@ test("the header search opens the results for the query", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/search\?q=1Password$/);
   await expect(headlines(page)).toHaveText([ONEPASSWORD]);
-  // The same row as the feed: trust label and technical details included.
+  await expect(results(page).locator("[data-slot=result-count]")).toHaveText("1 result for “1Password”.");
+  // How sure, in the cards' own words, and a date written as the site writes dates.
   await expect(results(page).getByRole("article")).toContainText("Reported by 3 news outlets");
+  await expect(results(page).getByRole("article")).toContainText(/\d{1,2} [A-Z][a-z]{2} \d{4}/);
   // The query stays in the page's own field, ready to refine.
-  await expect(page.getByRole("searchbox", { name: "Search events" })).toHaveValue("1Password");
+  await expect(page.getByRole("searchbox", { name: "Search incidents" })).toHaveValue("1Password");
 });
 
-test("filters combine with the query and with each other", async ({ page }) => {
+test("filters use the site's words and combine with the query and with each other", async ({ page }) => {
   await page.goto("/search?q=breach");
   await expect(headlines(page)).toContainText([FLIGHT_CENTRE, ONEPASSWORD]);
 
-  await page.getByLabel("Category", { exact: true }).selectOption({ label: "Data breach" });
-  await expect(page).toHaveURL(/category=data_breach/);
-  await page.getByLabel("Source", { exact: true }).selectOption({ label: "The Hacker News" });
+  // The six themes the menu shows (those with a list), not the API's fourteen categories.
+  const theme = page.getByLabel("Theme", { exact: true });
+  await expect(theme.locator("option")).toContainText(["Every theme", "Data breaches", "Ransomware"]);
+  await expect(page.getByLabel("How sure", { exact: true }).locator("option")).toContainText([
+    "Any",
+    "Confirmed by the company",
+    "Reported by news outlets",
+  ]);
+  await theme.selectOption({ label: "Data breaches" });
+  await expect(page).toHaveURL(/tab=breaches/);
+
+  // The publisher waits under More filters.
+  await page.getByRole("button", { name: /^More filters/ }).click();
+  await page.getByLabel("Reported by", { exact: true }).selectOption({ label: "The Hacker News" });
   await expect(page).toHaveURL(/source=thehackernews/);
   await expect(headlines(page)).toHaveText([ONEPASSWORD]);
 
-  // A date range that ends before the breach leaves nothing, and says so.
-  await page.getByLabel("To", { exact: true }).fill("2026-11-01");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page).toHaveURL(/to=2026-11-01/);
-  await expect(results(page)).toContainText("No events match");
+  // Dates are preset ranges, never the browser's mm/dd/yyyy field.
+  await expect(page.locator("input[type=date]")).toHaveCount(0);
+  await page.getByLabel("When", { exact: true }).selectOption({ label: "Last 7 days" });
+  await expect(page).toHaveURL(/within=7/);
 
-  await page.getByRole("link", { name: "Clear filters" }).click();
+  await page.getByRole("link", { name: "Clear filters" }).first().click();
   await expect(page).toHaveURL(/\/search\?q=breach$/);
   await expect(headlines(page)).toContainText([FLIGHT_CENTRE, ONEPASSWORD]);
 });
 
-test("search covers incidents kept out of every tab, and says they are not in the feed", async ({
-  page,
-}) => {
-  // A fixed flaw nobody is exploiting is in no tab; it is still an incident a reader may look up.
+test("dates that came in the address are kept and shown as the site writes them", async ({ page }) => {
+  await page.goto("/search?q=breach&to=2026-11-01");
+  await expect(page.getByLabel("When", { exact: true })).toHaveValue("custom");
+  await expect(page.getByLabel("When", { exact: true }).locator("option:checked")).toHaveText("Until 1 Nov 2026");
+  // A range that ends before the breaches leaves nothing, and the page says what to try.
+  const none = results(page).locator("[data-slot=no-results]");
+  await expect(none.getByRole("heading", { level: 2 })).toHaveText("Nothing matches “breach”");
+  await expect(none.getByRole("link", { name: "Clear filters" })).toHaveAttribute("href", "/search?q=breach");
+  await expect(none.getByRole("list", { name: "Themes" }).getByRole("link").first()).toHaveAttribute("href", /^\/t\//);
+  await expect(none.getByRole("link", { name: "See every incident" })).toHaveAttribute("href", "/everything");
+});
+
+test("search covers incidents kept out of every list, with no jargon note", async ({ page }) => {
+  // A fixed flaw nobody is exploiting is in no list; it is still an incident a reader may look up.
   const outOfFeed = "[Synthetic test item] Windows flaw fixed in security update";
   await page.goto(`/search?q=${encodeURIComponent("Windows flaw fixed")}`);
-  const result = results(page)
-    .getByRole("article")
-    .filter({ has: page.getByRole("link", { name: outOfFeed, exact: true }) });
-  await expect(result).toHaveCount(1);
-  await expect(result).toContainText("Not shown in the incident log");
-
-  // An event that is in the feed carries no such note.
-  await page.goto("/search?q=1Password");
-  await expect(headlines(page)).toHaveText([ONEPASSWORD]);
+  await expect(headlines(page).filter({ hasText: outOfFeed })).toHaveCount(1);
   await expect(results(page)).not.toContainText("Not shown in the incident log");
 });
 
 test("hostile text in the query is searched as text and shown as text", async ({ page }) => {
   const hostile = `<img src=x onerror="document.title='owned'"> ' OR 1=1 --`;
   await page.goto(`/search?q=${encodeURIComponent(hostile)}`);
-  await expect(results(page)).toContainText("No events match");
-  await expect(page.getByRole("searchbox", { name: "Search events" })).toHaveValue(hostile);
+  await expect(results(page).locator("[data-slot=no-results]")).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search incidents" })).toHaveValue(hostile);
   expect(await page.title()).not.toBe("owned");
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test("the header's search link leads to a search with filters that fit the screen", async ({
-    page,
-  }) => {
+  test("the filters fold behind one button, so the first result shows in the first screen", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("banner").getByRole("link", { name: "Search" }).click();
     await expect(page).toHaveURL(/\/search$/);
 
-    const field = page.getByRole("searchbox", { name: "Search events" });
+    const field = page.getByRole("searchbox", { name: "Search incidents" });
     await field.fill("Flight Centre");
-    await page.getByLabel("Status", { exact: true }).selectOption({ label: "Reported" });
-    await expect(page).toHaveURL(/status=reported/);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/q=Flight\+Centre/);
+    await expect(headlines(page)).toHaveText([FLIGHT_CENTRE]);
+    await expect(page.getByLabel("How sure", { exact: true })).toBeHidden();
+    await expect(results(page).getByRole("article").first()).toBeInViewport();
+
+    await page.locator("[data-slot=filters-toggle]").click();
+    await page.getByLabel("How sure", { exact: true }).selectOption({ label: "Reported by news outlets" });
+    await expect(page).toHaveURL(/status=reported/);
+    await expect(page.locator("[data-slot=filters-toggle]")).toHaveText("Filters · 1 on");
     await expect(headlines(page)).toHaveText([FLIGHT_CENTRE]);
 
     // Nothing runs off the side of the screen.

@@ -47,7 +47,7 @@ for (const width of [320, 360, 375]) {
 
 test("the tab bar's last item opens the whole menu", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const bar = page.getByRole("navigation", { name: "Tab bar" });
   await expect(bar.getByRole("link")).toHaveCount(4);
   await bar.getByRole("button", { name: "Menu" }).click();

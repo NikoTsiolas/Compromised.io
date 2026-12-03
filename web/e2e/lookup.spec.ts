@@ -193,7 +193,7 @@ test("the watchlist is the first page's Watching list: add from a lookup, keep i
   await expect(list.getByRole("listitem")).toHaveText([/^Windows/]);
 
   // The posts elsewhere share the list (search shows full posts with Watch).
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   await page
     .getByRole("region", { name: "Search results" })
     .getByRole("article")
@@ -248,7 +248,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
   test("the tab bar's My services reaches the lookup page, and results fit the screen", async ({ page }) => {
-    await page.goto("/search");
+    await page.goto("/search?view=full");
     const bar = page.getByRole("navigation", { name: "Tab bar" });
     await bar.getByRole("link", { name: "My services" }).tap();
     await page.getByRole("link", { name: "Check the services you use" }).tap();

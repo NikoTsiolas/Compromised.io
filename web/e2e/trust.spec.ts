@@ -20,7 +20,7 @@ const incident = (page: Page, name: string) =>
 test("an event shows its label, score and the outlets counted, together, on its page", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   await incident(page, "1Password customer data stolen after employee GitHub account breach")
     .getByRole("heading")
     .getByRole("link")
@@ -34,7 +34,7 @@ test("an event shows its label, score and the outlets counted, together, on its 
 });
 
 test("no row shows a score without its label and sources", async ({ page }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const rows = eventRows(page);
   await expect(rows.first()).toBeVisible();
 

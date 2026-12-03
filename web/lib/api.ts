@@ -252,6 +252,8 @@ export type SearchFilters = {
 /** A search as the URL and the API both spell it: every key optional, empty means "any". */
 export type SearchQuery = {
   q?: string;
+  /** A theme's list (the API's tab), so search filters by the menu's own themes. */
+  tab?: string;
   category?: string;
   source?: string;
   status?: string;
@@ -260,7 +262,7 @@ export type SearchQuery = {
   cursor?: string;
 };
 
-export const SEARCH_KEYS = ["q", "category", "source", "status", "from", "to"] as const;
+export const SEARCH_KEYS = ["q", "tab", "category", "source", "status", "from", "to"] as const;
 
 /** Thrown when the API refuses a search's values (a hand-edited URL, say): HTTP 400 or 422. */
 export class RefusedSearch extends Error {}

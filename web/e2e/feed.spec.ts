@@ -50,7 +50,7 @@ test("Everything lists every incident newest first, each called by its headline 
 test("an incident covered by several outlets names each once, as a link to its report", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const evidence = card(page, ONEPASSWORD).getByRole("group", { name: "Evidence" });
   await expect(evidence).toHaveText(
     "Reported by 3 news outlets. Read at BleepingComputer, Security Affairs and The Hacker News.",
@@ -73,7 +73,7 @@ test("times are shown in the reader's own time zone without hydration errors", a
     if (m.type() === "error") problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));
-  await page.goto("/search");
+  await page.goto("/search?view=full");
 
   await openDetails(page, ONEPASSWORD);
   const time = card(page, ONEPASSWORD).locator("dd time").first();
@@ -86,7 +86,7 @@ test("times are shown in the reader's own time zone without hydration errors", a
 test("a publisher's own image is loaded from the publisher, credited, with no referrer", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
 
   const adobe = card(page, ADOBE);
   const image = adobe.getByRole("img");
@@ -107,7 +107,7 @@ test("a publisher's own image is loaded from the publisher, credited, with no re
 test("an incident whose image is broken gets the organisation's mark on a band instead", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
 
   // Broken image URL: the lettermark band replaces it and the credit goes with it.
   const slack = card(page, SLACK);
@@ -120,7 +120,7 @@ test("an incident whose image is broken gets the organisation's mark on a band i
 });
 
 test("type is Helvetica Neue first, with monospace for times", async ({ page }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const first = card(page, ONEPASSWORD);
 
   const nameFont = await first
@@ -138,7 +138,7 @@ test("type is Helvetica Neue first, with monospace for times", async ({ page }) 
 test("a card says how it happened and how sure anyone is, never an invented value", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const first = card(page, ONEPASSWORD);
 
   await expect(first).not.toContainText("Not yet assessed");
@@ -153,7 +153,7 @@ test("a card says how it happened and how sure anyone is, never an invented valu
 });
 
 test("text from the API is rendered as text, never as markup", async ({ page }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
 
   // The event's headline, as text.
   await expect(page.getByRole("heading", { name: SYNTHETIC_MARKUP, exact: true })).toBeVisible();

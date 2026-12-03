@@ -45,7 +45,7 @@ async function openEvent(page: Page, title: string) {
 test("a post's headline opens the event page; each outlet's name opens its report", async ({
   page,
 }) => {
-  await page.goto("/search");
+  await page.goto("/search?view=full");
   const row = story(page, ONEPASSWORD);
   await expect(row.getByRole("group", { name: "Evidence" }).getByRole("link", { name: "BleepingComputer" })).toHaveAttribute(
     "href",
