@@ -49,8 +49,9 @@ def test_a_product_named_as_the_platform_is_not_the_organisation_hit(conn):
     ingest_misnamed(conn)
 
     qdir = event(conn, QDIR)
-    # "Windows utilities": Windows is where the utilities run, not what was compromised.
-    assert qdir.affected_organization == "Windows"
+    # "Windows utilities": Windows is where the utilities run, not what was compromised; the
+    # incident is filed under the tampered software the headline names (2026-12-02 audit, #32).
+    assert qdir.affected_organization == "Q-Dir"
     assert qdir.organization_confidence == "weak"
     assert qdir.organization_hit is False
     # Still a supply-chain incident on the feed, just not filed as Windows being hit.

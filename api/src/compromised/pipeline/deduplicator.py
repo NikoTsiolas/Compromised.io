@@ -25,6 +25,7 @@ Otherwise the record starts an event of its own. An event's title is always its 
 record's original headline. The same organization alone never merges.
 """
 
+import re
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -71,6 +72,9 @@ def _matching_event(conn, record: SourceRecord, rules: config.Grouping) -> int |
     )
     if by_cve is not None:
         return by_cve
+    named = _by_named_product(conn, record)
+    if named is not None:
+        return named
     key = batches.key_for(record)
     if key is not None:
         # A batched flaw joins its batch or starts it; it never joins a news story by headline.
@@ -112,6 +116,51 @@ def regroup_claim(conn: psycopg.Connection, record_id: int) -> int:
     if target is None or not storage.event_is_earlier(conn, target, current):
         return current
     return move_record(conn, record_id, target)
+
+
+NAMED_PRODUCT_WINDOW = timedelta(days=7)
+
+
+def _structured_product(record: SourceRecord) -> str | None:
+    """A catalog entry's product name distinctive enough to find in a news story: two words or
+    more ("MONAI Label"), never "Multiple Products"."""
+    product = (record.metadata or {}).get("product")
+    if not isinstance(product, str) or product.casefold() == "multiple products":
+        return None
+    return product if len(product.split()) >= 2 else None
+
+
+def _by_named_product(conn, record: SourceRecord) -> int | None:
+    """A catalog entry of an exploited flaw joins the news story, within a week, whose words
+    name its product ("a previously unknown flaw in MONAI Label", #69 and #397); a news story
+    joins the catalog entry naming the product its words name. Lists never join this way."""
+    structured = classifier.source_prior(record.source_id) == "exploited"
+    if not structured and (not shared_terms.comparable(record) or shared_terms.is_list(record)):
+        return None
+    product = _structured_product(record) if structured else None
+    sources = (
+        _comparable_sources()
+        if structured
+        else [s.id for s in REGISTRY if classifier.source_prior(s.id) == "exploited"]
+    )
+    for event_id, other in storage.records_near(
+        conn, published_at=record.published_at, window=NAMED_PRODUCT_WINDOW, source_ids=sources
+    ):
+        if structured:
+            if not product or shared_terms.is_list(other):
+                continue
+            text = f"{other.headline} {other.excerpt}"
+            name = product
+        else:
+            name = _structured_product(other)
+            if not name:
+                continue
+            text = f"{record.headline} {record.excerpt}"
+        if record.cves and other.cves and not set(record.cves) & set(other.cves):
+            continue  # another flaw in the same product ("Another Critical ... Flaw", #49)
+        if re.search(rf"(?i)(?<!\w){re.escape(name)}(?!\w)", text):
+            return event_id
+    return None
 
 
 def _by_organisation(conn, record: SourceRecord, rules: config.Grouping) -> int | None:
@@ -226,6 +275,13 @@ def rehome(conn: psycopg.Connection, record_id: int) -> int:
         if key is None or key == current:
             return event_id
         if storage.event_source_ids(conn, event_id) != {record.source_id}:
+            return event_id
+        if record.cves and any(
+            set(other.cves) & set(record.cves)
+            for other in storage.event_records(conn, event_id)
+            if other.record_id != record_id
+        ):
+            # Two catalog entries naming the same flaws (#408/#478) stay one incident.
             return event_id
         target = storage.event_with_batch_key(conn, key)
         if target is None:

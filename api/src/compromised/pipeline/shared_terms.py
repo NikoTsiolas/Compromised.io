@@ -281,11 +281,29 @@ _N = r"[A-Z][\w.&-]*(?: [A-Z][\w.&-]*){0,3}"
 ENUMERATION = re.compile(rf"{_N}, {_N},? (?:and|&) {_N}")
 
 
+# "U.S. CISA adds Drupal Core and GeoServer flaws to its Known Exploited Vulnerabilities catalog":
+# a list of the day's additions, whatever their number.
+CISA_ADDS = re.compile(r"(?i)\bCISA adds\b")
+
+
 @lru_cache(maxsize=4096)
 def _is_list(headline: str) -> bool:
     names = {entry.key for entry, _, _ in catalog.load().matches_in(headline)}
     counted = [int(m["n"].replace(",", "")) for m in LISTED.finditer(headline)]
-    return len(names) >= 3 or any(n >= 3 for n in counted) or bool(ENUMERATION.search(headline))
+    return (
+        len(names) >= 3
+        or any(n >= 3 for n in counted)
+        or bool(ENUMERATION.search(headline))
+        or bool(CISA_ADDS.search(headline))
+    )
+
+
+def names_several_products(record: SourceRecord) -> bool:
+    """A headline listing several products ("CISA adds Drupal Core and GeoServer flaws", three
+    catalog names, three names in a row); "Patches 3 Security Flaws" in one product is not."""
+    headline = record.headline
+    names = {entry.key for entry, _, _ in catalog.load().matches_in(headline)}
+    return len(names) >= 3 or bool(ENUMERATION.search(headline)) or bool(CISA_ADDS.search(headline))
 
 
 def is_list(record: SourceRecord) -> bool:

@@ -69,6 +69,12 @@ def open_share(
             "summary": event.summary,
             "event_type": event.event_type,
             "event_type_label": EVENT_TYPES[event.event_type],
+            # "listed": published_at is the day CISA listed the flaw (show it as a UTC date).
+            "date_kind": (
+                "listed"
+                if event.sources and event.sources[0].source_id == "cisa-kev"
+                else "reported"
+            ),
             "organisation": (
                 event.roles.victims[0].name
                 if event.roles.victims

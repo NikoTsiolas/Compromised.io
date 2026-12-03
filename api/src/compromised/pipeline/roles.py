@@ -34,7 +34,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from compromised import catalog
-from compromised.pipeline import claims, classifier, extractor
+from compromised.pipeline import claims, classifier, extractor, shared_terms
 from compromised.records import Role, SourceRecord
 
 EVENT_TYPES: dict[str, str] = {
@@ -483,8 +483,13 @@ def _valid_victim(name: str, record: SourceRecord, *, in_headline: bool) -> bool
         return False
     if any(a.name.casefold() == name.casefold() for a in cat.threat_actors) or cat.actors_in(name):
         return False
-    if {w.casefold() for w in _words(name)} & {"apt", "group", "gang", "hackers", "attackers"}:
-        return False  # "Cold Relic APT ...": the attacker, never the victim
+    words = {w.casefold() for w in _words(name)}
+    if words & {"apt", "gang", "hackers", "attackers"} or (
+        "group" in words and words & {"threat", "hacking", "hacker", "ransomware", "cyber", "apt"}
+    ):
+        # "Cold Relic APT ...": the attacker, never the victim. "Flight Centre Travel Group" is a
+        # company: a group is an attacker only when its name says so.
+        return False
     if in_headline and _title_case(record.headline) and not _known(name, record):
         # "Attackers in Binance Breach": a title-case headline capitalises every word, so a
         # name is trusted only when something else gives it too.
@@ -857,8 +862,20 @@ EXCERPT_REPORTER = [
 ]
 # Speakers whose own incident the headline reports: a victim, not a reporter.
 NOT_REPORTERS = frozenset(
-    {"hackers", "attackers", "researchers", "experts", "officials", "threat actors"}
+    {"hackers", "attackers", "researchers", "experts", "officials", "threat actors", "ai agents"}
 )
+
+
+def _owner_spelling(victim: Role, record: SourceRecord) -> Role:
+    """A title-case headline capitalises "eMudhra" as "EMudhra"; the excerpt's spelling wins."""
+    found = re.search(rf"(?i)(?<![\w.]){re.escape(victim.name)}(?![\w.])", record.excerpt)
+    if (
+        found
+        and found.group(0) != victim.name
+        and found.group(0).casefold() == victim.name.casefold()
+    ):
+        return replace(victim, name=found.group(0))
+    return victim
 
 
 SELF_CLAUSE = re.compile(
@@ -938,6 +955,7 @@ def reporters_and_vendors(record: SourceRecord, victims: list[Role]):
 
 
 FLAW_KINDS = frozenset({"vulnerability", "exploitation", "patch_release", "supply_chain"})
+NON_FLAW_INCIDENTS = frozenset({"breach", "attack", "ransomware", "attacker_claim", "other"})
 
 
 def products(
@@ -953,20 +971,55 @@ def products(
     if isinstance(product, str) and product.strip() and product.casefold() != "multiple products":
         name = extractor.structured_name(product, vendor if isinstance(vendor, str) else "")
         found.append(_role("product", name, product.strip(), record, field="product"))
+    elif isinstance(product, str) and isinstance(vendor, str) and vendor.strip():
+        # "Apple Multiple Products": the products the entry's own sentence names ("Apple iOS,
+        # iPadOS, macOS, Safari, tvOS and watchOS contain ..."), in its words, when the catalog
+        # knows them as the vendor's.
+        maker = catalog.load().resolve(vendor)
+        seen = set()
+        for entry, start, end in catalog.load().matches_in(record.excerpt):
+            words = record.excerpt[start:end]
+            if maker and entry.vendor == maker.key and words.casefold() not in seen:
+                seen.add(words.casefold())
+                found.append(
+                    Role(
+                        role="product",
+                        name=words,
+                        key=entry.key,
+                        record_id=record.record_id,
+                        evidence=words,
+                        field="excerpt",
+                    )
+                )
     if isinstance(vendor, str) and vendor.strip():
         makers.append(_role("vendor", vendor.strip(), vendor.strip(), record, field="vendor"))
     if found or makers or classifier.source_prior(record.source_id) == "claim":
         return found, makers
-    if kind not in FLAW_KINDS:
+    if kind in NON_FLAW_INCIDENTS:
         # Only a flaw story names a product by its headline: in "Customer Data Stolen in GitHub
         # Account Breach" GitHub is how the attackers got in, not what the story is about (#26).
         return found, makers
+    if shared_terms.names_several_products(record):
+        # "U.S. CISA adds Drupal Core and GeoServer flaws ...": a round-up names products of other
+        # incidents, never of the one it joins.
+        return found, makers
     taken = {r.name.casefold() for r in [*victims, *reporters, *vendors]}
     cat = catalog.load()
-    for name, phrase in _flawed_products(record):
+    flawed = _flawed_products(record) + _package_products(record)
+    if kind == "supply_chain":
+        flawed += _tampered_products(record)
+    if not flawed and not any(True for _ in cat.matches_in(record.headline)):
+        for match in EXCERPT_FLAWED.finditer(_norm(record.excerpt)):
+            name = _trim(match["name"], frozenset())
+            if name and not _is_generic(name) and not _not_a_name(name):
+                flawed.append((name, match.group(0)))
+                break
+    for name, phrase in flawed:
         if name.casefold() not in taken:
             found.append(_role("product", name, phrase, record))
-    for entry, start, end in cat.matches_in(record.headline):
+    for entry, start, end in cat.matches_in(record.headline if kind != "supply_chain" else ""):
+        # A tampered-software story names the ecosystem (".NET Job Assessments") or the system
+        # it runs on, not the tampered software: its products come only from the flaw patterns.
         if entry.name.casefold() in taken or entry.vendor is None:
             continue
         if any(
@@ -1095,6 +1148,65 @@ def _after_verbs(name: str) -> str:
     return name
 
 
+# "Critical binary-parser Flaw": a lowercase package name, confirmed by the excerpt calling it a
+# library, package or module ("the popular binary-parser library").
+PACKAGE_FLAW = re.compile(
+    r"(?P<name>[a-z][a-z0-9]*(?:-[a-z0-9]+)+) (?i:flaws?|vulnerabilit(?:y|ies)|bugs?)\b"
+)
+
+
+def _package_products(record: SourceRecord) -> list[tuple[str, str]]:
+    out = []
+    for match in PACKAGE_FLAW.finditer(_norm(record.headline)):
+        name = match["name"]
+        if re.search(
+            rf"\b{re.escape(name)} (?:library|package|module|plugin|framework|tool)\b",
+            record.excerpt,
+        ):
+            out.append((name, match.group(0)))
+    return out
+
+
+# "a previously unknown flaw in MONAI Label, an open-source ...": the excerpt names what the
+# headline only describes.
+EXCERPT_FLAWED = re.compile(
+    rf"(?i:flaw|vulnerability|zero-day|bug) in (?:the )?(?P<name>{NAME})"
+    r"(?=,|\.(?:\s|$)|\(| \(| is| that)"
+)
+
+
+# "Hackers Trojanize Official Q-Dir and DesktopOK Downloads": the tampered software named.
+TAMPERED = re.compile(
+    rf"(?i:trojani[sz]e[ds]?|backdoor(?:s|ed)?|compromise[sd]?|poison(?:s|ed)?) (?i:official )?"
+    rf"(?P<name>{NAME}) (?i:downloads|installers?|updates|releases|packages)\b"
+)
+
+
+# "Q-Dir and DesktopOK Windows utilities compromised to push Python RAT".
+TAMPERED_SUBJECT = re.compile(
+    rf"^(?P<name>{NAME}) (?i:utilities|apps|tools|installers|software|plugins|extensions|packages)"
+    r" (?i:(?:were |was )?(?:compromised|trojani[sz]ed|backdoored|hijacked))\b"
+)
+_TRAILING_PLATFORM = re.compile(r"\s+(?:Windows|Android|iOS|macOS|Linux)$")
+
+
+def _tampered_products(record: SourceRecord) -> list[tuple[str, str]]:
+    out = []
+    excerpt = _norm(f"{record.headline} {record.excerpt}").casefold()
+    headline = _norm(record.headline)
+    matches = list(TAMPERED.finditer(headline)) + list(TAMPERED_SUBJECT.finditer(headline))
+    for match in matches:
+        for part in _split_names(match["name"]):
+            name = _TRAILING_PLATFORM.sub("", _trim(part, frozenset()))
+            # "WP Connect Plugins Before Malicious": the name ends before the kind of thing.
+            name = re.split(
+                r"\s+(?:Plugins?|Extensions?|Packages?|Before|After|To|For|Releases?)\b", name
+            )[0]
+            if name and not _is_generic(name) and name.casefold() in excerpt:
+                out.append((name, match.group(0)))
+    return out
+
+
 def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
     """Names the headline says a flaw is in. One the catalog does not know must also appear,
     word for word, in the excerpt's running text (a clean proper noun, not a headline fragment
@@ -1106,7 +1218,7 @@ def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
             for part in _split_names(match.group("name")):
                 for name, phrase in _flawed_name(part, match):
                     if _entry(name) or re.search(
-                        rf"(?<!\w){re.escape(name.casefold())}(?!\w)", excerpt
+                        rf"(?<![\w.]){re.escape(name.casefold())}(?![\w.])", excerpt
                     ):
                         out.append((name, phrase))
     return out
@@ -1188,6 +1300,12 @@ COMMENTARY_EXCERPT = _C(
     r"\b(?:this installment of|video series|reporters' notebook|podcast episode|in this episode"
     r"|this week's column)\b"
 )
+EXPLAINER = _C(
+    r"^(?:how to|how one|who (?:runs|is|are)|what|why|inside an?|behind the|the rise of|lessons"
+    r" from)\b|\?$|\bmost attacked\b|\btop spot\b|\battacks? (?:increase|decline|rise|fall|surge)"
+    r"|\bpayments? decline"
+)
+HEDGED_EXPOSURE = _C(r"\b(?:could|may|might|can) (?:expose|leak|steal|let)\b")
 # "VMware vCenter Hit by Another Critical ... Flaw": a product hit by a flaw is a flaw story.
 HIT_BY_FLAW = _C(r"\bhit by\b[^!?:]{0,80}?\b(?:flaws?|vulnerabilit(?:y|ies)|bugs?|zero[- ]days?)\b")
 ANNOUNCE = _C(
@@ -1282,6 +1400,13 @@ def record_type(record: SourceRecord, victims: list[Role], reporters: list[Role]
         )
     if HIT_BY_FLAW.search(headline):
         return "vulnerability"
+    if EXPLAINER.search(headline) and not victims:
+        # "Who Runs the Ransomware Group Qilin?", "How to ...", "Inside an AI Attack Against a US
+        # Retailer", "Africa Retakes Top Spot as Most Attacked Region": analysis, not an incident.
+        return "research"
+    if FLAW_WORDS.search(headline) and HEDGED_EXPOSURE.search(headline):
+        # "GnuPG Warns Critical GPGME Flaw Could Expose App Data": a flaw, not a breach.
+        return "vulnerability"
     speaker = HEADLINE_SPEAKER.match(headline)
     if speaker and not victims:
         verb = speaker["verb"].casefold()
@@ -1371,6 +1496,24 @@ def for_record(record: SourceRecord) -> Found:
         # Not an incident: whoever it names was not hit by it.
         victims = []
     product_roles, makers = products(record, victims, reporters, vendors, kind)
+    if (
+        kind == "vulnerability"
+        and not product_roles
+        and _C(r"\b(?:could|may|might)\b").search(record.headline)
+    ):
+        # "'God Mode' Flaws Could Wreak Border-Control Havoc": what might happen in systems the
+        # story does not name is research, not an incident.
+        kind = "research"
+    product_names = " ".join(p.name for p in product_roles).casefold()
+    reporters = [
+        r
+        for r in reporters
+        if r.name.casefold() not in NOT_REPORTERS
+        and not FLAW_WORDS.search(r.name)
+        and not _C(r"\bexploit\w*|\bdiscloses\b|\bwarns\b").search(r.name)
+        and r.name.casefold() not in product_names
+    ]
+    victims = [_owner_spelling(v, record) for v in victims]
     # A speaker that turned out to be the product (WhatsApp) is not also its own maker.
     product_keys = {p.key for p in product_roles if p.key}
     vendors = _unique([v for v in vendors if not (v.key and v.key in product_keys)] + makers)
@@ -1421,10 +1564,26 @@ def for_event(records, *, release_kind: str | None = None) -> Found:
         for f in found:
             if f.is_incident:
                 victims.extend(f.victims)
+    if (
+        kind in {"breach", "attack"}
+        and not victims
+        and any(classifier.source_prior(r.source_id) == "exploited" for r in records)
+    ):
+        # A flaw CISA lists as exploited, found during a breach investigation (#57), is the
+        # exploited flaw.
+        kind = "exploitation"
+    product_roles = tuple(_unique([r for f in found for r in f.products]))
+    vendor_roles = tuple(_unique([r for f in found for r in f.vendors]))
+    named = " ".join(r.name for r in product_roles + vendor_roles).casefold()
     return Found(
         event_type=kind,
         victims=tuple(_unique(_dedupe_names(victims))),
-        products=tuple(_unique([r for f in found for r in f.products])),
-        vendors=tuple(_unique([r for f in found for r in f.vendors])),
-        reporters=tuple(_unique([r for f in found for r in f.reporters])),
+        products=product_roles,
+        vendors=vendor_roles,
+        # A maker warning of its own flaw, or a product, is not who reported the incident.
+        reporters=tuple(
+            r
+            for r in _unique([r for f in found for r in f.reporters])
+            if r.name.casefold() not in named
+        ),
     )

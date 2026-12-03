@@ -19,6 +19,8 @@ Fields of a step:
   attackers are using the flaw; a suspicion is not enough.
 - `{organisation}` and `{product}` are filled with the names the sources give; when they give
   none they read "the company" and "the affected software".
+- `kind`: `action` (the default, something to do) or `note` (something to know or not to do, shown
+  without a tick box).
 - `source_url` / `source_name`: the guidance the step is drawn from.
 
 Which playbook an incident gets is decided in `pipeline/guidance.py` (`choose_playbook`), in this

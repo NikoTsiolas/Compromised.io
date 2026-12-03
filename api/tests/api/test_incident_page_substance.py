@@ -67,8 +67,10 @@ def test_an_attack_with_only_general_guidance(api, conn):
     }
     assert 2 <= len(g["steps"]) <= 6
     assert g["steps"][0]["title"] == "Watch for a notice from SAP"
+    assert g["steps"][0]["kind"] == "note"  # watching for a notice is not something to tick
     assert set(g["steps"][0]) == {
         "id",
+        "kind",
         "title",
         "detail",
         "why",

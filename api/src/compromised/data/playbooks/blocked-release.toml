@@ -1,0 +1,25 @@
+id = "blocked-release"
+title = "Tampered releases stopped before anyone got them"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "nothing-to-remove"
+title = "Nothing to remove"
+detail = "Sources say the tampered releases of {product} were blocked before they went live, so no one could install them."
+why = "Only copies people could download would need removing."
+effort = "None"
+kind = "note"
+source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "install-from-official-source"
+title = "Install add-ons only from the official source"
+detail = "Keep installing {product} and other add-ons only from the official directory or the maker's own site."
+why = "Official directories can block tampered releases, as happened here."
+effort = "No time now"
+kind = "note"
+source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
+source_name = "CISA (US)"

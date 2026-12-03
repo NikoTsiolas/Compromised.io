@@ -5,6 +5,16 @@ reviewer = ""
 reviewed_on = ""
 
 [[steps]]
+id = "change-master-password"
+title = "Change the master password for {organisation}"
+detail = "If you use {organisation}, open its app yourself (not through a link in a message), change the master password, and remove any connected device you do not recognise."
+why = "The master password protects every password stored in it."
+effort = "10 minutes"
+when = ["password_manager"]
+source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/password-managers"
+source_name = "NCSC (UK)"
+
+[[steps]]
 id = "confirm-official-notice"
 title = "Check whether {organisation} says you are affected"
 detail = "Look for a notice on {organisation}'s own website or in an email from it, reaching the site yourself rather than through a link in a message."
@@ -19,6 +29,7 @@ title = "Be wary of messages that use your details"
 detail = "Expect emails, texts or calls that use your name or other details to seem genuine; do not click their links, and contact {organisation} through a number or website you already know."
 why = "Stolen personal details are mostly used to make scams more convincing, sometimes months later."
 effort = "No time now"
+kind = "note"
 source_url = "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
 source_name = "US Federal Trade Commission"
 
@@ -28,6 +39,7 @@ title = "Hang up on unexpected calls asking for details"
 detail = "If someone calls or texts about this incident and asks for information, a code or a payment, hang up and call the company back on a number you trust."
 why = "Caller ID can be faked, and a leaked phone number invites these calls."
 effort = "No time now"
+kind = "note"
 when = ["data:phone_numbers"]
 source_url = "https://consumer.ftc.gov/articles/phone-scams"
 source_name = "US Federal Trade Commission"

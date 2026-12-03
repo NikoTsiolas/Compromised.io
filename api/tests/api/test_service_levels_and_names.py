@@ -29,7 +29,7 @@ def test_an_organisation_with_an_evidenced_incident_is_in_the_picker(api, conn):
     found = [n for n in names(api) if n["name"] == "Acme Travel"]
     assert found == [
         {
-            "key": None,
+            "key": "log:acme-travel",
             "name": "Acme Travel",
             "aliases": [],
             "logo_key": None,

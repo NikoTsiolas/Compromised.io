@@ -22,8 +22,9 @@ class InvalidCursor(ValueError):
 # --- migrations -------------------------------------------------------------------------------
 
 
-def migrate(database_url: str) -> list[str]:
-    """Apply pending migrations from storage/migrations in name order. Returns those applied."""
+def migrate(database_url: str, *, schema: str | None = None) -> list[str]:
+    """Apply pending migrations from storage/migrations in name order. Returns those applied.
+    ``schema`` builds the tables in that schema instead (compromised.rebuild's scratch copy)."""
     files = sorted(
         (
             f
@@ -33,7 +34,8 @@ def migrate(database_url: str) -> list[str]:
         key=lambda f: f.name,
     )
     applied = []
-    with psycopg.connect(database_url) as conn:
+    options = f"-c search_path={schema},public" if schema else None
+    with psycopg.connect(database_url, options=options) as conn:
         conn.execute(
             "create table if not exists schema_migrations ("
             " version text primary key, applied_at timestamptz not null default now())"
@@ -158,6 +160,7 @@ def event_with_canonical_url(conn: psycopg.Connection, canonical_url: str) -> in
 
 
 LIST_CVES = 3
+SAME_FLAWS_WINDOW = timedelta(days=30)
 
 
 def hit_organisations(conn: psycopg.Connection) -> list[str]:
@@ -180,6 +183,26 @@ def event_sharing_a_cve(
     joined by a shared CVE."""
     if not cves or len(cves) >= LIST_CVES:
         return None
+    # The same set of two or more flaws named again within a month (a vendor's later threat
+    # brief on the flaws a news story covered, #137/#166) is the same incident. One CVE alone
+    # keeps the shorter window.
+    same = (
+        len(cves) >= 2
+        and conn.execute(
+            "select event_id from source_records where cves @> %s::text[] and cves <@ %s::text[]"
+            " and published_at between %s and %s"
+            " order by abs(extract(epoch from published_at - %s)), event_id limit 1",
+            (
+                list(cves),
+                list(cves),
+                published_at - SAME_FLAWS_WINDOW,
+                published_at + SAME_FLAWS_WINDOW,
+                published_at,
+            ),
+        ).fetchone()
+    )
+    if same:
+        return same[0]
     row = conn.execute(
         "select event_id from source_records where cves && %s::text[]"
         f" and cardinality(cves) < {LIST_CVES}"
@@ -280,8 +303,9 @@ def set_record_event(conn: psycopg.Connection, record_id: int, event_id: int) ->
 
 
 def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | None = None) -> bool:
-    """Delete an event left without records. Its views, reactions and ticked steps move to
-    ``into`` (the event its records joined), so regrouping never loses them."""
+    """Delete an event left without records. Its views, reactions, ticked steps, share links,
+    alert and team-post history and reports move to ``into`` (the event its records joined), so
+    regrouping never loses them."""
     empty = conn.execute(
         "select not exists (select 1 from source_records where event_id = %s)", (event_id,)
     ).fetchone()[0]
@@ -302,6 +326,22 @@ def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | N
             " select account_id, %s, step_id, done_at from step_progress where event_id = %s"
             " on conflict do nothing",
             (into, event_id),
+        )
+        conn.execute("update shares set event_id = %s where event_id = %s", (into, event_id))
+        conn.execute("update reports set event_id = %s where event_id = %s", (into, event_id))
+        # An alert or team post already made for the surviving incident at that level stays the
+        # one on record; the other is dropped with the emptied incident (nothing is re-sent).
+        conn.execute(
+            "update account_alerts a set event_id = %s where event_id = %s and not exists"
+            " (select 1 from account_alerts b where b.account_id = a.account_id"
+            "  and b.event_id = %s and b.level = a.level)",
+            (into, event_id, into),
+        )
+        conn.execute(
+            "update team_posts a set event_id = %s where event_id = %s and not exists"
+            " (select 1 from team_posts b where b.channel_id = a.channel_id"
+            "  and b.event_id = %s and b.level = a.level)",
+            (into, event_id, into),
         )
     deleted = conn.execute(
         "delete from events e where id = %s"
@@ -1202,6 +1242,15 @@ def list_events(
     if tab is None:
         return list_events_where(conn, "true", [], limit=limit, cursor=cursor)
     return list_events_where(conn, "tabs @> array[%s]::text[]", [tab], limit=limit, cursor=cursor)
+
+
+def list_incidents(
+    conn: psycopg.Connection, *, limit: int = 20, cursor: str | None = None
+) -> EventPage:
+    """Every stored incident, attacker claims included, newest first, by the feed's cursor:
+    not commentary, research, announcements or legal news, nor a placeholder claim
+    (pipeline.claims), which are not incidents."""
+    return list_events_where(conn, "is_incident and not commentary", [], limit=limit, cursor=cursor)
 
 
 def list_events_where(

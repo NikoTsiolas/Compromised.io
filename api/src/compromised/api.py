@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
@@ -257,6 +258,7 @@ class GuidanceStepOut(BaseModel):
     detail: str
     why: str
     effort: str
+    kind: Literal["action", "note"]  # a note is something to know, shown without a tick box
     source_url: str
     source_name: str
     done_by: int = 0  # readers who ticked it on this incident: a count only
@@ -622,7 +624,9 @@ class LookupOut(BaseModel):
 
 
 class CatalogNameOut(BaseModel):
-    key: str | None  # None for an organisation known only from its incidents
+    # The catalog key, or "log:<name slug>" for an organisation known only from its incidents
+    # (stable, for list keys; add such a service by ``name``, not by key).
+    key: str
     name: str
     aliases: list[str]  # other names it is known by
     logo_key: str | None
@@ -770,6 +774,24 @@ def create_app(
         with request.app.state.pool.connection() as conn:
             try:
                 page = storage.list_events(conn, limit=limit, cursor=cursor, tab=tab.value)
+            except storage.InvalidCursor:
+                raise HTTPException(status_code=400, detail="Invalid cursor") from None
+        response.headers["Cache-Control"] = "public, max-age=15"
+        return _page_out(page, settings)
+
+    @app.get("/v1/incidents", response_model=EventPageOut)
+    def list_incidents(
+        request: Request,
+        response: Response,
+        limit: Annotated[int, Query(ge=1, le=storage.MAX_PAGE_SIZE)] = 20,
+        cursor: str | None = None,
+    ):
+        """Every stored incident, attacker claims included (each marked by its trust status and
+        its sources' ``claim``), newest first, paged by ``next_cursor``. Commentary, research,
+        announcements, legal news and placeholder claims are not incidents and are left out."""
+        with request.app.state.pool.connection() as conn:
+            try:
+                page = storage.list_incidents(conn, limit=limit, cursor=cursor)
             except storage.InvalidCursor:
                 raise HTTPException(status_code=400, detail="Invalid cursor") from None
         response.headers["Cache-Control"] = "public, max-age=15"
@@ -1067,7 +1089,7 @@ def create_app(
             ]
             + [
                 CatalogNameOut(
-                    key=None,
+                    key="log:" + re.sub(r"[^a-z0-9]+", "-", n.casefold()).strip("-"),
                     name=n,
                     aliases=[],
                     logo_key=None,

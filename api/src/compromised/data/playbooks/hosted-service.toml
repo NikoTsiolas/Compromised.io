@@ -1,0 +1,34 @@
+id = "hosted-service"
+title = "A flaw in a service its maker runs"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "watch-for-makers-notice"
+title = "Watch for a notice from {organisation}"
+detail = "{organisation} runs this service and fixes it on its own side; if you use it, look for its notice on its own website saying whether customers need to do anything."
+why = "Only the maker knows whether customers' devices or accounts were touched."
+effort = "No time now"
+kind = "note"
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "follow-the-notice"
+title = "Do what the notice asks"
+detail = "If {organisation}'s notice asks customers to check a device, reset it or change a password, do that through its official website or app."
+why = "The notice is the only source that says what affected customers should do."
+effort = "15 minutes, only if needed"
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "watch-for-scam-messages"
+title = "Be wary of messages about this incident"
+detail = "Treat emails, texts and calls that mention {organisation} or this flaw with suspicion, and do not click their links."
+why = "Scammers use news of an incident to make fake warnings look real."
+effort = "No time now"
+kind = "note"
+source_url = "https://www.ncsc.gov.uk/collection/phishing-scams"
+source_name = "NCSC (UK)"

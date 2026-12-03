@@ -225,6 +225,7 @@ def test_a_share_link_shows_the_sharers_name_and_nothing_personal(api, conn, mai
     assert set(page) == {"shared_by", "expires_at", "incident", "verdict", "guidance", "sources"}
     assert page["shared_by"] == "Niko"
     assert page["incident"]["headline"] == "SAP confirms cyberattack"
+    assert page["incident"]["date_kind"] == "reported"
     assert page["verdict"]["level"] == "not_enough_known"
     assert page["guidance"]["steps"]
     assert page["sources"][0]["publisher"] == "The Record"

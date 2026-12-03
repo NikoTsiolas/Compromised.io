@@ -31,6 +31,7 @@ from compromised.pipeline import (
     guidance,
     plain_words,
     search_terms,
+    shared_terms,
     verifier,
 )
 from compromised.pipeline import impact as impact_rules
@@ -167,6 +168,48 @@ def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
     if placeholder:
         truth, affected = replace(truth, victims=()), None
     affected = _affected(affected, truth)
+    if (
+        affected is not None
+        and affected.confidence == "weak"
+        and (affected.key or "") in role_rules.PLATFORMS
+    ):
+        # "Q-Dir and DesktopOK Windows utilities": where the software runs is not who or what
+        # the incident is about (#32); it is filed under the product its sources name, if any.
+        affected = None
+    named = {r.name.casefold() for r in truth.products + truth.vendors}
+    if (
+        affected is not None
+        and truth.event_type in FLAW_TYPES | {"supply_chain"}
+        and truth.products
+        and not truth.victims
+        and affected.name.casefold() not in named
+        and not any(affected.name.casefold() in n for n in named)
+        and not any(
+            affected.name.casefold() in r.headline.casefold()
+            for r in records
+            if not shared_terms.names_several_products(r)
+        )
+        and not (
+            affected.key
+            and any(
+                (entry := catalog.load().first_in(p.name)) and entry.key == affected.key
+                for p in truth.products
+            )
+        )
+    ):
+        # "Hackers Exploit Two GeoServer Flaws ..." mentioning Drupal in its excerpt: a flaw is
+        # filed under the product its sources name, not a name no headline gives (#40).
+        affected = None
+    if affected is None and truth.event_type in FLAW_TYPES | {"supply_chain"} and truth.products:
+        first = truth.products[0]
+        entry = catalog.load().by_key(first.key) if first.key else None
+        affected = Affected(
+            name=first.name,
+            key=first.key,
+            logo=entry.logo if entry else None,
+            people_use=entry.people_use if entry else False,
+            confidence="weak",
+        )
     return EventFacts(
         category=lead.category,
         # The classifier's flag (no incident words in a press headline) gives way to a type the
@@ -343,6 +386,10 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     return facts
 
 
+def _text_of(records) -> str:
+    return " ".join(f"{r.headline} {r.excerpt}" for r in records if not impact_rules.is_claim(r))
+
+
 def _title_claim(conn: psycopg.Connection, event_id: int, records) -> None:
     """An attacker claim's headline is our own template (pipeline.adapters), not a publisher's:
     an event led by one is titled with the claimed name cleaned (pipeline.claims), so a claim
@@ -379,10 +426,14 @@ def save_substance(conn: psycopg.Connection, event_id: int, records, facts: Even
             impact=found,
             exploited=verdict_rules.confirmed_exploitation(records),
             claim_only=facts.claim_only,
-            product=products[0] if products else None,
+            product=products[0]
+            if products
+            else (facts.roles.vendors[0] if facts.roles and facts.roles.vendors else None),
             people_use=verdict_rules.people_use(facts.roles),
             suspected=verdict_rules.suspected_exploitation(records),
             catalogued=verdict_rules.catalogued(records),
+            hosted=guidance.hosted(_text_of(records), facts.roles),
+            blocked=bool(guidance.BLOCKED.search(_text_of(records))),
             named=bool(products)
             or bool(facts.roles and facts.roles.vendors)
             or guidance._is_product(facts.organization),

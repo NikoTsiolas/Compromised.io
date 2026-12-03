@@ -141,7 +141,7 @@ def test_steps_for_an_unexploited_flaw_never_say_attackers_use_it(conn, event):
     assert not ATTACKERS_USING.search(row["reason"])
 
 
-@pytest.mark.parametrize("event", [47, 32, 77])
+@pytest.mark.parametrize("event", [32, 77])  # 47 was blocked before release: round 3
 def test_tampered_software_gets_remove_and_check_not_update(conn, event):
     row, playbook, steps, products = shown(conn, ingest(conn, event)[-1])
     assert playbook == "tampered-software"
@@ -160,7 +160,8 @@ def test_commentary_policy_and_round_ups_get_no_verdict_and_no_steps(conn, event
 def test_75_flaws_in_unnamed_systems_name_no_product_and_claim_nothing(conn):
     row, _, steps, products = shown(conn, one(conn, 75))
     assert products == []
-    assert not ATTACKERS_USING.search(row["reason"])
+    # Since round 3, what might happen in systems no source names is research: no verdict.
+    assert row is None or not ATTACKERS_USING.search(row["reason"])
     assert "affected software" not in text_of(steps)
 
 

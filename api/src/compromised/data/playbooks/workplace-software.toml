@@ -5,6 +5,16 @@ reviewer = ""
 reviewed_on = ""
 
 [[steps]]
+id = "stop-using"
+title = "Stop using {product}"
+detail = "Sources say {product} is no longer supported, so no fix is coming: whoever runs it should remove it or replace it."
+why = "A flaw in software its maker no longer supports stays open for good."
+effort = "Depends on the system"
+when = ["end_of_life"]
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
 id = "tell-your-it-team"
 title = "At work, tell your IT team"
 detail = "If {product} is something your workplace runs, point your IT team to this report rather than changing it yourself."
@@ -20,7 +30,7 @@ detail = "Attackers are already using this flaw, so whoever runs {product} shoul
 why = "Flaws in active use are the ones most likely to be used in attacks."
 effort = "Depends on the system"
 when = ["exploited"]
-unless = ["no_fix"]
+unless = ["end_of_life", "no_fix"]
 source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
 source_name = "CISA (US)"
 
@@ -31,6 +41,7 @@ detail = "Sources say there is no update for {product} yet. Whoever runs it shou
 why = "A fix usually follows a public report, and limiting access lowers the risk until then."
 effort = "Depends on the system"
 when = ["no_fix"]
+unless = ["end_of_life"]
 source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
@@ -40,7 +51,7 @@ title = "If you run it yourself, update it"
 detail = "If you look after {product} yourself, for a small business or a club, install the latest update from its maker or ask whoever set it up for you."
 why = "The update closes the flaw."
 effort = "15 minutes"
-unless = ["no_fix"]
+unless = ["end_of_life", "no_fix"]
 source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
@@ -50,5 +61,6 @@ title = "Otherwise, nothing to change on your devices"
 detail = "If you do not run {product}, this flaw asks nothing of your own phone or computer."
 why = "This is software that organisations run, not an app people install."
 effort = "None"
+kind = "note"
 source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/install-the-latest-software-and-app-updates"
 source_name = "NCSC (UK)"

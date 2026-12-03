@@ -146,7 +146,10 @@ def _names(metadata) -> tuple[str, str] | None:
         return None
     if not product or product.casefold() == "multiple products":
         return f"several {vendor} products", vendor
-    return product, vendor
+    # "Core" by Drupal is "Drupal Core" (pipeline.extractor.structured_name).
+    from compromised.pipeline.extractor import structured_name
+
+    return structured_name(product, vendor), vendor
 
 
 def summary(records) -> str | None:

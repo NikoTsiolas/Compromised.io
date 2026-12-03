@@ -263,7 +263,7 @@ C. Neither a victim nor data types (an announcement):
 |---|---|---|
 | `PUT /v1/account/display-name` `{"display_name": "Niko" or null}` | session, csrf | 200 `{"display_name": ...}`; 422 if not 1 to 40 characters of letters, digits, spaces and `.'-`, or if it contains an email address or a link |
 | `POST /v1/shares` `{"event_id": int, "anonymous": bool, "days": int (optional, 1-365, default 90)}` | session, csrf | 201 `{"token": "...", "path": "/s/<token>", "expires_at": ..., "shared_by": "Niko" or null}`; 404 unknown event |
-| `GET /v1/shares/{token}` | nothing (public, `max-age=60`) | 200 `{"shared_by", "expires_at", "incident": {"id", "headline", "published_at", "summary", "event_type", "event_type_label", "organisation"}, "verdict", "guidance", "sources": [{"publisher", "url", "headline"}]}`; 404 unknown or expired |
+| `GET /v1/shares/{token}` | nothing (public, `max-age=60`) | 200 `{"shared_by", "expires_at", "incident": {"id", "headline", "published_at", "date_kind", "summary", "event_type", "event_type_label", "organisation"}, "verdict", "guidance", "sources": [{"publisher", "url", "headline"}]}`; 404 unknown or expired |
 
 - `GET /v1/account` gains `display_name` (null until set). The display name is never the email address and is in the export.
 - A share token is 22 random URL-safe characters; only its SHA-256 is stored, with the incident, the sharing account, whether it is anonymous, and when it was made and ends. The URL carries nothing else. `shared_by` is the sharer's current display name unless the share is anonymous or no name is set (then null). Deleting the account deletes its shares; the export lists them (incident, anonymous, created, ends; not the token, which is not stored).
@@ -298,3 +298,16 @@ The audits of 2026-12-02 found verdicts and steps that said more than the source
 - **new field** `date_kind` on every event: `"listed"` when the date is the day CISA added the flaw to its catalog (say "Added to CISA's list on ..."), else `"reported"`.
 - **new field** `level` on each service of `GET /v1/account/services`: the most urgent verdict among the incidents that involve the service (the feed's rule), or null; a tile shows it.
 - **new fields** on `GET /v1/lookup/names` items: `people_use` (the catalog part is ordered people use first) and `from_incidents` (true for an organisation with an evidenced incident that the catalog does not know; its `key` and `logo_key` are null, so add it by name). Cached 5 minutes instead of an hour.
+
+## 14. Step kind, hosted services and rebuilding groups (2026-12-02)
+
+- **new field** `kind` on every guidance step: `"action"` (something to do, may be ticked) or `"note"` (something to know or not to do, shown without a tick box). Steps whose effort reads "No time now" or "None" are notes.
+- Playbook `hosted-service`: a flaw in a service its maker runs and fixes on its own side (a package registry, a cloud management service). Verdict reason `hosted`, Worth checking, no "update" step.
+- Step `change-master-password` leads when the organisation hit is a password manager.
+- A company that confirms, discloses or notifies about its own breach is its victim, also when its name ends in "Group".
+- Grouping: the same set of two or more CVEs named again within 30 days is one incident; one shared CVE keeps the 7-day window.
+- `pnpm db:rebuild-groups` (`compromised.rebuild`): rebuilds every incident's grouping from its stored records under the current rules, splitting as well as joining; a dry run by default that prints each split and join, `--apply` to make them. An incident's address and what readers attached to it stay with the part holding most of its records; joined incidents redirect and bring their reader data with them.
+
+## 15. Every incident (2026-12-02)
+
+`GET /v1/incidents?limit=&cursor=`: every stored incident, attacker claims included, newest first, paged by `next_cursor` exactly like `/v1/events`, each item the usual event shape. A claim is marked by `trust.status` ("claimed") and its sources' `claim: true`. Left out: commentary, research, announcements, legal or policy news and placeholder claims ("Company #286"), which are not incidents. Cached 15 seconds, like the feed.
