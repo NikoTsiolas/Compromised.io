@@ -1,0 +1,50 @@
+// What was involved (v1 layouts, #29): the data the sources say was taken or exposed, as neutral
+// tiles with an icon and a plain label (D2's tiles, without the mock's coloured fills), each
+// naming the outlet whose words say so. Then who is affected, when a source says. With nothing
+// stated, one plain line says so: the page never guesses what was taken.
+import { CircleHelp } from "lucide-react";
+
+import type { Impact } from "@/lib/api";
+import { DATA_TYPE_ICON } from "@/lib/incident";
+
+export function Involved({ impact }: { impact: Impact }) {
+  const audience = impact.audience.value !== "unknown" ? impact.audience : null;
+  const noCustomerData = impact.customer_data.value === "no" ? impact.customer_data : null;
+  return (
+    <div className="flex flex-col gap-5" data-slot="involved">
+      {impact.data_types.length > 0 ? (
+        <ul aria-label="Data involved" className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]">
+          {impact.data_types.map((d) => {
+            const Icon = DATA_TYPE_ICON[d.id] ?? CircleHelp;
+            return (
+              <li key={d.id} className="flex min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-4" data-type={d.id}>
+                <Icon aria-hidden className="size-5 text-ink-2" strokeWidth={1.75} />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-[15px] leading-[21px] font-medium text-ink">{d.label}</span>
+                  {d.publisher && (
+                    <span className="text-[13px] leading-[18px] text-ink-3" title={d.evidence ?? undefined}>
+                      Says {d.publisher}
+                    </span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-[16px] leading-[25px] text-ink-2" data-slot="involved-unknown">
+          {noCustomerData
+            ? `No customer data, the company says${noCustomerData.publisher ? ` (via ${noCustomerData.publisher})` : ""}.`
+            : "The sources have not said what data was involved yet."}
+        </p>
+      )}
+      {audience && (
+        <p className="text-[15px] leading-[23px] text-ink-2" data-slot="audience">
+          <span className="font-medium text-ink">Who it concerns: </span>
+          {audience.label}
+          {audience.publisher && <span className="text-ink-3">, says {audience.publisher}</span>}
+        </p>
+      )}
+    </div>
+  );
+}

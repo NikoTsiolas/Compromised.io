@@ -10,7 +10,7 @@ offline();
 /** The back control the reader sees (Next keeps the previous page hidden in the document). */
 const back = (page: Page) => page.locator("[data-slot=back]:visible");
 
-test("from a list, Back returns to it at the same place, even after changing tab on the incident", async ({ page }) => {
+test("from a list, Back returns to it at the same place, even after ticking a step on the incident", async ({ page }) => {
   await page.goto("/everything");
   const headings = page.getByRole("main").getByRole("heading", { level: 3 });
   await expect(headings.first()).toBeVisible();
@@ -25,9 +25,9 @@ test("from a list, Back returns to it at the same place, even after changing tab
   await page.waitForURL(/\/events\/\d+$/);
   await expect(back(page)).toHaveAccessibleName("Back to Everything");
 
-  // Changing tab replaces the address, so it never becomes a step Back has to undo.
-  await page.getByRole("tab", { name: /^Timeline/ }).click();
-  await expect(page).toHaveURL(/\?tab=timeline$/);
+  // Ticking a step changes nothing in the address, so it never becomes a step Back has to undo.
+  const box = page.locator("[data-section=event-do]").getByRole("checkbox").first();
+  if (await box.count()) await box.click();
 
   await back(page).click();
   await expect(page).toHaveURL(/\/everything$/);
@@ -36,7 +36,7 @@ test("from a list, Back returns to it at the same place, even after changing tab
 
   // The browser's own Forward and Back agree with it.
   await page.goForward();
-  await expect(page).toHaveURL(/\/events\/\d+\?tab=timeline$/);
+  await expect(page).toHaveURL(/\/events\/\d+$/);
   await expect(back(page)).toHaveAccessibleName("Back to Everything");
   await page.goBack();
   await expect(page).toHaveURL(/\/everything$/);

@@ -79,6 +79,10 @@ export default defineConfig({
         // itself with the shared token, a budget the whole suite cannot use up.
         RATE_LIMIT_PER_MINUTE: String(directBudget),
         RATE_LIMIT_WEB_PER_MINUTE: "1000000",
+        // Views, reactions and ticked steps: with no reader's address (as here, off Vercel) every
+        // request shares the web server's one engagement budget, which the suite's page views
+        // alone would use up.
+        RATE_LIMIT_ENGAGEMENT_PER_MINUTE: "1000000",
         WEB_SERVER_TOKEN: webServerToken,
         // Accounts (#24): sign-in emails go to files the account spec reads, never anywhere.
         MAIL_PROVIDER: "sink",

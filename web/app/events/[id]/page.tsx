@@ -4,14 +4,16 @@
 // that changes between the two requests. Next.js 16 runs with cacheComponents, so the data
 // sits inside <Suspense>. Everything from the API is rendered as React text, never as HTML.
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
+import { after } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 import { EventSkeleton } from "@/components/event/event-skeleton";
 import { EventView } from "@/components/event/event-view";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { AppShell } from "@/components/shell/app-shell";
-import { accountApi, currentSession, type Service } from "@/lib/account";
+import { accountApi, currentSession, type Account, type Service } from "@/lib/account";
 import { getEvent, type EventDetail } from "@/lib/api";
 import { describeEvent, eventPath } from "@/lib/event";
 import { toFeedItem } from "@/lib/feed";
@@ -80,17 +82,16 @@ export default function EventPage({ params, searchParams }: PageProps<"/events/[
 
 async function EventContent({
   params,
-  searchParams,
 }: {
   params: PageProps<"/events/[id]">["params"];
   searchParams: PageProps<"/events/[id]">["searchParams"];
 }) {
   const { id } = await params;
-  // The tab a shared address opens on (`?tab=timeline`); the view falls back to the overview.
-  const { tab } = await searchParams;
+  const session = await currentSession();
   let event: EventDetail | null;
   try {
-    event = await getEvent(id);
+    // A signed-in reader's copy carries their reactions and ticked steps (never cached by the API).
+    event = (session && (await readersCopy(id, session))) || (await getEvent(id));
   } catch {
     return (
       <p className="py-12 text-[15px] text-ink-2">
@@ -100,14 +101,37 @@ async function EventContent({
   }
   if (!event) notFound();
   if (String(event.id) !== id) permanentRedirect(eventPath(event.id));
-  return <EventView item={withLogo(toFeedItem(event))} services={await yourServices()} tab={typeof tab === "string" ? tab : undefined} />;
+  await countView(event.id);
+  const [services, csrf] = session ? await Promise.all([yourServices(session), forgeryToken(session)]) : [null, null];
+  return <EventView item={withLogo(toFeedItem(event))} detail={event} reader={{ services, csrf }} />;
+}
+
+/** The event as the signed-in reader sees it, or null to fall back to the shared copy. */
+async function readersCopy(id: string, session: string): Promise<EventDetail | null> {
+  if (!/^\d{1,12}$/.test(id)) return null;
+  const answer = await accountApi(`/v1/events/${id}`, { session }).catch(() => null);
+  return answer?.status === 200 ? (answer.body as EventDetail) : null;
+}
+
+/** One real view per page render (docs/api-incident-substance.md, section 6), sent after the
+ * page is answered. A router prefetch is not a view; the API leaves out bots and repeats. */
+async function countView(id: number) {
+  const h = await headers();
+  if (h.get("next-router-prefetch") || /prefetch/i.test(h.get("sec-purpose") ?? h.get("purpose") ?? "")) return;
+  const agent = (h.get("user-agent") ?? "").slice(0, 512);
+  const reader = process.env.VERCEL === "1" ? h.get("x-real-ip") : null;
+  after(() => accountApi(`/v1/events/${id}/view`, { method: "POST", body: { agent }, reader }).catch(() => null));
+}
+
+/** The forgery token a signed-in reader's changes carry; null when the session is not valid. */
+async function forgeryToken(session: string): Promise<string | null> {
+  const answer = await accountApi("/v1/account", { session }).catch(() => null);
+  return answer?.status === 200 ? (answer.body as Account).csrf_token : null;
 }
 
 /** The signed-in reader's services, as names and catalog keys, for "Are you affected?"; null when
- * signed out or they cannot be read (the section then checks this browser's watch list). */
-async function yourServices(): Promise<string[] | null> {
-  const session = await currentSession();
-  if (!session) return null;
+ * they cannot be read (the section then checks this browser's watch list). */
+async function yourServices(session: string): Promise<string[] | null> {
   const answer = await accountApi("/v1/account/services", { session }).catch(() => null);
   if (answer?.status !== 200) return null;
   return (answer.body as { services: Service[] }).services.flatMap((s) => (s.key ? [s.name, s.key] : [s.name]));

@@ -33,6 +33,12 @@ colors:
   night-count-2: "#5171ab"
   night-count-3: "#7e9fd9"
   night-count-4: "#c0d2f1"
+  verdict-act: "#b45309"
+  verdict-check: "#2d5bb0"
+  verdict-clear: "#1f7a46"
+  night-verdict-act: "#f59e0b"
+  night-verdict-check: "#7ea6ec"
+  night-verdict-clear: "#4fbf80"
 typography:
   page-title:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -210,6 +216,8 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 ### Secondary
 - **Count Blue ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): one deep blue, light to dark, for 1, 2, 3 and 4 or more; it replaced teal with C. Used on Trends only (the calendar's days, the globe's places, the chart's spike months, the companies-hit bars). Two incidents clear the sheet at 3.20:1; the ramp's ends sit 6.66:1 apart. The dark theme flips the ramp so more is lighter (night-count-*).
 
+- **Verdict hues** (verdict-act, verdict-check, verdict-clear, with night-verdict-* for the dark theme): amber for Act now, blue for Worth checking, green for No action needed (v1 layouts, #29, 2026-12-02). Only in the verdict's small solid mark and the 3px rule above it, never behind text and never as a card's edge; "Not enough known yet" stays in ink with a dashed outlined mark. 4.77:1, 6.16:1 and 5.07:1 against the sheet, as the rule and as the mark's fill under its sheet-coloured icon.
+
 ### Neutral
 - **Sheet** (sheet): the ground of everything a reader reads: the page's content and the footer, laid on the desk with a 20px rounded top-left corner beside the menu (both top corners on phones, where the sheet runs full width under the header).
 - **Desk** (desk): the menu's ground and the header's, and the phone menu sheet's. The body's own background, so it shows wherever the sheet does not reach.
@@ -225,7 +233,9 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 ### Named Rules
 **The Desk-and-Sheet Rule.** There are two grounds and only two: the desk (menu, header) and the sheet (everything read). The sheet is the layout's ground, not a card: it carries no border or shadow, nothing inside it is boxed to imitate it, and no third tinted panel is laid on it. A control that must lift (a field, a popover, the tab bar) takes the raised fill, never a mix of ink over the page, which reads as dull grey on a tint.
 
-**The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; no further hue enters without the owner.
+**The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; the three verdict hues mark a verdict and nothing else; no further hue enters without the owner.
+
+**The Verdict Rule.** The owner turned down the mocks' tinted verdict band on 2026-12-02 ("no ai vibe coded shit like the background hue colros"). A status is carried by type size and weight, the word itself, a small solid mark and a full-width rule in its hue; no panel, tile or card is filled with a pale tint of a status colour, and no coloured edge runs down one side of a box.
 
 **The Claim Red Rule.** Red marks an attacker claim or a failure and nothing else: never a count, a brand accent, a link or a highlight.
 
@@ -261,7 +271,7 @@ The shell is a two-column grid from 1024px: a 240px menu on the surface grey, ru
 
 The first page puts the featured incident and Latest side by side from 1024px (about 1.75 to 1, Latest at least 300px, a 48px gap, 64px from 1280px), then a hairline (56px above, 48px below), then theme rows 64px apart. A theme row's title and purpose line sit at the left with See all and previous/next at the right; its cards are one scroller: three visible on a desktop paging by three, two from 640px, and 82% wide on a phone so the next card peeks in, snapping whole. Everything, the themes and My services show the same cards in one to four columns (24px across, 48px down).
 
-The incident page is a reading column up to 820px beside a 260px actions column held in view; each answer is a row with its name at 180px on the left from 768px and above it on phones, parted by hairlines.
+The incident page (v1 layouts, #29, direction D1, the owner's pick on 2026-12-02) is one page with no tabs. The header holds the kind and dates, the publisher's own headline (38px), who was hit and the actions, with the picture at 380px beside them from 1280px. The verdict runs the full width between its 3px rule and a hairline: the mark and level (32px bold) at the left, the reason (20px) and its caution beside it. Then two columns from 1024px: the main one up to 760px leads with What to do (tickable steps parted by hairlines), then What happened, What was involved (neutral tiles: raised fill, hairline, an icon and a plain label), How sure this is, the Timeline and the reactions, its parts 56px apart under 22px headings; the side column (up to 340px, 64px away) holds Are you affected?, the organisation's record in our log, related incidents, a link to pass on and the reports, each under a hairline. On a phone the side column follows the main one.
 
 Below 1024px the menu becomes the Bencho tab bar at the foot (Home, Everything, My services, Trends, then Menu), and Menu opens the whole list, the theme switch and Sign in in a sheet from the left, up to 320px wide. The footer clears the bar.
 
@@ -314,7 +324,12 @@ A 96px thumbnail at 4:3 with 12px corners, then the headline (15px bold, three l
 The picture at 3:2 with 16px corners, the headline, one line of what happened, kind and who, how sure and when, then what to do in its compact form. No frame; the whole card is one link through its headline.
 
 ### What to do
-A source's advice behind a quote icon, "What to do, from the source:"; general guidance behind an info icon, always with its caution in ink-3 under it; with neither, "What to do: no source has said yet." in ink-3.
+On a post: a source's advice behind a quote icon, "What to do, from the source:"; general guidance behind an info icon, always with its caution in ink-3 under it; with neither, "What to do: no source has said yet." in ink-3.
+
+On the incident page: a source's advice first, quoted and credited; then the general guidance as a checklist. Each step is a 24px checkbox (7px corners, ink-3 border; ticked, an ink fill with a check in the sheet's colour), its title (17px medium), detail (15px ink-2), "Why:" (14px), and a meta line with the effort, the guidance it comes from and, only above zero, how many people have done it. The caution sits under the list, with the AI tag when a model chose the steps. One primary button, Mark as handled; once every step is ticked, "Handled" and Untick all. No progress bar, ring, percentage or points (the owner: "Definitely no progress or points").
+
+### Reactions
+Hairline pills with a line icon and the word (Useful, Not useful, Thanks, Surprised, Angry, Done), never emoji; a count in ink-3 only when above zero; a pressed reaction takes an ink border on the raised fill. Signed out they are plain counts with "Sign in to react". Views sit beside them, an eye icon and the real count, shown once there are some.
 
 ### Term
 A term or CVE number stays as written with a dotted ink-3 underline; hover, press or keyboard opens an ink popover (12px corners, white text) with the term, its plain sentence and All terms.
@@ -343,7 +358,8 @@ A term or CVE number stays as written with a dotted ink-3 underline; hover, pres
 - **Don't** write a caption that repeats its heading.
 - **Don't** add a third control style, a framed card, or a box where spacing can separate.
 - **Don't** put the globe, calendar or charts on the first page; they belong on Trends.
-- **Don't** add a hue beyond the count blue and the claim red, or use the count blue outside Trends.
+- **Don't** add a hue beyond the count blue, the verdict hues and the claim red, or use the count blue outside Trends or a verdict hue outside the verdict.
+- **Don't** fill a panel, tile or card with a pale tint of a status colour, or run a coloured edge down one side of a box (the Verdict Rule).
 - **Don't** frame the sheet, give it a shadow, or lay a third tinted panel on it.
 - **Don't** ship a font file or a display face without the owner's decision.
 - **Don't** show a photo on an attacker claim; its mark stands in.

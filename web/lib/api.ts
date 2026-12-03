@@ -90,6 +90,12 @@ export type FeedEvent = {
   attack_vector?: string | null;
   /** Groups a source names or a claim source credits (#10). */
   threat_actors?: string[];
+  /** Real page views (contract section 1). */
+  views?: number;
+  /** Count per reaction kind, every kind present. */
+  reactions?: Reactions;
+  /** Null for non-incidents. */
+  verdict?: Verdict | null;
 };
 
 /** One role in an incident (#22) and the evidence for it. */
@@ -104,8 +110,99 @@ export type Role = {
 };
 
 /** One event for its own page (GET /v1/events/{id}): the feed's shape plus the CVE identifiers
- * its sources name. */
-export type EventDetail = FeedEvent & { cves: string[] };
+ * its sources name, and what makes the page worth opening (docs/api-incident-substance.md). Every
+ * field from that contract is optional here, so a page built against an older API still renders. */
+export type EventDetail = FeedEvent & {
+  cves: string[];
+  /** The signed-in reader's reaction kinds; null when no session was sent. */
+  my_reactions?: ReactionKind[] | null;
+  /** The signed-in reader's ticked steps; null signed out or with no guidance. */
+  progress?: Progress | null;
+  /** What a source says to do, with where it came from. Shown before the general guidance. */
+  source_advice?: { text: string; publisher: string; record_id: number; url: string } | null;
+  guidance?: Guidance | null;
+  impact?: Impact;
+  organisation_history?: OrganisationHistory | null;
+  related?: RelatedIncident[];
+  organisation_country?: { code: string; name: string } | null;
+};
+
+export type VerdictLevel = "act_now" | "worth_checking" | "no_action" | "not_enough_known";
+
+/** One plain verdict for a customer of the affected organisation in general, never about the
+ * reader (contract section 9). */
+export type Verdict = {
+  level: VerdictLevel;
+  label: string;
+  reason: string;
+  ai_assisted: boolean;
+  /** Always shown with the verdict. */
+  caution: string;
+  basis: { kind: string; value: string; label: string; evidence: string; record_id: number | null; publisher: string | null }[];
+  floor: VerdictLevel | null;
+  generated_at: string;
+  model: string | null;
+};
+
+export type GuidanceStep = {
+  /** Stable across regeneration: progress is kept by it. */
+  id: string;
+  title: string;
+  detail: string;
+  why: string;
+  /** Rough, in words: "2 minutes", "No time now". */
+  effort: string;
+  source_url: string;
+  source_name?: string;
+  /** Signed-in readers who ticked it on this incident: a count only. */
+  done_by?: number;
+};
+
+/** General guidance for this kind of incident, from a playbook (contract section 3). */
+export type Guidance = {
+  kind: "general";
+  ai_assisted: boolean;
+  /** False while the playbook is a draft; the API serves drafts only outside production. */
+  reviewed: boolean;
+  reviewer: string | null;
+  /** Always shown with the steps. */
+  caution: string;
+  playbook: { id: string; title: string };
+  steps: GuidanceStep[];
+  generated_at: string;
+  model: string | null;
+};
+
+export type Progress = { done: string[]; done_count: number; total: number; handled: boolean };
+
+type Evidenced = { evidence: string | null; record_id: number | null; publisher: string | null };
+
+export type Impact = {
+  data_types: ({ id: string; label: string } & Evidenced)[];
+  audience: { value: string; label: string } & Evidenced;
+  customer_data: { value: "yes" | "no" | "not_stated"; label: string } & Evidenced;
+};
+
+export type IncidentBrief = {
+  id: number;
+  headline: string;
+  published_at: string;
+  event_type: string;
+  event_type_label: string;
+};
+
+export type OrganisationHistory = {
+  organisation: { name: string; key: string | null };
+  /** Other incidents in our data, at any date. */
+  count: number;
+  recent: IncidentBrief[];
+};
+
+export type RelatedIncident = IncidentBrief & { shared: { kind: "product" | "cve" | "threat_actor"; value: string } };
+
+export const REACTION_KINDS = ["useful", "not_useful", "thanks", "surprised", "angry", "done"] as const;
+export type ReactionKind = (typeof REACTION_KINDS)[number];
+export type Reactions = Record<ReactionKind, number>;
 
 export type PublisherImage = {
   url: string;

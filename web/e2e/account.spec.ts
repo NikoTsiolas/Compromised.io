@@ -93,6 +93,8 @@ test("a reader signs in by emailed link, keeps a service and sees its incidents"
   await expect(page.getByText("None yet.")).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  // Signing out lands on the first page; going on before it does races that redirect.
+  await page.waitForURL(/\/$/);
   await page.goto("/my-services");
   await expect(page.getByText("You are not signed in.")).toBeVisible();
 });

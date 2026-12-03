@@ -19,15 +19,24 @@ import { answer, GUIDANCE_LABEL } from "@/lib/post";
 import { cn } from "@/lib/utils";
 import { isWatched, toggleWatch, useWatchlist } from "@/lib/watchlist";
 
-/** The incident in plain words, ready to paste: the four answers and the link. */
-export function plainSummary(item: FeedItem, url: string): string {
+/** The verdict and the general steps, when the page has them (v1 layouts, #29). */
+export type PlainExtras = {
+  verdict?: { label: string; reason: string; ai: boolean } | null;
+  steps?: string[];
+};
+
+/** The incident in plain words, ready to paste: the verdict, the four answers, the steps and the link. */
+export function plainSummary(item: FeedItem, url: string, extras: PlainExtras = {}): string {
   const a = answer(item);
+  const { verdict, steps = [] } = extras;
   return [
     a.headline,
+    verdict && `Verdict${verdict.ai ? " (AI-assessed, check it)" : ""}: ${verdict.label}. ${verdict.reason}`,
     a.what && `What happened: ${a.what.text}`,
     a.who ? `Who was hit: ${a.who}` : a.involves && `Involves: ${a.involves}`,
     a.sure && `How sure: ${a.sure.words}.`,
     a.todo && `${a.todo.kind === "source" ? "What to do (from the source)" : `${GUIDANCE_LABEL} (AI-assisted, check it)`}: ${a.todo.text}`,
+    steps.length > 0 && ["General steps (not from a source, check them):", ...steps.map((s, i) => `${i + 1}. ${s}`)].join("\n"),
     url,
   ]
     .filter(Boolean)
@@ -53,7 +62,7 @@ function useSaid() {
 export const primary =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-background transition-[opacity,background-color] duration-(--motion-fast) hover:bg-ink/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";
 
-export function IncidentActions({ item }: { item: FeedItem }) {
+export function IncidentActions({ item, extras }: { item: FeedItem; extras?: PlainExtras }) {
   const list = useWatchlist();
   const org = item.organization;
   const watched = org ? isWatched(list, org) : false;
@@ -66,7 +75,7 @@ export function IncidentActions({ item }: { item: FeedItem }) {
     else if (result === "failed") say("Could not copy the link");
   };
   const copySummary = async () => {
-    const text = plainSummary(item, here());
+    const text = plainSummary(item, here(), extras);
     try {
       await navigator.clipboard.writeText(text);
       say("Summary copied");

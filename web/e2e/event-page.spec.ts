@@ -108,7 +108,6 @@ test("the timeline lists every source in publication order at its original time,
   page,
 }) => {
   await openEvent(page, ONEPASSWORD);
-  await page.getByRole("tab", { name: "Timeline 3" }).click();
   const timeline = page.getByRole("list", { name: "Timeline" });
 
   // pubDates: Wed 25 Nov 21:33:33 UTC, Thu 26 Nov 09:42:47 UTC, Thu 26 Nov 16:27:25 +0530. One
@@ -141,7 +140,7 @@ test("the page shows the AI summary with its label, the advice from the source a
   );
   await expect(event.locator("#event-do-part")).toContainText("Synthetic action: install the latest Chrome update.");
   // No source named a CVE for it, so there are no technical details to give (#23).
-  await expect(page.getByRole("region", { name: "Technical details" })).toHaveCount(0);
+  await expect(page.locator("[data-section=event-technical]")).toHaveCount(0);
 });
 
 test("a rules-only event has no AI label, and no technical details when there are none to give", async ({
@@ -151,7 +150,7 @@ test("a rules-only event has no AI label, and no technical details when there ar
 
   await expect(page.getByRole("main")).not.toContainText("AI summary");
   // (#23) An empty "CVE identifiers: None named" row was noise: the part shows only with facts.
-  await expect(page.getByRole("region", { name: "Technical details" })).toHaveCount(0);
+  await expect(page.locator("[data-section=event-technical]")).toHaveCount(0);
 });
 
 test("the publisher's picture is shown with its credit; without one, the logo tile", async ({
@@ -259,17 +258,17 @@ test("the event page is the post's family: the headline, its evidence, then the 
     await expect(evidence.getByRole("link", { name: outlet })).toBeVisible();
   }
   await expect(main.getByRole("link", { name: "How we score" })).toBeVisible();
-  // Then the record, a tab apart: no Technical tab, since no source named a CVE.
-  await expect(main.getByRole("tab")).toHaveText(["Overview", "Timeline 3"]);
+  // No source named a CVE, so no technical details.
+  await expect(main.locator("[data-section=event-technical]")).toHaveCount(0);
 });
 
-// #23, in tabs 2026-12-02: the overview answers what happened and what to do, then who is
-// affected and the details (incident-sections.spec.ts covers the tabs).
-test("the overview answers what happened, what to do, who is affected and the details", async ({ page }) => {
+// #29 (D1): what to do leads, then what happened, what was involved, how sure and the timeline
+// (incident-page.spec.ts covers the layout).
+test("the page answers what to do, what happened, who is affected and how sure", async ({ page }) => {
   await openEvent(page, ONEPASSWORD);
-  const parts = await page.getByRole("tabpanel", { name: "Overview" }).locator("h2").allTextContents();
-  expect(parts).toEqual(["What happened", "What to do", "Are you affected?", "Details"]);
-  await expect(page.locator("#event-do-part")).toContainText("No source has said what to do yet.");
+  await expect(page.locator("#event-do-part").getByRole("list", { name: "Steps" })).toBeVisible();
+  await expect(page.locator("#event-what-part")).toBeVisible();
+  await expect(page.locator("#event-sure-part")).toContainText("Reported by 3 news outlets");
   await expect(page.getByRole("main")).toContainText("Everything about 1Password");
 });
 
@@ -293,6 +292,9 @@ test("the actions: Watch as the one primary action, Share, a plain summary, and 
   expect(summary.split("\n")[0]).toBe(ONEPASSWORD);
   expect(summary).toContain("Who was hit: 1Password");
   expect(summary).toContain("How sure: Reported by 3 news outlets.");
+  // The verdict and the general steps travel with it, each labelled for what it is (#29).
+  expect(summary).toMatch(/^Verdict: (Act now|Worth checking|No action needed|Not enough known yet)\. \S/m);
+  expect(summary).toContain("General steps (not from a source, check them):");
   expect(summary).toMatch(/\/events\/\d+$/);
 
   await page.locator("[data-slot=report]").getByRole("button", { name: "Report a problem" }).click();

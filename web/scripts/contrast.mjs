@@ -66,6 +66,14 @@ const PAIRS = [
   ["c-ink-2", "c-pic", "Caption on a picture's ground", 4.5],
   ["c-heat-2", "c-bg", "Calendar: two incidents (non-text)", 3],
   ["c-heat-4", "c-heat-1", "Calendar: ramp ends apart (non-text)", 3],
+  // The verdict (v1 layouts, #29): each hue as the 3px rule on the sheet and as the mark's fill
+  // under its icon, which is drawn in the sheet's colour.
+  ["c-verdict-act", "c-bg", "Verdict rule and mark: Act now (non-text)", 3],
+  ["c-verdict-check", "c-bg", "Verdict rule and mark: Worth checking (non-text)", 3],
+  ["c-verdict-clear", "c-bg", "Verdict rule and mark: No action needed (non-text)", 3],
+  ["c-bg", "c-verdict-act", "Verdict mark's icon: Act now (non-text)", 3],
+  ["c-bg", "c-verdict-check", "Verdict mark's icon: Worth checking (non-text)", 3],
+  ["c-bg", "c-verdict-clear", "Verdict mark's icon: No action needed (non-text)", 3],
   ...[1, 2, 3, 4, 5].flatMap((n) => [
     ["c-ink", `tile-${n}`, `Tile ${n}: logo or lettermark`, 3],
     ["c-ink-2", `tile-${n}`, `Tile ${n}: organisation caption`, 4.5],
