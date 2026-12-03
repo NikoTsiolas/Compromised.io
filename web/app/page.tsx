@@ -82,6 +82,7 @@ async function yours(): Promise<YourHomeData | null> {
   const lead = items.find((i) => started.some((s) => String(s.id) === i.id)) ?? pickLead(items);
   return {
     services: (services.body as { services: Service[] }).services.map((s) => s.name),
+    levels: Object.fromEntries((services.body as { services: Service[] }).services.map((s) => [s.name, s.level ?? null])),
     items,
     lead: lead ? await leadSteps(lead.id, session) : null,
     displayName: (me.body as { display_name?: string | null }).display_name ?? null,

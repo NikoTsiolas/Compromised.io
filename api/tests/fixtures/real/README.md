@@ -78,3 +78,8 @@ for them.
 | `securityaffairs-misnamed.xml` | "Air Force Cloud One Breach: Updates Blocked, Migration Paused, Scope Unknown" (27 Nov), named "Cloud One data breach" through the publisher's tag "Cloud One" | the stored record |
 | `securityweek-misnamed.xml` | "100,000 Potentially Impacted by Colorado Data Breach" and "In Other News: Tanker Cyberattacks, EU Quantum Act, New VirusTotal Capabilities" (27 Nov), named "Colorado data breach" and "In Other News data breach" | the stored records |
 | `thehackernews-hit-rule.xml` | Four stories the rules file under "other" or "supply chain": the Check Point server compromise, OpenAI and Cisco's tool announcement, WordPress blocking backdoored plugins, malicious NuGet packages | the stored records |
+
+`audit-2026-12-02.json` holds the stored source records (headline, the excerpt as stored, at most
+300 characters, structured fields, CVEs) of the incidents the 2026-12-02 audits cited, keyed by
+the event id they had on the local database then. Taken from a copy of that database, not
+fetched again; Ransomware.live descriptions are not in it (they were never stored).

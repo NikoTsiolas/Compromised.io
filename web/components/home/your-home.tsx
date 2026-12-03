@@ -34,6 +34,8 @@ export type YourHomeData = {
   lead: LeadSteps | null;
   /** Set only for a signed-in reader who chose one. */
   displayName: string | null;
+  /** Signed in: each service's most urgent verdict as the API works it out, by name. */
+  levels?: Record<string, VerdictLevel | null>;
 };
 
 const ORDER: Record<VerdictLevel, number> = { act_now: 0, worth_checking: 1, not_enough_known: 2, no_action: 3 };
@@ -104,7 +106,7 @@ function Returning({ data, signedIn, loading = false }: { data: YourHomeData; si
   const forYou = data.items.filter((i) => i.id !== lead?.id).slice(0, FOR_YOU);
   return (
     <div className="mb-14 flex flex-col gap-12" data-slot="your-home">
-      <Glance services={data.services} items={data.items} loading={loading} />
+      <Glance services={data.services} items={data.items} loading={loading} levels={data.levels} />
       {lead && data.lead && <Lead item={lead} steps={data.lead} name={data.displayName} signedIn={signedIn} />}
       {forYou.length > 0 && (
         <section aria-labelledby="for-you-title" data-slot="for-you">
@@ -168,20 +170,33 @@ function useLastVisit(): number | null {
 
 /** Each of the reader's services: the most pressing verdict among its incidents in our log, the
  * date of its latest report, and whether that is new since the last visit; new ones first. */
-function Glance({ services, items, loading }: { services: string[]; items: FeedItem[]; loading: boolean }) {
+function Glance({
+  services,
+  items,
+  loading,
+  levels,
+}: {
+  services: string[];
+  items: FeedItem[];
+  loading: boolean;
+  levels?: Record<string, VerdictLevel | null>;
+}) {
   const last = useLastVisit();
   const rows = useMemo(() => {
     const list = services.map((name) => {
       const mine = items.filter((i) => i.because?.some((b) => b.name.toLowerCase() === name.toLowerCase()));
       const worst = [...mine].sort((a, b) => ORDER[a.verdict?.level ?? "no_action"] - ORDER[b.verdict?.level ?? "no_action"])[0];
       const latest = mine.reduce<string | null>((m, i) => (!m || i.publishedAt > m ? i.publishedAt : m), null);
-      return { name, worst, latest, logo: mine.find((i) => i.logo?.title === name)?.logo ?? null };
+      // signed in, the API's own level for the service wins (it sees every incident, not only
+      // the newest page of the feed)
+      const level = levels?.[name] ?? worst?.verdict?.level ?? null;
+      return { name, worst, level, latest, logo: mine.find((i) => i.logo?.title === name)?.logo ?? null };
     });
     return list.sort((a, b) => (b.latest ?? "").localeCompare(a.latest ?? ""));
-  }, [services, items]);
+  }, [services, items, levels]);
   const isNew = (latest: string | null) => Boolean(latest && last && Date.parse(latest) > last);
   const fresh = rows.filter((r) => isNew(r.latest)).length;
-  const asking = rows.filter((r) => r.worst?.verdict && ORDER[r.worst.verdict.level] <= 1).length;
+  const asking = rows.filter((r) => r.level && ORDER[r.level] <= 1).length;
   return (
     <section aria-labelledby="glance-title" data-slot="glance">
       <div className="flex items-baseline justify-between gap-4">
@@ -205,7 +220,7 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
               .join(" ")}
       </p>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]" aria-label="Your services">
-        {rows.map(({ name, worst, latest, logo }) => {
+        {rows.map(({ name, worst, level, latest, logo }) => {
           const href = worst ? `/events/${worst.id}` : `/everything?company=${encodeURIComponent(name)}`;
           const fresh = isNew(latest);
           return (
@@ -214,15 +229,15 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
                 href={href}
                 className="flex h-full min-w-0 flex-col gap-2.5 rounded-[12px] border border-rule bg-raised p-3.5 transition-colors duration-(--motion-fast) hover:border-ink-3"
                 data-slot="service"
-                data-state={worst?.verdict?.level ?? "none"}
+                data-state={level ?? "none"}
                 data-new={fresh || undefined}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <CompanyAvatar organization={name} logo={logo} size="sm" />
                   <span className="min-w-0 text-[0.9375rem] leading-5 font-medium break-words text-ink">{name}</span>
                 </span>
-                {worst?.verdict ? (
-                  <VerdictTag level={worst.verdict.level} label={worst.verdict.label} />
+                {level ? (
+                  <VerdictTag level={level} />
                 ) : (
                   <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">{loading ? "Checking…" : "No reports in our log"}</span>
                 )}

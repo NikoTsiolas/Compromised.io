@@ -24,26 +24,31 @@ import json
 import logging
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Literal, Protocol
 
 import psycopg
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from compromised import storage
+from compromised import catalog, storage
+from compromised import verdicts as verdict_store
+from compromised.pipeline import classifier
 from compromised.pipeline.impact import AUDIENCES, CUSTOMER_DATA, DATA_TYPES, Impact, is_claim
 from compromised.pipeline.normalizer import plain_text
 
 log = logging.getLogger("compromised.verdict")
 
+# One order for the levels in both halves of version 1 (compromised.config.VERDICT_LEVELS and
+# compromised.verdicts): most urgent first, and "Not enough known yet" before "No action needed"
+# because it may still become something.
 LEVELS: dict[str, str] = {
     "act_now": "Act now",
     "worth_checking": "Worth checking",
-    "no_action": "No action needed",
     "not_enough_known": "Not enough known yet",
+    "no_action": "No action needed",
 }
-RANK = {"no_action": 0, "not_enough_known": 0, "worth_checking": 1, "act_now": 2}
+RANK = verdict_store.RANK
 REASON_LIMIT = 200
 MAX_REJECTED = 3
 
@@ -63,6 +68,23 @@ FLAW_TYPES = frozenset({"vulnerability", "exploitation", "patch_release", "suppl
 LINK = re.compile(r"https?://|\bwww\.|\.onion\b|\bhxxps?\b", re.IGNORECASE)
 SECOND_PERSON = re.compile(r"\b(?:you|your|yours|yourself)\b", re.IGNORECASE)
 
+# Words that say attackers are using a flaw. "Zero-day" alone is not one: the press uses it for
+# any flaw without a fix.
+EXPLOITED_WORDS = re.compile(
+    r"\bexploited\b|\bexploiting\b|\b(?:hackers|attackers|threat actors|criminals|gangs?)"
+    r" (?:actively )?exploit\b|\bunder (?:active )?exploitation\b|\bactively attacked\b"
+    r"|\bin the wild\b|\bused in (?:attacks|the wild)\b",
+    re.IGNORECASE,
+)
+# Words in the same sentence that make it a suspicion, a possibility or a denial.
+HEDGED = re.compile(
+    r"\b(?:suspect\w*|may|might|could|possibl[ey]|potential(?:ly)?|likely|allegedly|believed"
+    r"|appears?|if|whether|unconfirmed|unclear|no evidence|not aware|no signs?|not (?:been |yet )?"
+    r"(?:exploited|used))\b",
+    re.IGNORECASE,
+)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+
 REASONS = {
     "credentials": "Sources say passwords or login details were taken, so customers should"
     " change theirs now.",
@@ -74,12 +96,82 @@ REASONS = {
     " scam messages.",
     "exploited": "Attackers are already using this flaw, so anyone running the software should"
     " update now.",
+    "exploited_workplace": "Attackers are already using this flaw in software that businesses"
+    " run, so IT teams who run it should update it; most people have nothing to do.",
     "flaw": "A flaw in this software has been reported, so anyone running it should check for"
     " updates.",
+    "flaw_workplace": "A flaw has been reported in software that businesses run, so IT teams who"
+    " run it should check for updates; most people have nothing to do.",
+    "suspected": "Sources say the maker suspects this flaw may have been used in attacks, which is"
+    " not confirmed; anyone with the software should update it.",
+    "tampered": "Sources say copies of this software were tampered with to carry harmful code, so"
+    " anyone who installed it recently should check.",
+    "unnamed_flaw": "The sources do not name the affected software clearly enough to say who"
+    " should act.",
     "no_data": "The company says no customer data was involved.",
     "claim": "Only the attackers say so; nothing about customers is confirmed yet.",
     "unknown": "The sources do not yet say what was involved or who is affected.",
 }
+
+
+def confirmed_exploitation(records) -> bool:
+    """Whether a source confirms attackers are using the flaw: a catalog of exploited flaws
+    (CISA's), a structured "exploited" field, or a press or official sentence that says so with
+    no suspicion, possibility or denial in it ("it suspects may have been exploited" is not).
+    An attacker's claim never confirms anything."""
+    for record in records:
+        prior = classifier.source_prior(record.source_id)
+        if prior == "claim":
+            continue
+        if prior == "exploited" or (record.metadata or {}).get("exploited") is True:
+            return True
+        for part in (record.headline, record.excerpt):
+            for sentence in _SENTENCE.split(plain_text(part or "")):
+                if EXPLOITED_WORDS.search(sentence) and not HEDGED.search(sentence):
+                    return True
+    return False
+
+
+SUSPECTED_WORDS = re.compile(
+    r"\bsuspect\w*\b[^.]{0,80}\b(?:exploit\w*|used|use|attacks?)\b"
+    r"|\b(?:may|might|could) have been (?:exploited|used in attacks)\b",
+    re.IGNORECASE,
+)
+
+
+def suspected_exploitation(records) -> bool:
+    """A source says exploitation is suspected or possible ("it suspects may have been
+    exploited", "Suspected of Use in Scams"), not confirmed."""
+    return any(
+        SUSPECTED_WORDS.search(plain_text(f"{r.headline}. {r.excerpt}"))
+        for r in records
+        if classifier.source_prior(r.source_id) != "claim"
+    )
+
+
+def catalogued(records) -> bool:
+    """A catalog of exploited flaws (CISA's) lists one of the incident's flaws."""
+    return any(classifier.source_prior(r.source_id) == "exploited" for r in records)
+
+
+def people_use(roles) -> bool:
+    """Whether a flaw is in something ordinary people use and update themselves: a product role
+    on the catalog's "people use" list (compromised.catalog), matched by its key or by a catalog
+    name inside it ("Office Outlook"); with no product named ("Multiple Products"), a vendor on
+    that list. Anything the catalog does not know is not."""
+    cat = catalog.load()
+
+    def listed(role) -> bool:
+        entry = cat.by_key(role.key) if role.key else None
+        if entry is None:
+            entry = cat.first_in(role.name)
+        return bool(entry and entry.people_use)
+
+    if roles is None:
+        return False
+    if roles.products:
+        return any(listed(p) for p in roles.products)
+    return any(listed(v) for v in roles.vendors)
 
 
 @dataclass(frozen=True)
@@ -87,6 +179,8 @@ class Verdict:
     level: str
     reason: str
     floor: str | None
+    # The highest level the model may propose; None means no limit.
+    ceiling: str | None = None
     basis: tuple[dict, ...] = ()
     # Whether the model may be asked: the sources say something about what was involved.
     assessable: bool = False
@@ -96,6 +190,16 @@ class Verdict:
     def fingerprint(self) -> str:
         raw = json.dumps([self.level, self.floor, self.facts], sort_keys=True)
         return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
+def _named_data(impact: Impact, kinds) -> str:
+    terms = []
+    for d in impact.data_types:
+        if d.id in kinds and d.term and d.term not in terms:
+            terms.append(d.term)
+    if not terms:
+        return ""
+    return terms[0] if len(terms) == 1 else ", ".join(terms[:-1]) + " and " + terms[-1]
 
 
 def _data_basis(impact: Impact, kinds) -> list[dict]:
@@ -120,9 +224,15 @@ def by_rules(
     exploited: bool,
     claim_only: bool,
     product=None,
+    people_use: bool = False,
+    suspected: bool = False,
+    catalogued: bool = False,
+    named: bool = True,
 ) -> Verdict | None:
     """The rules' verdict, or None for what is not an incident. ``product`` is the first product
-    role (pipeline.roles.Role) for a flaw's basis."""
+    role (pipeline.roles.Role) for a flaw's basis. ``exploited`` is confirmed exploitation
+    (``confirmed_exploitation``) and ``people_use`` whether the flaw is in something ordinary
+    people use (``people_use``): only both together make a flaw Act now."""
     if not is_incident:
         return None
     kinds = impact.kinds()
@@ -133,9 +243,14 @@ def by_rules(
         "event_type": event_type,
         "exploited": exploited,
         "claim_only": claim_only,
+        "people_use": people_use,
+        "suspected": suspected,
+        "catalogued": catalogued,
+        "named": named,
     }
     stated = bool(kinds) or impact.customer_data != "not_stated" or impact.audience != "unknown"
-    flaw = event_type in FLAW_TYPES
+    # A flaw CISA lists as exploited is judged as a flaw even inside a breach story (#57).
+    flaw = event_type in FLAW_TYPES - {"supply_chain"} or (catalogued and not kinds)
     extra = []
     if impact.customer_data != "not_stated" and impact.customer_data_evidence:
         extra.append(
@@ -158,11 +273,12 @@ def by_rules(
             }
         )
 
-    def verdict(level, reason, floor, basis):
+    def verdict(level, reason, floor, basis, ceiling=None):
         return Verdict(
             level=level,
             reason=REASONS[reason],
             floor=floor,
+            ceiling=ceiling,
             basis=tuple(basis),
             assessable=(stated or flaw) and not claim_only,
             facts=facts,
@@ -174,12 +290,26 @@ def by_rules(
         reason = "credentials" if kinds & {"passwords", "login_details"} else "money"
         return verdict("act_now", reason, "act_now", _data_basis(impact, ACT_NOW_KINDS) + extra)
     if kinds & set(CHECK_KINDS):
-        return verdict(
+        named = _named_data(impact, CHECK_KINDS)
+        found = verdict(
             "worth_checking", "identity", "worth_checking", _data_basis(impact, CHECK_KINDS) + extra
         )
+        if named:
+            # Name what the sources name ("passport details"), not the whole kind.
+            found = replace(
+                found,
+                reason=f"Sources say {named} {'was' if named.endswith('data') else 'were'}"
+                " involved, so customers should watch for misuse.",
+            )
+        return found
     personal = kinds - {"source_code", "internal_documents"}
     if personal or impact.customer_data == "yes":
         return verdict("worth_checking", "personal", None, _data_basis(impact, personal) + extra)
+    if event_type == "supply_chain":
+        return verdict("worth_checking", "tampered", None, extra)
+    if flaw and not named:
+        # Which software is not clear from the sources: claim nothing, name nothing.
+        return verdict("not_enough_known", "unnamed_flaw", None, [])
     if flaw:
         basis = []
         if product is not None:
@@ -192,8 +322,23 @@ def by_rules(
                     "record_id": product.record_id,
                 }
             )
+        if not people_use:
+            # Software businesses run: for their IT teams, never Act now for a reader.
+            if exploited:
+                return verdict(
+                    "worth_checking",
+                    "exploited_workplace",
+                    "worth_checking",
+                    basis + extra,
+                    ceiling="worth_checking",
+                )
+            return verdict(
+                "worth_checking", "flaw_workplace", None, basis + extra, ceiling="worth_checking"
+            )
         if exploited:
             return verdict("act_now", "exploited", "worth_checking", basis + extra)
+        if suspected:
+            return verdict("worth_checking", "suspected", None, basis + extra)
         return verdict("worth_checking", "flaw", None, basis + extra)
     if impact.customer_data == "no":
         return verdict("no_action", "no_data", None, _data_basis(impact, kinds) + extra)
@@ -240,10 +385,14 @@ class Rejected(ValueError):
     pass
 
 
-def allowed_levels(floor: str | None, impact: Impact) -> tuple[str, ...]:
+def allowed_levels(
+    floor: str | None, impact: Impact, ceiling: str | None = None
+) -> tuple[str, ...]:
     out = []
     for level in LEVELS:
         if floor and RANK[level] < RANK[floor]:
+            continue
+        if ceiling and RANK[level] > RANK[ceiling]:
             continue
         if level == "no_action" and impact.customer_data != "no":
             continue
@@ -308,7 +457,7 @@ class Assessor:
         if not row["assessable"] or not records:
             storage.record_rejected_verdict(conn, event_id, times=MAX_REJECTED)
             return Outcome(False, "skipped")
-        allowed = allowed_levels(row["floor"], impact)
+        allowed = allowed_levels(row["floor"], impact, row.get("ceiling"))
         item = AssessItem(
             texts=tuple((r.headline, r.excerpt) for r in records),
             impact=impact_summary(impact),

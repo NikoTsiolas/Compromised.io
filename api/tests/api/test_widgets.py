@@ -127,6 +127,15 @@ def test_recently_exploited_lists_flaws_in_products_people_use_newest_first(kev,
             "domain": "google.com",
             "added_on": "2026-03-05",
         },
+        {
+            # Office, from Microsoft, is "Microsoft Office" (named with its maker since the
+            # 2026-12-02 audit), a product people use.
+            "cve": "CVE-0000-0101",
+            "product": "Microsoft Office",
+            "logo_key": "microsoft-office",
+            "domain": "office.com",
+            "added_on": "2026-01-08",
+        },
     ]
 
 

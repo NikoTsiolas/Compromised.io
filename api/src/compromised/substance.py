@@ -91,6 +91,9 @@ def source_advice(event: Event) -> dict | None:
     source = next((s for s in event.sources if s.record_id == event.action_record_id), None)
     return {
         "text": event.action_line,
+        # The same advice in plain words by fixed rules (pipeline.plain_words); None when the
+        # rules have none for it.
+        "plain": event.action_plain,
         "publisher": source.publisher if source else None,
         "record_id": source.record_id if source else None,
         "url": source.url if source else None,
@@ -102,7 +105,24 @@ def guidance_out(conn: psycopg.Connection, event: Event, *, serve_unreviewed: bo
     playbook not yet reviewed where unreviewed ones are not served (production by default)."""
     if not event.is_incident or event.commentary:
         return None
-    row = storage.guidance_of(conn, event.id)
+    return guidance_from_row(
+        event, storage.guidance_of(conn, event.id), serve_unreviewed=serve_unreviewed
+    )
+
+
+def first_step(event: Event, *, serve_unreviewed: bool) -> dict | None:
+    """The first general step's id and title, for a feed card (from the batched
+    ``event.guidance`` row); None where ``guidance_out`` would be None."""
+    if not event.is_incident or event.commentary:
+        return None
+    found = guidance_from_row(event, event.guidance, serve_unreviewed=serve_unreviewed)
+    if not found or not found["steps"]:
+        return None
+    step = found["steps"][0]
+    return {"id": step["id"], "title": step["title"]}
+
+
+def guidance_from_row(event: Event, row: dict | None, *, serve_unreviewed: bool) -> dict | None:
     if row is None or row["playbook"] not in guidance.playbooks():
         return None
     playbook = guidance.playbooks()[row["playbook"]]

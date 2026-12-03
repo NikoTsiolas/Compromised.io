@@ -154,7 +154,7 @@ PROMOTIONAL = re.compile(
 ROUNDUP = _rx(
     r"^in other news\b|\bweekly (?:recap|round-?up|digest|update|bulletin)\b"
     r"|\bweek in (?:review|ransomware|security|infosec)\b|\bthis week in (?:security|cyber)"
-    r"|\bthreatsday bulletin\b|\bnewsletter\b|\bround-?up\b|\bquiet week in\b"
+    r"|\bthreatsday bulletin\b|^threatsday\b|\bnewsletter\b|\bround-?up\b|\bquiet week in\b"
 )
 ROUNDUP_TAGS = frozenset(
     t.casefold() for t in ("In Other News", "Week in Review", "Weekly Recap", "Newsletter")

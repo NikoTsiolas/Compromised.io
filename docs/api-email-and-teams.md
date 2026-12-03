@@ -195,7 +195,10 @@ appears in colleagues' emails and chat posts: 422 "Type the tool's name, without
 | `DELETE /v1/teams/{id}/channels/{channel_id}` | session, csrf, owner | 204 |
 
 - At most 3 channels per team. `label` is the owner's own name for it (1-60 characters, same
-  characters as a team name), default "Slack channel" / "Teams channel".
+  characters as a team name plus `_` and one leading `#`), default "Slack channel" / "Teams
+  channel". A leading `#` is kept and spaces after it dropped: "# it-alerts" is stored
+  "#it-alerts". Anything else, or anything shaped like a web or email address, is refused with
+  422 "Use the channel's name, without a web address." (2026-12-03)
 - The URL is a secret: it is checked, encrypted (`WEBHOOK_ENCRYPTION_KEY`), and **never returned
   again**, logged, or put in an export. `url_hint` shows the host and the last 4 characters.
 - Accepted URLs (anything else is 422 "Paste the webhook address Slack or Microsoft Teams gave

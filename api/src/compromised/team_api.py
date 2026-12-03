@@ -35,6 +35,7 @@ from compromised.account_api import (
 BAD_LINK = "This link is not valid."
 BAD_NAME = "Use the company's name, without a web address."
 BAD_TOOL = "Type the tool's name, without a web address."
+BAD_CHANNEL = "Use the channel's name, without a web address."
 BAD_WEBHOOK = "Paste the webhook address Slack or Microsoft Teams gave you."
 OWNERS_ONLY = "Only the team's owners can do this."
 LAST_OWNER = "A team needs at least one owner. Make someone else an owner first."
@@ -172,6 +173,12 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
             return teams.clean_name(raw)
         except teams.InvalidName:
             raise _refuse(422, BAD_NAME) from None
+
+    def channel_name_of(raw: str) -> str:
+        try:
+            return teams.clean_channel_name(raw)
+        except teams.InvalidName:
+            raise _refuse(422, BAD_CHANNEL) from None
 
     # --- one reader's email ----------------------------------------------------------------------
 
@@ -364,7 +371,7 @@ def register(app: FastAPI, settings: config.Settings, now: Callable[[], datetime
             url = webhooks.check_url(body.kind, body.url)
         except webhooks.InvalidWebhook:
             raise _refuse(422, BAD_WEBHOOK) from None
-        label = name_of(body.label) if body.label is not None else None
+        label = channel_name_of(body.label) if body.label is not None else None
 
         def add():
             with pool(request).connection() as conn:

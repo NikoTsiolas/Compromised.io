@@ -1,0 +1,54 @@
+id = "workplace-software"
+title = "A flaw in software that businesses run"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "tell-your-it-team"
+title = "At work, tell your IT team"
+detail = "If {product} is something your workplace runs, point your IT team to this report rather than changing it yourself."
+why = "Servers and business systems are usually updated by the people who manage them."
+effort = "2 minutes"
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "update-first-when-exploited"
+title = "Whoever runs it: update it first"
+detail = "Attackers are already using this flaw, so whoever runs {product} should install the maker's update before other updates, or follow its temporary fix if no update exists yet."
+why = "Flaws in active use are the ones most likely to be used in attacks."
+effort = "Depends on the system"
+when = ["exploited"]
+unless = ["no_fix"]
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "no-fix-yet"
+title = "No fix yet: limit it until there is one"
+detail = "Sources say there is no update for {product} yet. Whoever runs it should follow the maker's temporary advice, limit who can reach it, and install the fix when it comes."
+why = "A fix usually follows a public report, and limiting access lowers the risk until then."
+effort = "Depends on the system"
+when = ["no_fix"]
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "if-you-run-it-yourself"
+title = "If you run it yourself, update it"
+detail = "If you look after {product} yourself, for a small business or a club, install the latest update from its maker or ask whoever set it up for you."
+why = "The update closes the flaw."
+effort = "15 minutes"
+unless = ["no_fix"]
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "nothing-on-your-own-devices"
+title = "Otherwise, nothing to change on your devices"
+detail = "If you do not run {product}, this flaw asks nothing of your own phone or computer."
+why = "This is software that organisations run, not an app people install."
+effort = "None"
+source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/install-the-latest-software-and-app-updates"
+source_name = "NCSC (UK)"

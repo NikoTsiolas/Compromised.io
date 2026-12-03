@@ -23,8 +23,8 @@ def test_structured_vendor_and_product_fields_name_the_affected_product(conn):
 
     assert [(e.affected_organization, e.organization_key, e.category) for e in events] == [
         ("Juniper Networks", "juniper", "active_exploitation"),
-        ("Xen Orchestra", None, "active_exploitation"),
-        ("AK-SM 800A Series", None, "active_exploitation"),
+        ("Vates Xen Orchestra", None, "active_exploitation"),  # named with its maker
+        ("Danfoss AK-SM 800A Series", None, "active_exploitation"),
     ]
     # None of the three is a product on the "people use" list.
     assert [e.tabs for e in events] == [()] * 3
@@ -215,10 +215,10 @@ EXPECTED = {
             "Exceptional Healthcare Inc.",
             ["ransomware"],
         ),
-        "Orova claims Technology Investment Joint Stock CompanyTACORP as a ransomware victim": (
+        "Orova claims Technology Investment Joint Stock Company TACORP as a ransomware victim": (
             "ransomware",
             False,
-            "Technology Investment Joint Stock CompanyTACORP",
+            "Technology Investment Joint Stock Company TACORP",
             ["ransomware"],
         ),
         "Orova claims E Xing Precision Design as a ransomware victim": (

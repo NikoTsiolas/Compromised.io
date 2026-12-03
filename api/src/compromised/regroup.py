@@ -12,6 +12,8 @@ the catalog change. In order:
    the same organisation with a similar headline, or shared distinctive terms (#22,
    deduplicator.regroup_by_evidence). This merges one campaign that two outlets reported under
    different organisation readings.
+4. Each attacker claim, oldest first, joins an earlier event holding the same group's claim
+   about the same victim (deduplicator.regroup_claim, pipeline.claims).
 Repeatable: a second run moves nothing. Records are never changed, only moved between events;
 an event left empty is deleted and its address redirects, in one hop, to the incident now
 holding its records (event_redirects, #11). The merges are printed so they can be checked.
@@ -22,7 +24,7 @@ from dataclasses import dataclass, field
 import psycopg
 
 from compromised import config, storage
-from compromised.pipeline import batches, deduplicator, scope, shared_terms
+from compromised.pipeline import batches, classifier, deduplicator, scope, shared_terms
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,12 @@ def regroup(conn: psycopg.Connection) -> Result:
     for record_id in storage.record_ids_of_sources(conn, publishers):
         before = storage.record_event(conn, record_id)
         after = deduplicator.regroup_by_evidence(conn, record_id)
+        if after != before:
+            merged.append((before, after))
+    claimers = [s for s in storage.all_source_ids(conn) if classifier.source_prior(s) == "claim"]
+    for record_id in storage.record_ids_of_sources(conn, claimers):
+        before = storage.record_event(conn, record_id)
+        after = deduplicator.regroup_claim(conn, record_id)
         if after != before:
             merged.append((before, after))
     return Result(moved=moved, merged=merged, events=len(storage.all_event_ids(conn)))

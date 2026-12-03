@@ -24,7 +24,9 @@ WORDPRESS = (
     "WordPress Core Time-of-check Time-of-use (TOCTOU) Race Condition Vulnerability"
     " (CVE-2026-119977) added to CISA's Known Exploited Vulnerabilities catalog"
 )
-OROVA_TACORP = "Orova claims Technology Investment Joint Stock CompanyTACORP as a ransomware victim"
+OROVA_TACORP = (
+    "Orova claims Technology Investment Joint Stock Company TACORP as a ransomware victim"
+)
 OROVA_E_XING = "Orova claims E Xing Precision Design as a ransomware victim"
 WINDOWS_ZERO_DAY = "[Synthetic test item] Windows zero-day exploited in attacks"
 CHROME_CRITICAL = "[Synthetic test item] Critical Chrome flaw fixed in security update"

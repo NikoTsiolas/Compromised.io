@@ -157,15 +157,32 @@ def event_with_canonical_url(conn: psycopg.Connection, canonical_url: str) -> in
     return row[0] if row else None
 
 
+LIST_CVES = 3
+
+
+def hit_organisations(conn: psycopg.Connection) -> list[str]:
+    """Names of the organisations an incident's sources say were hit (victim roles of
+    incidents counted as hits, #22), alphabetical, each once."""
+    rows = conn.execute(
+        "select distinct on (lower(r.name)) r.name from event_roles r"
+        " join events e on e.id = r.event_id"
+        " where r.role = 'victim' and e.organization_hit order by lower(r.name), r.name"
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
 def event_sharing_a_cve(
     conn: psycopg.Connection, *, cves: tuple[str, ...], published_at: datetime, window: timedelta
 ) -> int | None:
     """The event with a record naming one of ``cves`` published within ``window`` of
-    ``published_at``; the nearest in time if several."""
-    if not cves:
+    ``published_at``; the nearest in time if several. A record naming ``LIST_CVES`` or more CVEs
+    is a list or a threat report (#172), never a bridge between flaws: it neither joins nor is
+    joined by a shared CVE."""
+    if not cves or len(cves) >= LIST_CVES:
         return None
     row = conn.execute(
         "select event_id from source_records where cves && %s::text[]"
+        f" and cardinality(cves) < {LIST_CVES}"
         " and published_at between %s and %s"
         " order by abs(extract(epoch from published_at - %s)), event_id limit 1",
         (list(cves), published_at - window, published_at + window, published_at),
@@ -384,6 +401,10 @@ def refresh_event_header(conn: psycopg.Connection, event_id: int) -> None:
     )
 
 
+def set_event_title(conn: psycopg.Connection, event_id: int, title: str) -> None:
+    conn.execute("update events set title = %s where id = %s", (title, event_id))
+
+
 def insert_record(conn: psycopg.Connection, record: SourceRecord, event_id: int) -> None:
     conn.execute(
         "insert into source_records (source_id, guid, canonical_url, original_url, headline,"
@@ -525,6 +546,15 @@ def registered_sources(conn: psycopg.Connection, source_ids) -> dict[str, dict]:
             (list(source_ids),),
         ).fetchall()
     return {r["id"]: r for r in rows}
+
+
+def save_plain_words(
+    conn: psycopg.Connection, event_id: int, summary: str | None, action: str | None
+) -> None:
+    conn.execute(
+        "update events set plain_summary = %s, action_plain = %s where id = %s",
+        (summary, action, event_id),
+    )
 
 
 def save_action_line(
@@ -729,13 +759,14 @@ def save_verdict(conn: psycopg.Connection, event_id: int, verdict) -> None:
     same = bool(row and row["level"] == level and row["reason"] == reason)
     conn.execute(
         "insert into event_verdicts as v (event_id, level, reason, ai_assisted, decided_at, basis,"
-        " floor, fingerprint, rule_level, rule_reason, assessable)"
-        " values (%s, %s, %s, %s, case when %s then %s else now() end, %s, %s, %s, %s, %s, %s)"
+        " floor, fingerprint, rule_level, rule_reason, assessable, ceiling)"
+        " values (%s, %s, %s, %s, case when %s then %s else now() end, %s, %s, %s, %s, %s, %s,"
+        " %s)"
         " on conflict (event_id) do update set level = excluded.level, reason = excluded.reason,"
         " ai_assisted = excluded.ai_assisted, decided_at = excluded.decided_at,"
         " basis = excluded.basis, floor = excluded.floor, fingerprint = excluded.fingerprint,"
         " rule_level = excluded.rule_level, rule_reason = excluded.rule_reason,"
-        " assessable = excluded.assessable,"
+        " assessable = excluded.assessable, ceiling = excluded.ceiling,"
         " ai_attempts = case when v.fingerprint = excluded.fingerprint then v.ai_attempts"
         "   else 0 end",
         (
@@ -751,6 +782,7 @@ def save_verdict(conn: psycopg.Connection, event_id: int, verdict) -> None:
             verdict.level,
             verdict.reason,
             verdict.assessable,
+            verdict.ceiling,
         ),
     )
 
@@ -1208,7 +1240,8 @@ EVENT_COLUMNS = (
     " organization_key, logo_key, tabs, summary, action_line, enrichment_state,"
     " status, status_label, score, score_sources, cves, threat_actors, attack_vector,"
     " organization_confidence, organization_hit, release_kind, release_summary,"
-    " event_type, is_incident, impact, action_record_id, view_count"
+    " event_type, is_incident, impact, action_record_id, view_count, plain_summary,"
+    " action_plain"
 )
 
 
@@ -1218,6 +1251,7 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
     roles = _roles_for(cur, [r["id"] for r in rows])
     reactions = _reactions_for(cur, [r["id"] for r in rows])
     verdicts = _verdicts_for(cur, [r["id"] for r in rows])
+    guidance = _guidance_for(cur, [r["id"] for r in rows])
     return [
         Event(
             id=r["id"],
@@ -1253,6 +1287,9 @@ def events_from_rows(cur, rows: list[dict]) -> list[Event]:
             views=r["view_count"],
             reactions=reactions.get(r["id"], {}),
             verdict=verdicts.get(r["id"]),
+            guidance=guidance.get(r["id"]),
+            plain_summary=r["plain_summary"],
+            action_plain=r["action_plain"],
         )
         for r in rows
     ]
@@ -1270,6 +1307,16 @@ def _reactions_for(cur, event_ids: list[int]) -> dict[int, dict[str, int]]:
     for r in rows:
         out.setdefault(r["event_id"], {})[r["kind"]] = r["n"]
     return out
+
+
+def _guidance_for(cur, event_ids: list[int]) -> dict[int, dict]:
+    """Each event's stored general guidance (event_guidance), for its card's first step."""
+    if not event_ids:
+        return {}
+    rows = cur.execute(
+        "select * from event_guidance where event_id = any(%s)", (event_ids,)
+    ).fetchall()
+    return {r["event_id"]: r for r in rows}
 
 
 def _verdicts_for(cur, event_ids: list[int]) -> dict[int, dict]:
