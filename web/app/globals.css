@@ -396,13 +396,19 @@
    shown whole keeps clear of it (--pic-foot). */
 [data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band { background: none; }
 [data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band h2 { color: var(--c-ink); }
-/* On a phone there is no room for the mark and an ink headline in one frame (round 1 phone
-   audit: "SAP" was drawn over "Cyberattack"), so the headline sits under the tile. */
-@media (max-width: 639.98px) {
-  [data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band {
-    grid-area: 2 / 1; padding: 14px 0 0; border-radius: 0;
+/* The organisation's mark keeps clear of the headline band too, as a logo shown whole does
+   (round 1 phone audit: "SAP" was drawn over "Cyberattack"). Static, so nothing moves when a
+   photo arrives or fails. */
+[data-slot="featured"] .post-pic-tile { padding-bottom: calc(var(--pic-foot, 8%) + 2%); }
+/* Narrower than any phone (a phone at 200% browser zoom): no room for a headline over the
+   picture at all, so it sits under it in ink, whatever the picture turns out to be. */
+@media (max-width: 359.98px) {
+  [data-slot="featured"] .featured-band {
+    grid-area: 2 / 1; padding: 14px 0 0; border-radius: 0; background: none;
   }
-  [data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .post-pic-img { padding-bottom: 6%; }
+  [data-slot="featured"] .featured-band h2 { color: var(--c-ink); font-size: 21px; line-height: 26px; }
+  [data-slot="featured"] .post-pic-tile,
+  [data-slot="featured"] .post-pic-img[data-fit="contain"] { padding-bottom: 8%; }
 }
 
 /* ══ Desk and sheet (option C, the owner's choice, 2026-12-02) ══════════════════════════════
