@@ -52,6 +52,14 @@ export function TrendsView({
   }, [place, places]);
   const chosen = useMemo(() => days?.days.find((d) => d.date === day) ?? null, [days, day]);
   const recent = days ? days.days.slice(-30).reduce((n, d) => n + d.count, 0) : null;
+  const busiest = useMemo(
+    () =>
+      (days?.days ?? [])
+        .filter((d) => d.count > 0)
+        .sort((a, b) => b.count - a.count || b.date.localeCompare(a.date))
+        .slice(0, 4),
+    [days],
+  );
   const toCompany = useMemo(
     () => (company: string | null) => company && router.push(`/everything?company=${encodeURIComponent(company)}`),
     [router],
@@ -69,16 +77,19 @@ export function TrendsView({
               the last 30 days.
             </p>
           )}
-          {/* What every count on the page counts (#21), said once, as the API says it. */}
-          <p className="mt-1 max-w-[80ch] text-[0.875rem] leading-5 text-pretty text-ink-3" data-slot="rule">
-            {days?.rule ??
-              "Counts incidents in which an organisation was itself hit, each reported by a news outlet or an official source."}
+          <p className="mt-1 text-[0.875rem] leading-5 text-ink-3">
+            Incidents where an organisation was itself hit.{" "}
+            <a href="#how-we-count" className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+              How we count
+            </a>
           </p>
 
-          <div className="mt-10" data-slot="calendar-band">
+          {/* The calendar starts where the data starts, so while there are few weeks it is narrow;
+              the day's incidents (or the busiest days) sit beside it instead of an empty band. */}
+          <div className="mt-10 grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-2" data-slot="calendar-band">
             <CalendarPanel days={days} chosen={day} onChoose={setDay} />
-            {chosen && (
-              <div className="mt-5 flex flex-col gap-3" data-slot="day">
+            {chosen ? (
+              <div className="flex flex-col gap-3" data-slot="day">
                 <button type="button" onClick={() => setDay(null)} className={`${command} self-start`}>
                   {dayLabel(chosen.date)}
                   <X aria-hidden className="size-3.5" strokeWidth={2} />
@@ -88,6 +99,36 @@ export function TrendsView({
                   <GroupedIncidents items={chosen.incidents} />
                 </div>
               </div>
+            ) : (
+              busiest.length > 0 && (
+                <section aria-labelledby="busiest-title" className="flex min-w-0 flex-col" data-slot="busiest">
+                  <h2 id="busiest-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+                    The busiest days
+                  </h2>
+                  <p className="mt-1 text-[0.875rem] leading-5 text-ink-2">Choose one, or a day on the calendar, to see its incidents.</p>
+                  <ul className="mt-3 flex flex-col border-t border-rule">
+                    {busiest.map((d) => (
+                      <li key={d.date} className="border-b border-rule">
+                        <button
+                          type="button"
+                          onClick={() => setDay(d.date)}
+                          className="group flex min-h-11 w-full items-baseline gap-4 py-2.5 text-left"
+                        >
+                          <span className="w-24 flex-none text-[0.9375rem] leading-5 font-medium text-ink group-hover:underline group-hover:underline-offset-4">
+                            {dayLabel(d.date)}
+                          </span>
+                          <span className="w-24 flex-none text-[0.875rem] leading-5 text-ink-2 tabular">
+                            {d.count} {d.count === 1 ? "incident" : "incidents"}
+                          </span>
+                          <span className="min-w-0 truncate text-[0.875rem] leading-5 text-ink-3">
+                            {[...new Set(d.incidents.map((i) => i.name))].join(", ")}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
             )}
           </div>
 
@@ -128,11 +169,22 @@ export function TrendsView({
 
           <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:grid-cols-2">
             <Companies companies={companies} />
-            <section aria-labelledby="sources-title" className="flex min-w-0 flex-col">
-              <h2 id="sources-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
-                Sources
+            {/* The counting rule and the sources, said once at the foot rather than first (baseline
+                audit, 2026-12-02, #12: a legal definition and "1 failing, 13 late" led the page). */}
+            <section aria-labelledby="how-we-count" className="flex min-w-0 flex-col" data-slot="how-we-count">
+              <h2 id="how-we-count" className="scroll-mt-24 text-[0.9375rem] leading-5 font-bold text-ink">
+                How we count
               </h2>
-              <div className="mt-3">{sources}</div>
+              <p className="mt-1 max-w-[64ch] text-[0.875rem] leading-5 text-pretty text-ink-2" data-slot="rule">
+                {days?.rule ??
+                  "Counts incidents in which an organisation was itself hit, each reported by a news outlet or an official source."}
+              </p>
+              <details className="mt-4 group" data-slot="sources">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[0.875rem] leading-5 font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink [&::-webkit-details-marker]:hidden">
+                  Where it comes from, and when each source was last checked
+                </summary>
+                <div className="mt-3">{sources}</div>
+              </details>
             </section>
           </div>
         </div>

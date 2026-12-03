@@ -23,6 +23,12 @@
 // sliver whose bars are a few pixels tall, so the switch is gone: the calendar is the flat year,
 // one behaviour, and the period never changes with the view.
 //
+// Since the baseline audit of 2026-12-02 (#11: about 85% of the year was empty grey squares before
+// tracking began), the calendar starts with the week tracking began and ends this week, with
+// bigger squares (at most TALL high) while there are few weeks; it grows to the full width as the
+// weeks fill in. The owner's earlier "for the rest of the year just have them as empty, like
+// GitHub" (2026-11-28) is the other way round: this is listed for him to decide.
+//
 // Mobbin references: Atoms and Brick (a "since <date>" line under a day grid), Bevel (a key that
 // names each step), Finch (days with no data drawn differently from days with a zero).
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -42,9 +48,14 @@ const GRID_PX = 7 * WEEK_PX + 20;
  * to choose, so the recent weeks that fit at a fixed height. */
 const PHONE = 480;
 const PHONE_H = 156;
+/** The tallest the flat calendar is drawn on a wide column (squares about 27px), so a few weeks
+ * of data are not blown up to the column's width. */
+const TALL = 236;
 /** The calendar's height before and after it is drawn, in CSS, so it never shifts the page:
- * PHONE_H below 480px, else GRID_PX × (width − 2) / (53 × WEEK_PX − 3) + 14. */
-const RESERVE = "h-[156px] @min-[480px]:h-[calc(15.7828cqw+13.68px)]";
+ * PHONE_H below 480px, else the smaller of TALL and GRID_PX × (width − 2) / (weeks × WEEK_PX − 3)
+ * + 14, the weeks known from the data (--weeks on the box). */
+const RESERVE =
+  "h-[156px] @min-[480px]:h-[min(236px,calc(125*(100cqw-2px)/(var(--weeks)*15-3)+14px))]";
 const phoneWeeks = (width: number) =>
   Math.max(
     8,
@@ -84,8 +95,8 @@ export function CalendarPanel({
       !days || width === null
         ? []
         : narrow
-          ? recent(days, phoneWeeks(width))
-          : year(days),
+          ? sinceOrRecent(days, phoneWeeks(width))
+          : sinceTracking(days),
     [days, width, narrow],
   );
   const shown = flat;
@@ -100,14 +111,22 @@ export function CalendarPanel({
   // the height that makes the year's 53 weeks exactly as wide as the column.
   const height = narrow
     ? PHONE_H
-    : Math.floor(
-        (GRID_PX * ((width ?? 0) - 2)) / Math.max(1, weeks * WEEK_PX - 3) + 14,
+    : Math.min(
+        TALL,
+        Math.floor((GRID_PX * ((width ?? 0) - 2)) / Math.max(1, weeks * WEEK_PX - 3) + 14),
       );
+  // the weeks the wide calendar will hold, known before it is measured (for RESERVE)
+  const wideWeeks = useMemo(() => {
+    const all = days ? sinceTracking(days) : [];
+    return all.length ? Math.ceil((all.length + (new Date(`${all[0].date}T00:00:00Z`).getUTCDay() + 6) % 7) / 7) : 53;
+  }, [days]);
   const total = shown.reduce((n, d) => n + d.count, 0);
   const span =
     shown.length && shown[0].date.endsWith("-01-01")
       ? "this year"
-      : `the last ${shown.length} days`;
+      : !narrow && days?.first_tracked_day
+        ? `since ${shortDay(days.first_tracked_day)}`
+        : `the last ${shown.length} days`;
 
   const day = shown.find((d) => d.date === chosen) ?? null;
 
@@ -138,7 +157,7 @@ export function CalendarPanel({
             The calendar could not be loaded. Please try again in a minute.
           </p>
         ) : (
-          <div className={RESERVE}>
+          <div className={RESERVE} style={{ "--weeks": wideWeeks } as React.CSSProperties}>
             {width !== null && (
               <IncidentCalendar
                 days={shown}
@@ -181,6 +200,29 @@ const shortDay = (iso: string) =>
 
 const DAY_MS = 86_400_000;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** From the Monday of the week tracking began to the last day of data; the year when tracking has
+ * not begun (days before it in that first week are marked as not tracked). */
+function sinceTracking(days: Days): CalendarDay[] {
+  if (!days.first_tracked_day || !days.days.length) return year(days);
+  const first = Date.parse(`${days.first_tracked_day.slice(0, 10)}T00:00:00Z`);
+  const start = first - ((new Date(first).getUTCDay() + 6) % 7) * DAY_MS;
+  const today = days.days[days.days.length - 1].date;
+  const by = new Map(days.days.map((d) => [d.date, d]));
+  const out: CalendarDay[] = [];
+  for (let t = start; iso(t) <= today; t += DAY_MS) {
+    const date = iso(t);
+    const d = by.get(date);
+    out.push(d ? { date, tracked: d.tracked, count: d.count } : { date, tracked: false, count: 0 });
+  }
+  return out;
+}
+
+/** On a narrow column: from the week tracking began when that fits, else the recent weeks. */
+function sinceOrRecent(days: Days, weeks: number): CalendarDay[] {
+  const since = sinceTracking(days);
+  return since.length <= weeks * 7 ? since : recent(days, weeks);
+}
 
 /** January to December of the year the data ends in; days the API did not return have no data. */
 function year(days: Days): CalendarDay[] {

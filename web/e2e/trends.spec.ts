@@ -38,7 +38,7 @@ test("Trends holds the instruments, each with what it counts in a line, and the 
   const days = await api<{ rule: string }>("/v1/days?days=30");
   await page.goto("/trends");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trends");
-  for (const name of ["Incidents each day", "Where the organisations hit are based", "Flaws attackers are using", "Companies hit most", "Sources"]) {
+  for (const name of ["Incidents each day", "Where the organisations hit are based", "Flaws attackers are using", "Companies hit most", "How we count"]) {
     await expect(page.getByRole("region", { name })).toBeVisible();
   }
   for (const name of ["Where the organisations hit are based", "Flaws attackers are using", "Companies hit most"]) {
@@ -47,6 +47,12 @@ test("Trends holds the instruments, each with what it counts in a line, and the 
   // What every count counts, said once, as the API says it.
   await expect(page.locator("[data-slot=rule]")).toHaveText(days.rule);
   await expect(page.getByText(days.rule, { exact: true })).toHaveCount(1);
+  // (baseline audit, 2026-12-02, #12) The rule and the sources' health sit at the foot, not at
+  // the top: the rule after the instruments, and the sources behind one disclosure.
+  const calendarTop = (await calendar(page).boundingBox())!.y;
+  expect((await page.locator("[data-slot=rule]").boundingBox())!.y).toBeGreaterThan(calendarTop);
+  await expect(page.locator("[data-slot=sources] summary")).toBeVisible();
+  await expect(page.locator("[data-slot=sources]")).not.toHaveAttribute("open", "");
 });
 
 test("the globe counts what it places and says how many incidents are not placed", async ({
@@ -161,20 +167,19 @@ test("the calendar counts stored incidents per day; choosing a day lists that da
   expect(first_tracked_day).toBe("2026-10-29");
   await expect(calendar(page).locator("[data-slot=tracking]")).toContainText("Since 29 Oct");
 
-  // The calendar year, January to December, with one tab stop: Home is 1 January (before
-  // tracking began), End is 31 December (still to come), ArrowUp the day before.
-  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day, this year/ });
+  // From the week tracking began to the last day of data (baseline audit, 2026-12-02, #11: most
+  // of a whole year was empty squares), with one tab stop: Home is Monday 26 October, in the week
+  // tracking began and before it, End is the last day, ArrowUp the day before.
+  const grid = calendar(page).getByRole("group", { name: /Incidents recorded each day, since 29 Oct/ });
   await grid.focus();
   await page.keyboard.press("Home");
   const status = calendar(page).locator("[aria-live=polite]").first();
-  await expect(status).toHaveText(/^Thu 1 Jan: Not tracked yet$/);
+  await expect(status).toHaveText(/^Mon 26 Oct: Not tracked yet$/);
   await page.keyboard.press("End");
-  await expect(status).toHaveText(/^Thu 31 Dec: Still to come$/);
+  await expect(status).not.toHaveText(/Still to come/);
 
   const last = days.length - 1;
-  const ahead = Math.round(
-    (Date.UTC(2026, 11, 31) - Date.parse(`${days[last].date}T00:00:00Z`)) / 86_400_000,
-  );
+  const ahead = 0;
   const quiet = [...days.keys()].reverse().find((i) => days[i].tracked && days[i].count === 0)!;
   const busy = [...days.keys()].reverse().find((i) => days[i].count > 0)!;
   const upFromEnd = async (n: number) => {
@@ -304,6 +309,13 @@ test("Companies hit most ranks the API's counts for the chosen period, each with
         return seen;
       })
       .toEqual(items.slice(0, 6).map((o) => `${o.name}${o.count} ${o.count === 1 ? "incident" : "incidents"}`));
+    // Keyboard focus meets them in the same order (baseline audit, 2026-12-02, #13: it went A to Z).
+    await expect
+      .poll(() => rows.evaluateAll((els) => els.map((el) => el.querySelector(".crace-name")?.textContent ?? "")))
+      .toEqual(items.slice(0, 6).map((o) => o.name));
+    // Bars of one length say nothing: with every count equal, only the figures show.
+    const level = items.slice(0, 6).every((o) => o.count === items[0].count) && Math.min(6, items.length) > 1;
+    await expect(list.locator(".crace-track")).toHaveCount(level ? 0 : Math.min(6, items.length));
   }
 });
 
