@@ -242,13 +242,14 @@ def test_recently_exploited_lists_the_newest_entries_in_products_people_use(conn
 
     flaws = widgets.recently_exploited(conn)
 
-    # "Office" alone is not an alias in the catalog, so the January entry does not qualify;
-    # FortiOS, Ivanti, Cisco, Danfoss, Zimbra and Oracle are not products people use.
+    # "Office" from Microsoft is "Microsoft Office" (named with its maker since the 2026-12-02
+    # audit), a product people use; FortiOS, Ivanti, Cisco, Danfoss, Zimbra and Oracle are not.
     assert [(f.cve, f.product, f.logo_key, f.added_on) for f in flaws] == [
         ("CVE-0000-0601", "Firefox", "firefox", date(2026, 6, 3)),
         ("CVE-0000-0306", "Windows", "windows", date(2026, 3, 24)),
         ("CVE-0000-0303", "iOS", "ios", date(2026, 3, 12)),
         ("CVE-0000-0302", "Chrome", "chrome", date(2026, 3, 5)),
+        ("CVE-0000-0101", "Microsoft Office", "microsoft-office", date(2026, 1, 8)),
     ]
 
 

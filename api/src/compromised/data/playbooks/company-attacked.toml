@@ -34,7 +34,7 @@ source_name = "NCSC (UK)"
 [[steps]]
 id = "turn-on-two-step"
 title = "Turn on two-step verification"
-detail = "In your {organisation} account's security settings, turn on two-step verification if it offers it."
+detail = "In the security settings of your account with {organisation}, turn on two-step verification if it offers it."
 why = "It keeps your account safe even if a password leaks later."
 effort = "5 minutes"
 source_url = "https://www.cisa.gov/secure-our-world/turn-mfa"

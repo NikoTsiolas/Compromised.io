@@ -200,14 +200,39 @@ def from_structured(product, vendor) -> Affected | None:
     """The affected product named by a structured source's product field, else its vendor
     field (CISA KEV, MSRC). Also used for the KEV history behind the widgets (#15)."""
     cat = catalog.load()
-    for value in (_text(product), _text(vendor)):
-        # CISA KEV says "Multiple Products" for several of a vendor's products: the vendor.
-        if value and value.casefold() != "multiple products":
-            # Structured product names are longer than aliases ("Juniper Session Smart
-            # Conductor and Session Smart Router"), so look for an alias inside them.
-            entry = cat.by_name(value) or cat.first_in(value)
-            return _from_entry(entry) if entry else Affected(name=value)
+    product, vendor = _text(product), _text(vendor)
+    if product and product.casefold() != "multiple products":
+        # Structured product names are longer than aliases ("Juniper Session Smart
+        # Conductor and Session Smart Router"), so look for an alias inside them.
+        entry = cat.by_name(product) or cat.first_in(product)
+        if entry:
+            return _from_entry(entry)
+        full = structured_name(product, vendor)
+        entry = cat.by_name(full)
+        if entry:
+            return _from_entry(entry)
+        # "Core" by Drupal is "Drupal Core", filed under Drupal's catalog entry if it has one.
+        maker = cat.first_in(full)
+        if maker:
+            return replace(_from_entry(maker), name=full)
+        return Affected(name=full)
+    # CISA KEV says "Multiple Products" for several of a vendor's products: the vendor.
+    if vendor:
+        entry = cat.by_name(vendor) or cat.first_in(vendor)
+        return _from_entry(entry) if entry else Affected(name=vendor)
     return None
+
+
+def structured_name(product: str, vendor: str) -> str:
+    """A structured product's name as a reader knows it: with its maker in front when the
+    product field alone is a generic word or a model number ("Core", "Web Experimentation",
+    "AK-SM 800A Series"), unless it already starts with the maker's name."""
+    product, vendor = _text(product), _text(vendor)
+    if not vendor or not product or product.casefold().startswith(vendor.casefold()):
+        return product or vendor
+    if catalog.load().by_name(product):
+        return product
+    return f"{vendor} {product}"
 
 
 def _text(value) -> str:

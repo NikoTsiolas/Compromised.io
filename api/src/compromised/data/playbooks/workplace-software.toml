@@ -20,7 +20,18 @@ detail = "Attackers are already using this flaw, so whoever runs {product} shoul
 why = "Flaws in active use are the ones most likely to be used in attacks."
 effort = "Depends on the system"
 when = ["exploited"]
+unless = ["no_fix"]
 source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "no-fix-yet"
+title = "No fix yet: limit it until there is one"
+detail = "Sources say there is no update for {product} yet. Whoever runs it should follow the maker's temporary advice, limit who can reach it, and install the fix when it comes."
+why = "A fix usually follows a public report, and limiting access lowers the risk until then."
+effort = "Depends on the system"
+when = ["no_fix"]
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
 [[steps]]
@@ -29,6 +40,7 @@ title = "If you run it yourself, update it"
 detail = "If you look after {product} yourself, for a small business or a club, install the latest update from its maker or ask whoever set it up for you."
 why = "The update closes the flaw."
 effort = "15 minutes"
+unless = ["no_fix"]
 source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
@@ -40,13 +52,3 @@ why = "This is software that organisations run, not an app people install."
 effort = "None"
 source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/install-the-latest-software-and-app-updates"
 source_name = "NCSC (UK)"
-
-[[steps]]
-id = "reinstall-from-official-source"
-title = "Reinstall only from the official source"
-detail = "If {product} was installed during the affected period, whoever runs it should remove it and reinstall it from the maker's official site once the maker says its downloads are clean."
-why = "In a supply-chain attack the copy downloaded may itself carry the malicious code."
-effort = "15 minutes"
-when = ["type:supply_chain"]
-source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
-source_name = "CISA (US)"

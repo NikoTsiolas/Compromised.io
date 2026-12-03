@@ -231,6 +231,9 @@ class DataType:
     id: str
     evidence: str
     record_id: int | None
+    # The source's own word for it ("passport details"), so what is said names what the source
+    # names, not the whole kind; "" when not known (the model's additions, older rows).
+    term: str = ""
 
 
 @dataclass(frozen=True)
@@ -332,7 +335,9 @@ def _read(found: _Found, sentence: str, record_id: int | None) -> None:
         del hits["names"]
     for kind, m in hits.items():
         if kind not in found.data:
-            found.data[kind] = DataType(kind, _evidence(sentence, m.start(), m.end()), record_id)
+            found.data[kind] = DataType(
+                kind, _evidence(sentence, m.start(), m.end()), record_id, m.group(0).casefold()
+            )
     for audience, pattern in _AUDIENCE_PATTERNS:
         m = pattern.search(sentence)
         if m and not _denied(sentence, m.start(), m.end()) and audience not in found.audience:

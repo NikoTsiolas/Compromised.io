@@ -95,7 +95,7 @@ def test_suspected_exploitation_is_not_confirmed(conn):
         ),
     )
     assert level_of(conn, event_id) == ("worth_checking", None)
-    assert storage.verdict_of(conn, event_id)["reason"] == verdict.REASONS["flaw"]
+    assert storage.verdict_of(conn, event_id)["reason"] == verdict.REASONS["suspected"]
 
 
 def test_a_press_report_of_confirmed_exploitation_in_a_product_people_use_is_act_now(conn):
@@ -175,8 +175,8 @@ def test_a_platform_named_in_an_apps_headline_is_not_the_product(conn):
     assert [p.name for p in roles.products] == ["WhatsApp"]
     assert [v.name for v in roles.vendors] == ["Meta"]
     _, steps = steps_of(conn, event_id)
-    assert steps[0]["title"] == "Update WhatsApp"
-    assert "Android" not in " ".join(s["title"] + s["detail"] for s in steps)
+    assert steps[0]["title"] == "Update WhatsApp from your app store"
+    assert not any("Android" in s["title"] for s in steps)
 
 
 def test_a_maker_patching_its_own_platform_keeps_it(conn):

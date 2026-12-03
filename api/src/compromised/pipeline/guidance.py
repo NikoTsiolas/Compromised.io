@@ -123,6 +123,11 @@ class Situation:
     organisation: str | None = None  # the organisation the incident is filed under, if strong
     # A flaw is in something ordinary people use (pipeline.verdict.people_use).
     people_use: bool = False
+    # A catalog of exploited flaws (CISA's) lists the incident's flaw, whatever its type.
+    catalogued: bool = False
+    # The incident's organisation, or the victim's, is in the US, or the data named exists only
+    # there (Social Security numbers): only then are US-only steps shown.
+    us: bool = False
     text: str = ""  # the press and official sources' headlines and excerpts
 
     def holds(self, condition: str) -> bool:
@@ -145,6 +150,16 @@ class Situation:
                 return bool(self.victims)
             case "claim":
                 return self.claim_only
+            case "mobile_app":
+                return (
+                    bool(self.products)
+                    and bool(MOBILE.search(self.text))
+                    and not (PLATFORM_NAMES.fullmatch(self.products[0]))
+                )
+            case "no_fix":
+                return bool(NO_FIX.search(self.text))
+            case "us":
+                return self.us
         raise ValueError(f"unknown condition {condition!r}")
 
 
@@ -159,7 +174,11 @@ def choose_playbook(s: Situation) -> str | None:
         return "credentials"
     if kinds & PERSONAL:
         return "personal-data"
-    if s.event_type in FLAW_TYPES:
+    if s.event_type == "supply_chain":
+        return "tampered-software"
+    if s.event_type in FLAW_TYPES or s.catalogued:
+        if not (s.products or s.vendors or _is_product(s.organisation)):
+            return "flaw-not-named"
         return "software-update" if s.people_use else "workplace-software"
     if s.event_type in {"ransomware", "attacker_claim"} or s.category == "ransomware":
         return "ransomware"
@@ -211,6 +230,17 @@ def choose(s: Situation) -> Choice | None:
         organisation=organisation,
         product=product,
     )
+
+
+# "its Android app", "on iOS": the product is an app on a phone platform.
+MOBILE = re.compile(r"\b(?:Android|iOS|iPhone|iPad|iPadOS)\b")
+PLATFORM_NAMES = re.compile(r"(?i)android|ios|ipados|iphone|ipad|windows|macos|linux|chromeos")
+# Sources saying no fix exists yet (#34: "Unpatched Cacti Zero-Day").
+NO_FIX = re.compile(
+    r"(?i)\bunpatched\b|\bno (?:patch|fix|update)\b|\bnot yet (?:been )?(?:patched|fixed)\b"
+    r"|\bwithout a (?:patch|fix)\b|\byet to (?:be )?(?:patched|fixed)\b|\byet to release a (?:patch|fix)"
+)
+US_ONLY_DATA = re.compile(r"(?i)\bsocial security numbers?\b|\bSSNs?\b")
 
 
 def _is_product(name: str | None) -> bool:
@@ -268,9 +298,28 @@ def situation_for(records, facts, impact: Impact, *, is_claim) -> Situation:
         exploited=verdict_rules.confirmed_exploitation(records),
         claim_only=facts.claim_only,
         people_use=verdict_rules.people_use(roles),
+        catalogued=verdict_rules.catalogued(records),
+        us=country_of(records, facts) == "US" or bool(US_ONLY_DATA.search(text)),
         victims=tuple(v.name for v in roles.victims) if roles else (),
         products=tuple(p.name for p in roles.products) if roles else (),
         vendors=tuple(v.name for v in roles.vendors) if roles else (),
         organisation=strong,
         text=text,
     )
+
+
+def country_of(records, facts) -> str | None:
+    """Where the incident's organisation is based, when the catalog or a structured field says
+    so: the victim's catalog entry, the organisation's, or a claim's country field."""
+    cat = catalog.load()
+    keys = [v.key for v in (facts.roles.victims if facts.roles else ()) if v.key]
+    keys.append(facts.organization_key)
+    for key in keys:
+        entry = cat.by_key(key) if key else None
+        if entry and entry.country:
+            return entry.country
+    for record in records:
+        country = (record.metadata or {}).get("country")
+        if isinstance(country, str) and len(country) == 2:
+            return country.upper()
+    return None

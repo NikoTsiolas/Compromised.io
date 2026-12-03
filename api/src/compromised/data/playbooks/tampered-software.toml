@@ -1,0 +1,50 @@
+id = "tampered-software"
+title = "Software that was tampered with"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "remove-it"
+title = "Remove {product} if you installed it recently"
+detail = "If you installed or updated {product} while sources say its copies were tampered with, uninstall it now."
+why = "The tampered copy itself carries the harmful code; updating over it may not remove it."
+effort = "5 minutes"
+source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "reinstall-from-official-source"
+title = "Reinstall only from the official source"
+detail = "Install {product} again only from its maker's official site or store, once the maker says its downloads are clean."
+why = "In a supply-chain attack the copy downloaded may itself carry the malicious code."
+effort = "15 minutes"
+source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "run-a-security-scan"
+title = "Run a security scan"
+detail = "Run a full scan with the security software already on your computer, and follow what it finds."
+why = "It can find and remove what the tampered copy installed."
+effort = "30 minutes"
+source_url = "https://www.ncsc.gov.uk/guidance/hacked-device-action-to-take"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "change-passwords-typed-since"
+title = "Change passwords you typed on that computer"
+detail = "If the tampered copy was installed, change the passwords you used on that computer since then, starting with your email, from another device."
+why = "Malware delivered this way often records passwords."
+effort = "20 minutes"
+source_url = "https://www.ncsc.gov.uk/guidance/hacked-device-action-to-take"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "tell-your-it-team"
+title = "At work, tell your IT team"
+detail = "If {product} is used at your workplace, point your IT team to this report rather than removing it yourself."
+why = "They can check every computer that has it."
+effort = "2 minutes"
+source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
+source_name = "CISA (US)"

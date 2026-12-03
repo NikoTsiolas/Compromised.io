@@ -341,6 +341,11 @@ def save_substance(conn: psycopg.Connection, event_id: int, records, facts: Even
             claim_only=facts.claim_only,
             product=products[0] if products else None,
             people_use=verdict_rules.people_use(facts.roles),
+            suspected=verdict_rules.suspected_exploitation(records),
+            catalogued=verdict_rules.catalogued(records),
+            named=bool(products)
+            or bool(facts.roles and facts.roles.vendors)
+            or guidance._is_product(facts.organization),
         ),
     )
 

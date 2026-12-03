@@ -38,14 +38,14 @@ title = "Consider freezing your credit"
 detail = "If an ID number or your date of birth was involved and you live in the US, ask each of the three credit bureaus for a free credit freeze, or at least a fraud alert."
 why = "A freeze stops anyone from opening new credit in your name."
 effort = "15 minutes"
-when = ["data:government_id"]
+when = ["data:government_id", "us"]
 source_url = "https://consumer.ftc.gov/articles/what-know-about-credit-freezes-and-fraud-alerts"
 source_name = "US Federal Trade Commission"
 
 [[steps]]
 id = "check-credit-report"
 title = "Check your credit report"
-detail = "Get your free credit report and look for accounts or searches you do not recognise (in the US, only through AnnualCreditReport.com)."
+detail = "Where you live offers free credit reports, get yours and look for accounts or searches you do not recognise."
 why = "New accounts you did not open are the first sign that someone is using your identity."
 effort = "10 minutes"
 when = ["data:personal"]
@@ -69,6 +69,17 @@ title = "Report it if someone uses your identity"
 detail = "If you find accounts, bills or tax filings you did not make, report it at IdentityTheft.gov (US), which gives you a recovery plan."
 why = "An official report helps you close fraudulent accounts and fix your records."
 effort = "20 minutes, only if needed"
-when = ["data:government_id"]
+when = ["data:government_id", "us"]
 source_url = "https://www.identitytheft.gov/"
 source_name = "US Federal Trade Commission"
+
+[[steps]]
+id = "ask-id-issuer"
+title = "Ask the office that issued your ID what to do"
+detail = "If your passport or another ID document's details were involved, ask the office that issued it whether to report it or replace it."
+why = "Only the issuer can cancel or replace an ID document, and some ask to be told when one is exposed."
+effort = "15 minutes, only if needed"
+when = ["data:government_id"]
+unless = ["us"]
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
