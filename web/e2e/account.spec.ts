@@ -96,7 +96,7 @@ test("a reader signs in by emailed link, keeps a service and sees its incidents"
   // Signing out lands on the first page; going on before it does races that redirect.
   await page.waitForURL(/\/$/);
   await page.goto("/my-services");
-  await expect(page.getByText("You are not signed in.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in to keep them on every device" })).toBeVisible();
 });
 
 test("a link opened in another browser asks for the address it was sent to", async ({
@@ -124,7 +124,7 @@ test("the site stays readable signed out, and the menu offers sign-in calmly", a
   await expect(page.getByRole("heading", { name: "Latest" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "For your services" })).toHaveCount(0);
   await page.goto("/my-services");
-  await expect(page.getByText("You are not signed in.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in to keep them on every device" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/sign-in");
   // The old profile address leads to sign-in.
   await page.goto("/account");
