@@ -132,6 +132,17 @@ class Situation:
     # The incident's organisation, or the victim's, is in the US, or the data named exists only
     # there (Social Security numbers): only then are US-only steps shown.
     us: bool = False
+    # People hold accounts with the organisation: it is on the "people use" list, or the
+    # sources say customers', individuals' or personal data was involved. Only then do steps
+    # about passwords and accounts show (an attacked certificate authority asks none).
+    consumer: bool = False
+    # The flaw's software is a service its maker runs (pipeline.guidance.HOSTED, HOSTED_KEYS).
+    hosted: bool = False
+    # Sources say the tampered releases were blocked before going live (#47).
+    blocked: bool = False
+    # The organisation the incident is filed under, whatever the confidence, and whether the
+    # catalog lists it as something people do not use themselves (a business product).
+    filed_under_business: bool = False
     text: str = ""  # the press and official sources' headlines and excerpts
 
     def holds(self, condition: str) -> bool:
@@ -164,6 +175,10 @@ class Situation:
                 return bool(NO_FIX.search(self.text))
             case "us":
                 return self.us
+            case "consumer":
+                return self.consumer
+            case "end_of_life":
+                return bool(END_OF_LIFE.search(self.text))
             case "password_manager":
                 return bool(PASSWORD_MANAGER.search(self.text))
         raise ValueError(f"unknown condition {condition!r}")
@@ -181,8 +196,8 @@ def choose_playbook(s: Situation) -> str | None:
     if kinds & PERSONAL:
         return "personal-data"
     if s.event_type == "supply_chain":
-        return "tampered-software"
-    if s.event_type in FLAW_TYPES and not s.catalogued and HOSTED.search(s.text):
+        return "blocked-release" if s.blocked else "tampered-software"
+    if s.event_type in FLAW_TYPES and not s.catalogued and s.hosted:
         return "hosted-service"
     if s.event_type in FLAW_TYPES or s.catalogued:
         if not (s.products or s.vendors or _is_product(s.organisation)):
@@ -190,6 +205,10 @@ def choose_playbook(s: Situation) -> str | None:
         return "software-update" if s.people_use else "workplace-software"
     if s.event_type in {"ransomware", "attacker_claim"} or s.category == "ransomware":
         return "ransomware"
+    if not s.victims and s.filed_under_business and not kinds & PERSONAL:
+        # "Hackers Compromise 24 Check Point Management Servers": customers' servers running a
+        # business product, not anyone's account.
+        return "workplace-software"
     if PHISHING.search(s.text):
         return "phishing-scam"
     if kinds & INTERNAL or s.impact.customer_data == "no":
@@ -229,9 +248,11 @@ def choose(s: Situation) -> Choice | None:
     organisation = s.victims[0] if s.victims else s.organisation
     if playbook_id in {"software-update", "workplace-software"} and s.vendors:
         organisation = s.vendors[0]
-    product = s.products[0] if s.products else None
+    product = product_name(s.products)
     if product is None and s.event_type in FLAW_TYPES and _is_product(s.organisation):
         product = s.organisation
+    if product is None and s.vendors and playbook_id in {"software-update", "workplace-software"}:
+        product = f"{s.vendors[0]} products"
     return Choice(
         playbook=playbook_id,
         step_ids=tuple(step.id for step in steps),
@@ -248,6 +269,35 @@ NO_FIX = re.compile(
     r"(?i)\bunpatched\b|\bno (?:patch|fix|update)\b|\bnot yet (?:been )?(?:patched|fixed)\b"
     r"|\bwithout a (?:patch|fix)\b|\byet to (?:be )?(?:patched|fixed)\b|\byet to release a (?:patch|fix)"
 )
+END_OF_LIFE = re.compile(
+    r"(?i)\bend[- ]of[- ](?:life|service)\b|\bEoL\b|\bdiscontinue using\b"
+    r"|\bno longer (?:supported|maintained)\b"
+)
+BLOCKED = re.compile(
+    r"(?i)\bbefore (?:the )?(?:malicious |tampered )?(?:releases?|versions?|updates?) (?:go|went)"
+    r" live\b|\bblocked before\b|\bbefore (?:anyone|any users?) could (?:install|download)"
+)
+# Catalog entries that are services their maker runs (#54 Azure API Management).
+HOSTED_KEYS = frozenset(
+    {
+        "azure",
+        "aws",
+        "google-cloud",
+        "github",
+        "cloudflare",
+        "salesforce",
+        "snowflake",
+        "okta",
+        "servicenow",
+        "workday",
+        "zendesk",
+        "hubspot",
+        "mailchimp",
+        "twilio",
+        "atlassian",
+        "box",
+    }
+)
 # The organisation hit is a password manager (#8: "pCloud confirms password manager hack").
 PASSWORD_MANAGER = re.compile(r"(?i)\bpassword manager\b")
 # The flaw is in a service its maker runs for customers, fixed on the maker's side (#44 Hex.pm's
@@ -260,14 +310,44 @@ US_ONLY_DATA = re.compile(r"(?i)\bsocial security numbers?\b|\bSSNs?\b")
 
 
 def _is_product(name: str | None) -> bool:
-    """Whether a name is a product in the catalog (WhatsApp), not only a company that makes
+    """Whether a name is a product in the catalog (WhatsApp, Linux), not only a company that makes
     several (Meta): only a product may stand in for one the sources did not name."""
-    entry = catalog.load().resolve(name) if name else None
-    return bool(entry and entry.vendor)
+    cat = catalog.load()
+    entry = cat.resolve(name) if name else None
+    return bool(entry and (entry.vendor or not cat.products_of(entry.key)))
+
+
+LONG_NAME = 45
+
+
+def product_name(products) -> str | None:
+    """The product as a person would say it: one catalog family for several of its parts
+    ("Windows" for "Microsoft Windows Hyper-V", "Microsoft Windows TCP/IP", ...), the parts the
+    sources name for a vendor's several products ("iOS, iPadOS, macOS and Safari"), and a long
+    structured name cut at its first "and"."""
+    if not products:
+        return None
+    cat = catalog.load()
+    if len(products) > 1:
+        entries = [cat.by_name(p) or cat.first_in(p) for p in products]
+        if all(entries) and len({e.key for e in entries}) == 1 and entries[0].vendor:
+            return entries[0].name
+        if all(entries):
+            names = list(dict.fromkeys(products))[:4]
+            if len(names) > 1 and all(len(n) <= 12 for n in names):
+                return ", ".join(names[:-1]) + " and " + names[-1]
+    first = products[0]
+    if len(first) > LONG_NAME and " and " in first:
+        first = first.split(" and ")[0]
+    return first
 
 
 def fill(text: str, organisation: str | None, product: str | None) -> str:
-    return text.replace("{organisation}", organisation or SLOT_FALLBACK["organisation"]).replace(
+    organisation = organisation or SLOT_FALLBACK["organisation"]
+    if organisation.endswith("s"):
+        # "Department for Work and Pensions' official updates", not "Pensions's".
+        text = text.replace("{organisation}'s", "{organisation}'")
+    return text.replace("{organisation}", organisation).replace(
         "{product}", product or SLOT_FALLBACK["product"]
     )
 
@@ -322,6 +402,10 @@ def situation_for(records, facts, impact: Impact, *, is_claim) -> Situation:
         claim_only=facts.claim_only,
         people_use=verdict_rules.people_use(roles),
         catalogued=verdict_rules.catalogued(records),
+        consumer=_consumer(facts, impact),
+        hosted=hosted(text, roles),
+        blocked=bool(BLOCKED.search(text)),
+        filed_under_business=_business(facts.organization_key or facts.organization),
         us=country_of(records, facts) == "US" or bool(US_ONLY_DATA.search(text)),
         victims=tuple(v.name for v in roles.victims) if roles else (),
         products=tuple(p.name for p in roles.products) if roles else (),
@@ -346,3 +430,26 @@ def country_of(records, facts) -> str | None:
         if isinstance(country, str) and len(country) == 2:
             return country.upper()
     return None
+
+
+def hosted(text: str, roles) -> bool:
+    """Whether the flaw is in a service its maker runs: the sources say so, or the product is a
+    catalog entry for such a service."""
+    keys = {p.key for p in (roles.products if roles else ()) if p.key}
+    return bool(HOSTED.search(text)) or bool(keys & HOSTED_KEYS)
+
+
+def _consumer(facts, impact) -> bool:
+    cat = catalog.load()
+    for key in [v.key for v in (facts.roles.victims if facts.roles else ()) if v.key] + [
+        facts.organization_key
+    ]:
+        entry = cat.by_key(key) if key else None
+        if entry and entry.people_use:
+            return True
+    return impact.audience in {"customers", "individuals"} or bool(impact.kinds() & PERSONAL)
+
+
+def _business(name: str | None) -> bool:
+    entry = catalog.load().resolve(name) if name else None
+    return bool(entry and not entry.people_use)

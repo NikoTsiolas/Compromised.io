@@ -144,7 +144,8 @@ EXPECTED = {
             RESEARCH,
         ),
         # Qilin is the gang, not a victim.
-        "Who Runs the Ransomware Group Qilin?": ("ransomware", False, "unknown", NONE),
+        # An explainer about a group: research since the 2026-12-02 audit, not an incident.
+        "Who Runs the Ransomware Group Qilin?": ("ransomware", False, "unknown", RESEARCH),
     },
     "cisa-advisories": {
         "CISA Adds 10 Known Exploited Vulnerabilities to Catalog": (

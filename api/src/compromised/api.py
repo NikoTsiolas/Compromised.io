@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
@@ -623,7 +624,9 @@ class LookupOut(BaseModel):
 
 
 class CatalogNameOut(BaseModel):
-    key: str | None  # None for an organisation known only from its incidents
+    # The catalog key, or "log:<name slug>" for an organisation known only from its incidents
+    # (stable, for list keys; add such a service by ``name``, not by key).
+    key: str
     name: str
     aliases: list[str]  # other names it is known by
     logo_key: str | None
@@ -1068,7 +1071,7 @@ def create_app(
             ]
             + [
                 CatalogNameOut(
-                    key=None,
+                    key="log:" + re.sub(r"[^a-z0-9]+", "-", n.casefold()).strip("-"),
                     name=n,
                     aliases=[],
                     logo_key=None,

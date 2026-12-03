@@ -37,7 +37,7 @@ def tailorer(client, cap=100):
 def test_the_model_only_orders_offered_steps_and_fills_names_found_in_the_source(conn):
     event_id = store(conn, record("therecord", *ATTACK))
     row = storage.guidance_of(conn, event_id)
-    chosen = [row["step_ids"][2], row["step_ids"][0], row["step_ids"][1]]
+    chosen = list(reversed(row["step_ids"]))
     model = FakeTailor({"step_ids": chosen, "organisation": "Acme Logistics", "product": None})
 
     outcome = tailorer(model).tailor(conn, event_id)

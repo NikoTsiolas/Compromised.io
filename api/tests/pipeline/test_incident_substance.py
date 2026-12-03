@@ -329,6 +329,7 @@ PLAYBOOK_IDS = {
     "tampered-software",
     "flaw-not-named",
     "hosted-service",
+    "blocked-release",
     "ransomware",
     "phishing-scam",
     "internal-only",

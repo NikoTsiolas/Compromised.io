@@ -59,6 +59,8 @@ class Affected:
 # A product followed by one of these words is the platform of the thing named, not the subject.
 PLATFORM_NOUNS = frozenset(
     [
+        "developers",  # ".NET developers": who is targeted, not what was tampered with
+        "developer",
         "utility",
         "utilities",
         "app",
@@ -230,6 +232,8 @@ def structured_name(product: str, vendor: str) -> str:
     product, vendor = _text(product), _text(vendor)
     if not vendor or not product or product.casefold().startswith(vendor.casefold()):
         return product or vendor
+    if catalog.load().first_in(product):
+        return product  # "Juniper Session Smart Conductor ..." already names a known maker
     if product.split()[0].casefold() == vendor.split()[0].casefold():
         return product  # "Acme Gateway" by "Acme Systems" already names its maker
     if catalog.load().by_name(product):

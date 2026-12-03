@@ -40,6 +40,7 @@ title = "Change your password if you reuse it"
 detail = "If the password you use for {organisation} is also used anywhere else, change it on those sites, starting with your email."
 why = "If account details turn out to be involved, a reused password is the biggest risk."
 effort = "10 minutes"
+when = ["consumer"]
 source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
 source_name = "NCSC (UK)"
 
@@ -49,6 +50,7 @@ title = "Turn on two-step verification"
 detail = "In the security settings of your account with {organisation}, turn on two-step verification if it offers it."
 why = "It keeps your account safe even if a password leaks later."
 effort = "5 minutes"
+when = ["consumer"]
 source_url = "https://www.cisa.gov/secure-our-world/turn-mfa"
 source_name = "CISA (US)"
 
@@ -58,5 +60,6 @@ title = "Check your account for changes you did not make"
 detail = "Look at your recent sign-ins, connected devices and security settings, and remove anything you do not recognise."
 why = "It shows whether anyone has used your account."
 effort = "5 minutes"
+when = ["consumer"]
 source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
 source_name = "NCSC (UK)"

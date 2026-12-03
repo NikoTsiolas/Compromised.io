@@ -163,7 +163,10 @@ _DATA_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "customer_records",
-        _rx(r"\bcustomer (?:data|records|information|details|database)\b|\buser data\b"),
+        _rx(
+            r"\bcustomer (?:data|records|information|details|database)\b|\buser data\b"
+            r"|\buser[- ]uploaded (?:data|files|documents)\b"
+        ),
     ),
 ]
 

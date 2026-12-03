@@ -106,6 +106,8 @@ REASONS = {
     " not confirmed; anyone with the software should update it.",
     "tampered": "Sources say copies of this software were tampered with to carry harmful code, so"
     " anyone who installed it recently should check.",
+    "blocked": "Sources say the tampered releases were blocked before they went live, so no one"
+    " could install them.",
     "hosted": "Sources say the flaw was in a service its maker runs, so the maker fixes it on its"
     " side; customers should watch for its notice.",
     "unnamed_flaw": "The sources do not name the affected software clearly enough to say who"
@@ -194,6 +196,13 @@ class Verdict:
         return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
+UNCOUNTABLE = ("data", "info", "information", "code")
+
+
+def _verb(named: str) -> str:
+    return "was" if " and " not in named and named.endswith(UNCOUNTABLE) else "were"
+
+
 def _named_data(impact: Impact, kinds) -> str:
     terms = []
     for d in impact.data_types:
@@ -231,6 +240,7 @@ def by_rules(
     catalogued: bool = False,
     named: bool = True,
     hosted: bool = False,
+    blocked: bool = False,
 ) -> Verdict | None:
     """The rules' verdict, or None for what is not an incident. ``product`` is the first product
     role (pipeline.roles.Role) for a flaw's basis. ``exploited`` is confirmed exploitation
@@ -251,6 +261,7 @@ def by_rules(
         "catalogued": catalogued,
         "named": named,
         "hosted": hosted,
+        "blocked": blocked,
     }
     stated = bool(kinds) or impact.customer_data != "not_stated" or impact.audience != "unknown"
     # A flaw CISA lists as exploited is judged as a flaw even inside a breach story (#57).
@@ -302,14 +313,26 @@ def by_rules(
             # Name what the sources name ("passport details"), not the whole kind.
             found = replace(
                 found,
-                reason=f"Sources say {named} {'was' if named.endswith('data') else 'were'}"
-                " involved, so customers should watch for misuse.",
+                reason=f"Sources say {named} {_verb(named)} involved, so customers should watch"
+                " for misuse.",
             )
         return found
     personal = kinds - {"source_code", "internal_documents"}
     if personal or impact.customer_data == "yes":
-        return verdict("worth_checking", "personal", None, _data_basis(impact, personal) + extra)
+        found = verdict("worth_checking", "personal", None, _data_basis(impact, personal) + extra)
+        named = _named_data(impact, personal)
+        if named and impact.audience != "customers":
+            # Say what the sources say was involved ("business information and email
+            # addresses"), not "customers' personal details" when no source says customers.
+            found = replace(
+                found,
+                reason=f"Sources say {named} {_verb(named)} involved, so expect convincing"
+                " scam messages.",
+            )
+        return found
     if event_type == "supply_chain":
+        if blocked:
+            return verdict("no_action", "blocked", None, extra)
         return verdict("worth_checking", "tampered", None, extra)
     if flaw and hosted and not catalogued:
         return verdict("worth_checking", "hosted", None, extra)

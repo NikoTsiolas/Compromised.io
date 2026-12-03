@@ -41,6 +41,7 @@ detail = "If the password you use for {organisation} is also used anywhere else,
 why = "If account details were taken, a reused password lets criminals into your other accounts."
 effort = "10 minutes"
 unless = ["claim"]
+when = ["consumer"]
 source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
 source_name = "NCSC (UK)"
 

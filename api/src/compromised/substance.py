@@ -222,7 +222,8 @@ def related(conn: psycopg.Connection, event: Event, *, exclude: list[int]) -> li
         event.id,
         product_keys=[p.key for p in products if p.key],
         product_names=[p.name for p in products],
-        cves=list(event.cves),
+        # A report naming many flaws (a threat tracker, a list) links to none of them (#172).
+        cves=list(event.cves) if len(event.cves) < storage.LIST_CVES else [],
         actors=list(event.threat_actors),
         exclude=exclude,
         limit=RELATED_LIMIT,

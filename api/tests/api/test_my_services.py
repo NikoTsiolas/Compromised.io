@@ -220,8 +220,10 @@ def test_the_feed_lists_only_incidents_involving_the_readers_services(api, reade
 
     titles = feed_titles(api, reader)
 
-    # Google includes Chrome and Gmail, as in the lookup; FIFA is a name the events use.
-    assert sorted(titles) == sorted([GMAIL_SPYWARE, CHROME_CRITICAL, FIFA])
+    # Google includes Chrome, as in the lookup; FIFA is a name the events use. Malware spying on
+    # Gmail users matches no one: Gmail was neither hit nor the flawed product (2026-12-02 audit).
+    assert sorted(titles) == sorted([CHROME_CRITICAL, FIFA])
+    assert GMAIL_SPYWARE not in titles
 
 
 def test_the_feed_matches_the_lookup_for_the_same_name(api, reader, stories):

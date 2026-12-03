@@ -214,7 +214,7 @@
     {"key": "binance", "name": "Binance", "aliases": ["Binance"], "vendor": null, "people_use": true, "logo": "binance", "domain": "binance.com", "country": ""},
     {"key": "crypto-com", "name": "Crypto.com", "aliases": ["Crypto.com"], "vendor": null, "people_use": true, "logo": "crypto-com", "domain": "crypto.com", "country": "SG"},
     {"key": "robinhood", "name": "Robinhood", "aliases": ["Robinhood"], "vendor": null, "people_use": true, "logo": "robinhood", "domain": "robinhood.com", "country": "US"},
-    {"key": "chase", "name": "JPMorgan Chase", "aliases": ["JPMorgan Chase", "Chase Bank", "JPMorgan"], "vendor": null, "people_use": true, "logo": "chase", "domain": "chase.com", "country": "US"},
+    {"key": "chase", "name": "JPMorgan Chase", "aliases": ["JPMorgan Chase", "Chase Bank", "JPMorgan", "Chase"], "vendor": null, "people_use": true, "logo": "chase", "domain": "chase.com", "country": "US"},
     {"key": "bank-of-america", "name": "Bank of America", "aliases": ["Bank of America"], "vendor": null, "people_use": true, "logo": "bank-of-america", "domain": "bankofamerica.com", "country": "US"},
     {"key": "wells-fargo", "name": "Wells Fargo", "aliases": ["Wells Fargo"], "vendor": null, "people_use": true, "logo": "wells-fargo", "domain": "wellsfargo.com", "country": "US"},
     {"key": "citi", "name": "Citi", "aliases": ["Citi", "Citibank", "Citigroup"], "vendor": null, "people_use": true, "logo": "citi", "domain": "citi.com", "country": "US"},
