@@ -1,0 +1,194 @@
+/* ══ Progress tracker (progress-tracker.tsx) ═══════════════════════════════
+   From the Bencho "Progress tracker" block (Pro licence, see README.md): a
+   count, a bar and the tasks. It is a card, so it takes the raised slab and
+   a hairline. The block's tokens are mapped onto ours on the root, so
+   nothing leaks: --fill-on is ink, --fill-slab the raised fill, --font-ui
+   the one face, --signal the focus colour, --pane-edge the hairline. One
+   colour of its own: --prt-done, the site's "done" green, for the bar, a
+   ticked circle and the sparks. Bigger than the block's 320px card: the
+   width of the page's main column. */
+.prt {
+  --fill-on: var(--c-ink);
+  --fill-slab: var(--c-raised);
+  --font-ui: inherit;
+  --signal: var(--c-focus);
+  --pane-edge: var(--c-rule);
+  --prt-done: var(--c-verdict-clear);
+  --prt-mute: var(--c-ink-3);
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px 14px 14px;
+  border-radius: 20px;
+  background: var(--fill-slab);
+  color: var(--fill-on);
+  font-family: var(--font-ui);
+  box-shadow: 0 0 0 1px var(--pane-edge);
+}
+
+.prt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 10px; }
+
+.prt-title { margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; }
+
+.prt-count {
+  position: relative;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--prt-mute);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+
+/* a word or a digit rolling in: up from below when it grows, down from above when it shrinks */
+.prt-roll { display: inline-block; overflow: hidden; vertical-align: bottom; line-height: 1.3; }
+.prt-roll-in { display: inline-block; }
+.prt[data-live] .prt-roll-in { animation: prt-down 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.prt[data-live] .prt-roll-in[data-up] { animation-name: prt-up; }
+
+/* all done: the count steps aside for a check that draws itself */
+.prt-done {
+  position: absolute; right: 0; top: 50%; width: 18px; height: 18px; margin-top: -9px;
+  fill: none; stroke: var(--prt-done); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0;
+}
+.prt-done path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.prt[data-all] .prt-count { color: transparent; }
+.prt[data-all] .prt-done { opacity: 1; }
+.prt[data-all] .prt-done path { stroke-dashoffset: 0; }
+.prt[data-all][data-live] .prt-done path { transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms; }
+
+/* the bar and the sparks it throws share a positioned box of their own */
+.prt-track { position: relative; margin: 16px 10px 14px; }
+
+.prt-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fill-on) 10%, var(--fill-slab));
+  overflow: hidden;
+}
+
+/* one solid colour, uncovered by a clip as the count rises; it runs only for a change made here */
+.prt-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--prt-done); overflow: hidden; }
+.prt[data-live] .prt-fill { transition: clip-path 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* the light along the bar: the slab's own colour, swept once */
+.prt-shine {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%) 120% 0 / 220% 100% no-repeat;
+  animation: prt-shine 1100ms ease-out both;
+}
+
+/* dots off the head as it lands: plain and few, a short rise and a fade */
+.prt-sparks { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; }
+.prt-sparks i {
+  position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s);
+  border-radius: 50%; background: var(--prt-done); opacity: 0;
+  animation: prt-dust var(--t) ease-out calc(140ms + var(--d)) both;
+}
+
+.prt-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.prt-list > li { position: relative; border-top: 1px solid var(--pane-edge); padding: 4px 0 8px; }
+.prt-list > li:first-child { border-top: 0; }
+
+.prt-step {
+  position: relative;
+  display: flex; align-items: flex-start; gap: 14px; width: 100%;
+  padding: 10px; border: 0; border-radius: 12px; background: transparent; color: inherit;
+  font: inherit; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; line-height: 24px; text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, scale 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .prt-step:hover { background: color-mix(in srgb, var(--fill-on) 5%, var(--fill-slab)); }
+}
+.prt-step:active { scale: 0.99; }
+.prt-step:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+
+/* the circle: a ring at rest, filled "done" green with the slab's tick in it */
+.prt-check {
+  flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; margin-top: -2px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fill-on) 34%, var(--fill-slab));
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.prt-check svg {
+  width: 18px; height: 18px; fill: none; stroke: var(--fill-slab); stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+.prt-step[aria-checked="true"] .prt-check { background: var(--prt-done); box-shadow: inset 0 0 0 2px var(--prt-done); }
+.prt-step[aria-checked="true"] .prt-check svg { stroke-dashoffset: 0; }
+.prt-step[data-fresh][aria-checked="true"] .prt-check { animation: prt-pop 420ms cubic-bezier(0.24, 1.34, 0.38, 1); }
+.prt-step[data-fresh] .prt-check svg { transition: stroke-dashoffset 120ms ease-in; }
+.prt-step[data-fresh][aria-checked="true"] .prt-check svg { transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms; }
+
+/* the spray: eight dots out of the circle's middle; the finish staggers them down the rows */
+.prt-spray { position: absolute; left: 24px; top: 22px; width: 0; height: 0; pointer-events: none; }
+.prt-spray i {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--prt-done); opacity: 0;
+  animation: prt-spray 560ms cubic-bezier(0.16, 1, 0.3, 1) var(--prt-wait, 0ms) both;
+}
+
+/* the words wrap (each step is a sentence), cross out, then fall back to mute */
+.prt-label { flex: 1 1 0; min-width: 0; text-wrap: pretty; transition: color 220ms ease; }
+.prt-label > span { background: linear-gradient(currentColor, currentColor) 0 62% / 0% 1.5px no-repeat; }
+.prt-step[aria-checked="true"] .prt-label { color: var(--prt-mute); }
+.prt-step[aria-checked="true"] .prt-label > span { background-size: 100% 1.5px; }
+.prt-step[data-fresh] .prt-label > span { transition: background-size 420ms cubic-bezier(0.22, 1, 0.36, 1) 160ms; }
+
+/* under the step: its time and people as small chips, and the rest behind a disclosure */
+.prt-more { padding: 0 10px 0 52px; }
+.prt-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.prt-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px;
+  background: color-mix(in srgb, var(--fill-on) 6%, var(--fill-slab)); color: var(--c-ink-2);
+  font-size: 12.5px; line-height: 24px; font-variant-numeric: tabular-nums;
+}
+.prt-why { margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--c-ink-2); }
+.prt-why > summary {
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none;
+  color: var(--prt-mute); font-size: 13px; line-height: 20px;
+}
+.prt-why > summary::-webkit-details-marker { display: none; }
+.prt-why > summary:hover { color: var(--fill-on); }
+.prt-why > summary svg { transition: rotate 160ms ease; }
+.prt-why[open] > summary svg { rotate: 180deg; }
+.prt-why > p { margin: 6px 0 0; }
+.prt-why > a {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 13px; color: var(--c-ink-2);
+  text-decoration: underline; text-decoration-color: var(--pane-edge); text-underline-offset: 4px;
+}
+.prt-why > a:hover { color: var(--fill-on); text-decoration-color: var(--fill-on); }
+
+.prt-foot { display: flex; justify-content: flex-end; padding: 8px 10px 2px; border-top: 1px solid var(--pane-edge); }
+.prt-all {
+  height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--pane-edge); background: transparent;
+  color: var(--fill-on); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.prt-all:hover { border-color: var(--prt-mute); }
+.prt-all:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+@media (max-width: 639.98px) {
+  .prt { padding: 18px 6px 10px; }
+  .prt-more { padding-left: 50px; padding-right: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prt-sparks, .prt-spray { display: none; }
+  .prt-roll-in, .prt-shine, .prt-step[aria-checked="true"] .prt-check { animation: none !important; }
+  .prt-fill, .prt-label > span, .prt-check svg { transition-duration: 1ms !important; }
+}
+
+@keyframes prt-up { from { opacity: 0; transform: translateY(70%); filter: blur(2px); } }
+@keyframes prt-down { from { opacity: 0; transform: translateY(-70%); filter: blur(2px); } }
+@keyframes prt-shine { to { background-position: -20% 0; opacity: 0; } }
+@keyframes prt-dust {
+  0% { translate: var(--x0) var(--y0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { translate: calc(var(--x0) + var(--x)) calc(var(--y0) + var(--y)); opacity: 0; }
+}
+@keyframes prt-pop { 0% { scale: 0.86; } 100% { scale: 1; } }
+@keyframes prt-spray {
+  0% { translate: 0 0; scale: 1; opacity: 0; }
+  12% { opacity: 1; }
+  100% { translate: var(--x) var(--y); scale: 0.4; opacity: 0; }
+}

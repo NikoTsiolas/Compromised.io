@@ -100,6 +100,9 @@ test("each step says why, how long and where it comes from, with the guidance's 
   const steps = todo.getByRole("list", { name: "Steps" }).getByRole("listitem");
   expect(await steps.count()).toBeGreaterThanOrEqual(2);
   const first = steps.first();
+  // The time shows at once; why it helps and where it comes from sit behind one disclosure.
+  await expect(first.locator(".prt-meta")).toContainText(/\S/);
+  await first.getByText("Why and where from").click();
   await expect(first).toContainText("Why:");
   await expect(first.getByRole("link", { name: /^From / })).toHaveAttribute("href", /^https:\/\//);
   // Unreviewed playbooks are served outside production only, and always say they are drafts.
@@ -109,7 +112,7 @@ test("each step says why, how long and where it comes from, with the guidance's 
   await expect(todo.locator("[data-slot=done-by]")).toHaveCount(0);
 });
 
-test("signed out, ticks are kept in this browser, and Mark as handled ticks every step", async ({ page }) => {
+test("signed out, ticks are kept in this browser, the bar counts them, and Mark all as done ticks every step", async ({ page }) => {
   await open(page, ONEPASSWORD);
   const todo = section(page, "event-do");
   const boxes = todo.getByRole("checkbox");
@@ -120,9 +123,11 @@ test("signed out, ticks are kept in this browser, and Mark as handled ticks ever
   await expect(section(page, "event-do").getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
   await expect(section(page, "event-do")).toContainText("kept in this browser only");
 
-  await section(page, "event-do").getByRole("button", { name: "Mark as handled" }).click();
+  // Saved ticks are drawn as they are on load: the bar says so without replaying anything.
+  await expect(section(page, "event-do").getByRole("progressbar", { name: "Steps done on this incident" })).toHaveAttribute("aria-valuenow", "1");
+  await section(page, "event-do").getByRole("button", { name: "Mark all as done" }).click();
   for (const box of await section(page, "event-do").getByRole("checkbox").all()) await expect(box).toHaveAttribute("aria-checked", "true");
-  await expect(section(page, "event-do").locator("[data-slot=handled]")).toContainText("Handled");
+  await expect(section(page, "event-do").locator("[data-slot=tracker] .prt-title")).toHaveText("All done");
   await section(page, "event-do").getByRole("button", { name: "Untick all" }).click();
   await expect(section(page, "event-do").getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
 });

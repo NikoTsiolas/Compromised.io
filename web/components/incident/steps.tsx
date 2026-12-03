@@ -2,20 +2,18 @@
 // What to do (v1 layouts, #29, direction D1): the page's main column. The owner, 2026-12-02:
 // steps are tickable and remembered, with an anonymous count of the people who did each, and "no
 // progress or points". So: a plain checklist, each step with why it helps, roughly how long it
-// takes and the guidance it is drawn from, and one way to mark the whole incident handled.
+// takes and the guidance it is drawn from, and one way to mark them all done. Since the owner's
+// review of 2026-12-02 the list is the Bencho progress tracker (components/bencho-pro/).
 //
 // A signed-in reader's ticks are kept on their account (and counted for others); a signed-out
 // reader's stay in this browser only and are counted for no one. The general guidance always
 // carries the API's own caution, which says when the playbook is an unreviewed draft (the API
 // serves drafts only outside production).
-import { Check, Clock3, ExternalLink, Quote } from "lucide-react";
+import { Quote } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { primary } from "@/components/log/controls";
-import { command } from "@/components/log/controls";
-import type { Guidance, GuidanceStep, Progress } from "@/lib/api";
-import { count } from "@/lib/incident";
-import { cn } from "@/lib/utils";
+import { ProgressTracker } from "@/components/bencho-pro/progress-tracker";
+import type { Guidance, Progress } from "@/lib/api";
 
 const storeKey = (event: number) => `compromised:steps:${event}`;
 
@@ -91,8 +89,6 @@ export function Steps({
     }
   };
 
-  const shown = steps.filter((s) => done.includes(s.id)).length;
-  const handled = steps.length > 0 && shown === steps.length;
 
   if (!steps.length && !advice)
     return (
@@ -121,116 +117,37 @@ export function Steps({
       )}
 
       {steps.length > 0 && (
-        <ol aria-label="Steps" className="flex flex-col">
-          {steps.map((step) => (
-            <StepRow
-              key={step.id}
-              step={step}
-              checked={done.includes(step.id)}
-              people={(base[step.id] ?? 0) + (signedIn && done.includes(step.id) ? 1 : 0)}
-              onChange={(tick) => set([step.id], tick)}
-            />
-          ))}
-        </ol>
+        <ProgressTracker
+          steps={steps.map((step) => ({
+            id: step.id,
+            title: step.title,
+            detail: step.detail,
+            why: step.why,
+            effort: step.effort,
+            sourceUrl: step.source_url,
+            sourceName: step.source_name,
+            people: (base[step.id] ?? 0) + (signedIn && done.includes(step.id) ? 1 : 0),
+          }))}
+          done={done}
+          onToggle={(ids, tick) => void set(ids, tick)}
+        />
       )}
 
       {guidance && (
-        <p className="mt-1 flex items-start gap-2 text-[13px] leading-[19px] text-ink-3" data-slot="guidance-caution">
+        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[19px] text-ink-3" data-slot="guidance-caution">
           {guidance.ai_assisted && <AiTag />}
           <span>{guidance.caution}</span>
         </p>
       )}
-
       {steps.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3" data-slot="handled">
-          {handled ? (
-            <>
-              <p className="inline-flex items-center gap-2 text-[15px] leading-6 font-medium text-ink">
-                <Check aria-hidden className="size-4" strokeWidth={2.25} />
-                Handled
-              </p>
-              <button type="button" className={command} onClick={() => set(steps.map((s) => s.id), false)}>
-                Untick all
-              </button>
-            </>
-          ) : (
-            <button type="button" className={cn(primary, "max-sm:w-full")} onClick={() => set(steps.map((s) => s.id), true)}>
-              Mark as handled
-            </button>
-          )}
-          <p className="text-[13px] leading-[18px] text-ink-3">
-            {signedIn
-              ? "Your ticks are kept on your account."
-              : "Your ticks are kept in this browser only. Sign in to keep them and be counted."}
-          </p>
-        </div>
+        <p className="mt-1 text-[13px] leading-[18px] text-ink-3" data-slot="kept">
+          {signedIn ? "Your ticks are kept on your account." : "Your ticks are kept in this browser only. Sign in to keep them and be counted."}
+        </p>
       )}
       <p role="status" className="mt-2 min-h-5 text-[13px] leading-5 text-red-ink">
         {error ?? ""}
       </p>
     </div>
-  );
-}
-
-function StepRow({
-  step,
-  checked,
-  people,
-  onChange,
-}: {
-  step: GuidanceStep;
-  checked: boolean;
-  people: number;
-  onChange: (tick: boolean) => void;
-}) {
-  const id = `step-${step.id}`;
-  return (
-    <li className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 border-t border-rule py-5 first:border-t-0 first:pt-1" data-step={step.id}>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={checked}
-        aria-labelledby={id}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          "mt-0.5 grid size-6 place-items-center rounded-[7px] border-[1.5px] transition-colors duration-(--motion-fast)",
-          checked ? "border-ink bg-ink text-background" : "border-ink-3 bg-raised hover:border-ink",
-        )}
-      >
-        {checked && <Check aria-hidden className="size-4" strokeWidth={2.75} />}
-      </button>
-      <div className="min-w-0">
-        <p id={id} className={cn("text-[17px] leading-6 font-medium text-balance transition-colors", checked ? "text-ink-2" : "text-ink")}>
-          {step.title}
-        </p>
-        <p className="mt-1 text-[15px] leading-[23px] text-ink-2">{step.detail}</p>
-        <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
-          <span className="font-medium text-ink-2">Why: </span>
-          {step.why}
-        </p>
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] leading-[18px] text-ink-3">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock3 aria-hidden className="size-3.5" strokeWidth={1.75} />
-            {step.effort}
-          </span>
-          <a
-            href={step.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink"
-          >
-            {step.source_name ? `From ${step.source_name}` : "Where this comes from"}
-            <ExternalLink aria-hidden className="size-3" strokeWidth={1.75} />
-          </a>
-          {/* a real count only: nothing shown until someone has done it */}
-          {people > 0 && (
-            <span data-slot="done-by" className="tabular">
-              {count(people)} {people === 1 ? "person has" : "people have"} done this
-            </span>
-          )}
-        </p>
-      </div>
-    </li>
   );
 }
 
