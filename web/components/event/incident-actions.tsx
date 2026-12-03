@@ -61,15 +61,21 @@ export function IncidentActions({
   item,
   extras,
   sharer = null,
+  inServices = null,
 }: {
   item: FeedItem;
   extras?: PlainExtras;
   /** A signed-in reader: Share opens the share sheet, whose link can carry their display name. */
   sharer?: { csrf: string; displayName: string | null } | null;
+  /** Signed in, whether the organisation is among the reader's services: there is one list, the
+   * account's, so the action adds it there rather than to this browser (the phone audit). */
+  inServices?: boolean | null;
 }) {
   const list = useWatchlist();
   const org = item.organization;
-  const watched = org ? isWatched(list, org) : false;
+  const signedIn = Boolean(sharer);
+  const [added, setAdded] = useState(Boolean(inServices));
+  const watched = org ? (signedIn ? added : isWatched(list, org)) : false;
   const [said, say] = useSaid();
   const here = () => window.location.href.split("#")[0];
 
@@ -96,8 +102,18 @@ export function IncidentActions({
           <button
             type="button"
             aria-pressed={watched}
-            aria-label={`Watch ${org}`}
-            onClick={() => toggleWatch(org)}
+            aria-label={signedIn ? `Add ${org} to your services` : `Watch ${org}`}
+            onClick={async () => {
+              if (!signedIn) return toggleWatch(org);
+              if (added) return;
+              const r = await fetch("/api/services", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ action: "add", name: org, csrf: sharer!.csrf }),
+              }).catch(() => null);
+              if (r?.ok) setAdded(true);
+              else say("Could not add it. Please try again.");
+            }}
             data-slot="primary"
             // secondary on a phone, so the verdict and the first step are what the eye meets first
             className={cn(
@@ -106,7 +122,7 @@ export function IncidentActions({
             )}
           >
             {watched ? <Check aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-            {watched ? `Watching ${org}` : `Watch ${org}`}
+            {signedIn ? (watched ? `${org} is in your services` : `Add ${org} to your services`) : watched ? `Watching ${org}` : `Watch ${org}`}
           </button>
         ) : (
           item.url && (

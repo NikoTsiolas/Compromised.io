@@ -366,14 +366,6 @@
 @container (min-width: 240px) and (min-height: 150px) { .post-pic-name { display: block; } }
 @media (scripting: none) { .post-pic-img { opacity: 1; } }
 
-/* The featured headline sits on a soft dark fade over the picture's foot, as the direction
-   contract says: a legibility shade, not decoration (the owner's ban is on gradient washes used
-   as colour). It is darkest where the words are: at least 80% ink behind the headline's lines,
-   so white text keeps AA over a white photo, and clear above them. */
-.featured-band {
-  background: linear-gradient(to top, rgb(17 17 17 / 0.86) 0%, rgb(17 17 17 / 0.8) 62%, rgb(17 17 17 / 0) 100%);
-}
-
 /* A theme's row: a scroller with no visible bar; the buttons and a swipe move it. */
 .theme-track { scrollbar-width: none; overscroll-behavior-x: contain; }
 .theme-track::-webkit-scrollbar { display: none; }
@@ -392,8 +384,6 @@
    mark): no fade on an empty ground; the headline stays where it is, at the frame's foot, set in
    ink on the plain ground, so nothing moves when a photo turns out to be a logo or fails. A logo
    shown whole keeps clear of it (--pic-foot). */
-[data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band { background: none; }
-[data-slot="featured"]:has([data-fit="contain"], [data-media="tile"]) .featured-band h2 { color: var(--c-ink); }
 
 /* ══ Desk and sheet (option C, the owner's choice, 2026-12-02) ══════════════════════════════
    The menu and the header sit on a blue-grey desk; the reading column is a near-white sheet laid

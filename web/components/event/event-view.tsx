@@ -96,6 +96,11 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             <IncidentActions
               item={item}
               sharer={reader.csrf ? { csrf: reader.csrf, displayName: reader.displayName ?? null } : null}
+              inServices={
+                reader.services && item.organization
+                  ? reader.services.some((n) => n.toLowerCase() === item.organization!.toLowerCase() || n === item.organizationKey)
+                  : null
+              }
               extras={{
                 verdict: detail.verdict ? { label: detail.verdict.label, reason: detail.verdict.reason, ai: detail.verdict.ai_assisted } : null,
                 steps: guidance?.steps.map((s) => s.title) ?? [],

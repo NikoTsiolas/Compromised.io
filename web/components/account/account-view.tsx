@@ -130,6 +130,28 @@ export function AccountView({
         </form>
       </section>
 
+      {progress.some((p) => p.incidents.length) && (
+        <section aria-labelledby="ticked-title" className="mt-12 flex max-w-[64ch] flex-col border-t border-rule pt-10" data-slot="ticked">
+          <h2 id="ticked-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+            Steps you have started
+          </h2>
+          <ul className="mt-4 flex flex-col">
+            {progress.flatMap((p) =>
+              p.incidents.map((i) => (
+                <li key={`${p.name}-${i.id}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3 text-[15px] leading-[22px]">
+                  <Link href={`/events/${i.id}`} className={`${link} min-w-0 flex-1`}>
+                    {i.headline}
+                  </Link>
+                  <span className="text-[13px] text-ink-3 tabular">
+                    {p.name} · {i.handled ? "Handled" : `${i.done_count} of ${i.total} done`}
+                  </span>
+                </li>
+              )),
+            )}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="feed-title" className="mt-12 flex flex-col border-t border-rule pt-10">
         <h2 id="feed-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
           Incidents involving your services
@@ -158,28 +180,6 @@ export function AccountView({
           </Link>
         )}
       </section>
-
-      {progress.some((p) => p.incidents.length) && (
-        <section aria-labelledby="ticked-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10" data-slot="ticked">
-          <h2 id="ticked-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
-            Steps you have started
-          </h2>
-          <ul className="mt-4 flex flex-col">
-            {progress.flatMap((p) =>
-              p.incidents.map((i) => (
-                <li key={`${p.name}-${i.id}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3 text-[15px] leading-[22px]">
-                  <Link href={`/events/${i.id}`} className={`${link} min-w-0 flex-1`}>
-                    {i.headline}
-                  </Link>
-                  <span className="text-[13px] text-ink-3 tabular">
-                    {p.name} · {i.handled ? "Handled" : `${i.done_count} of ${i.total} done`}
-                  </span>
-                </li>
-              )),
-            )}
-          </ul>
-        </section>
-      )}
 
       <section id="account" aria-labelledby="account-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10">
         <h2 id="account-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">

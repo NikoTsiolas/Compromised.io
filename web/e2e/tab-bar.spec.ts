@@ -1,7 +1,7 @@
-// Browser seam: the phone tab bar fits narrow phones (#14). Four items, the chosen one showing
-// its name, must sit inside the screen with a margin down to 320 px, each item still at least
-// 36 px wide and 44 px tall to tap. The design (icons, the open chosen item, the sliding tile)
-// is unchanged.
+// Browser seam: the phone tab bar fits narrow phones (#14). Four items and Menu, each showing its
+// name under its icon (the baseline audit, 2026-12-02: icons without words were guesswork), must
+// sit inside the screen with a margin down to 320 px, each item still at least 36 px wide and
+// 44 px tall to tap.
 import { offline, expect, test } from "./test";
 
 offline();
@@ -25,11 +25,7 @@ for (const width of [320, 360, 375]) {
         const bar = page.getByRole("navigation", { name: "Tab bar" });
         const chosen = bar.getByRole("link", { name: label });
         await expect(chosen).toHaveAttribute("aria-current", "page");
-        // Let the chosen item finish opening.
-        await expect
-          .poll(async () => (await chosen.boundingBox())?.width ?? 0, { timeout: 3000 })
-          .toBeGreaterThan(70);
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(300);
 
         const tray = (await bar.locator(".tbb").boundingBox())!;
         expect(tray.x).toBeGreaterThanOrEqual(4);
@@ -39,9 +35,11 @@ for (const width of [320, 360, 375]) {
           expect(box.width).toBeGreaterThanOrEqual(36);
           expect(box.height).toBeGreaterThanOrEqual(44);
         }
-        // The chosen item's name is shown whole, not clipped.
-        const name = chosen.locator(".tbb-name > span");
-        expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        // Every item's name is shown whole, not clipped.
+        for (const name of await bar.locator(".tbb-name > span").all()) {
+          await expect(name).toBeVisible();
+          expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        }
       });
     }
   });

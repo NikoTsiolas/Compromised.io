@@ -68,14 +68,18 @@ const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 async function yours(): Promise<YourHomeData | null> {
   const session = await currentSession();
   if (!session) return null;
-  const [me, services, feed] = await Promise.all([
+  const [me, services, feed, progress] = await Promise.all([
     orNull(accountApi("/v1/account", { session })),
     orNull(accountApi("/v1/account/services", { session })),
     orNull(accountApi("/v1/account/feed", { session })),
+    orNull(accountApi("/v1/account/progress", { session })),
   ]);
   if (me?.status !== 200 || services?.status !== 200) return null;
   const items = feed?.status === 200 ? (feed.body as EventPage).events.map(toFeedItem).map(withLogo) : [];
-  const lead = pickLead(items);
+  // an incident the reader started and has not finished comes before one they have not touched
+  type Started = { services: { incidents: { id: number; handled: boolean }[] }[] };
+  const started = progress?.status === 200 ? (progress.body as Started).services.flatMap((p) => p.incidents).filter((i) => !i.handled) : [];
+  const lead = items.find((i) => started.some((s) => String(s.id) === i.id)) ?? pickLead(items);
   return {
     services: (services.body as { services: Service[] }).services.map((s) => s.name),
     items,

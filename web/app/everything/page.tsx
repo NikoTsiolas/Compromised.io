@@ -29,12 +29,16 @@ export default function Everything({ searchParams }: PageProps<"/everything">) {
 
 async function EverythingList({ searchParams }: { searchParams: PageProps<"/everything">["searchParams"] }) {
   await connection();
-  const { sort, company } = await searchParams;
+  const { sort, company, cursor } = await searchParams;
+  const from = typeof cursor === "string" && cursor.length <= 200 ? cursor : undefined;
   const trending = sort === "trending";
   const who = typeof company === "string" && company.length <= 120 ? company : null;
   let items;
+  let next: string | null = null;
   try {
-    items = (await listEvents(trending ? "trending" : DEFAULT_TAB, undefined, 100)).events.map(toFeedItem).map(withLogo);
+    const page = await listEvents(trending ? "trending" : DEFAULT_TAB, from, 48);
+    items = page.events.map(toFeedItem).map(withLogo);
+    next = page.next_cursor;
   } catch {
     return <p className="py-12 text-[15px] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
   }
@@ -43,7 +47,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
   return (
     <PostGrid
       title={who ? `Everything about ${who}` : "Everything"}
-      purpose={`Every incident we track, whoever it touches. ${order}`}
+      purpose={`Every incident in our feed, whoever it touches. ${order}`}
       items={items}
       empty={who ? `Nothing about ${who} yet.` : "Nothing yet. Incidents appear here as soon as sources report them."}
     >
@@ -71,6 +75,29 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
           </Link>
         )}
       </nav>
+      {/* paging through the feed with the API's own cursor (the desktop audit: it stopped at 31) */}
+      <PageLinks
+        older={next && !who ? `/everything?${new URLSearchParams({ ...(trending ? { sort: "trending" } : {}), cursor: next })}` : null}
+        newest={from ? (trending ? "/everything?sort=trending" : "/everything") : null}
+      />
     </PostGrid>
+  );
+}
+
+function PageLinks({ older, newest }: { older: string | null; newest: string | null }) {
+  if (!older && !newest) return null;
+  return (
+    <nav aria-label="More incidents" className="order-last mt-10 flex flex-wrap gap-3" data-slot="paging">
+      {newest && (
+        <Link href={newest} className={command}>
+          Newest first
+        </Link>
+      )}
+      {older && (
+        <Link href={older} className={command}>
+          Older incidents
+        </Link>
+      )}
+    </nav>
   );
 }

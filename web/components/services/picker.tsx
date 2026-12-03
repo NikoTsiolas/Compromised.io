@@ -148,6 +148,16 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
           </button>
         )}
         <p className="mt-6 text-[14px] leading-5 text-ink-3">Cannot find one? Type its name above and add it.</p>
+        {/* the count and Done stay in reach while the grid scrolls, below the side list's width
+            (the phone audit: they appeared only after four screens of names) */}
+        <div className="sticky bottom-3 z-40 mt-6 flex items-center justify-between gap-3 rounded-full border border-rule bg-raised py-2 pr-2 pl-5 shadow-[0_6px_24px_-8px_color-mix(in_srgb,var(--c-ink)_30%,transparent)] lg:hidden" data-slot="picker-bar">
+          <span className="text-[15px] leading-5 font-medium text-ink tabular">
+            {chosen.length} chosen
+          </span>
+          <Link href="/" className={cn(primary, "h-10 px-4 text-[14px]")}>
+            Done
+          </Link>
+        </div>
       </div>
 
       <aside aria-labelledby="chosen-title" className="min-w-0 lg:sticky lg:top-6 lg:self-start lg:border-l lg:border-rule lg:pl-8" data-slot="chosen">

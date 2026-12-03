@@ -81,6 +81,9 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
         ) : (
           "Shared with you"
         )}
+        <span className="block text-[14px] leading-5 text-ink-3">
+          Compromised is a plain-language log of security incidents at companies people use: what happened, how sure it is, and what to do.
+        </span>
       </p>
       <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <div className="flex min-w-0 max-w-[760px] flex-col gap-10">
@@ -103,6 +106,19 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
           {verdict && (
             <section aria-label="Verdict" className="verdict border-t-[3px] border-b border-b-rule py-6" data-slot="verdict" data-level={verdict.level}>
               <Verdict verdict={verdict} customersOf={incident.organisation} />
+              <details className="mt-3 text-[14px] leading-[21px] text-ink-2" data-slot="verdict-meaning">
+                <summary className="cursor-pointer text-ink-3 hover:text-ink">What the verdicts mean</summary>
+                <dl className="mt-2 grid grid-cols-[150px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+                  <dt className="font-medium text-ink">Act now</dt>
+                  <dd>Something customers should do today, such as change a password.</dd>
+                  <dt className="font-medium text-ink">Worth checking</dt>
+                  <dd>It may touch customers; a quick check settles it.</dd>
+                  <dt className="font-medium text-ink">Not enough known yet</dt>
+                  <dd>Too early to say; it changes as reports come in.</dd>
+                  <dt className="font-medium text-ink">No action needed</dt>
+                  <dd>Reported, but nothing for customers to do.</dd>
+                </dl>
+              </details>
             </section>
           )}
           <section aria-labelledby="shared-do" data-section="event-do">

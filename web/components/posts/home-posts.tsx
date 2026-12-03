@@ -49,11 +49,13 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
   const id = `featured-${item.id}-headline`;
   return (
     <article aria-labelledby={id} data-slot="featured" className="flex min-w-0 flex-col">
-      <div className="relative">
-        <PostPicture item={item} morph eager className="aspect-[4/3] rounded-[20px] [--pic-foot:38%] sm:aspect-[16/10] sm:[--pic-foot:34%]" />
-        {/* the headline over the picture's foot, on a soft dark fade so it reads on any photo */}
-        <div className="featured-band absolute inset-x-0 bottom-0 rounded-b-[20px] px-5 pt-16 pb-5 sm:px-7 sm:pt-24 sm:pb-6">
-          <h2 id={id} className="text-[24px] leading-[29px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[30px] sm:leading-[36px] xl:text-[34px] xl:leading-[40px]">
+      {/* The headline on a solid dark strip at the picture's foot. It was set over the picture on
+          a dark fade, which was a gradient (the owner's ban) and, at large text, ran over what
+          followed; the strip grows with its headline. */}
+      <div className="relative overflow-hidden rounded-[20px]">
+        <PostPicture item={item} morph eager className="aspect-[16/10] rounded-none" />
+        <div className="bg-[#15171c] px-5 py-4 sm:px-7 sm:py-5">
+          <h2 id={id} className="text-[22px] leading-[28px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[28px] sm:leading-[34px] xl:text-[32px] xl:leading-[38px]">
             {href ? (
               <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                 {a.headline}
@@ -65,6 +67,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
         </div>
       </div>
       <div className="mt-4 flex max-w-[72ch] flex-col gap-2">
+        {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
         {a.what && (
           <p className="line-clamp-3 text-[16px] leading-6 text-ink-2" data-slot="what">
             {a.what.ai && <AiLabel />}

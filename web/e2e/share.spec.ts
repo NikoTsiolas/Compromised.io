@@ -55,7 +55,7 @@ test("shared by name: the link says who sent it and opens the summary, the verdi
 
   const other = await stranger(browser);
   await other.goto(url);
-  await expect(other.locator("[data-slot=shared-by]")).toHaveText("Shared with you by Sam Tester");
+  await expect(other.locator("[data-slot=shared-by]")).toContainText(/^Shared with you by Sam Tester/);
   await expect(other.getByRole("heading", { level: 1 })).toContainText("1Password");
   await expect(other.locator("[data-slot=verdict]")).toBeVisible();
   await expect(other.locator("[data-section=event-do]").getByRole("checkbox").first()).toBeVisible();
@@ -73,7 +73,7 @@ test("shared anonymously, the link names no one", async ({ page, context, browse
   const url = await share(page, true);
   const other = await stranger(browser);
   await other.goto(url);
-  await expect(other.locator("[data-slot=shared-by]")).toHaveText("Shared with you");
+  await expect(other.locator("[data-slot=shared-by]")).toContainText(/^Shared with youCompromised/);
   await expect(other.locator("main")).not.toContainText("Kim Tester");
 });
 

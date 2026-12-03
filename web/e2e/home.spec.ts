@@ -72,7 +72,7 @@ test("the lockup is centred over the content, with search at the top", async ({ 
   }
 });
 
-test("the first page: the featured incident's headline over its picture, Latest beside it, then rows by theme", async ({
+test("the first page: the featured incident's headline on a strip at its picture's foot, Latest beside it, then rows by theme", async ({
   page,
 }) => {
   const { events } = await api<{ events: { id: number; title: string; organization_hit: boolean }[] }>(
@@ -84,12 +84,12 @@ test("the first page: the featured incident's headline over its picture, Latest 
   const headline = featured.getByRole("heading", { level: 2 });
   await expect(headline).toBeVisible();
   expect(titles.has((await headline.textContent())!)).toBe(true);
-  // Over the picture's lower part (on a fade over a photo; in ink on the plain ground over a mark
-  // or a logo shown whole).
+  // On a solid strip directly under the picture (no fade: a gradient, the owner's ban), so a
+  // long headline or large text grows the strip and never runs over what follows.
   const pic = (await featured.locator(".post-pic").boundingBox())!;
   const h = (await headline.boundingBox())!;
-  expect(h.y).toBeGreaterThan(pic.y + pic.height / 2);
-  expect(h.y + h.height).toBeLessThanOrEqual(pic.y + pic.height);
+  expect(h.y).toBeGreaterThanOrEqual(pic.y + pic.height);
+  expect(h.y).toBeLessThan(pic.y + pic.height + 40);
   await expect(headline.getByRole("link")).toHaveAttribute("href", /^\/events\/\d+$/);
   // The featured incident is one in which an organisation was itself hit.
   const id = (await headline.getByRole("link").getAttribute("href"))!.split("/").pop()!;

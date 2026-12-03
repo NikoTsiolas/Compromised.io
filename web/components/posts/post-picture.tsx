@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { LogoMark } from "@/components/feed/logo-mark";
 import { MediaMorph } from "@/components/feed/story-parts";
-import { TypeMotif } from "@/components/posts/type-motif";
+import { TypeMark } from "@/components/posts/type-motif";
 import type { FeedItem } from "@/lib/feed";
 import { organisationInvolved, photoOf } from "@/lib/post";
 import { cn } from "@/lib/utils";
@@ -99,6 +99,9 @@ export function PostPicture({
         data-slot="tile"
         data-tile={logo ? "logo" : "motif"}
         aria-hidden={showPhoto ? true : undefined}
+        // under a picture that has arrived the tile is gone, so a transparent logo picture never
+        // shows the tile's words through it (the baseline audit's US Air Force card)
+        style={showPhoto && loaded ? { visibility: "hidden" } : undefined}
       >
         {logo ? (
           <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[5cqh]">
@@ -117,10 +120,10 @@ export function PostPicture({
             )}
           </span>
         ) : (
-          <>
-            <TypeMotif id={item.id} eventType={item.eventTypeKey} />
+          <span className="flex max-w-full flex-col items-center justify-center gap-[4cqh]">
+            <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} />
             {name}
-          </>
+          </span>
         )}
       </span>
       {showPhoto && (
