@@ -76,7 +76,7 @@ def test_483_chromium_is_named_as_the_browser_people_use(conn):
     e, _, steps = view(conn, ingest(conn, 483))
     assert steps[0]["title"].startswith("Update Google Chrome")
     assert "Edge" in steps[0]["title"]
-    assert "Chromium update from Google" not in (e.action_plain or "")
+    assert e.action_plain.startswith("Update Google Chrome, Microsoft Edge")
 
 
 def test_134_lists_only_its_own_flaws_after_the_chromium_entry_left(conn):
