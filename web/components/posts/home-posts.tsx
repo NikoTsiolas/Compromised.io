@@ -5,6 +5,7 @@
 // who is affected, how sure we are, what to do. The headline links to the incident's page.
 import { utcDay } from "@/lib/time";
 import { VerdictTag } from "@/components/incident/verdict-tag";
+import { ListChecks } from "lucide-react";
 import Link from "next/link";
 
 import { LocalTime } from "@/components/feed/local-time";
@@ -111,8 +112,14 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                 {/* the shape of most publishers' pictures (16:9 to 1.91:1), so a wide graphic,
                     often a logo, keeps its words rather than being cut like a photo */}
                 <PostPicture item={item} size="small" className="aspect-[16/9] rounded-[10px]" />
+                {/* What it means first, then the story, then the one thing to do: a register of
+                    incidents to act on, not a list of headlines (round 3 audit, 2026-12-03). */}
                 <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="line-clamp-3 text-[0.9375rem] leading-5 font-bold text-ink">
+                  <p className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[1.125rem] text-ink-3">
+                    {item.verdict ? <VerdictTag level={item.verdict.level} label={item.verdict.label} /> : a.kind && <span>{a.kind}</span>}
+                    <LocalTime iso={item.publishedAt} style="short" now={now} />
+                  </p>
+                  <h3 className="line-clamp-2 text-[0.9375rem] leading-5 font-bold text-ink">
                     {href ? (
                       <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                         {a.headline}
@@ -121,16 +128,20 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                       a.headline
                     )}
                   </h3>
-                  {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
-                  <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
-                    {a.sure ? (
-                      <span className={a.sure.claimed ? "text-red-ink" : undefined}>{a.sure.words}</span>
-                    ) : (
-                      a.kind
-                    )}
-                    {" · "}
-                    <LocalTime iso={item.publishedAt} style="short" now={now} />
-                  </p>
+                  {item.firstStep ? (
+                    <p className="flex gap-1.5 text-[0.8125rem] leading-[1.125rem] text-ink-2" data-slot="latest-step">
+                      <ListChecks aria-hidden className="mt-px size-3.5 flex-none text-ink-3" strokeWidth={1.75} />
+                      <span className="line-clamp-1 min-w-0">{item.firstStep}</span>
+                    </p>
+                  ) : (
+                    (a.who ?? a.involves ?? a.sure) && (
+                      <p className="line-clamp-1 text-[0.8125rem] leading-[1.125rem] text-ink-2">
+                        {a.who ?? a.involves ?? (
+                          <span className={a.sure!.claimed ? "text-red-ink" : undefined}>{a.sure!.words}</span>
+                        )}
+                      </p>
+                    )
+                  )}
                 </div>
               </article>
             </li>

@@ -166,14 +166,25 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                   {[...s.incidents]
                     .sort((a, b) => ORDER.indexOf(a.verdict ?? "none") - ORDER.indexOf(b.verdict ?? "none") || b.published_at.localeCompare(a.published_at))
                     .map((i) => (
-                    <li key={i.id} className="flex flex-col gap-1.5 border-t border-rule py-4 first:border-t-0 first:pt-0">
-                      <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
-                        Your {i.tools.length === 1 ? "tool" : "tools"}: {i.tools.join(", ")} · <LocalTime iso={i.published_at} style="day" />
-                      </span>
-                      <Link href={`/events/${i.id}`} className="text-[1.0625rem] leading-6 font-bold text-ink hover:underline hover:underline-offset-4">
-                        {i.headline}
-                      </Link>
-                      {i.verdict && <VerdictTag level={i.verdict} />}
+                    // Led by the team's own tool and what it means, the story second: a register
+                    // of what touches the company, not a list of headlines (round 3 audit).
+                    <li key={i.id} className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-3 border-t border-rule py-4 first:border-t-0 first:pt-0" data-slot="affect-row">
+                      {(() => {
+                        const tool = team.tools.find((t) => t.name === i.tools[0]);
+                        return <CompanyAvatar organization={i.tools[0] ?? ""} logo={resolveLogo(tool?.logo_key ?? null, null, i.tools[0] ?? "")} size="sm" />;
+                      })()}
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                          <span className="text-[0.9375rem] leading-5 font-bold text-ink">{i.tools.join(", ")}</span>
+                          {i.verdict && <VerdictTag level={i.verdict} />}
+                        </p>
+                        <Link href={`/events/${i.id}`} className="text-[0.9375rem] leading-[1.375rem] text-ink hover:underline hover:underline-offset-4">
+                          {i.headline}
+                        </Link>
+                        <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
+                          <LocalTime iso={i.published_at} style="day" />
+                        </span>
+                      </div>
                     </li>
                     ))}
                 </ul>
