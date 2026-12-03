@@ -117,7 +117,7 @@ def test_ransomware_live_claims_carry_victim_and_group_are_marked_as_claims_and_
     assert sorted(events) == sorted(
         [
             healthcare,
-            "Orova claims Technology Investment Joint Stock CompanyTACORP as a ransomware victim",
+            "Orova claims Technology Investment Joint Stock Company TACORP as a ransomware victim",
             "Orova claims E Xing Precision Design as a ransomware victim",
         ]
     )

@@ -937,7 +937,12 @@ def reporters_and_vendors(record: SourceRecord, victims: list[Role]):
     return _dedupe_names(_unique(reporters)), _unique(vendors)
 
 
-def products(record: SourceRecord, victims, reporters, vendors) -> tuple[list[Role], list[Role]]:
+FLAW_KINDS = frozenset({"vulnerability", "exploitation", "patch_release", "supply_chain"})
+
+
+def products(
+    record: SourceRecord, victims, reporters, vendors, kind: str = "vulnerability"
+) -> tuple[list[Role], list[Role]]:
     """Products from structured fields, else catalog products the headline names; and the
     vendor of each, from the structured vendor field or the catalog."""
     metadata = record.metadata or {}
@@ -946,10 +951,15 @@ def products(record: SourceRecord, victims, reporters, vendors) -> tuple[list[Ro
     product = metadata.get("product")
     vendor = metadata.get("vendor")
     if isinstance(product, str) and product.strip() and product.casefold() != "multiple products":
-        found.append(_role("product", product.strip(), product.strip(), record, field="product"))
+        name = extractor.structured_name(product, vendor if isinstance(vendor, str) else "")
+        found.append(_role("product", name, product.strip(), record, field="product"))
     if isinstance(vendor, str) and vendor.strip():
         makers.append(_role("vendor", vendor.strip(), vendor.strip(), record, field="vendor"))
     if found or makers or classifier.source_prior(record.source_id) == "claim":
+        return found, makers
+    if kind not in FLAW_KINDS:
+        # Only a flaw story names a product by its headline: in "Customer Data Stolen in GitHub
+        # Account Breach" GitHub is how the attackers got in, not what the story is about (#26).
         return found, makers
     taken = {r.name.casefold() for r in [*victims, *reporters, *vendors]}
     cat = catalog.load()
@@ -1086,11 +1096,19 @@ def _after_verbs(name: str) -> str:
 
 
 def _flawed_products(record: SourceRecord) -> list[tuple[str, str]]:
+    """Names the headline says a flaw is in. One the catalog does not know must also appear,
+    word for word, in the excerpt's running text (a clean proper noun, not a headline fragment
+    such as "Navigating", "Widespread PHP" or "Google Project Zero Slashes")."""
     out = []
+    excerpt = _norm(record.excerpt).casefold()
     for pattern in FLAWED:
         for match in pattern.finditer(_norm(record.headline)):
             for part in _split_names(match.group("name")):
-                out.extend(_flawed_name(part, match))
+                for name, phrase in _flawed_name(part, match):
+                    if _entry(name) or re.search(
+                        rf"(?<!\w){re.escape(name.casefold())}(?!\w)", excerpt
+                    ):
+                        out.append((name, phrase))
     return out
 
 
@@ -1161,8 +1179,17 @@ LEGAL = _C(
     r"\b(?:indicted|indictment|arrested|arrests?|charged|charges|sentenced|extradited"
     r"|pleads? guilty|convicted|bail|court|judge|lawsuit|sues|sued|fined|sanctions?|sanctioned"
     r"|seized|takedown|dismantles?|dismantled|regulators?|legislation|law|bill|act\b|feds|doj"
-    r"|prosecutors?|accused|action plan|strategy|policy|guidance|delayed)\b"
+    r"|prosecutors?|accused|action plan|strategy|policy|guidance|delayed"
+    r"|disclosure (?:deadlines?|timelines?|polic(?:y|ies)))\b"
 )
+# An excerpt that says the piece is a column, video or podcast episode (#98: "This installment of
+# the Reporters' Notebook video series examines ...").
+COMMENTARY_EXCERPT = _C(
+    r"\b(?:this installment of|video series|reporters' notebook|podcast episode|in this episode"
+    r"|this week's column)\b"
+)
+# "VMware vCenter Hit by Another Critical ... Flaw": a product hit by a flaw is a flaw story.
+HIT_BY_FLAW = _C(r"\bhit by\b[^!?:]{0,80}?\b(?:flaws?|vulnerabilit(?:y|ies)|bugs?|zero[- ]days?)\b")
 ANNOUNCE = _C(
     r"\b(?:unveils?|launch(?:es|ed)?|debuts?|announces?|introduces?|rolls? out|open-sources?"
     r"|lands .{0,40}round|series [a-f]\b|pre-series|funding|raises \$|acquires|acquisition"
@@ -1232,7 +1259,11 @@ def record_type(record: SourceRecord, victims: list[Role], reporters: list[Role]
         return "exploitation"
     if record.source_id == "msrc-update-guide":
         return "exploitation" if metadata.get("exploited") is True else "vulnerability"
-    if classifier.is_roundup(record) or classifier.commentary_tagged(metadata):
+    if (
+        classifier.is_roundup(record)
+        or classifier.commentary_tagged(metadata)
+        or COMMENTARY_EXCERPT.search(record.excerpt.replace("’", "'"))
+    ):
         return "commentary"
     if classifier.PROMOTIONAL.search(f"{headline}\n{record.excerpt}") and not victims:
         return "commentary" if _C(r"webinar").search(headline) is None else "announcement"
@@ -1249,6 +1280,8 @@ def record_type(record: SourceRecord, victims: list[Role], reporters: list[Role]
         return (
             "exploitation" if EXPLOITED.search(f"{headline} {record.excerpt}") else "vulnerability"
         )
+    if HIT_BY_FLAW.search(headline):
+        return "vulnerability"
     speaker = HEADLINE_SPEAKER.match(headline)
     if speaker and not victims:
         verb = speaker["verb"].casefold()
@@ -1331,10 +1364,13 @@ def for_record(record: SourceRecord) -> Found:
         victims = victim_evidence(record)
     reporters, vendors = reporters_and_vendors(record, victims)
     kind = record_type(record, victims, reporters)
+    if HIT_BY_FLAW.search(_norm(record.headline)):
+        # Hit by a flaw, not breached: the product is what the flaw is in, not a victim.
+        victims = [v for v in victims if not HIT_BY_FLAW.search(v.evidence or "")]
     if kind in NOT_INCIDENTS:
         # Not an incident: whoever it names was not hit by it.
         victims = []
-    product_roles, makers = products(record, victims, reporters, vendors)
+    product_roles, makers = products(record, victims, reporters, vendors, kind)
     # A speaker that turned out to be the product (WhatsApp) is not also its own maker.
     product_keys = {p.key for p in product_roles if p.key}
     vendors = _unique([v for v in vendors if not (v.key and v.key in product_keys)] + makers)

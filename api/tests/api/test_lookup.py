@@ -163,7 +163,7 @@ def test_lookup_only_accepts_names_in_a_post_body(client):
 def test_the_suggestion_list_is_the_whole_catalog_and_publicly_cacheable(client):
     response = client.get("/v1/lookup/names")
     assert response.status_code == 200
-    assert response.headers["cache-control"] == "public, max-age=3600"
+    assert response.headers["cache-control"] == "public, max-age=300"
     names = response.json()["names"]
     windows = next(n for n in names if n["key"] == "windows")
     assert windows == {
@@ -171,6 +171,8 @@ def test_the_suggestion_list_is_the_whole_catalog_and_publicly_cacheable(client)
         "name": "Windows",
         "aliases": ["Windows 10", "Windows 11", "Microsoft Windows"],
         "logo_key": "windows",
+        "people_use": True,
+        "from_incidents": False,
     }
     # Only organizations and products: no reporters, agencies, countries or threat actors.
     assert not any(n["name"] in {"France", "Lazarus Group", "CISA"} for n in names)

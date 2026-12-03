@@ -206,6 +206,8 @@ def terms(record: SourceRecord) -> Terms:
 
 @lru_cache(maxsize=4096)
 def _terms(headline: str, excerpt: str, cves: tuple[str, ...]) -> Terms:
+    # A publisher naming itself ("Cisco Talos is tracking ...") says nothing about the story.
+    headline, excerpt = _without_publishers(headline), _without_publishers(excerpt)
     text = f"{headline}\n{excerpt}".replace("’", "'")
     words: set[str] = set()
     strong: set[str] = set()
@@ -233,7 +235,7 @@ def _terms(headline: str, excerpt: str, cves: tuple[str, ...]) -> Terms:
     # ("Air Force", "Cloud One"); headlines are title case, so only the excerpt is read.
     for match in NAME_PHRASE.finditer(excerpt.replace("’", "'")):
         phrase = match.group(0).casefold()
-        if phrase.split()[0] not in STOPWORDS:
+        if phrase.split()[0] not in STOPWORDS and not _publisher_name(phrase):
             words.add(phrase)
             strong.add(phrase)
     cat = catalog.load()
@@ -245,6 +247,28 @@ def _terms(headline: str, excerpt: str, cves: tuple[str, ...]) -> Terms:
         words.add(actor.name.casefold())
         strong.add(actor.name.casefold())
     return Terms(all=frozenset(words), strong=frozenset(strong))
+
+
+@lru_cache(maxsize=1)
+def _publisher_names() -> frozenset[str]:
+    from compromised import sources
+
+    return frozenset(s.name.casefold() for s in sources.REGISTRY)
+
+
+@lru_cache(maxsize=1)
+def _publisher_pattern() -> re.Pattern[str]:
+    names = sorted(_publisher_names(), key=len, reverse=True)
+    return re.compile(r"(?i)\b(?:" + "|".join(re.escape(n) for n in names) + r")\b")
+
+
+def _without_publishers(text: str) -> str:
+    return _publisher_pattern().sub(" ", text)
+
+
+def _publisher_name(phrase: str) -> bool:
+    """A publisher naming itself ("Cisco Talos discovered ...") says nothing about the story."""
+    return any(phrase in name or name in phrase for name in _publisher_names())
 
 
 NAME_PHRASE = re.compile(r"(?<![\w.])[A-Z][a-z]+(?: [A-Z][a-z]+)+(?![\w])")

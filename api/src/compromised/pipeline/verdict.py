@@ -24,7 +24,7 @@ import json
 import logging
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Literal, Protocol
 
@@ -102,6 +102,12 @@ REASONS = {
     " updates.",
     "flaw_workplace": "A flaw has been reported in software that businesses run, so IT teams who"
     " run it should check for updates; most people have nothing to do.",
+    "suspected": "Sources say the maker suspects this flaw may have been used in attacks, which is"
+    " not confirmed; anyone with the software should update it.",
+    "tampered": "Sources say copies of this software were tampered with to carry harmful code, so"
+    " anyone who installed it recently should check.",
+    "unnamed_flaw": "The sources do not name the affected software clearly enough to say who"
+    " should act.",
     "no_data": "The company says no customer data was involved.",
     "claim": "Only the attackers say so; nothing about customers is confirmed yet.",
     "unknown": "The sources do not yet say what was involved or who is affected.",
@@ -124,6 +130,28 @@ def confirmed_exploitation(records) -> bool:
                 if EXPLOITED_WORDS.search(sentence) and not HEDGED.search(sentence):
                     return True
     return False
+
+
+SUSPECTED_WORDS = re.compile(
+    r"\bsuspect\w*\b[^.]{0,80}\b(?:exploit\w*|used|use|attacks?)\b"
+    r"|\b(?:may|might|could) have been (?:exploited|used in attacks)\b",
+    re.IGNORECASE,
+)
+
+
+def suspected_exploitation(records) -> bool:
+    """A source says exploitation is suspected or possible ("it suspects may have been
+    exploited", "Suspected of Use in Scams"), not confirmed."""
+    return any(
+        SUSPECTED_WORDS.search(plain_text(f"{r.headline}. {r.excerpt}"))
+        for r in records
+        if classifier.source_prior(r.source_id) != "claim"
+    )
+
+
+def catalogued(records) -> bool:
+    """A catalog of exploited flaws (CISA's) lists one of the incident's flaws."""
+    return any(classifier.source_prior(r.source_id) == "exploited" for r in records)
 
 
 def people_use(roles) -> bool:
@@ -164,6 +192,16 @@ class Verdict:
         return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
+def _named_data(impact: Impact, kinds) -> str:
+    terms = []
+    for d in impact.data_types:
+        if d.id in kinds and d.term and d.term not in terms:
+            terms.append(d.term)
+    if not terms:
+        return ""
+    return terms[0] if len(terms) == 1 else ", ".join(terms[:-1]) + " and " + terms[-1]
+
+
 def _data_basis(impact: Impact, kinds) -> list[dict]:
     return [
         {
@@ -187,6 +225,9 @@ def by_rules(
     claim_only: bool,
     product=None,
     people_use: bool = False,
+    suspected: bool = False,
+    catalogued: bool = False,
+    named: bool = True,
 ) -> Verdict | None:
     """The rules' verdict, or None for what is not an incident. ``product`` is the first product
     role (pipeline.roles.Role) for a flaw's basis. ``exploited`` is confirmed exploitation
@@ -203,9 +244,13 @@ def by_rules(
         "exploited": exploited,
         "claim_only": claim_only,
         "people_use": people_use,
+        "suspected": suspected,
+        "catalogued": catalogued,
+        "named": named,
     }
     stated = bool(kinds) or impact.customer_data != "not_stated" or impact.audience != "unknown"
-    flaw = event_type in FLAW_TYPES
+    # A flaw CISA lists as exploited is judged as a flaw even inside a breach story (#57).
+    flaw = event_type in FLAW_TYPES - {"supply_chain"} or (catalogued and not kinds)
     extra = []
     if impact.customer_data != "not_stated" and impact.customer_data_evidence:
         extra.append(
@@ -245,12 +290,26 @@ def by_rules(
         reason = "credentials" if kinds & {"passwords", "login_details"} else "money"
         return verdict("act_now", reason, "act_now", _data_basis(impact, ACT_NOW_KINDS) + extra)
     if kinds & set(CHECK_KINDS):
-        return verdict(
+        named = _named_data(impact, CHECK_KINDS)
+        found = verdict(
             "worth_checking", "identity", "worth_checking", _data_basis(impact, CHECK_KINDS) + extra
         )
+        if named:
+            # Name what the sources name ("passport details"), not the whole kind.
+            found = replace(
+                found,
+                reason=f"Sources say {named} {'was' if named.endswith('data') else 'were'}"
+                " involved, so customers should watch for misuse.",
+            )
+        return found
     personal = kinds - {"source_code", "internal_documents"}
     if personal or impact.customer_data == "yes":
         return verdict("worth_checking", "personal", None, _data_basis(impact, personal) + extra)
+    if event_type == "supply_chain":
+        return verdict("worth_checking", "tampered", None, extra)
+    if flaw and not named:
+        # Which software is not clear from the sources: claim nothing, name nothing.
+        return verdict("not_enough_known", "unnamed_flaw", None, [])
     if flaw:
         basis = []
         if product is not None:
@@ -278,6 +337,8 @@ def by_rules(
             )
         if exploited:
             return verdict("act_now", "exploited", "worth_checking", basis + extra)
+        if suspected:
+            return verdict("worth_checking", "suspected", None, basis + extra)
         return verdict("worth_checking", "flaw", None, basis + extra)
     if impact.customer_data == "no":
         return verdict("no_action", "no_data", None, _data_basis(impact, kinds) + extra)

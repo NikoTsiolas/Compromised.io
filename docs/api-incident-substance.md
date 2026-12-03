@@ -77,7 +77,7 @@ there is nothing), every new list is always present (empty when there is nothing
 - `generated_at`: when this guidance was chosen; it changes only when the incident's evidence changes materially (its type, the data involved, who is affected, the organisation or product named).
 - `model`: `"claude-haiku-5-5"` when AI-assisted, else null.
 
-Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update` (a flaw in something people use), `workplace-software` (a flaw in software businesses run, led by "At work, tell your IT team"; added 2026-12-02), `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
+Playbooks (ids): `credentials`, `personal-data`, `payment-cards`, `software-update` (a flaw in something people use), `workplace-software` (a flaw in software businesses run, led by "At work, tell your IT team"; added 2026-12-02), `tampered-software` (copies of software tampered with: remove it, reinstall from the official source; added 2026-12-02 after the audit), `flaw-not-named` (a flaw whose software the sources do not name clearly: no product named; added 2026-12-02), `ransomware`, `phishing-scam`, `internal-only`, `service-outage`, `company-attacked` (an attack or breach where the sources do not yet say what was involved).
 
 ## 4. `impact`
 
@@ -285,3 +285,16 @@ On every event in every list (`/v1/events`, `/v1/search`, `/v1/trending`, the cu
 - `source_advice` (detail) gains `plain`, the same as `action_plain`: the source's own words stay in `text`.
 - `verdict.level` is listed in the order act_now, worth_checking, not_enough_known, no_action (section 9).
 - Attacker claims: a placeholder ("Company #286", "Coming Soon .... (test.org)", a masked name) is not stored, and one stored before is not an incident and appears nowhere; a claimed name is shown without a ticker, a web address in brackets or a glued acronym; one group's claims about one victim within two weeks are one incident (`pipeline/claims.py`).
+
+## 13. Audit corrections (2026-12-02)
+
+The audits of 2026-12-02 found verdicts and steps that said more than the sources. The rule since: a verdict reason, a step and a service match state only what a stored source states. Shapes are unchanged except where marked **new field**.
+
+- **Verdict reasons** (section 9) added: `suspected` ("Sources say the maker suspects this flaw may have been used in attacks, which is not confirmed; anyone with the software should update it.", Worth checking), `tampered` (supply-chain incidents, Worth checking), `unnamed_flaw` (a flaw whose software the sources do not name: Not enough known yet, no product named anywhere). The ID-or-health reason now names the data the source names ("Sources say passport details were involved, ..."). A flaw that CISA lists as exploited is judged as a flaw even inside a breach story.
+- **Steps**: an app on Android or iOS is updated "from your app store" (step `update-from-app-store`); a flaw with no fix yet gets `no-fix-yet` instead of "update"; no step says attackers use a flaw unless a source confirms it; US-only steps (credit freeze, IdentityTheft.gov) appear only when the organisation is in the US or the data named exists only there (Social Security numbers), and a country-neutral `ask-id-issuer` step appears otherwise. Every step reads correctly when the organisation is unknown ("your account with the company").
+- **Not incidents**: round-ups ("ThreatsDay: ..."), columns and video series, and disclosure-policy news have no verdict and no guidance (`event_type` commentary or legal_policy).
+- **Names**: a product taken from a headline must be in the catalog or appear word for word in the excerpt; a structured product is named with its maker ("Drupal Core", "Optimizely Web Experimentation"); a headline names a product only in a flaw story (a breach "through a GitHub account" is not about GitHub).
+- **Grouping**: a record naming three or more CVEs (a threat report, a list) neither joins nor is joined by a shared CVE.
+- **new field** `date_kind` on every event: `"listed"` when the date is the day CISA added the flaw to its catalog (say "Added to CISA's list on ..."), else `"reported"`.
+- **new field** `level` on each service of `GET /v1/account/services`: the most urgent verdict among the incidents that involve the service (the feed's rule), or null; a tile shows it.
+- **new fields** on `GET /v1/lookup/names` items: `people_use` (the catalog part is ordered people use first) and `from_incidents` (true for an organisation with an evidenced incident that the catalog does not know; its `key` and `logo_key` are null, so add it by name). Cached 5 minutes instead of an hour.

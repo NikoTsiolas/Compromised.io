@@ -180,3 +180,26 @@ def test_two_outlets_reports_of_one_breach_named_differently_are_one_incident(co
         ),
     )
     assert first == second
+
+
+def test_a_publisher_naming_itself_ties_nothing_together(conn):
+    # Real shape: two Cisco Talos posts a day apart, one on a threat group and one on an OpenJDK
+    # flaw (merged into the flaw by "Cisco Talos" alone before this rule).
+    first = store(
+        conn,
+        record(
+            "darkreading",
+            "Acme Runtime Flaw Lets Attackers Take Over Servers",
+            "Cisco Talos is tracking the disclosure of a critical flaw in Acme Runtime.",
+        ),
+    )
+    second = store(
+        conn,
+        record(
+            "cisco-talos",
+            "UAT-0000: Threat group blends resilience with infostealing",
+            "Cisco Talos discovered infrastructure of a threat group it is tracking.",
+            hours=20,
+        ),
+    )
+    assert first != second

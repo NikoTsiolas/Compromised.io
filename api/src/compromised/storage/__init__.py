@@ -157,15 +157,32 @@ def event_with_canonical_url(conn: psycopg.Connection, canonical_url: str) -> in
     return row[0] if row else None
 
 
+LIST_CVES = 3
+
+
+def hit_organisations(conn: psycopg.Connection) -> list[str]:
+    """Names of the organisations an incident's sources say were hit (victim roles of
+    incidents counted as hits, #22), alphabetical, each once."""
+    rows = conn.execute(
+        "select distinct on (lower(r.name)) r.name from event_roles r"
+        " join events e on e.id = r.event_id"
+        " where r.role = 'victim' and e.organization_hit order by lower(r.name), r.name"
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
 def event_sharing_a_cve(
     conn: psycopg.Connection, *, cves: tuple[str, ...], published_at: datetime, window: timedelta
 ) -> int | None:
     """The event with a record naming one of ``cves`` published within ``window`` of
-    ``published_at``; the nearest in time if several."""
-    if not cves:
+    ``published_at``; the nearest in time if several. A record naming ``LIST_CVES`` or more CVEs
+    is a list or a threat report (#172), never a bridge between flaws: it neither joins nor is
+    joined by a shared CVE."""
+    if not cves or len(cves) >= LIST_CVES:
         return None
     row = conn.execute(
         "select event_id from source_records where cves && %s::text[]"
+        f" and cardinality(cves) < {LIST_CVES}"
         " and published_at between %s and %s"
         " order by abs(extract(epoch from published_at - %s)), event_id limit 1",
         (list(cves), published_at - window, published_at + window, published_at),
