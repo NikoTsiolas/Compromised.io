@@ -73,6 +73,8 @@ const PAIRS = [
   ["c-verdict-clear", "c-bg", "Verdict rule and mark: No action needed (non-text)", 3],
   ["c-bg", "c-verdict-act", "Verdict mark's icon: Act now (non-text)", 3],
   ["c-bg", "c-verdict-check", "Verdict mark's icon: Worth checking (non-text)", 3],
+  ["c-evidence", "c-bg", "Evidence: the gauge's lit end, timeline dots, evidence marks (non-text)", 3],
+  ["c-done", "c-bg", "Done: the tracker's fill and ticked circles (non-text)", 3],
   ["c-bg", "c-verdict-clear", "Verdict mark's icon: No action needed (non-text)", 3],
   ...[1, 2, 3, 4, 5].flatMap((n) => [
     ["c-ink", `tile-${n}`, `Tile ${n}: logo or lettermark`, 3],

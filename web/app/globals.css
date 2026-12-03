@@ -35,10 +35,14 @@
   /* The verdict's three hues (v1 layouts, #29): only in its small solid mark and the rule above
      it, never behind text. "Not enough known yet" stays in ink. Measured in scripts/contrast.mjs. */
   --c-verdict-act: #b45309;
-  --c-verdict-check: #2d5bb0;
+  --c-verdict-check: #6d3fc4;
   --c-verdict-clear: #1f7a46;
   /* a step done: a teal no verdict uses (the round 2 audit) */
   --c-done: #0f766e;
+  /* evidence, how sure a report is: the counts' deep blue (C), its own hue so it never reads as a
+     verdict (round 4 audit: "Worth checking" moved to violet to leave blue to evidence) */
+  --c-evidence: #3456a3;
+  --c-evidence-lo: #a9bfe5;
 
   /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
      1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
@@ -96,9 +100,11 @@
   --c-raised: #232327;
   --c-pic: #18181b;
   --c-verdict-act: #f59e0b;
-  --c-verdict-check: #7ea6ec;
+  --c-verdict-check: #b39af7;
   --c-verdict-clear: #4fbf80;
   --c-done: #2dd4bf;
+  --c-evidence: #7e9fd9;
+  --c-evidence-lo: #2e4774;
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
      #111; on the brand's #09090B each is a touch higher). */
@@ -422,7 +428,7 @@ body { background: var(--c-shell); }
    what was involved), never a fill behind text. */
 .part-mark { background: var(--c-ink-2); }
 .part-mark[data-tone="done"] { background: var(--c-done); }
-.part-mark[data-tone="evidence"] { background: var(--c-ink-2); }
+.part-mark[data-tone="evidence"] { background: var(--c-evidence); }
 .part-mark[data-tone="verdict"] { background: var(--verdict, var(--c-ink-2)); }
 /* the timeline's dots on one hairline */
 .timeline > li:not(:last-child)::before {

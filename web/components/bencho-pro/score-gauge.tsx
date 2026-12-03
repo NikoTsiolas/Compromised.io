@@ -30,10 +30,10 @@ import "./score-gauge.css";
    animation, tick by tick from the low end, that plays once. */
 
 const N = 41, W = 288, H = 160, CX = W / 2, CY = 150, R = 134;
-/* a place on the scale as a colour: the evidence ramp, mid grey to ink. Evidence has no hue of its
-   own so it never reads as a verdict (the round 2 audit: "Worth checking" blue and evidence blue
-   were indistinguishable) */
-const hue = (t: number) => `color-mix(in srgb, var(--c-ink-3) ${Math.round((1 - t) * 100)}%, var(--c-ink))`;
+/* a place on the scale as a colour: the evidence ramp, the counts' light blue to their deep blue
+   (round 4 audit: the gauge had drained to grey). Evidence has its own hue, never a verdict's:
+   "Worth checking" is violet. */
+const hue = (t: number) => `color-mix(in srgb, var(--c-evidence-lo) ${Math.round((1 - t) * 100)}%, var(--c-evidence))`;
 const BASE = 10, LIT = 15, LENS = 9;
 
 export function ScoreGauge({ score, band }: { score: number; band: string }) {

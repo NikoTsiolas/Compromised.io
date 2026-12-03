@@ -235,6 +235,18 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 
 **The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; the three verdict hues mark a verdict and nothing else; no further hue enters without the owner.
 
+**The hue table (2026-12-03, round 4 audit).** The owner asked for "more hierarchy of colors… not colors and just white black"; the audit found one non-grey hue above the fold, so evidence and done took visible hues back. One meaning per hue, light / dark, all measured by `web/scripts/contrast.mjs`:
+
+| Hue | Token | Light | Dark | Means, and only this |
+|---|---|---|---|---|
+| Orange | `--c-verdict-act` | #b45309 | #f59e0b | Act now |
+| Violet | `--c-verdict-check` | #6d3fc4 | #b39af7 | Worth checking (moved off blue on 2026-12-03) |
+| Green | `--c-verdict-clear` | #1f7a46 | #4fbf80 | No action needed |
+| Ink, dashed mark | `--c-ink-3` | | | Not enough known yet |
+| Deep blue | `--c-evidence`, `--c-evidence-lo`, `--c-heat-*` | #3456a3 / #a9bfe5 | #7e9fd9 / #2e4774 | Evidence and counts: the how-sure gauge's ramp, the timeline's dots, Trends' counts |
+| Teal | `--c-done` | #0f766e | #2dd4bf | A step done: the tracker's rail, rings, fill and ticks |
+| Red | `--c-red-ink` | | | Attacker claims and failures |
+
 **The Colour-Means-One-Thing Rule** (2026-12-02, after the owner's "i dont know where to look... not colors and just white black"). Every colour on the incident page answers one question: the verdict hue (amber, blue, green) is how much an incident asks of customers, and marks the verdict, the place on the globe, and each kind of data by the verdict it leads to under the API's rules (passwords and cards amber, personal details blue, company files ink); evidence blue is how sure the reports are (the score gauge's ticks, the timeline's dots, How sure's mark); done green is a step done (the tracker's bar and ticked circles, What to do's mark); red is an attacker claim. Each section heading carries a 32px solid square mark in its colour. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
 
 **The Verdict Rule.** The owner turned down the mocks' tinted verdict band on 2026-12-02 ("no ai vibe coded shit like the background hue colros"). A status is carried by type size and weight, the word itself, a small solid mark and a full-width rule in its hue; no panel, tile or card is filled with a pale tint of a status colour, and no coloured edge runs down one side of a box.
