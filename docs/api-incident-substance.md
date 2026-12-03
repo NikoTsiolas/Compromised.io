@@ -298,3 +298,12 @@ The audits of 2026-12-02 found verdicts and steps that said more than the source
 - **new field** `date_kind` on every event: `"listed"` when the date is the day CISA added the flaw to its catalog (say "Added to CISA's list on ..."), else `"reported"`.
 - **new field** `level` on each service of `GET /v1/account/services`: the most urgent verdict among the incidents that involve the service (the feed's rule), or null; a tile shows it.
 - **new fields** on `GET /v1/lookup/names` items: `people_use` (the catalog part is ordered people use first) and `from_incidents` (true for an organisation with an evidenced incident that the catalog does not know; its `key` and `logo_key` are null, so add it by name). Cached 5 minutes instead of an hour.
+
+## 14. Step kind, hosted services and rebuilding groups (2026-12-02)
+
+- **new field** `kind` on every guidance step: `"action"` (something to do, may be ticked) or `"note"` (something to know or not to do, shown without a tick box). Steps whose effort reads "No time now" or "None" are notes.
+- Playbook `hosted-service`: a flaw in a service its maker runs and fixes on its own side (a package registry, a cloud management service). Verdict reason `hosted`, Worth checking, no "update" step.
+- Step `change-master-password` leads when the organisation hit is a password manager.
+- A company that confirms, discloses or notifies about its own breach is its victim, also when its name ends in "Group".
+- Grouping: the same set of two or more CVEs named again within 30 days is one incident; one shared CVE keeps the 7-day window.
+- `pnpm db:rebuild-groups` (`compromised.rebuild`): rebuilds every incident's grouping from its stored records under the current rules, splitting as well as joining; a dry run by default that prints each split and join, `--apply` to make them. An incident's address and what readers attached to it stay with the part holding most of its records; joined incidents redirect and bring their reader data with them.
