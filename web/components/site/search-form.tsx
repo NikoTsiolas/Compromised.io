@@ -19,7 +19,7 @@ import type { FilterOption, SearchFilters, SearchQuery } from "@/lib/api";
 const LABEL =
   "text-[13px] leading-4 font-medium text-ink-3";
 const CONTROL =
-  "h-9 w-full rounded-[2px] border-rule bg-background text-[13px] dark:bg-background";
+  "h-9 w-full rounded-[2px] border-rule bg-raised text-[13px] dark:bg-raised";
 
 export function SearchForm({
   query,

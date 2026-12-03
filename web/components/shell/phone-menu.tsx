@@ -22,7 +22,7 @@ export function PhoneMenu({ current, profile }: { current?: Place; profile: Reac
           </button>
         }
       />
-      <SheetContent side="left" className="w-[min(320px,86vw)] gap-0 shadow-none overflow-y-auto bg-surface px-3 pt-6 pb-6">
+      <SheetContent side="left" className="w-[min(320px,86vw)] gap-0 shadow-none overflow-y-auto bg-shell px-3 pt-6 pb-6">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         {/* a press on any place closes the sheet as the page changes */}
         <div className="flex flex-1 flex-col justify-between gap-8" onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}>

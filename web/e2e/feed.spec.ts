@@ -168,17 +168,23 @@ test("the theme switch moves between light and dark and is remembered", async ({
   await page.goto("/");
   const html = page.locator("html");
   const toggle = page.getByRole("switch", { name: "Dark theme" });
-  const background = () =>
-    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  // The grounds a reader sees: the desk (the menu and header, the body's own background) and the
+  // sheet the content is laid on (#main's parent).
+  const grounds = () =>
+    page.evaluate(() => ({
+      desk: getComputedStyle(document.body).backgroundColor,
+      sheet: getComputedStyle(document.getElementById("main")!.parentElement!).backgroundColor,
+    }));
 
   await expect(toggle).toHaveAttribute("aria-checked", "false");
-  expect(await background()).toBe("rgb(255, 255, 255)");
+  // Desk and sheet (the owner's choice, 2026-12-02): a near-white sheet on a blue-grey desk.
+  expect(await grounds()).toEqual({ desk: "rgb(226, 232, 238)", sheet: "rgb(248, 249, 251)" });
 
   await toggle.click();
   await expect(html).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-checked", "true");
-  // The brand's near-black (#18).
-  expect(await background()).toBe("rgb(9, 9, 11)");
+  // In the dark the sheet is the brand's near-black (#18), recessed inside a lighter desk.
+  expect(await grounds()).toEqual({ desk: "rgb(24, 24, 27)", sheet: "rgb(9, 9, 11)" });
 
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
@@ -191,12 +197,12 @@ test("the theme switch moves between light and dark and is remembered", async ({
 test.describe("when the operating system prefers dark", () => {
   test.use({ colorScheme: "dark" });
 
-  test("a first-time visitor still gets the white page", async ({ page }) => {
+  test("a first-time visitor still gets the light page", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
     expect(
-      await page.evaluate(() => getComputedStyle(document.body).backgroundColor),
-    ).toBe("rgb(255, 255, 255)");
+      await page.evaluate(() => getComputedStyle(document.getElementById("main")!.parentElement!).backgroundColor),
+    ).toBe("rgb(248, 249, 251)");
     await expect(page.getByRole("switch", { name: "Dark theme" })).toHaveAttribute(
       "aria-checked",
       "false",

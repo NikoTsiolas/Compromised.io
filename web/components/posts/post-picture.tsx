@@ -89,7 +89,7 @@ export function PostPicture({
     </span>
   );
   const inner = (
-    <div className={cn("post-pic relative overflow-hidden bg-surface", className)} data-media={showPhoto ? "photo" : "tile"}>
+    <div className={cn("post-pic relative overflow-hidden bg-pic", className)} data-media={showPhoto ? "photo" : "tile"}>
       {/* the organisation's mark is always underneath, so a photo still on its way (or one
           that never comes) leaves the mark showing, never an empty box. With a logo: the logo
           whole on the plain ground, its name under it where the tile is large enough. Without:

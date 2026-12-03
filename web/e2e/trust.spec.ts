@@ -28,8 +28,8 @@ test("an event shows its label, score and the outlets counted, together, on its 
   await page.waitForURL(/\/events\/\d+$/);
   const row = page.getByRole("main");
 
-  await expect(row.getByLabel("Trust")).toHaveText(
-    "Reported by 3 news outlets · 70/100 · Sources: BleepingComputer, Security Affairs, The Hacker News",
+  await expect(row.getByRole("img", { name: /^Trust:/ })).toHaveAccessibleName(
+    "Trust: Reported by 3 news outlets · 70/100 · Sources: BleepingComputer, Security Affairs, The Hacker News",
   );
 });
 
@@ -41,8 +41,8 @@ test("no row shows a score without its label and sources", async ({ page }) => {
   for (const row of await rows.all()) {
     const text = await row.innerText();
     if (!text.includes("/100")) continue;
-    await expect(row.getByLabel("Trust")).toHaveText(
-      /^(Confirmed by|Flaw confirmed by|Reported by \d+ news outlets?|Claimed by attackers, not confirmed|Under investigation|Disputed).* · \d{1,3}\/100 · Sources: .+$/,
+    await expect(row.getByRole("img", { name: /^Trust:/ })).toHaveAccessibleName(
+      /^Trust: (Confirmed by|Flaw confirmed by|Reported by \d+ news outlets?|Claimed by attackers, not confirmed|Under investigation|Disputed).* · \d{1,3}\/100 · Sources: .+$/,
     );
   }
 });

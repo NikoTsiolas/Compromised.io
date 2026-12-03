@@ -118,7 +118,7 @@ export function NameChips({
         ref={anchor}
         key={full}
         data-full={full > 0 || undefined}
-        className="nmc-field min-h-11 gap-1.5 rounded-[2px] border-rule bg-background px-1.5 py-1.5 text-[15px] focus-within:border-ink focus-within:ring-0 dark:bg-background has-data-[slot=combobox-chip]:px-1.5"
+        className="nmc-field min-h-11 gap-1.5 rounded-[2px] border-rule bg-raised px-1.5 py-1.5 text-[15px] focus-within:border-ink focus-within:ring-0 dark:bg-raised has-data-[slot=combobox-chip]:px-1.5"
       >
         {names.map((name, i) => (
           <ComboboxChip
@@ -131,7 +131,7 @@ export function NameChips({
             {name}
             <ComboboxPrimitive.ChipRemove
               aria-label={`Remove ${name}`}
-              className="grid size-7 cursor-pointer place-items-center rounded-full text-ink-3 hover:bg-background hover:text-ink"
+              className="grid size-7 cursor-pointer place-items-center rounded-full text-ink-3 hover:bg-raised hover:text-ink"
             >
               <X aria-hidden className="size-3.5" strokeWidth={2} />
             </ComboboxPrimitive.ChipRemove>
@@ -183,7 +183,7 @@ export function NameChips({
       </ComboboxChips>
       <ComboboxContent
         anchor={anchor}
-        className="rounded-[2px] bg-background shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--c-ink)_35%,transparent)] ring-rule"
+        className="rounded-[2px] bg-raised shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--c-ink)_35%,transparent)] ring-rule"
       >
         <ComboboxList>
           {(item: string) => {

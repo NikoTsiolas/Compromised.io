@@ -54,7 +54,7 @@ export function EventMedia({
     <AspectRatio
       ratio={ratio}
       data-size={size}
-      className={cn("overflow-hidden rounded-[2px] bg-surface", className)}
+      className={cn("overflow-hidden rounded-[2px] bg-pic", className)}
     >
       {showImage ? (
         <>
