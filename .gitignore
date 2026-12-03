@@ -14,5 +14,9 @@ test-results/
 playwright-report/
 blob-report/
 *.tsbuildinfo
-.claude/
+# Claude Code: only the shared settings and hook scripts are tracked.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+compromised-terminal-logo-pack.zip
 .mail-sink/
