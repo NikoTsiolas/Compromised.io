@@ -12,7 +12,9 @@ import { count, REACTIONS } from "@/lib/incident";
 import { cn } from "@/lib/utils";
 
 const pill =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 pointer-coarse:h-11 text-[14px] leading-5 transition-colors duration-(--motion-fast)";
+  "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 pointer-coarse:h-11 text-[15px] leading-5 font-medium transition-colors duration-(--motion-fast)";
+const quiet =
+  "inline-flex h-9 items-center gap-1 rounded-full border px-2.5 pointer-coarse:h-11 text-[13px] leading-5 transition-colors duration-(--motion-fast)";
 
 export function Reactions({
   event,
@@ -61,31 +63,34 @@ export function Reactions({
         Was this useful?
       </h2>
       <div className="flex flex-wrap items-center gap-2">
-        <ul aria-label="Reactions" className="flex flex-wrap gap-2">
-          {REACTIONS.map(({ kind, label, icon: Icon }) => {
+        <ul aria-label="Reactions" className="flex flex-wrap items-center gap-2">
+          {REACTIONS.map(({ kind, label, icon: Icon }, i) => {
             const n = state.counts[kind] ?? 0;
             const pressed = state.mine.includes(kind);
+            // Useful and Not useful lead (the owner's two named reactions); the rest are quieter
+            const lead = i < 2;
+            const look = lead ? pill : quiet;
             const inner = (
               <>
-                <Icon aria-hidden className="size-4" strokeWidth={1.75} />
+                <Icon aria-hidden className={lead ? "size-4" : "size-3.5"} strokeWidth={1.75} />
                 {label}
                 {n > 0 && <span className="text-[13px] text-ink-3 tabular">{count(n)}</span>}
               </>
             );
             return (
-              <li key={kind}>
+              <li key={kind} className={cn(i === 2 && "sm:ml-2")}>
                 {signedIn ? (
                   <button
                     type="button"
                     aria-pressed={pressed}
                     onClick={() => toggle(kind)}
                     data-reaction={kind}
-                    className={cn(pill, pressed ? "border-ink bg-raised text-ink" : "border-rule text-ink-2 hover:border-ink-3 hover:text-ink")}
+                    className={cn(look, pressed ? "border-ink bg-raised text-ink" : lead ? "border-rule text-ink-2 hover:border-ink-3 hover:text-ink" : "border-transparent text-ink-3 hover:text-ink")}
                   >
                     {inner}
                   </button>
                 ) : (
-                  <span data-reaction={kind} className={cn(pill, "border-rule text-ink-2")}>
+                  <span data-reaction={kind} className={cn(look, lead ? "border-rule text-ink-2" : "border-transparent text-ink-3")}>
                     {inner}
                   </span>
                 )}

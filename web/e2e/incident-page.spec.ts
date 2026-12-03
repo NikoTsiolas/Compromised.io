@@ -63,15 +63,19 @@ test("an incident reads top to bottom: headline, who was hit, the actions, the v
 
   // The verdict: one of the four levels, for the organisation's customers, with its caution.
   const verdict = main.locator("[data-slot=verdict]");
-  await expect(verdict.getByRole("heading", { level: 2 })).toHaveText(new RegExp(`^(${VERDICTS.join("|")})$`));
-  await expect(verdict.locator("[data-slot=verdict-for]")).toHaveText("For customers of 1Password");
+  await expect(verdict.locator("#verdict-level")).toHaveText(new RegExp(`^(${VERDICTS.join("|")})$`));
+  await expect(verdict.locator("[data-slot=verdict-for]")).toContainText("for customers of 1Password in general");
   await expect(verdict.locator("[data-slot=verdict-caution]")).toContainText("not about you");
 
   // The main column leads with what to do; the side column holds the rest.
   const article = main.getByRole("article");
   // (The story spans the full width below, in two columns from 1024px.)
   const parts = await article.locator("section[data-section] > div > h2").allTextContents();
-  expect(parts).toEqual(["What to do", "What happened", "How sure this is", "What was involved", "Timeline"]);
+  expect(parts).toEqual(["What to do", "What happened", "What was involved", "Timeline", "Details"]);
+  // How sure and where sit in the top band with the verdict (the owner, 2026-12-02).
+  const band = main.locator("[data-slot=verdict]");
+  await expect(band.getByRole("meter")).toBeVisible();
+  await expect(band.getByRole("img", { name: /^Globe showing / })).toBeVisible();
   const side = await article.getByRole("complementary", { name: "About this incident" }).locator("h2").allTextContents();
   expect(side[0]).toBe("Are you affected?");
   expect(side).toContain("Read the reports 3");
@@ -106,8 +110,9 @@ test("each step says why, how long and where it comes from, with the guidance's 
   await expect(first).toContainText("Why:");
   await expect(first.getByRole("link", { name: /^From / })).toHaveAttribute("href", /^https:\/\//);
   // Unreviewed playbooks are served outside production only, and always say they are drafts.
-  await expect(todo.locator("[data-slot=guidance-caution]")).toContainText("not from a source");
-  await expect(todo.locator("[data-slot=guidance-caution]")).toContainText("not yet reviewed");
+  // One line before the steps says who wrote them and from which guidance.
+  await expect(todo.locator("[data-slot=guidance-caution]")).toContainText(/^General steps for this kind of incident from .+ guidance, not from the reports/);
+  await expect(todo.locator("[data-slot=guidance-caution]")).toContainText("A draft we have not reviewed yet");
   // Nobody has ticked these: no count is shown rather than a zero.
   await expect(todo.locator("[data-slot=done-by]")).toHaveCount(0);
 });
@@ -121,7 +126,7 @@ test("signed out, ticks are kept in this browser, the bar counts them, and Mark 
   await expect(boxes.first()).toHaveAttribute("aria-checked", "true");
   await page.reload();
   await expect(section(page, "event-do").getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
-  await expect(section(page, "event-do")).toContainText("kept in this browser only");
+  await expect(section(page, "event-do")).toContainText("Kept in this browser only");
 
   // Saved ticks are drawn as they are on load: the bar says so without replaying anything.
   await expect(section(page, "event-do").getByRole("progressbar", { name: "Steps done on this incident" })).toHaveAttribute("aria-valuenow", "1");
@@ -307,7 +312,7 @@ test("the evidence score is a gauge that reads out, not a control, and says it i
   await expect(gauge).toHaveAttribute("aria-valuenow", "70");
   await expect(gauge).toHaveAttribute("aria-valuetext", /^70 of 100: Reported by 3 news outlets$/);
   await expect(page.getByRole("slider")).toHaveCount(0);
-  await expect(gauge).toContainText("Not how serious it is, and not about you.");
+  await expect(gauge).toContainText("Evidence confidence");
 });
 
 test("the organisation's stated country is marked on a globe beside the picture, and said once", async ({ page }) => {

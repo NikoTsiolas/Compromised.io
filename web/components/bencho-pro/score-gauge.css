@@ -24,26 +24,24 @@
   -webkit-user-select: none;
   box-sizing: border-box;
   width: 100%;
-  max-width: 340px;
-  padding: 16px 16px 14px;
-  border-radius: 20px;
-  background: var(--gag-slab);
-  box-shadow: 0 0 0 1px var(--pane-edge);
+  max-width: 260px;
 }
+@media (max-width: 639.98px) { .gag { max-width: 170px; } .gag-figure { font-size: 40px; } }
 
-.gag-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 
-.gag-title { font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.gag-title { margin-top: 2px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 700; }
 
 /* the band: the API's own trust wording, with a dot in the scale's colour at the score */
-.gag-band { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--gag-w6); color: var(--gag-ink); font-size: 12px; line-height: 26px; font-weight: 500; max-width: 100%; }
-.gag-band::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 2px; background: var(--c); }
+.gag-band { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--c-ink-2); font-size: 13px; line-height: 18px; text-align: center; }
+.gag-band::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--c); }
 
-.gag-plot { display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; }
+.gag-plot { display: block; width: 100%; height: auto; overflow: visible; }
 
 .gag-tick { stroke: var(--gag-w12); stroke-width: 3; stroke-linecap: round; transition: stroke 160ms ease; }
 
-.gag-tick[data-on] { stroke: var(--c); }
+.gag-tick[data-on] { stroke: var(--c); stroke-width: 3.5; animation: gag-lit 260ms ease-out var(--d) both; }
+@keyframes gag-lit { from { stroke: var(--gag-w12); } }
+@media (prefers-reduced-motion: reduce) { .gag-tick[data-on] { animation: none; } }
 
 .gag-knob { fill: var(--c); }
 
@@ -51,4 +49,3 @@
 
 .gag-of { text-anchor: middle; font-size: 13px; fill: var(--gag-mute); font-variant-numeric: tabular-nums; }
 
-.gag-note { margin-top: 8px; font-size: 12px; line-height: 17px; color: var(--gag-mute); text-align: center; }

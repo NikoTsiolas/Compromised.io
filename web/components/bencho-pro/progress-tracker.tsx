@@ -93,11 +93,14 @@ export function ProgressTracker({
   steps,
   done,
   onToggle,
+  kept,
   bounce = 40,
 }: {
   steps: TrackerStep[];
   done: string[];
   onToggle: (ids: string[], tick: boolean) => void;
+  /** Where the ticks are kept, said once at the foot. */
+  kept?: string;
   bounce?: number;
 }) {
   /* animation only for what the reader changes here, never for saved state */
@@ -240,6 +243,11 @@ export function ProgressTracker({
         })}
       </ol>
       <div className="prt-foot" data-slot="handled">
+        {kept && (
+          <span className="prt-kept" data-slot="kept">
+            {kept}
+          </span>
+        )}
         {all ? (
           <button type="button" className="prt-all" onClick={() => change(steps.map((s) => s.id), false)}>
             Untick all

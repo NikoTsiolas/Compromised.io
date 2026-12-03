@@ -154,7 +154,7 @@
 }
 .prt-why > a:hover { color: var(--fill-on); text-decoration-color: var(--fill-on); }
 
-.prt-foot { display: flex; justify-content: flex-end; padding: 8px 10px 2px; border-top: 1px solid var(--pane-edge); }
+.prt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 2px; border-top: 1px solid var(--pane-edge); }
 .prt-all {
   height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--pane-edge); background: transparent;
   color: var(--fill-on); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
@@ -191,3 +191,4 @@
 @media (pointer: coarse) {
   .prt-why > summary { min-height: 44px; }
 }
+.prt-kept { color: var(--prt-mute); font-size: 13px; line-height: 18px; }

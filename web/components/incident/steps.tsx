@@ -116,6 +116,18 @@ export function Steps({
         </figure>
       )}
 
+      {guidance && steps.length > 0 && (
+        // who wrote these, before them (the phone audit: "From NCSC" on each step read as the
+        // source's own advice): general steps from public guidance, chosen by rules or a model
+        <p className="mb-3 flex items-start gap-2 text-[14px] leading-[21px] text-ink-2" data-slot="guidance-caution">
+          {guidance.ai_assisted && <AiTag />}
+          <span>
+            General steps for this kind of incident from {sourcesOf(steps)}, not from the reports
+            {guidance.ai_assisted ? ", chosen with AI" : ""}.{" "}
+            {guidance.reviewed ? "Check them before you act." : "A draft we have not reviewed yet: check before you act."}
+          </span>
+        </p>
+      )}
       {steps.length > 0 && (
         <ProgressTracker
           steps={steps.map((step) => ({
@@ -123,32 +135,29 @@ export function Steps({
             title: step.title,
             detail: step.detail,
             why: step.why,
-            effort: step.effort,
+            effort: step.effort === "No time now" ? "Ongoing" : step.effort,
             sourceUrl: step.source_url,
             sourceName: step.source_name,
             people: (base[step.id] ?? 0) + (signedIn && done.includes(step.id) ? 1 : 0),
           }))}
           done={done}
           onToggle={(ids, tick) => void set(ids, tick)}
+          kept={signedIn ? "Kept on your account" : "Kept in this browser only"}
         />
-      )}
-
-      {guidance && (
-        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[19px] text-ink-3" data-slot="guidance-caution">
-          {guidance.ai_assisted && <AiTag />}
-          <span>{guidance.caution}</span>
-        </p>
-      )}
-      {steps.length > 0 && (
-        <p className="mt-1 text-[13px] leading-[18px] text-ink-3" data-slot="kept">
-          {signedIn ? "Your ticks are kept on your account." : "Your ticks are kept in this browser only. Sign in to keep them and be counted."}
-        </p>
       )}
       <p role="status" className="mt-2 min-h-5 text-[13px] leading-5 text-red-ink">
         {error ?? ""}
       </p>
     </div>
   );
+}
+
+/** "NCSC (UK) and US Federal Trade Commission guidance": the public guidance the steps come from. */
+function sourcesOf(steps: { source_name?: string }[]): string {
+  const names = [...new Set(steps.map((s) => s.source_name).filter((n): n is string => Boolean(n)))];
+  if (!names.length) return "public guidance";
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return `${list} guidance`;
 }
 
 /** The label on anything written or chosen with a model. */

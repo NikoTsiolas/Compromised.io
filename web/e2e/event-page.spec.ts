@@ -80,7 +80,7 @@ test("the page shows the organization, trust label with score and sources", asyn
   await expect(trust).toHaveAccessibleName(/Reported by 3 news outlets/);
   await expect(trust).toHaveText("70/100");
   // Named for what it is, in its own tile, with how it is worked out a click away.
-  await expect(event.locator("[data-tile=trust]")).toContainText("Evidence confidence");
+  await expect(event.getByRole("meter", { name: /^Evidence confidence/ })).toBeVisible();
   await expect(event.locator("[data-tile=trust]")).toContainText("70/100");
   await expect(event.getByRole("link", { name: "How we score" }).first()).toHaveAttribute("href", "/how-we-score");
   await expect(trust).toHaveAccessibleName(/Sources: BleepingComputer, Security Affairs, The Hacker News$/);

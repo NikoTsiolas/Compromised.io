@@ -100,7 +100,11 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
               </p>
             )}
           </header>
-          {verdict && <Verdict verdict={verdict} customersOf={incident.organisation} reports={sources.length} />}
+          {verdict && (
+            <section aria-label="Verdict" className="verdict border-t-[3px] border-b border-b-rule py-6" data-slot="verdict" data-level={verdict.level}>
+              <Verdict verdict={verdict} customersOf={incident.organisation} />
+            </section>
+          )}
           <section aria-labelledby="shared-do" data-section="event-do">
             <h2 id="shared-do" className="mb-4 text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
               What to do

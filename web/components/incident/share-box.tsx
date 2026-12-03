@@ -33,8 +33,7 @@ export function ShareBox({ path, customersOf }: { path: string; customersOf: str
 
   return (
     <SidePart id="event-share" title={customersOf ? `Know someone who uses ${customersOf}?` : "Know someone this concerns?"}>
-      <p className="text-[14px] leading-[21px] text-ink-2">The link opens this page: the verdict and the same steps.</p>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <span className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-rule bg-raised px-3 text-[13px] text-ink-2">
           <Link2 aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
           <span className="truncate font-mono" data-slot="share-url">
