@@ -135,6 +135,20 @@ test("every post answers what happened, who, how sure, in that order, with how s
   }
 });
 
+// The audits of 2026-12-02: "What to do: no source has said yet." on nearly every card, even on
+// incidents with steps, read as "nothing to do". A card shows a source's advice or nothing; the
+// verdict says how much it asks of customers.
+test("no post says that no source has said what to do, and the featured post shows its verdict", async ({ page }) => {
+  for (const path of ["/", "/everything", "/t/ransomware", "/t/research"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).not.toContainText("no source has said yet");
+  }
+  await page.goto("/");
+  const featured = page.locator("[data-slot=featured]");
+  const tag = featured.locator("[data-slot=verdict-tag]");
+  if (await tag.count()) await expect(tag).toHaveText(/^(Act now|Worth checking|No action needed|Not enough known yet)$/);
+});
+
 test("a theme's row pages by three with its buttons", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");

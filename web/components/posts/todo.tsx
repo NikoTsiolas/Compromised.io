@@ -2,24 +2,20 @@
 // a source's own advice, quoted as the source's; and general guidance, which another ticket will
 // write once per incident from reviewed standard steps. Guidance is always labelled as such and
 // always carries the owner's caution: "AI generated and AI advice, so ... take it with a grain of
-// salt and verify before using it". With neither, the post says so plainly: no invented advice.
+// salt and verify before using it". With neither, the post shows nothing here: the verdict tag
+// already says how much it asks of customers, and the steps are on the incident's page. (The
+// audits of 2026-12-02 found "What to do: no source has said yet." on nearly every card, even on
+// incidents with steps, which read as "nothing to do". The list endpoints carry no step count or
+// first step, so a card cannot say "3 steps to take" without one request per card.)
 import { Info, Quote } from "lucide-react";
 
 import type { FeedItem } from "@/lib/feed";
 import { answer, GUIDANCE_CAUTION, GUIDANCE_LABEL } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
-export const NO_TODO = "What to do: no source has said yet.";
-
 export function Todo({ item, compact = false }: { item: FeedItem; compact?: boolean }) {
   const { todo } = answer(item);
-  // Every post answers the fourth question, even when the answer is that nobody has said yet.
-  if (!todo)
-    return (
-      <p className={cn("text-ink-3", compact ? "text-[13px] leading-[18px]" : "text-[15px] leading-[22px]")} data-slot="todo" data-kind="none">
-        {NO_TODO}
-      </p>
-    );
+  if (!todo) return null;
   const source = todo.kind === "source";
   return (
     <div

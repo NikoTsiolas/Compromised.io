@@ -102,7 +102,7 @@ export type FeedItem = {
   guidance?: string | null;
   /** The verdict's level and label for a customer of the organisation (v1 layouts, #29); null
    * for non-incidents or before it is assessed. */
-  verdict?: { level: VerdictLevel; label: string } | null;
+  verdict?: { level: VerdictLevel; label: string; reason?: string | null } | null;
   /** Real page views. */
   views?: number;
   /** Why a reader's feed holds it: the reader's services it touches (signed-in feed, or the
@@ -161,7 +161,9 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     hit: event.organization_hit,
     investigating: event.investigating ?? false,
     release: event.release ?? null,
-    verdict: event.verdict ? { level: event.verdict.level, label: event.verdict.label } : null,
+    verdict: event.verdict
+      ? { level: event.verdict.level, label: event.verdict.label, reason: event.verdict.reason ?? null }
+      : null,
     views: event.views ?? 0,
     because: (event as FeedEvent & { because?: { name: string; key: string | null; role: string }[] }).because?.map((b) => ({
       name: b.name,

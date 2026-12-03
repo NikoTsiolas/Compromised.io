@@ -68,6 +68,14 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
         </div>
       </div>
       <div className="mt-4 flex max-w-[72ch] flex-col gap-2">
+        {/* the verdict and what it means for customers, as every other post has it (round 1
+            audits: the lead was the only post with no verdict) */}
+        {item.verdict && (
+          <div className="flex flex-col gap-1" data-slot="featured-verdict">
+            <VerdictTag level={item.verdict.level} label={item.verdict.label} className="text-[15px] leading-[22px]" />
+            {item.verdict.reason && <p className="text-[15px] leading-[22px] text-ink">{item.verdict.reason}</p>}
+          </div>
+        )}
         {a.what && (
           <p className="line-clamp-3 text-[16px] leading-6 text-ink-2" data-slot="what">
             {a.what.ai && <AiLabel />}
@@ -166,9 +174,11 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
           · <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px]" />
         </span>
       </div>
-      <div className="mt-2">
-        <Todo item={item} compact />
-      </div>
+      {a.todo && (
+        <div className="mt-2">
+          <Todo item={item} compact />
+        </div>
+      )}
     </article>
   );
 }
