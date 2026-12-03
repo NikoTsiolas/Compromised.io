@@ -292,3 +292,16 @@ After the D1 incident page (branch `claude/v1-layouts`), Niko said: "add some mo
 - Claude's answer on differentiation: a news site says what happened; Compromised is meant to say whether it touches what the reader uses, how sure that is and what to do, and to remember what they have done. As built on that date Home led with the first and hid the second.
 - Claude's proposal for "fun": through the reader's own board of services coloured by verdict, tiles that change when steps are ticked, and a clear end to a visit, not through scores. Niko had ruled out points, levels, progress rings and leaderboards on an earlier date; whether a personal, non-competitive recap is allowed was left for him to rule on from a mock.
 - Following the Figma-first rule, nothing was built. The Figma session was briefed for three Home options (first visit and returning, 1440 and 390). A separate fault seen on the page (the organisation of the BRED story stored as "French bank") was sent to the incident-substance session as `claude/org-name-descriptor`.
+
+## Grilling on Home, feed, comments and "fun": round 1 answers, 2026-12-03
+- 2026-12-03: Three Home mocks were delivered (`.scratch/mocks/home-2026-12-03/`, outside git): Your board, Next step, Verdict feed. Niko said of "the home feed … the one that was just sent": "I really do not like this home feed at all … It just looks really tacky … don't ever do that." Which image he meant was not yet confirmed on this date; Claude's guess was Option 3, the verdict feed.
+- Niko's answers in the grilling on this date (his words where quoted):
+  - Purpose: the goal is "to integrate this in work environments for non-tech people as well as users who want to easily digest these issues"; as open source there is "no need to go crazy on user retention and conversion rates". "There's a lot of jargon in the field."
+  - Why come back: curiosity about the news and "to ensure that they're not impacted", in "a very inviting environment".
+  - Display: services board on top, small and glanceable, then a single-column feed of large visual story cards ("let's try both"). The built Home is "a little bit vibe codey"; use the Mobbin MCP and "a few components from Bencho". He said he has specific Bencho blocks in mind, not yet named.
+  - Gamification: not "like … Duolingo"; "completion and collection only, like a handled stamp on a tile". By gamified he means "cool animations on each post and really slick design". No points, levels, streaks or leaderboards.
+  - Comments: allowed, reversing his earlier ruling against comments. "We should have no links at all", "a warning at each … comment section", "absolutely no personal details". Structured tap responses to be tried as well.
+  - Sharing: a share card per incident (brand tile, verdict, three things to do) that never shows the sender's services. Accepted.
+  - Feeling smarter: a plain "what this means" line on every story and tappable terms with a one-sentence explanation. Accepted.
+  - Motion: tied to actions; "something looping possibly at the top, but something very minimal", which loosens the earlier "nothing looping" rule to at most one minimal loop.
+- Not changed on this date: `CLAUDE.md` still lists comments and looping motion as ruled out; it is to be updated when the grilling is confirmed finished. Nothing was built.
