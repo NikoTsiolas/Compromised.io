@@ -22,6 +22,7 @@
 - 2026-11-28: Niko approved changing the tagline to "The internet's incident log" (it replaced "Know what's been compromised"). The change was passed to the session building issue #18.
 - 2026-11-28: CI on `mvp` turned red at `4b69802` although that commit changed only wiki text. Cause, confirmed from the CI log: a browser test (`new-events.spec.ts`) compared a fixture story dated 26 November with the real current time and stopped passing two days later. The lookup-page branch fixed the test at `002c4fe`. Lesson recorded: tests must not depend on the wall clock.
 - 2026-11-28: Answered: Railway's PostgreSQL template provisions version 18 (see "Stack and hosting", "Hardening and deployment as built").
+- 2026-12-02: Lesson recorded (email-and-teams session): two Python test runs against the same `TEST_DATABASE_URL` at once (one left running in the background) deadlocked and failed each other's fixtures, because every suite truncates shared tables. Run one suite at a time per test database, or give each run its own database (`createdb compromised_test_<name>`).
 
 ## Figma before layouts, and issue tracking for version 1, 2026-12-02
 - 2026-12-02: Niko said twice that page layouts are to be mocked in Figma and picked by him before they are implemented ("once again use figma first, then implement"), after rejecting two built incident-page layouts that day. Claude's reading of the scope: layout and new-screen work waits for a pick; API work, bug fixes and already-chosen colour proceed.

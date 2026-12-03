@@ -36,6 +36,12 @@ class Grouping:
         )
 
 
+VERDICT_LEVELS = ("act_now", "worth_checking", "not_enough_known", "no_action")
+# Development-only values, refused in production (``load``). Never use them anywhere real.
+DEVELOPMENT_LINK_KEY = "development-only-link-signing-key-not-for-production"
+DEVELOPMENT_WEBHOOK_KEY = "ZGV2ZWxvcG1lbnQtb25seS1ub3QtZm9yLXByb2R1Y3Q="
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str
@@ -78,6 +84,16 @@ class Settings:
     mail_sink_dir: str = ".mail-sink"
     # The site's own address, used to build the link in a sign-in email. None: signing in is off.
     site_url: str | None = None
+    # Email alerts and teams (docs/api-email-and-teams.md). Verdicts that send an alert (and a
+    # team chat post) at once; everything else waits for the weekly email.
+    alert_levels: tuple[str, ...] = ("act_now", "worth_checking")
+    # Sources whose incidents are never delivered to teams unless another source also reports
+    # them. Ransomware.live's data is for personal, non-commercial use only.
+    team_excluded_sources: frozenset[str] = frozenset({"ransomware-live"})
+    # Signs unsubscribe and "never email me" links and keys the hash of blocked addresses.
+    link_signing_key: str = DEVELOPMENT_LINK_KEY
+    # Fernet keys for webhook URLs; the first encrypts, all decrypt. Empty: chat channels off.
+    webhook_encryption_keys: tuple[str, ...] = (DEVELOPMENT_WEBHOOK_KEY,)
 
     @property
     def sign_in_available(self) -> bool:
@@ -99,6 +115,19 @@ def load() -> Settings:
             "MAIL_PROVIDER=sink writes emails to local files and is for development only;"
             " use resend in production, or leave it empty to keep signing in off"
         )
+    bad = [level for level in settings.alert_levels if level not in VERDICT_LEVELS]
+    if bad:
+        raise SystemExit(f"ALERT_LEVELS must name verdicts from {', '.join(VERDICT_LEVELS)}")
+    if settings.environment == "production":
+        if settings.mail_provider == "resend" and (
+            settings.link_signing_key == DEVELOPMENT_LINK_KEY or len(settings.link_signing_key) < 32
+        ):
+            raise SystemExit(
+                "LINK_SIGNING_KEY must be set (at least 32 random characters) when email is on in"
+                " production: it signs the unsubscribe links in every email"
+            )
+        if DEVELOPMENT_WEBHOOK_KEY in settings.webhook_encryption_keys:
+            raise SystemExit("WEBHOOK_ENCRYPTION_KEY must not be the development key in production")
     return settings
 
 
@@ -142,7 +171,28 @@ def _from_env() -> Settings:
         mail_from=os.environ.get("MAIL_FROM", "").strip() or "Compromised <sign-in@localhost>",
         mail_sink_dir=os.environ.get("MAIL_SINK_DIR", "").strip() or ".mail-sink",
         site_url=(os.environ.get("SITE_URL", "").strip().rstrip("/") or _default_site_url()),
+        alert_levels=_list("ALERT_LEVELS", "act_now,worth_checking"),
+        team_excluded_sources=frozenset(_list("TEAM_EXCLUDED_SOURCES", "ransomware-live")),
+        link_signing_key=os.environ.get("LINK_SIGNING_KEY", "").strip() or DEVELOPMENT_LINK_KEY,
+        webhook_encryption_keys=_webhook_keys(),
     )
+
+
+def _list(name: str, default: str) -> tuple[str, ...]:
+    raw = os.environ.get(name)
+    raw = default if raw is None else raw
+    return tuple(dict.fromkeys(v.strip().lower() for v in raw.split(",") if v.strip()))
+
+
+def _webhook_keys() -> tuple[str, ...]:
+    """WEBHOOK_ENCRYPTION_KEY, comma-separated. Unset outside production: the development key;
+    unset in production: none, so chat channels are off."""
+    raw = os.environ.get("WEBHOOK_ENCRYPTION_KEY", "").strip()
+    if raw:
+        return tuple(k.strip() for k in raw.split(",") if k.strip())
+    if os.environ.get("ENVIRONMENT", "development") == "production":
+        return ()
+    return (DEVELOPMENT_WEBHOOK_KEY,)
 
 
 def _test_now() -> datetime | None:

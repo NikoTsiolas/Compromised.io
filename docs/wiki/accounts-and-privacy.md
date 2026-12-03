@@ -97,3 +97,41 @@ Same branch, after Niko's answers of 2026-12-02. Supersedes the likes row above:
 The share link's address holds only a random code. Opening it shows the incident, its verdict, steps and sources, and the sharer's current display name (or nothing if anonymous or unset). Changing the name changes what every link shows; deleting the account deletes the links. Signed-out readers share the plain incident link. All of the above is in "Download my data" (share links listed without their codes, which are not stored) and is deleted with the account.
 
 For the privacy notice: add these rows, and that a display name is shown publicly on share links the reader makes by name.
+
+## Email alerts and teams, 2026-12-02
+Built on branch `claude/email-and-teams-42619a` (contract: `docs/api-email-and-teams.md`) after you moved email and workplaces into version 1. Decisions Claude made while you were away, each changeable:
+
+**Email for one reader**
+- Alerts and the weekly digest both start **off**. The page above promised the address is used "only for alerts the reader turns on", so nothing is emailed until they switch it on. Turning alerts on never emails about older incidents.
+- New things kept, until the account is deleted: whether alerts and the digest are on, when alerts were last turned on, a random id used only inside unsubscribe links, and which incidents the reader was alerted about at which verdict (so the same alert is never sent twice; shown in their export).
+- Every email, until it is sent: the address and the words, in an outbox. Once sent (or given up after 5 tries) the address and words are wiped; a bare record that "this email was sent" stays so it cannot be sent again.
+- Every email has a one-click unsubscribe (the standard List-Unsubscribe headers that Gmail and Yahoo require of bulk senders, and a link) that works without signing in. No images, no tracking pixels, no tracked links; every link goes to our site. Organisation logos were left out on purpose: a remote image tells its server when the email was opened, which is what a tracking pixel does.
+- Resend, already named as a processor, now also receives alerts and digests (address and text).
+
+**Teams**
+- A team keeps: its name, its tools, its members (accounts, with role and the date they joined: nothing about what any member did or read), its chat channels (the webhook address, encrypted; it is a secret that lets anyone post into that channel) and its colleagues' addresses for the weekly email with when they were invited and confirmed.
+- No record of who invited whom.
+- A colleague's address gets exactly one email, the confirmation, and nothing more until they confirm. The email has a "this wasn't me" link: it removes the address from every team and blocks future invitations. For the block only a keyed fingerprint of the address is kept (it cannot be turned back into the address without the site's secret key), forever, because that is what the person asked for.
+- To stop the site being used to send unwanted email: an address gets at most 3 invitations in 30 days from all teams, a team can invite 20 addresses a day, an account 20 a day, and a team's name may not contain a web or email address (it appears in the invitation). For counting, a keyed fingerprint of each invited address and the time is kept for 30 days.
+- Export: a reader's export now includes their email settings, the alerts they were sent, and their teams (name, role, date joined, tools, and how many channels and colleagues' addresses the team has). Webhook addresses and colleagues' addresses are left out: they are not the reader's own data.
+- Deleting an account: memberships, email settings and alert records go with it, and the reader's own address is removed from any team's weekly email. For a team the reader owned alone, ownership passes to the member who joined earliest; a team with no other member is deleted with everything in it. (This was your stated pick.)
+- Slack and Microsoft receive what we post into a team's channel (headline, verdict, the matching tool, a link): the privacy notice should name them as recipients chosen by the team, not processors of readers' data.
+
+**Ransomware.live (your decision)**
+Ransomware.live's data is licensed for personal, non-commercial use only. A team is a workplace, so by default every team view and delivery (chat posts, the team email, the admin summary) leaves out incidents known only from Ransomware.live; an incident another source also reports is included. One setting changes it (`TEAM_EXCLUDED_SOURCES`; empty includes everything). Whether to keep this, or to ask Ransomware.live for a commercial licence, is yours to decide. Reader alerts and digests (personal use) are unaffected.
+
+**What the privacy notice must add**
+- That email alerts and the weekly digest are sent only if the reader turns them on, and how to stop them (the link in every email, or the account page).
+- What a team keeps (above), that team owners see members' addresses, and that colleagues are emailed only after confirming their own address.
+- That team posts go to the Slack or Microsoft Teams channel the team chose.
+
+**What you need to do** (in addition to the steps above)
+1. Give the **worker** service on Railway the same email settings as the API (`MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM`, `SITE_URL`): the worker sends every alert and digest.
+2. Make a `LINK_SIGNING_KEY` (32 or more random characters) and put the same value on both services. Never change it: every unsubscribe link already sent depends on it.
+3. For Slack and Teams channels, make a `WEBHOOK_ENCRYPTION_KEY` (the README shows the one-line command) and put the same value on both services. Without it, chat channels stay off.
+4. In Resend, leave open and click tracking off for your sending domain.
+5. Consider `MAIL_FROM` = `Compromised <hello@your-sending-domain>`: it now sends alerts as well as sign-in links.
+6. Decide on Ransomware.live for teams (above).
+
+### Decided, 2026-12-02
+Niko confirmed (relayed by the lead session) the picks above: alerts at once only for Act now or Worth checking, everything else in the weekly digest, and the same rule for Slack and Microsoft Teams posts; any signed-in account can create a team and invite colleagues by email, owner and member roles only; team delivery leaves out incidents only Ransomware.live reports until he has asked them for permission, kept as a setting (`TEAM_EXCLUDED_SOURCES`); everything is free at launch, teams included, with no billing or plans. This settles "Ransomware.live (your decision)" above for now. The remaining caps (10 teams per account, 200 tools and 3 channels per team, the invitation and posting limits) are abuse and resource limits, not plan limits; as of `b06f0bd` they are constants in `api/src/compromised/teams.py` and `team_api.py`.

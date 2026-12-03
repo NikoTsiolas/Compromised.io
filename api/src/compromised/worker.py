@@ -21,7 +21,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import psycopg
 
-from compromised import config, logs, storage
+from compromised import config, logs, mail, notify, storage
 from compromised.pipeline import ParseError, ingest, msrc
 from compromised.pipeline.enricher import Enricher
 from compromised.pipeline.fetcher import FetchError, FetchPolicy, FetchResult, Validators, fetch
@@ -331,6 +331,7 @@ async def run_forever(settings: config.Settings) -> None:
     enricher = _announced_enricher(settings)
     tailorer = tailorer_from(settings)
     assessor = assessor_from(settings)
+    mailer = mail.from_settings(settings)
     async with httpx.AsyncClient() as client:
         while True:
             try:
@@ -346,6 +347,8 @@ async def run_forever(settings: config.Settings) -> None:
                             tailorer=tailorer,
                             assessor=assessor,
                         )
+                    # Alerts, digests and team delivery (compromised.notify), after ingestion.
+                    await notify.run(conn, settings, datetime.now(UTC), mailer=mailer)
             except Exception:
                 log.exception("pass failed")
             await asyncio.sleep(TICK_SECONDS)
@@ -380,6 +383,9 @@ def main(argv: list[str] | None = None) -> None:
                         enricher=_announced_enricher(settings),
                         tailorer=tailorer_from(settings),
                         assessor=assessor_from(settings),
+                    )
+                    await notify.run(
+                        conn, settings, datetime.now(UTC), mailer=mail.from_settings(settings)
                     )
 
         asyncio.run(once())

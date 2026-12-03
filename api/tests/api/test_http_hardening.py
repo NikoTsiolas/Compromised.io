@@ -84,6 +84,33 @@ def test_each_endpoint_states_how_long_it_may_be_cached(client, method, path, ex
     assert response.headers["cache-control"] == expected
 
 
+# Email and teams (docs/api-email-and-teams.md): about one reader or one team, never cached.
+EMAIL_AND_TEAM_ROUTES = [
+    ("GET", "/v1/account/email"),
+    ("PUT", "/v1/account/email"),
+    ("POST", "/v1/email/unsubscribe"),
+    ("POST", "/v1/email/never"),
+    ("GET", "/v1/teams"),
+    ("POST", "/v1/teams"),
+    ("GET", "/v1/teams/{team_id}"),
+    ("PATCH", "/v1/teams/{team_id}"),
+    ("DELETE", "/v1/teams/{team_id}"),
+    ("PATCH", "/v1/teams/{team_id}/members/{member_id}"),
+    ("DELETE", "/v1/teams/{team_id}/members/{member_id}"),
+    ("POST", "/v1/teams/{team_id}/tools"),
+    ("POST", "/v1/teams/{team_id}/tools/import"),
+    ("DELETE", "/v1/teams/{team_id}/tools/{tool_id}"),
+    ("POST", "/v1/teams/{team_id}/channels"),
+    ("POST", "/v1/teams/{team_id}/channels/{channel_id}/test"),
+    ("POST", "/v1/teams/{team_id}/channels/{channel_id}/enable"),
+    ("DELETE", "/v1/teams/{team_id}/channels/{channel_id}"),
+    ("POST", "/v1/teams/{team_id}/recipients"),
+    ("DELETE", "/v1/teams/{team_id}/recipients/{recipient_id}"),
+    ("POST", "/v1/teams/invitations/confirm"),
+    ("GET", "/v1/teams/{team_id}/summary"),
+]
+
+
 def test_every_route_is_covered_by_the_caching_table(client):
     paths = {
         route.path
@@ -93,6 +120,7 @@ def test_every_route_is_covered_by_the_caching_table(client):
     covered = (
         {p.split("?")[0] for _, p, _ in CACHING}
         | {p for _, p in ACCOUNT_ROUTES}
+        | {p for _, p in EMAIL_AND_TEAM_ROUTES}
         | {"/v1/events/{event_id}", "/v1/reports"}
         # no-store, checked in test_engagement.py and test_for_you.py
         | {"/v1/events/{event_id}/view", "/v1/feed/for-services"}
@@ -200,3 +228,14 @@ def test_production_needs_the_web_server_token(database_url, monkeypatch):
 
     with pytest.raises(SystemExit, match="WEB_SERVER_TOKEN"):
         create_app(database_url=database_url)
+
+
+@pytest.mark.parametrize(("method", "path"), EMAIL_AND_TEAM_ROUTES)
+def test_no_email_or_team_answer_is_ever_cached(client, method, path):
+    for name in ("team_id", "member_id", "tool_id", "channel_id", "recipient_id"):
+        path = path.replace("{" + name + "}", "00000000-0000-4000-8000-000000000000")
+    body = {} if method in ("POST", "PUT", "PATCH") else None
+    response = client.request(method, path, json=body)
+
+    assert response.status_code in (401, 422), response.text
+    assert response.headers["cache-control"] == "no-store"

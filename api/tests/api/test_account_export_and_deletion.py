@@ -38,6 +38,8 @@ def test_a_reader_exports_everything_stored_about_their_account(api, mail_dir):
         "reactions",
         "steps_done",
         "shares",
+        "email",
+        "teams",
     }
     assert body["account"]["email"] == READER
     assert [(s["key"], s["name"]) for s in body["services"]] == [

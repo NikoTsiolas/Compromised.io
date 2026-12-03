@@ -24,12 +24,26 @@ from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 REDACTED = "[redacted]"
-SECRET_VARIABLES = ("ANTHROPIC_API_KEY", "WEB_SERVER_TOKEN", "RESEND_API_KEY")
+SECRET_VARIABLES = (
+    "ANTHROPIC_API_KEY",
+    "WEB_SERVER_TOKEN",
+    "RESEND_API_KEY",
+    "LINK_SIGNING_KEY",
+    "WEBHOOK_ENCRYPTION_KEY",
+)
 DATABASE_VARIABLES = ("DATABASE_URL", "TEST_DATABASE_URL", "E2E_DATABASE_URL")
 SECRET_PATTERNS = (
     (re.compile(r"(postgres(?:ql)?://[^:/@\s]*:)[^@\s]+@"), rf"\1{REDACTED}@"),
     (re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}"), REDACTED),
     (re.compile(r"re_[A-Za-z0-9_]{16,}"), REDACTED),  # shaped like a Resend API key
+    # Team chat webhook URLs are secrets (compromised.webhooks). Nothing logs one on purpose;
+    # this catches one inside a library's message or an exception.
+    (
+        re.compile(
+            r"(?i)https?://[^\s\"'<>]*(?:hooks\.slack|\.logic\.azure|\.api\.powerplatform)[^\s\"'<>]*"
+        ),
+        "[webhook]",
+    ),
     # Anything shaped like an email address (#24). Nothing logs one on purpose; this catches an
     # address that slips into a library's message or an exception.
     (
