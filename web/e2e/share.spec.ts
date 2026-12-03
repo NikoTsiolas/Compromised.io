@@ -77,14 +77,16 @@ test("shared anonymously, the link names no one", async ({ page, context, browse
   await expect(other.locator("main")).not.toContainText("Kim Tester");
 });
 
-test("with no display name, only an anonymous link can be made, and the sheet says where to set one", async ({ page }) => {
+test("with no display name, the sheet asks for one in place, and then the link can carry it", async ({ page }) => {
   await signInWith(page);
   await openOnePassword(page);
   await page.locator("[data-slot=share]").click();
   const sheet = page.locator("[data-slot=share-sheet]");
   await expect(sheet.getByLabel(/Shared by you/)).toBeDisabled();
   await expect(sheet.getByLabel(/Share anonymously/)).toBeChecked();
-  await expect(sheet).toContainText("Set a display name in My services first.");
+  await sheet.getByLabel("Your name on shared links").fill("Robin");
+  await sheet.getByRole("button", { name: "Use this name" }).click();
+  await expect(sheet.getByLabel(/Shared by Robin/)).toBeChecked();
 });
 
 test("an unknown share link is a not-found page", async ({ page }) => {

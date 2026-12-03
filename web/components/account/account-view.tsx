@@ -131,23 +131,28 @@ export function AccountView({
       </section>
 
       {progress.some((p) => p.incidents.length) && (
-        <section aria-labelledby="ticked-title" className="mt-12 flex max-w-[64ch] flex-col border-t border-rule pt-10" data-slot="ticked">
+        <section aria-labelledby="ticked-title" className="mt-12 flex flex-col border-t border-rule pt-10" data-slot="ticked">
           <h2 id="ticked-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
             Steps you have started
           </h2>
-          <ul className="mt-4 flex flex-col">
-            {progress.flatMap((p) =>
-              p.incidents.map((i) => (
-                <li key={`${p.name}-${i.id}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3 text-[0.9375rem] leading-[1.375rem]">
-                  <Link href={`/events/${i.id}`} className={`${link} min-w-0 flex-1`}>
-                    {i.headline}
-                  </Link>
-                  <span className="text-[0.8125rem] text-ink-3 tabular">
-                    {p.name} · {i.handled ? "Handled" : `${i.done_count} of ${i.total} done`}
-                  </span>
-                </li>
-              )),
-            )}
+          {/* one row per incident, naming each of the reader's services it touches (round 3: an
+              incident matching two services was listed twice) */}
+          <ul className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+            {Object.values(
+              progress.reduce<Record<number, { i: ProgressService["incidents"][number]; names: string[] }>>((all, p) => {
+                for (const i of p.incidents) (all[i.id] ??= { i, names: [] }).names.push(p.name);
+                return all;
+              }, {}),
+            ).map(({ i, names }) => (
+              <li key={i.id} className="flex flex-col gap-1 border-b border-rule py-3 text-[0.9375rem] leading-[1.375rem]">
+                <Link href={`/events/${i.id}`} className={link}>
+                  {i.headline}
+                </Link>
+                <span className="text-[0.8125rem] text-ink-3 tabular">
+                  {names.join(" and ")} · {i.handled ? "Handled" : `${i.done_count} of ${i.total} done`}
+                </span>
+              </li>
+            ))}
           </ul>
         </section>
       )}

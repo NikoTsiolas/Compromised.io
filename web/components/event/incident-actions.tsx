@@ -173,6 +173,9 @@ function ShareSheet({
   say: (text: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // a name set here, in the sheet (round 3: being sent to My services to set one was a dead end)
+  const [displayName, setDisplayName] = useState(sharer.displayName);
+  const [typed, setTyped] = useState("");
   const [anonymous, setAnonymous] = useState(!sharer.displayName);
   const [busy, setBusy] = useState(false);
   const name = useId();
@@ -226,9 +229,9 @@ function ShareSheet({
           {[
             {
               value: false,
-              label: sharer.displayName ? `Shared by ${sharer.displayName}` : "Shared by you",
-              hint: sharer.displayName ? "Your display name appears at the top." : "Set a display name in My services first.",
-              disabled: !sharer.displayName,
+              label: displayName ? `Shared by ${displayName}` : "Shared by you",
+              hint: displayName ? "Your display name appears at the top." : "Add the name to show, below.",
+              disabled: !displayName,
             },
             { value: true, label: "Share anonymously", hint: "No name. The link opens the same view.", disabled: false },
           ].map((o) => (
@@ -248,6 +251,39 @@ function ShareSheet({
             </label>
           ))}
         </fieldset>
+        {!displayName && (
+          <form
+            className="flex gap-2"
+            data-slot="sheet-name"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const r = await fetch("/api/display-name", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ display_name: typed.trim(), csrf: sharer.csrf }),
+              }).catch(() => null);
+              if (r?.ok) {
+                setDisplayName(typed.trim());
+                setAnonymous(false);
+              } else say("That name cannot be used. Use letters, digits, spaces and . ' -");
+            }}
+          >
+            <label className="sr-only" htmlFor="sheet-name">
+              Your name on shared links
+            </label>
+            <input
+              id="sheet-name"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              maxLength={40}
+              placeholder="Your first name"
+              className="h-10 min-w-0 flex-1 rounded-[10px] border border-rule bg-raised px-3 text-[0.9375rem] text-ink outline-none focus-visible:border-ink"
+            />
+            <button type="submit" disabled={!typed.trim()} className={cn(command, "h-10")}>
+              Use this name
+            </button>
+          </form>
+        )}
         <div className="flex gap-2">
           <button type="button" disabled={busy} onClick={() => go("copy")} className={cn(primary, "h-10 flex-1 text-[0.875rem]")}>
             Copy link

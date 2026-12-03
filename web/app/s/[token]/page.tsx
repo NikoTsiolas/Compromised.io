@@ -28,6 +28,7 @@ type Share = {
     headline: string;
     published_at: string;
     summary: string | null;
+    plain_summary?: string | null;
     event_type: string | null;
     event_type_label: string | null;
     organisation: string | null;
@@ -96,17 +97,31 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
             <h1 id="shared-title" className="mt-2 text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
               {incident.headline}
             </h1>
-            {incident.summary && (
-              <p className="mt-4 text-[1.0625rem] leading-[1.6875rem] text-ink">
+            {incident.summary ? (
+              <p className="mt-4 text-[1.0625rem] leading-[1.6875rem] text-ink" data-slot="shared-what">
                 <span className="mr-1.5 text-[0.8125rem] text-ink-3">AI summary</span>
                 {incident.summary}
               </p>
+            ) : (
+              incident.plain_summary && (
+                <p className="mt-4 text-[1.0625rem] leading-[1.6875rem] text-ink" data-slot="shared-what">
+                  {incident.plain_summary}
+                </p>
+              )
             )}
           </header>
           {verdict && (
             <section aria-label="Verdict" className="verdict border-t-[3px] border-b border-b-rule py-6" data-slot="verdict" data-level={verdict.level}>
               <Verdict verdict={verdict} customersOf={incident.organisation} />
-              <details className="mt-3 text-[0.875rem] leading-[1.3125rem] text-ink-2" data-slot="verdict-meaning">
+            </section>
+          )}
+          <section aria-labelledby="shared-do" data-section="event-do">
+            <h2 id="shared-do" className="mb-4 text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+              What to do
+            </h2>
+            <Steps event={incident.id} guidance={guidance} advice={null} progress={null} csrf={null} />
+          </section>
+          <details className="text-[0.875rem] leading-[1.3125rem] text-ink-2" data-slot="verdict-meaning">
                 <summary className="cursor-pointer text-ink-3 hover:text-ink">What the verdicts mean</summary>
                 <dl className="mt-2 grid grid-cols-[150px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
                   <dt className="font-medium text-ink">Act now</dt>
@@ -119,14 +134,6 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
                   <dd>Reported, but nothing for customers to do.</dd>
                 </dl>
               </details>
-            </section>
-          )}
-          <section aria-labelledby="shared-do" data-section="event-do">
-            <h2 id="shared-do" className="mb-4 text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
-              What to do
-            </h2>
-            <Steps event={incident.id} guidance={guidance} advice={null} progress={null} csrf={null} />
-          </section>
           <p>
             <Link href={`/events/${incident.id}`} className="text-[0.9375rem] leading-6 text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
               The full incident: what happened, how sure it is and the timeline
