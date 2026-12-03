@@ -31,6 +31,13 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
             Sign in to keep them on every device
           </Link>
         </div>
+        <p className="mt-3 text-[0.875rem] leading-5 text-ink-3">
+          Or{" "}
+          <Link href="/lookup" className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+            Check the services you use
+          </Link>{" "}
+          against our log without choosing them.
+        </p>
         {items.length > 0 && (
           <section aria-labelledby="newest-title" className="mt-12 border-t border-rule pt-8">
             <h2 id="newest-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
