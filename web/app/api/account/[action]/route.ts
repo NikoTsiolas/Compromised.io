@@ -136,6 +136,19 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/account
       return go(answer.status === 200 ? "/my-services?imported=1" : "/my-services?error=import");
     }
 
+    case "display-name": {
+      // v1 layouts (#29): the name a share link can carry; empty clears it.
+      const value = (field("display_name") ?? "").trim();
+      const answer = await accountApi("/v1/account/display-name", {
+        method: "PUT",
+        body: { display_name: value || null },
+        session,
+        csrf,
+        reader,
+      });
+      return go(answer.status === 200 ? "/my-services?named=1#account" : "/my-services?error=name#account");
+    }
+
     case "end-session": {
       const id = field("id") ?? "";
       if (!UUID.test(id)) return go("/my-services");

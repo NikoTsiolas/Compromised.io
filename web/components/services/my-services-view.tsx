@@ -63,6 +63,11 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
             </button>
           </li>
         ))}
+        <li>
+          <Link href="/services" className={command}>
+            Choose from the list
+          </Link>
+        </li>
       </ul>
       {shown.length === 0 ? (
         <p className="mt-10 max-w-[56ch] text-[16px] leading-6 text-ink-2">

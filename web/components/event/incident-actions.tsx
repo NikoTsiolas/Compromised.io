@@ -10,7 +10,7 @@
 import { Check, ClipboardCopy, ExternalLink, Eye, Flag, Share } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { command } from "@/components/log/controls";
+import { command, primary } from "@/components/log/controls";
 import { copyWithSelection, shareOrCopy } from "@/components/feed/post-actions";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { REPORT_REASONS, type ReportReason } from "@/lib/api";
@@ -57,12 +57,16 @@ function useSaid() {
   ] as const;
 }
 
-/** The primary button's look: the page's one dark action (after the reference's one primary
- * button). Everything else stays a hairline pill. */
-export const primary =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-background transition-[opacity,background-color] duration-(--motion-fast) hover:bg-ink/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";
-
-export function IncidentActions({ item, extras }: { item: FeedItem; extras?: PlainExtras }) {
+export function IncidentActions({
+  item,
+  extras,
+  sharer = null,
+}: {
+  item: FeedItem;
+  extras?: PlainExtras;
+  /** A signed-in reader: Share opens the share sheet, whose link can carry their display name. */
+  sharer?: { csrf: string; displayName: string | null } | null;
+}) {
   const list = useWatchlist();
   const org = item.organization;
   const watched = org ? isWatched(list, org) : false;
@@ -110,10 +114,14 @@ export function IncidentActions({ item, extras }: { item: FeedItem; extras?: Pla
         )}
         <ul aria-label="Actions" className="flex flex-wrap gap-2">
           <li>
-            <button type="button" onClick={share} className={command}>
-              <Share aria-hidden className="size-4" />
-              Share
-            </button>
+            {sharer ? (
+              <ShareSheet event={Number(item.id)} title={answer(item).headline} sharer={sharer} say={say} />
+            ) : (
+              <button type="button" onClick={share} className={command}>
+                <Share aria-hidden className="size-4" />
+                Share
+              </button>
+            )}
           </li>
           <li>
             <button type="button" onClick={copySummary} className={command}>
@@ -127,6 +135,109 @@ export function IncidentActions({ item, extras }: { item: FeedItem; extras?: Pla
         {said ?? ""}
       </p>
     </div>
+  );
+}
+
+/** The share sheet (v1 layouts, #29, mock F): who the link says it is from, the reader's display
+ * name by default or no one, then copy it or hand it to the device's share sheet. A link with a
+ * name needs a display name, set in My services. */
+function ShareSheet({
+  event,
+  title,
+  sharer,
+  say,
+}: {
+  event: number;
+  title: string;
+  sharer: { csrf: string; displayName: string | null };
+  say: (text: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [anonymous, setAnonymous] = useState(!sharer.displayName);
+  const [busy, setBusy] = useState(false);
+  const name = useId();
+
+  const make = async (): Promise<string | null> => {
+    setBusy(true);
+    const response = await fetch("/api/shares", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ event, anonymous, csrf: sharer.csrf }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!response?.ok) return null;
+    const body = (await response.json()) as { path?: string };
+    return body.path ? `${window.location.origin}${body.path}` : null;
+  };
+
+  const go = async (how: "copy" | "share") => {
+    const url = await make();
+    if (!url) return say("Could not make the link. Please try again.");
+    setOpen(false);
+    if (how === "share" && typeof navigator.share === "function") {
+      await navigator.share({ title, url }).catch(() => undefined);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      say("Link copied");
+    } catch {
+      say(copyWithSelection(url) ? "Link copied" : "Could not copy the link");
+    }
+  };
+
+  const option = (on: boolean) =>
+    cn(
+      "flex w-full items-start gap-3 rounded-[12px] border px-3.5 py-3 text-left transition-colors duration-(--motion-fast)",
+      on ? "border-ink" : "border-rule hover:border-ink-3",
+    );
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger className={command} data-slot="share">
+        <Share aria-hidden className="size-4" />
+        Share
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[min(380px,calc(100vw-32px))] gap-4 rounded-[16px] p-5" data-slot="share-sheet">
+        <p className="text-[17px] leading-6 font-bold text-ink">Share this incident</p>
+        <p className="-mt-2 text-[14px] leading-5 text-ink-2">The link opens a short summary, the verdict and the steps.</p>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-[13px] leading-[18px] font-medium text-ink-2">Who it says it is from</legend>
+          {[
+            {
+              value: false,
+              label: sharer.displayName ? `Shared by ${sharer.displayName}` : "Shared by you",
+              hint: sharer.displayName ? "Your display name appears at the top." : "Set a display name in My services first.",
+              disabled: !sharer.displayName,
+            },
+            { value: true, label: "Share anonymously", hint: "No name. The link opens the same view.", disabled: false },
+          ].map((o) => (
+            <label key={String(o.value)} className={cn(option(anonymous === o.value), o.disabled && "cursor-not-allowed opacity-60")}>
+              <input
+                type="radio"
+                name={name}
+                checked={anonymous === o.value}
+                disabled={o.disabled}
+                onChange={() => setAnonymous(o.value)}
+                className="mt-1 size-4 accent-(--c-ink)"
+              />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[15px] leading-[21px] font-medium text-ink">{o.label}</span>
+                <span className="text-[13px] leading-[18px] text-ink-3">{o.hint}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <div className="flex gap-2">
+          <button type="button" disabled={busy} onClick={() => go("copy")} className={cn(primary, "h-10 flex-1 text-[14px]")}>
+            Copy link
+          </button>
+          <button type="button" disabled={busy} onClick={() => go("share")} className={cn(command, "h-10 flex-1 justify-center")}>
+            Share…
+          </button>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 

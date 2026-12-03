@@ -330,6 +330,9 @@ On a post: a source's advice behind a quote icon, "What to do, from the source:"
 
 On the incident page: a source's advice first, quoted and credited; then the general guidance as a checklist. Each step is a 24px checkbox (7px corners, ink-3 border; ticked, an ink fill with a check in the sheet's colour), its title (17px medium), detail (15px ink-2), "Why:" (14px), and a meta line with the effort, the guidance it comes from and, only above zero, how many people have done it. The caution sits under the list, with the AI tag when a model chose the steps. One primary button, Mark as handled; once every step is ticked, "Handled" and Untick all. No progress bar, ring, percentage or points (the owner: "Definitely no progress or points").
 
+### Share sheet and shared link
+Signed in, Share opens a popover (16px corners, raised): "Who it says it is from" as two bordered choices (an ink border on the chosen one), "Shared by <display name>" by default or "Share anonymously", then Copy link (primary) and Share… (the device's sheet). With no display name, the named choice is disabled and says where to set one (My services). The shared page (/s/<token>) opens with one plain line, "Shared with you by Sam" (or "Shared with you"), under a hairline; then the headline, the verdict, the steps (ticked in the opener's browser) and a link to the full incident; beside it, what Compromised is with Choose your services, the reports and when the link ends. No tinted banner and no note (the API has none).
+
 ### Reactions
 Hairline pills with a line icon and the word (Useful, Not useful, Thanks, Surprised, Angry, Done), never emoji; a count in ink-3 only when above zero; a pressed reaction takes an ink border on the raised fill. Signed out they are plain counts with "Sign in to react". Views sit beside them, an eye icon and the real count, shown once there are some.
 

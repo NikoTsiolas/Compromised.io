@@ -16,3 +16,8 @@ export const command =
  * third control style: it is where a reader types, and commands stay hairline pills. */
 export const field =
   "h-11 w-full min-w-0 rounded-[10px] border border-rule bg-raised px-3.5 text-[16px] leading-6 text-ink outline-none transition-colors duration-(--motion-fast) placeholder:text-ink-3 hover:border-ink-3 focus-visible:border-ink";
+
+/** The primary button's look: a page's one dark action (after the reference's one primary
+ * button). Everything else stays a hairline pill. */
+export const primary =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-background transition-[opacity,background-color] duration-(--motion-fast) hover:bg-ink/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";

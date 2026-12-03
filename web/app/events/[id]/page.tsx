@@ -102,8 +102,14 @@ async function EventContent({
   if (!event) notFound();
   if (String(event.id) !== id) permanentRedirect(eventPath(event.id));
   await countView(event.id);
-  const [services, csrf] = session ? await Promise.all([yourServices(session), forgeryToken(session)]) : [null, null];
-  return <EventView item={withLogo(toFeedItem(event))} detail={event} reader={{ services, csrf }} />;
+  const [services, me] = session ? await Promise.all([yourServices(session), signedIn(session)]) : [null, null];
+  return (
+    <EventView
+      item={withLogo(toFeedItem(event))}
+      detail={event}
+      reader={{ services, csrf: me?.csrf ?? null, displayName: me?.displayName ?? null }}
+    />
+  );
 }
 
 /** The event as the signed-in reader sees it, or null to fall back to the shared copy. */
@@ -123,10 +129,13 @@ async function countView(id: number) {
   after(() => accountApi(`/v1/events/${id}/view`, { method: "POST", body: { agent }, reader }).catch(() => null));
 }
 
-/** The forgery token a signed-in reader's changes carry; null when the session is not valid. */
-async function forgeryToken(session: string): Promise<string | null> {
+/** The forgery token a signed-in reader's changes carry, and their display name; null when the
+ * session is not valid. */
+async function signedIn(session: string): Promise<{ csrf: string; displayName: string | null } | null> {
   const answer = await accountApi("/v1/account", { session }).catch(() => null);
-  return answer?.status === 200 ? (answer.body as Account).csrf_token : null;
+  if (answer?.status !== 200) return null;
+  const me = answer.body as Account & { display_name?: string | null };
+  return { csrf: me.csrf_token, displayName: me.display_name ?? null };
 }
 
 /** The signed-in reader's services, as names and catalog keys, for "Are you affected?"; null when

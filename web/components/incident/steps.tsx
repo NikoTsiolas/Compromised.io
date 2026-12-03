@@ -11,7 +11,7 @@
 import { Check, Clock3, ExternalLink, Quote } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { primary } from "@/components/event/incident-actions";
+import { primary } from "@/components/log/controls";
 import { command } from "@/components/log/controls";
 import type { Guidance, GuidanceStep, Progress } from "@/lib/api";
 import { count } from "@/lib/incident";

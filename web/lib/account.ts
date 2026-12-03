@@ -87,6 +87,8 @@ export async function currentSession(): Promise<string | null> {
 
 export type Account = {
   email: string;
+  /** The name a share link can carry (v1 layouts, #29); null until set. */
+  display_name?: string | null;
   created_at: string;
   csrf_token: string;
   session: { id: string; signed_in_at: string; fresh_until: string };

@@ -14,7 +14,7 @@ import { ArrowRight, Check, Clock3 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
-import { primary } from "@/components/event/incident-actions";
+import { primary } from "@/components/log/controls";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { VerdictTag } from "@/components/incident/verdict-tag";
 import { PostCard } from "@/components/posts/home-posts";

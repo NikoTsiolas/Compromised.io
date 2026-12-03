@@ -8,7 +8,7 @@ import { Check, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { primary } from "@/components/event/incident-actions";
+import { primary } from "@/components/log/controls";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import type { Service } from "@/lib/account";
 import type { Logo } from "@/lib/feed";

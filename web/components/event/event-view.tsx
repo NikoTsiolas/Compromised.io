@@ -56,7 +56,7 @@ const link = "text-ink underline decoration-rule decoration-1 underline-offset-4
 const NO_REACTIONS = Object.fromEntries(REACTION_KINDS.map((k) => [k, 0])) as Counts;
 
 /** What the page knows about the reader: their services, and the forgery token their changes carry. */
-export type Reader = { services: string[] | null; csrf: string | null };
+export type Reader = { services: string[] | null; csrf: string | null; displayName?: string | null };
 
 export function EventView({ item, detail, reader }: { item: FeedItem; detail: EventDetail; reader: Reader }) {
   const a = answer(item);
@@ -100,6 +100,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           <div className="mt-5 sm:mt-6">
             <IncidentActions
               item={item}
+              sharer={reader.csrf ? { csrf: reader.csrf, displayName: reader.displayName ?? null } : null}
               extras={{
                 verdict: detail.verdict ? { label: detail.verdict.label, reason: detail.verdict.reason, ai: detail.verdict.ai_assisted } : null,
                 steps: guidance?.steps.map((s) => s.title) ?? [],

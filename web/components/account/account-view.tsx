@@ -18,6 +18,12 @@ const PROBLEMS: Record<string, string> = {
   service: "That is not a service we can add. Choose one from the suggestions, or type its name.",
   import: "The watch list could not be added. Please try again.",
   fresh: "For this, sign in again first: it needs a sign-in in the last 10 minutes.",
+  name: "That name cannot be used. Use 1 to 40 letters, digits, spaces and . ' -, and no email address or link.",
+};
+
+export type ProgressService = {
+  name: string;
+  incidents: { id: number; headline: string; done_count: number; total: number; handled: boolean }[];
 };
 
 const link = "text-ink underline decoration-rule underline-offset-4 hover:decoration-ink";
@@ -31,6 +37,7 @@ export function AccountView({
   suggestions,
   problem,
   firstVisit,
+  progress = [],
   now,
 }: {
   account: Account;
@@ -41,6 +48,8 @@ export function AccountView({
   suggestions: string[];
   problem: string | null;
   firstVisit: boolean;
+  /** Incidents on which the reader ticked a step, per service (GET /v1/account/progress). */
+  progress?: ProgressService[];
   now?: Date;
 }) {
   const csrf = account.csrf_token;
@@ -62,9 +71,14 @@ export function AccountView({
       <ImportWatchlist csrf={csrf} offered={firstVisit} />
 
       <section aria-labelledby="services-title" className="mt-8 flex flex-col">
-        <h2 id="services-title" className="text-[15px] leading-5 font-bold text-ink">
-          Your services
-        </h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="services-title" className="text-[15px] leading-5 font-bold text-ink">
+            Your services
+          </h2>
+          <Link href="/services" className={`${link} text-[14px]`}>
+            Choose from the list
+          </Link>
+        </div>
         {services.length === 0 && (
           <p className="mt-2 text-[15px] leading-[22px] text-ink-2">None yet. Add the apps, shops and services you use.</p>
         )}
@@ -139,6 +153,28 @@ export function AccountView({
         )}
       </section>
 
+      {progress.some((p) => p.incidents.length) && (
+        <section aria-labelledby="ticked-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10" data-slot="ticked">
+          <h2 id="ticked-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+            Steps you have started
+          </h2>
+          <ul className="mt-4 flex flex-col">
+            {progress.flatMap((p) =>
+              p.incidents.map((i) => (
+                <li key={`${p.name}-${i.id}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3 text-[15px] leading-[22px]">
+                  <Link href={`/events/${i.id}`} className={`${link} min-w-0 flex-1`}>
+                    {i.headline}
+                  </Link>
+                  <span className="text-[13px] text-ink-3 tabular">
+                    {p.name} · {i.handled ? "Handled" : `${i.done_count} of ${i.total} done`}
+                  </span>
+                </li>
+              )),
+            )}
+          </ul>
+        </section>
+      )}
+
       <section id="account" aria-labelledby="account-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10">
         <h2 id="account-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
           Your account
@@ -149,6 +185,29 @@ export function AccountView({
             What we keep
           </Link>
         </p>
+
+        <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Your name on shared links</h3>
+        <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
+          When you share an incident, the link can say it is from you. Leave it empty to share without a name.
+        </p>
+        <form method="post" action="/api/account/display-name" className="mt-3 flex flex-wrap items-center gap-2" data-slot="display-name">
+          <input type="hidden" name="csrf" value={csrf} />
+          <label className="sr-only" htmlFor="display-name">
+            Display name
+          </label>
+          <input
+            id="display-name"
+            name="display_name"
+            defaultValue={account.display_name ?? ""}
+            maxLength={40}
+            autoComplete="given-name"
+            placeholder="For example, Sam"
+            className={`${field} w-64 max-w-full`}
+          />
+          <button type="submit" className={command}>
+            Save name
+          </button>
+        </form>
 
         <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Where you are signed in</h3>
         <ul aria-label="Sessions" className="mt-2 flex flex-col">
