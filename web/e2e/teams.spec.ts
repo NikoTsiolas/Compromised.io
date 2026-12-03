@@ -102,6 +102,8 @@ test("an owner makes a team, adds a tool and a Slack channel whose address is ne
   await page.locator("[data-slot=add-channel]").getByRole("button", { name: "Connect" }).click();
   await expect(page.locator("[data-slot=team-said]")).toHaveText("That is a Slack address. Choose Slack, or paste the address Microsoft Teams gave you.");
   await expect(page.locator("[data-slot=post-preview]")).toContainText("A post looks like this");
+  // how many to expect, from the real 30-day count at the team's levels
+  await expect(page.locator("[data-slot=post-rate]")).toHaveText(/^(No posts in the last 30 days at your settings|About \d+ (posts? a week|a month) at the last 30 days' rate)\.$/);
 
   // A web address is refused as a tool's name, with the API's own words.
   await page.getByLabel("Add a tool").fill("https://example.com");

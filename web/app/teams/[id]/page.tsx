@@ -14,6 +14,7 @@ import { X } from "lucide-react";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { LocalTime } from "@/components/feed/local-time";
 import { VerdictTag } from "@/components/incident/verdict-tag";
+import { VERDICT } from "@/lib/incident";
 import { command, field } from "@/components/log/controls";
 import { AppShell } from "@/components/shell/app-shell";
 import { accountApi } from "@/lib/account";
@@ -322,12 +323,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                       copy the address it gives you.
                     </p>
                   </details>
-                  <div className="rounded-[12px] border border-rule p-3 text-[0.8125rem] leading-[1.125rem]" data-slot="post-preview">
-                    <p className="text-ink-3">A post looks like this:</p>
-                    <p className="mt-1.5 font-bold text-ink">Act now · {s?.incidents[0]?.headline ?? "Acme Payroll confirms breach of customer database"}</p>
-                    <p className="text-ink-2">Your tool: {s?.incidents[0]?.tools[0] ?? team.tools[0]?.name ?? "Acme Payroll"}</p>
-                    <p className="text-ink-2 underline decoration-rule underline-offset-4">Open on Compromised</p>
-                  </div>
+                  <PostPreview summary={s} levels={team.delivery.chat_levels} fallbackTool={team.tools[0]?.name} />
                 </form>
               )}
             </Side>
@@ -373,5 +369,39 @@ function Act({ action, hidden, name, value, label }: { action: string; hidden: R
         {label}
       </button>
     </form>
+  );
+}
+
+/** A channel post as it will look, from a real incident at a level the team posts, and how many
+ * to expect at the last 30 days' rate (round 4 audit: the sample said "Act now" over a Worth
+ * checking incident). With no such incident, an example that says it is one. */
+function PostPreview({ summary, levels, fallbackTool }: { summary: TeamSummary | null; levels: VerdictLevel[]; fallbackTool?: string }) {
+  const real = summary
+    ? [...summary.incidents]
+        .filter((i) => i.verdict && levels.includes(i.verdict))
+        .sort((a, b) => ORDER.indexOf(a.verdict!) - ORDER.indexOf(b.verdict!))[0]
+    : undefined;
+  const posted = summary ? levels.reduce((sum, l) => sum + (summary.by_verdict[l] ?? 0), 0) : null;
+  const perWeek = summary && posted !== null ? (posted * 7) / summary.period.days : null;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="rounded-[12px] border border-rule p-3 text-[0.8125rem] leading-[1.125rem]" data-slot="post-preview">
+        <p className="text-ink-3">{real ? "A post looks like this:" : "A post looks like this (an example, not a real incident):"}</p>
+        <p className="mt-1.5 font-bold text-ink">
+          {real ? VERDICT[real.verdict!].label : "Act now"} · {real?.headline ?? "Acme Payroll confirms breach of customer database"}
+        </p>
+        <p className="text-ink-2">Your tool: {real?.tools[0] ?? fallbackTool ?? "Acme Payroll"}</p>
+        <p className="text-ink-2 underline decoration-rule underline-offset-4">Open on Compromised</p>
+      </div>
+      {perWeek !== null && (
+        <p className="text-[0.8125rem] leading-[1.125rem] text-ink-2" data-slot="post-rate">
+          {posted === 0
+            ? `No posts in the last ${summary!.period.days} days at your settings.`
+            : perWeek < 1
+              ? `About ${Math.max(1, Math.round((posted * 30) / summary!.period.days))} a month at the last ${summary!.period.days} days' rate.`
+              : `About ${Math.round(perWeek)} ${Math.round(perWeek) === 1 ? "post" : "posts"} a week at the last ${summary!.period.days} days' rate.`}
+        </p>
+      )}
+    </div>
   );
 }
