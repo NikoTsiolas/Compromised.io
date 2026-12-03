@@ -24,7 +24,7 @@ import { LogoChip, OrgText } from "@/components/event/logo-chip";
 import { ShowMore } from "@/components/event/show-more";
 import { LocalTime } from "@/components/feed/local-time";
 import { AiLabel } from "@/components/feed/story-parts";
-import { Involved } from "@/components/incident/involved";
+import { Involved, InvolvedLine } from "@/components/incident/involved";
 import { Reactions } from "@/components/incident/reactions";
 import { ShareBox } from "@/components/incident/share-box";
 import { Record, Related, Reports } from "@/components/incident/side";
@@ -97,7 +97,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               </>
             )}
           </p>
-          <div className="mt-6">
+          <div className="mt-5 sm:mt-6">
             <IncidentActions
               item={item}
               extras={{
@@ -124,15 +124,18 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
       </header>
 
       {detail.verdict && (
-        <div className="mt-8">
+        <div className="mt-4 sm:mt-8">
           <Verdict verdict={detail.verdict} customersOf={customersOf} reports={item.sources.length} />
         </div>
       )}
 
+      {/* What to do beside the side column; then the story across the full width in two columns,
+          so the page uses its width all the way down (the owner has asked for no empty half).
+          On a phone: what to do, the story, then the side column. */}
       <div
         className={cn(
           "grid grid-cols-1 gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]",
-          detail.verdict ? "mt-10" : "mt-10 border-t border-rule pt-10",
+          detail.verdict ? "mt-6 sm:mt-10" : "mt-10 border-t border-rule pt-10",
         )}
       >
         <div className="flex min-w-0 max-w-[760px] flex-col gap-14">
@@ -149,7 +152,24 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
             </div>
           )}
+        </div>
 
+        <aside aria-label="About this incident" className="flex min-w-0 flex-col gap-10 max-lg:order-last">
+          {subject && (
+            <section aria-labelledby="event-affected" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-section="event-affected">
+              <h2 id="event-affected" className="mb-3 text-[15px] leading-[22px] font-bold text-ink">
+                Are you affected?
+              </h2>
+              <Affected item={item} services={reader.services} />
+            </section>
+          )}
+          {detail.organisation_history && <Record history={detail.organisation_history} />}
+          {detail.related && detail.related.length > 0 && <Related related={detail.related} />}
+          <ShareBox path={eventPath(Number(item.id))} customersOf={customersOf} />
+          <Reports item={item} />
+        </aside>
+
+        <div className="grid min-w-0 grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:col-span-2 lg:grid-cols-2" data-slot="story">
           <Part id="event-what" title="What happened">
             {a.what ? (
               <>
@@ -172,29 +192,34 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             ) : (
               <p className="text-[16px] leading-[25px] text-ink-2">The sources give no more detail than the headline.</p>
             )}
+            {/* With no kind of data named, what was involved is one line here, never a heading
+                over a blank. A flaw in a product says what it is in its steps instead. */}
+            {detail.impact && !detail.impact.data_types.length && item.isIncident !== false && Boolean(item.victims?.length) && (
+              <InvolvedLine impact={detail.impact} />
+            )}
           </Part>
-
-          {/* Data is asked about only where something or someone was hit; a flaw in a product
-              says what it is under "How sure this is" and in its steps. */}
-          {detail.impact &&
-            item.isIncident !== false &&
-            (detail.impact.data_types.length > 0 || detail.impact.audience.value !== "unknown" || Boolean(item.victims?.length)) && (
-            <Part id="event-involved" title="What was involved">
-              <Involved impact={detail.impact} />
-            </Part>
-          )}
 
           <Part id="event-sure" title="How sure this is">
             <Sure item={item} a={a} sureTerm={sureTerm} confirmed={confirmed} />
           </Part>
 
-          <Part id="event-timeline" title="Timeline" aside={`${item.sources.length} ${item.sources.length === 1 ? "report" : "reports"}`}>
-            <Timeline item={item} />
-          </Part>
+          {detail.impact && detail.impact.data_types.length > 0 && (
+            <div className="lg:col-span-2">
+              <Part id="event-involved" title="What was involved">
+                <Involved impact={detail.impact} />
+              </Part>
+            </div>
+          )}
+
+          <div className={cn(!item.cves?.length && "lg:col-span-2")}>
+            <Part id="event-timeline" title="Timeline" aside={`${item.sources.length} ${item.sources.length === 1 ? "report" : "reports"}`}>
+              <Timeline item={item} />
+            </Part>
+          </div>
 
           {item.cves && item.cves.length > 0 && <Technical item={item} />}
 
-          <div className="border-t border-rule pt-8">
+          <div className="border-t border-rule pt-8 lg:col-span-2">
             <Reactions
               event={Number(item.id)}
               counts={detail.reactions ?? NO_REACTIONS}
@@ -204,21 +229,6 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             />
           </div>
         </div>
-
-        <aside aria-label="About this incident" className="flex min-w-0 flex-col gap-10">
-          {subject && (
-            <section aria-labelledby="event-affected" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-section="event-affected">
-              <h2 id="event-affected" className="mb-3 text-[15px] leading-[22px] font-bold text-ink">
-                Are you affected?
-              </h2>
-              <Affected item={item} services={reader.services} />
-            </section>
-          )}
-          {detail.organisation_history && <Record history={detail.organisation_history} />}
-          {detail.related && detail.related.length > 0 && <Related related={detail.related} />}
-          <ShareBox path={eventPath(Number(item.id))} customersOf={customersOf} />
-          <Reports item={item} />
-        </aside>
       </div>
 
       <div

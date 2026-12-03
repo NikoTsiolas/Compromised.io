@@ -12,13 +12,15 @@ import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { NewEventsBar } from "@/components/bencho-pro/new-events-bar";
 import { MarkSeen } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { HomeView } from "@/components/home/home-view";
-import { accountApi, currentSession } from "@/lib/account";
+import { YourHome, type YourHomeData } from "@/components/home/your-home";
+import { accountApi, currentSession, type Service } from "@/lib/account";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import { AppShell } from "@/components/shell/app-shell";
 import { listEvents, type EventPage } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { withLogo } from "@/lib/logos";
+import { leadSteps, pickLead } from "@/lib/your-home";
 
 // The brand's social image, for the first page only (app/brand-image/route.tsx).
 export const metadata: Metadata = {
@@ -59,14 +61,27 @@ export default function Home() {
 
 const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 
-/** A signed-in reader's curated feed (#24), or null when signed out or it cannot be read: the
- * first page then shows the general rows only. Never cached (the API answers no-store). */
-async function yours() {
+/** What Home's top part needs for a signed-in reader (v1 layouts, #29): their services, the
+ * incidents touching them (each with its reasons), the one that most asks something of them and
+ * its steps, and the display name they chose. Null when signed out or it cannot be read: the
+ * browser's own list then drives that part (components/home/your-home.tsx). Never cached. */
+async function yours(): Promise<YourHomeData | null> {
   const session = await currentSession();
   if (!session) return null;
-  const feed = await orNull(accountApi("/v1/account/feed", { session }));
-  if (feed?.status !== 200) return null;
-  return (feed.body as EventPage).events.map(toFeedItem).map(withLogo);
+  const [me, services, feed] = await Promise.all([
+    orNull(accountApi("/v1/account", { session })),
+    orNull(accountApi("/v1/account/services", { session })),
+    orNull(accountApi("/v1/account/feed", { session })),
+  ]);
+  if (me?.status !== 200 || services?.status !== 200) return null;
+  const items = feed?.status === 200 ? (feed.body as EventPage).events.map(toFeedItem).map(withLogo) : [];
+  const lead = pickLead(items);
+  return {
+    services: (services.body as { services: Service[] }).services.map((s) => s.name),
+    items,
+    lead: lead ? await leadSteps(lead.id, session) : null,
+    displayName: (me.body as { display_name?: string | null }).display_name ?? null,
+  };
 }
 
 async function FirstPage() {
@@ -89,6 +104,7 @@ async function FirstPage() {
   const loaded = await lists;
   const views = Object.fromEntries(ROW_TABS.map((tab, i) => [tab, asItems(loaded[i])]));
   const newest = items[0];
+  const mine = await curated;
   return (
     <>
       <MarkSeen ids={items.map((i) => i.id)} />
@@ -98,7 +114,10 @@ async function FirstPage() {
         newestPublishedAt={newest?.publishedAt ?? null}
         quietLine={false}
       />
-      <HomeView items={items} views={views} yours={await curated} />
+      {/* the reader's services and what asks something of them, then everything else; an
+          incident already shown up there is not shown again below */}
+      <YourHome signedIn={mine} />
+      <HomeView items={items} views={views} exclude={mine ? mine.items.slice(0, 7).map((i) => i.id) : []} />
     </>
   );
 }

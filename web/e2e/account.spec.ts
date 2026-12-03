@@ -144,9 +144,11 @@ test("signed in with services, the first page leads with the reader's own feed",
     await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText(name);
   }
 
+  // v1 layouts (#29): Home leads with the reader's services and For you, with its reasons.
   await page.goto("/");
-  const row = page.getByRole("region", { name: "For your services" });
-  await expect(row).toBeVisible();
-  await expect(row.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/my-services");
-  await expect(page.getByRole("heading", { name: "Affects services people use most" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Your services" })).toBeVisible();
+  const forYou = page.getByRole("region", { name: "For you" });
+  await expect(forYou).toBeVisible();
+  await expect(forYou.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/my-services");
+  await expect(forYou.locator("[data-slot=because]").first()).toContainText("Because you use");
 });

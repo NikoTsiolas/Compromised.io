@@ -21,6 +21,7 @@ export function HomeView({
   items,
   views,
   yours = null,
+  exclude = [],
   now,
 }: {
   /** The API's own list of incidents (all tabs' "all"), newest first. */
@@ -30,9 +31,11 @@ export function HomeView({
   /** A signed-in reader's curated feed (#24: incidents involving their services), newest first;
    * null when signed out or with no services. Its row leads; the general rows follow. */
   yours?: FeedItem[] | null;
+  /** Incidents the page already shows above (the reader's own), left out here. */
+  exclude?: string[];
   now?: Date;
 }) {
-  const all = pool(items, views);
+  const all = pool(items, views).filter((i) => !exclude.includes(i.id));
   const byTab = (tab: string) => (views?.[tab] ?? all.filter((i) => (i.tabs ?? []).includes(tab)));
   const newest = (list: FeedItem[]) =>
     [...list].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));

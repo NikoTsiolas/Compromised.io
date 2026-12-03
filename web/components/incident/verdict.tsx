@@ -21,7 +21,7 @@ export function Verdict({ verdict, customersOf, reports }: { verdict: VerdictDat
       aria-labelledby="verdict-level"
       data-slot="verdict"
       data-level={verdict.level}
-      className="verdict grid grid-cols-1 gap-x-12 gap-y-3 border-t-[3px] border-b border-b-rule pt-6 pb-7 md:grid-cols-[minmax(240px,auto)_minmax(0,1fr)]"
+      className="verdict grid grid-cols-1 gap-x-12 gap-y-3 border-t-[3px] border-b border-b-rule pt-5 pb-6 sm:pt-6 sm:pb-7 md:grid-cols-[minmax(240px,auto)_minmax(0,1fr)]"
     >
       <div className="flex items-start gap-3.5">
         <span

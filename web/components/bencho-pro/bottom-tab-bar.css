@@ -11,6 +11,16 @@
   justify-content: center;
   padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
   pointer-events: none;
+  transition: transform var(--motion-base) cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Out of the way while the reader scrolls down (bottom-tab-bar.tsx); back with focus. */
+.tbb-dock[data-away]:not(:focus-within) {
+  transform: translateY(calc(100% + 8px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tbb-dock {
+    transition: none;
+  }
 }
 /* Desktop has the left column instead. */
 @media (min-width: 1024px) {

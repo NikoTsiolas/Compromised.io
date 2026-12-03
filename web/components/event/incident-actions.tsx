@@ -123,7 +123,7 @@ export function IncidentActions({ item, extras }: { item: FeedItem; extras?: Pla
           </li>
         </ul>
       </div>
-      <p role="status" className="min-h-5 text-[13px] leading-5 text-ink-2">
+      <p role="status" className="min-h-5 text-[13px] leading-5 text-ink-2 empty:min-h-0">
         {said ?? ""}
       </p>
     </div>

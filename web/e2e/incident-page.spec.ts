@@ -7,12 +7,9 @@
 // Adobe breach (whose steps and reactions only the counting test touches), the real Okta story
 // (research, no one hit, no verdict). Signed in through the development mail sink, as
 // account.spec.ts does; no email is ever sent.
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-
 import type { Browser, BrowserContextOptions } from "@playwright/test";
 
-import { mailSinkDir } from "./env";
+import { signInWith } from "./sign-in";
 import { servePublisherImages } from "./images";
 import { expect, offline, test, type Page } from "./test";
 
@@ -54,30 +51,6 @@ const NOT_ABOUT_YOU = /(?<!says )you (are|were|may be) (affected|compromised|exp
 
 const VERDICTS = ["Act now", "Worth checking", "No action needed", "Not enough known yet"];
 
-async function signInWith(page: Page, services: string[] = []) {
-  const address = `sections-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await page.goto("/sign-in");
-  await page.getByLabel("Email address").fill(address);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByRole("status")).toContainText("Check your email");
-  let link: string | undefined;
-  for (let attempt = 0; attempt < 50 && !link; attempt++) {
-    for (const name of (await readdir(mailSinkDir).catch(() => [] as string[])).sort().reverse()) {
-      const message = JSON.parse(await readFile(join(mailSinkDir, name), "utf8"));
-      if (message.to === address) link = /http:\/\/\S+\/sign-in\/link#token=[A-Za-z0-9_-]+/.exec(message.text)?.[0];
-      if (link) break;
-    }
-    if (!link) await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  await page.goto(link!);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByTestId("account-email")).toHaveText(address);
-  for (const name of services) {
-    await page.getByLabel("Add a service").fill(name);
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText(name);
-  }
-}
 
 test("an incident reads top to bottom: headline, who was hit, the actions, the verdict, then what to do first", async ({ page }) => {
   await open(page, ONEPASSWORD);
@@ -96,8 +69,9 @@ test("an incident reads top to bottom: headline, who was hit, the actions, the v
 
   // The main column leads with what to do; the side column holds the rest.
   const article = main.getByRole("article");
-  const parts = await article.locator(":scope > div > div > section > div > h2").allTextContents();
-  expect(parts).toEqual(["What to do", "What happened", "What was involved", "How sure this is", "Timeline"]);
+  // (The story spans the full width below, in two columns from 1024px.)
+  const parts = await article.locator("section[data-section] > div > h2").allTextContents();
+  expect(parts).toEqual(["What to do", "What happened", "How sure this is", "What was involved", "Timeline"]);
   const side = await article.getByRole("complementary", { name: "About this incident" }).locator("h2").allTextContents();
   expect(side[0]).toBe("Are you affected?");
   expect(side).toContain("Read the reports 3");
@@ -221,12 +195,19 @@ test("what was involved names each kind of data with the outlet that says so", a
   for (const tile of await tiles.all()) await expect(tile).toContainText(/Says \S/);
 });
 
-test("on a phone, what to do comes before the side column", async ({ browser }) => {
+test("on a phone, what to do and the story come before the side column, and the tab bar steps aside as the reader scrolls down", async ({ browser }) => {
   const page = await reader(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await open(page, ONEPASSWORD);
   const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
   expect(await top("[data-slot=verdict]")).toBeLessThan(await top("[data-section=event-do]"));
   expect(await top("[data-section=event-do]")).toBeLessThan(await top("[data-section=event-reports]"));
+  expect(await top("[data-section=event-timeline]")).toBeLessThan(await top("[data-section=event-reports]"));
+  const bar = page.getByRole("navigation", { name: "Tab bar" });
+  await expect(bar).toBeInViewport();
+  await page.mouse.wheel(0, 600);
+  await expect(bar).not.toBeInViewport();
+  await page.mouse.wheel(0, -200);
+  await expect(bar).toBeInViewport();
   const box = (await section(page, "event-do").getByRole("checkbox").first().boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(24);
 });

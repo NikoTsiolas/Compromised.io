@@ -48,3 +48,24 @@ export function Involved({ impact }: { impact: Impact }) {
     </div>
   );
 }
+
+/** What was involved when no kind of data is named: one quiet line (and who it concerns, when a
+ * source says), folded into What happened rather than a heading over a blank. */
+export function InvolvedLine({ impact }: { impact: Impact }) {
+  const audience = impact.audience.value !== "unknown" ? impact.audience : null;
+  const none = impact.customer_data.value === "no" ? impact.customer_data : null;
+  return (
+    <p className="mt-4 text-[15px] leading-[23px] text-ink-3" data-slot="involved-line">
+      {none
+        ? `No customer data, the company says${none.publisher ? ` (via ${none.publisher})` : ""}.`
+        : "What data was involved: not stated yet."}
+      {audience && (
+        <>
+          {" "}
+          It concerns {audience.label.toLowerCase()}
+          {audience.publisher ? `, says ${audience.publisher}` : ""}.
+        </>
+      )}
+    </p>
+  );
+}

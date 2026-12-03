@@ -9,7 +9,9 @@
 // concentric tile. Changed: these are links to places with their own URLs, so it is a <nav>
 // with aria-current instead of a tablist, and every item keeps its name for screen readers;
 // colours mapped to our tokens; the bar floats above the page's safe area, and the page reserves
-// its height so it never covers the last post.
+// its height so it never covers the last post. Added for v1 (#29): it steps out of the way while
+// the reader scrolls down a page and comes back as soon as they scroll up, reach the top or the
+// end, or move focus into it, so at rest it does not sit over a step's tickbox or title.
 import { ChartNoAxesColumn, House, ListChecks, Newspaper, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
@@ -89,8 +91,33 @@ export function BottomTabBar({ current, menu }: { current?: string; menu?: React
     return () => cancelAnimationFrame(raf);
   }, [on, zeta]);
 
+  const dock = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const end = y + window.innerHeight >= document.documentElement.scrollHeight - 24;
+        const away = y > 120 && y > last + 2 && !end;
+        const back = y < last - 2 || y <= 120 || end;
+        if (dock.current && !dock.current.contains(document.activeElement)) {
+          if (away) dock.current.dataset.away = "";
+          else if (back) delete dock.current.dataset.away;
+        }
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <nav aria-label="Tab bar" className="tbb-dock">
+    <nav ref={dock} aria-label="Tab bar" className="tbb-dock">
       <div className="tbb">
         <span ref={tile} className="tbb-tile" aria-hidden="true" />
         {ITEMS.map(({ id, label, href, Icon }, i) => (

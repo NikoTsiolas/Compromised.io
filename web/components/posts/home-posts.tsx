@@ -3,6 +3,7 @@
 // small picture-and-title rows beside it, then titled rows of cards). Each says the four things a
 // post always says, in the same order and in plain words, read from lib/post.ts: what happened,
 // who is affected, how sure we are, what to do. The headline links to the incident's page.
+import { VerdictTag } from "@/components/incident/verdict-tag";
 import Link from "next/link";
 
 import { LocalTime } from "@/components/feed/local-time";
@@ -110,6 +111,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                       a.headline
                     )}
                   </h3>
+                  {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
                   <p className="text-[13px] leading-[18px] text-ink-3">
                     {a.sure ? (
                       <span className={a.sure.claimed ? "text-red-ink" : undefined}>{a.sure.words}</span>
@@ -147,6 +149,7 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
           a.headline
         )}
       </h3>
+      {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} className="mt-2" />}
       {a.what && (
         <p className="mt-1.5 line-clamp-2 text-[14px] leading-5 text-ink-2" data-slot="what">
           {a.what.ai && <AiLabel />}

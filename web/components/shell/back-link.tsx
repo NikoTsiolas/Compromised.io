@@ -51,6 +51,7 @@ export function placeName(path: string): string {
   const names: Record<string, string> = {
     "/everything": "Everything",
     "/my-services": "My services",
+    "/services": "Your services",
     "/trends": "Trends",
     "/terminology": "Terminology",
     "/about": "About",

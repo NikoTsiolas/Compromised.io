@@ -6,6 +6,7 @@ import type { NextRequest } from "next/server";
 
 import { accountApi, SESSION_COOKIE } from "@/lib/account";
 import { REACTION_KINDS, type ReactionKind } from "@/lib/api";
+import { fromThisSite } from "@/lib/origin";
 import { readerAddress } from "@/lib/reader";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -56,17 +57,4 @@ export async function POST(request: NextRequest) {
 
 function bad() {
   return Response.json({ error: "Bad request" }, { status: 400, headers: NO_STORE });
-}
-
-function fromThisSite(request: NextRequest): boolean {
-  const site = request.headers.get("sec-fetch-site");
-  if (site !== null) return site === "same-origin";
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (origin === null || origin === "null" || host === null) return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
 }
