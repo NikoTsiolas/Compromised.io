@@ -14,6 +14,7 @@
 // page must look finished with no verdict, no guidance and nothing known about what was taken.
 // Every string from the API is rendered as React text, never as HTML. Nothing here says a reader
 // is compromised, and nothing says an organisation was hit unless a source's roles do (#22).
+import { Database, Gauge, Hash, History, ListChecks, Newspaper, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -75,7 +76,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const place = Boolean(detail.organisation_country && COUNTRY_POINTS[detail.organisation_country.code]);
 
   return (
-    <article aria-labelledby="event-title" className="flex flex-col">
+    <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
       <header
         className={cn("grid grid-cols-1 gap-x-12 gap-y-6", (picture || place) && "xl:grid-cols-[minmax(0,1fr)_380px]")}
         data-slot="header"
@@ -154,6 +155,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           <Part
             id="event-do"
             title="What to do"
+            icon={ListChecks}
+            tone="done"
             aside={stepsCount > 0 ? `${stepsCount} ${stepsCount === 1 ? "step" : "steps"}` : undefined}
           >
             <Steps event={Number(item.id)} guidance={guidance} advice={advice} progress={detail.progress ?? null} csrf={reader.csrf} />
@@ -167,25 +170,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               <PlaceGlobe country={detail.organisation_country} organisation={placeOf} level={detail.verdict?.level} size={132} />
             </div>
           )}
-        </div>
-
-        <aside aria-label="About this incident" className="flex min-w-0 flex-col gap-10 max-lg:order-last">
-          {subject && (
-            <section aria-labelledby="event-affected" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-section="event-affected">
-              <h2 id="event-affected" className="mb-3 text-[15px] leading-[22px] font-bold text-ink">
-                Are you affected?
-              </h2>
-              <Affected item={item} services={reader.services} />
-            </section>
-          )}
-          {detail.organisation_history && <Record history={detail.organisation_history} />}
-          {detail.related && detail.related.length > 0 && <Related related={detail.related} />}
-          <ShareBox path={eventPath(Number(item.id))} customersOf={customersOf} />
-          <Reports item={item} />
-        </aside>
-
-        <div className="grid min-w-0 grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:col-span-2 lg:grid-cols-2" data-slot="story">
-          <Part id="event-what" title="What happened">
+          <Part id="event-what" title="What happened" icon={Newspaper}>
             {a.what ? (
               <>
                 <ShowMore lines={8}>
@@ -214,20 +199,38 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             )}
           </Part>
 
-          <Part id="event-sure" title="How sure this is">
+          <Part id="event-sure" title="How sure this is" icon={Gauge} tone="evidence">
             <Sure item={item} a={a} confirmed={confirmed} />
           </Part>
 
+        </div>
+
+        <aside aria-label="About this incident" className="flex min-w-0 flex-col gap-10 max-lg:order-last">
+          {subject && (
+            <section aria-labelledby="event-affected" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-section="event-affected">
+              <h2 id="event-affected" className="mb-3 text-[15px] leading-[22px] font-bold text-ink">
+                Are you affected?
+              </h2>
+              <Affected item={item} services={reader.services} />
+            </section>
+          )}
+          {detail.organisation_history && <Record history={detail.organisation_history} />}
+          {detail.related && detail.related.length > 0 && <Related related={detail.related} />}
+          <ShareBox path={eventPath(Number(item.id))} customersOf={customersOf} />
+          <Reports item={item} />
+        </aside>
+
+        <div className="grid min-w-0 grid-cols-1 gap-x-16 gap-y-14 border-t border-rule pt-12 lg:col-span-2 lg:grid-cols-2" data-slot="story">
           {detail.impact && detail.impact.data_types.length > 0 && (
             <div className="lg:col-span-2">
-              <Part id="event-involved" title="What was involved">
+              <Part id="event-involved" title="What was involved" icon={Database} tone="verdict">
                 <Involved impact={detail.impact} />
               </Part>
             </div>
           )}
 
           <div className={cn(!item.cves?.length && "lg:col-span-2")}>
-            <Part id="event-timeline" title="Timeline" aside={`${item.sources.length} ${item.sources.length === 1 ? "report" : "reports"}`}>
+            <Part id="event-timeline" title="Timeline" icon={History} tone="evidence" aside={`${item.sources.length} ${item.sources.length === 1 ? "report" : "reports"}`}>
               <Timeline item={item} />
             </Part>
           </div>
@@ -313,8 +316,9 @@ function Sure({ item, a, confirmed }: { item: FeedItem; a: Answer; confirmed: bo
       ),
     });
   return (
-    <div className="flex flex-col gap-5" data-slot="sure">
+    <div className="grid grid-cols-1 items-start gap-x-8 gap-y-5 sm:grid-cols-[minmax(0,300px)_minmax(0,1fr)]" data-slot="sure">
       {item.trust && <ScoreGauge score={item.trust.score} band={item.trust.label} />}
+      <div className="flex min-w-0 flex-col gap-4">
       {a.sure && item.trust && (
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
           <p className="flex items-baseline gap-3 text-[14px] leading-5 text-ink-3">
@@ -348,6 +352,7 @@ function Sure({ item, a, confirmed }: { item: FeedItem; a: Answer; confirmed: bo
           ))}
         </dl>
       )}
+      </div>
     </div>
   );
 }
@@ -355,15 +360,14 @@ function Sure({ item, a, confirmed }: { item: FeedItem; a: Answer; confirmed: bo
 /** Timeline: every report, in the order they were published, at the time they were published. */
 function Timeline({ item }: { item: FeedItem }) {
   return (
-    <ol aria-label="Timeline" className="flex max-w-[820px] flex-col">
+    <ol aria-label="Timeline" className="timeline flex max-w-[820px] flex-col">
       {item.sources.map((source) => (
-        <li
-          key={source.url}
-          className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-rule py-4 text-[15px] leading-[22px] first:border-t-0 first:pt-0 sm:grid-cols-[176px_minmax(0,1fr)]"
-        >
-          <LocalTime iso={source.publishedAt} style="day-time" className="text-[14px] leading-[22px] text-ink-3 tabular" />
+        <li key={source.url} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 pb-5 text-[15px] leading-[22px] last:pb-0">
+          <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-(--c-heat-3)")} />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-[13px] leading-[18px] text-ink-3">
+              <LocalTime iso={source.publishedAt} style="day-time" className="tabular" />
+              {" · "}
               {source.claim ? "Attacker claim, via " : ""}
               {source.publisher}
             </span>
@@ -382,7 +386,7 @@ function Timeline({ item }: { item: FeedItem }) {
 function Technical({ item }: { item: FeedItem }) {
   const cves = item.cves ?? [];
   return (
-    <Part id="event-technical" title="Technical details">
+    <Part id="event-technical" title="Technical details" icon={Hash}>
       <ul aria-label="CVE identifiers" className="flex flex-col text-[15px] leading-[22px]">
         {cves.map((id) => (
           <li
@@ -415,11 +419,31 @@ function Technical({ item }: { item: FeedItem }) {
 }
 
 /** One named part of the page: a heading over its content, with a quiet count beside it. */
-function Part({ id, title, aside, children }: { id: string; title: string; aside?: string; children: ReactNode }) {
+function Part({
+  id,
+  title,
+  aside,
+  icon: Icon,
+  tone = "ink",
+  children,
+}: {
+  id: string;
+  title: string;
+  aside?: string;
+  icon?: LucideIcon;
+  /** The colour of what the part is about: done green, evidence blue, the verdict's hue, or ink. */
+  tone?: "done" | "evidence" | "verdict" | "ink";
+  children: ReactNode;
+}) {
   return (
     <section id={`${id}-part`} aria-labelledby={id} className="scroll-mt-6" data-section={id}>
-      <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id={id} className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 id={id} className="flex items-center gap-2.5 text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+          {Icon && (
+            <span aria-hidden className="part-mark grid size-8 flex-none place-items-center rounded-[9px] text-background" data-tone={tone}>
+              <Icon className="size-[18px]" strokeWidth={2} />
+            </span>
+          )}
           {title}
         </h2>
         {aside && <span className="text-[14px] leading-5 text-ink-3 tabular">{aside}</span>}

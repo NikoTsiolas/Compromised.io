@@ -404,9 +404,9 @@ body { background: var(--c-shell); }
    and in its mark, nowhere else. */
 .verdict { border-top-color: var(--verdict, var(--c-ink-3)); }
 [data-slot="verdict-tag"].verdict { border-top-color: transparent; }
-.verdict[data-level="act_now"] { --verdict: var(--c-verdict-act); }
-.verdict[data-level="worth_checking"] { --verdict: var(--c-verdict-check); }
-.verdict[data-level="no_action"] { --verdict: var(--c-verdict-clear); }
+[data-level="act_now"] { --verdict: var(--c-verdict-act); }
+[data-level="worth_checking"] { --verdict: var(--c-verdict-check); }
+[data-level="no_action"] { --verdict: var(--c-verdict-clear); }
 .verdict-mark { background: var(--verdict); }
 
 /* Below 1024px a focused control scrolls clear of the floating tab bar. */
@@ -416,3 +416,15 @@ body { background: var(--c-shell); }
 .place-globe[data-level="act_now"] { --glb-mark: var(--c-verdict-act); }
 .place-globe[data-level="worth_checking"] { --glb-mark: var(--c-verdict-check); }
 .place-globe[data-level="no_action"] { --glb-mark: var(--c-verdict-clear); }
+
+/* A part's mark on the incident page: a solid square in the colour of what the part is about
+   (done green for steps, evidence blue for how sure and the timeline, the verdict's hue for
+   what was involved), never a fill behind text. */
+.part-mark { background: var(--c-ink-2); }
+.part-mark[data-tone="done"] { background: var(--c-verdict-clear); }
+.part-mark[data-tone="evidence"] { background: var(--c-heat-3); }
+.part-mark[data-tone="verdict"] { background: var(--verdict, var(--c-ink-2)); }
+/* the timeline's dots on one hairline */
+.timeline > li:not(:last-child)::before {
+  content: ""; position: absolute; left: 5.5px; top: 20px; bottom: 2px; width: 1px; background: var(--c-rule);
+}

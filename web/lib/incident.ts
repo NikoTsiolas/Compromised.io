@@ -70,3 +70,25 @@ export const REACTIONS: { kind: ReactionKind; label: string; icon: LucideIcon }[
 
 /** "1,204": counts are real and shown in full, never rounded into "1.2k". */
 export const count = (n: number) => n.toLocaleString("en-GB");
+
+/** The verdict a kind of data leads to under the API's own rules (pipeline/verdict.py):
+ * passwords, login details, cards and bank details are Act now; ID numbers, health and other
+ * personal details are Worth checking; a company's own files ask nothing of its customers. Its
+ * tile's mark takes that verdict's hue, so the colour means the same thing everywhere. */
+export const DATA_TYPE_LEVEL: Record<string, "act_now" | "worth_checking" | "none"> = {
+  passwords: "act_now",
+  login_details: "act_now",
+  payment_cards: "act_now",
+  bank_details: "act_now",
+  government_id: "worth_checking",
+  health_records: "worth_checking",
+  email_addresses: "worth_checking",
+  names: "worth_checking",
+  phone_numbers: "worth_checking",
+  postal_addresses: "worth_checking",
+  dates_of_birth: "worth_checking",
+  personal_information: "worth_checking",
+  customer_records: "worth_checking",
+  source_code: "none",
+  internal_documents: "none",
+};

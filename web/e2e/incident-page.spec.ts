@@ -294,3 +294,36 @@ test("with no photo, the organisation's logo stands whole on its tile; with no o
     expect(((await t.textContent()) ?? "").trim().length + (await t.locator("img, svg").count())).toBeGreaterThan(0);
   }
 });
+
+// The owner's review of D1 (2026-12-02): "add visuals and such too like add a score we use".
+test("the evidence score is a gauge that reads out, not a control, and says it is about the reports", async ({ page }) => {
+  await open(page, ONEPASSWORD);
+  const gauge = page.getByRole("meter", { name: /^Evidence confidence: how sure the reports are, not how safe anyone is$/ });
+  await expect(gauge).toHaveAttribute("aria-valuenow", "70");
+  await expect(gauge).toHaveAttribute("aria-valuetext", /^70 of 100: Reported by 3 news outlets$/);
+  await expect(page.getByRole("slider")).toHaveCount(0);
+  await expect(gauge).toContainText("Not how serious it is, and not about you.");
+});
+
+test("the organisation's stated country is marked on a globe beside the picture, and said once", async ({ page }) => {
+  await open(page, ONEPASSWORD);
+  const globe = page.getByRole("img", { name: /^Globe showing .+, where 1Password is based$/ });
+  await expect(globe).toBeVisible();
+  await expect(page.locator("[data-slot=place]").first()).toContainText("Based in");
+  await expect(page.locator("main:visible [data-slot=header] [data-slot=kind]")).not.toContainText("Based in");
+  // Research with no organisation's country: no globe, and the page still reads finished.
+  await page.goto("/t/research");
+  await page.getByRole("heading", { name: OKTA }).first().getByRole("link").click();
+  await expect(page.locator("main [data-slot=globe]")).toHaveCount(0);
+});
+
+test("saved ticks are drawn as they are, without replaying the tracker's motion", async ({ page }) => {
+  await open(page, ONEPASSWORD);
+  await section(page, "event-do").getByRole("checkbox").first().click();
+  await expect(section(page, "event-do").locator("[data-slot=tracker]")).toHaveAttribute("data-live", "true");
+  await page.reload();
+  const tracker = section(page, "event-do").locator("[data-slot=tracker]");
+  await expect(tracker.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
+  await expect(tracker).not.toHaveAttribute("data-live");
+  await expect(tracker.locator("[data-fresh]")).toHaveCount(0);
+});

@@ -5,7 +5,7 @@
 import { CircleHelp } from "lucide-react";
 
 import type { Impact } from "@/lib/api";
-import { DATA_TYPE_ICON } from "@/lib/incident";
+import { DATA_TYPE_ICON, DATA_TYPE_LEVEL } from "@/lib/incident";
 
 export function Involved({ impact }: { impact: Impact }) {
   const audience = impact.audience.value !== "unknown" ? impact.audience : null;
@@ -18,7 +18,14 @@ export function Involved({ impact }: { impact: Impact }) {
             const Icon = DATA_TYPE_ICON[d.id] ?? CircleHelp;
             return (
               <li key={d.id} className="flex min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-4" data-type={d.id}>
-                <Icon aria-hidden className="size-5 text-ink-2" strokeWidth={1.75} />
+                <span
+                  aria-hidden
+                  className="part-mark grid size-9 place-items-center rounded-[10px] text-background"
+                  data-tone={DATA_TYPE_LEVEL[d.id] === "none" ? "ink" : "verdict"}
+                  data-level={DATA_TYPE_LEVEL[d.id] === "none" ? undefined : DATA_TYPE_LEVEL[d.id]}
+                >
+                  <Icon className="size-5" strokeWidth={2} />
+                </span>
                 <span className="flex flex-col gap-0.5">
                   <span className="text-[15px] leading-[21px] font-medium text-ink">{d.label}</span>
                   {d.publisher && (

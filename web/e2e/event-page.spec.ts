@@ -113,9 +113,9 @@ test("the timeline lists every source in publication order at its original time,
   // pubDates: Wed 25 Nov 21:33:33 UTC, Thu 26 Nov 09:42:47 UTC, Thu 26 Nov 16:27:25 +0530. One
   // human format, the zone in the time's title rather than in the line.
   await expect(timeline.getByRole("listitem")).toHaveText([
-    /^26 Nov 2026, 06:33\s*BleepingComputer\s*1Password customer data stolen after employee GitHub account breach$/,
-    /^26 Nov 2026, 18:42\s*Security Affairs\s*1Password Hacked: Customer Names and Emails Copied, Vaults Untouched$/,
-    /^26 Nov 2026, 19:57\s*The Hacker News\s*1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach$/,
+    /^26 Nov 2026, 06:33\s*·\s*BleepingComputer\s*1Password customer data stolen after employee GitHub account breach$/,
+    /^26 Nov 2026, 18:42\s*·\s*Security Affairs\s*1Password Hacked: Customer Names and Emails Copied, Vaults Untouched$/,
+    /^26 Nov 2026, 19:57\s*·\s*The Hacker News\s*1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach$/,
   ]);
   await expect(timeline.locator("time").first()).toHaveAttribute(
     "datetime",

@@ -235,6 +235,8 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 
 **The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; the three verdict hues mark a verdict and nothing else; no further hue enters without the owner.
 
+**The Colour-Means-One-Thing Rule** (2026-12-02, after the owner's "i dont know where to look... not colors and just white black"). Every colour on the incident page answers one question: the verdict hue (amber, blue, green) is how much an incident asks of customers, and marks the verdict, the place on the globe, and each kind of data by the verdict it leads to under the API's rules (passwords and cards amber, personal details blue, company files ink); evidence blue is how sure the reports are (the score gauge's ticks, the timeline's dots, How sure's mark); done green is a step done (the tracker's bar and ticked circles, What to do's mark); red is an attacker claim. Each section heading carries a 32px solid square mark in its colour. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
+
 **The Verdict Rule.** The owner turned down the mocks' tinted verdict band on 2026-12-02 ("no ai vibe coded shit like the background hue colros"). A status is carried by type size and weight, the word itself, a small solid mark and a full-width rule in its hue; no panel, tile or card is filled with a pale tint of a status colour, and no coloured edge runs down one side of a box.
 
 **The Claim Red Rule.** Red marks an attacker claim or a failure and nothing else: never a count, a brand accent, a link or a highlight.
@@ -332,6 +334,11 @@ On the incident page: a source's advice first, quoted and credited; then the gen
 
 ### Share sheet and shared link
 Signed in, Share opens a popover (16px corners, raised): "Who it says it is from" as two bordered choices (an ink border on the chosen one), "Shared by <display name>" by default or "Share anonymously", then Copy link (primary) and Share… (the device's sheet). With no display name, the named choice is disabled and says where to set one (My services). The shared page (/s/<token>) opens with one plain line, "Shared with you by Sam" (or "Shared with you"), under a hairline; then the headline, the verdict, the steps (ticked in the opener's browser) and a link to the full incident; beside it, what Compromised is with Choose your services, the reports and when the link ends. No tinted banner and no note (the API has none).
+
+### Score gauge, progress tracker, dot globe (Bencho Pro, adapted)
+- Score gauge (components/bencho-pro/score-gauge.tsx): evidence confidence as a read-out meter, 0 to 100, ticks on the evidence blue ramp, the API's trust wording as its band, and "How sure the reports are. Not how serious it is, and not about you." under it. It sweeps up once on first sight; the figure is the real score from the first paint. In How sure this is, beside the facts.
+- Progress tracker (progress-tracker.tsx): What to do as one card the width of the main column: "n of m done", a 10px bar in done green, 28px circles, wrapping 17px step titles, time and people as small chips, "Why and where from" behind a disclosure, Mark all as done / Untick all. Saved ticks are drawn as they are; motion plays only for a change made on the page.
+- Dot globe (dot-globe.tsx, place-globe.tsx): the organisation's stated country at the Trends globe's point, a 5px mark and ring in the verdict hue, "Based in" and the name beside it; under the picture on a desktop, after What to do on a phone; none without a country. Turns to the place once, then rests; drag to turn.
 
 ### Reactions
 Hairline pills with a line icon and the word (Useful, Not useful, Thanks, Surprised, Angry, Done), never emoji; a count in ink-3 only when above zero; a pressed reaction takes an ink border on the raised fill. Signed out they are plain counts with "Sign in to react". Views sit beside them, an eye icon and the real count, shown once there are some.
