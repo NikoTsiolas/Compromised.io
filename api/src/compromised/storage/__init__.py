@@ -183,20 +183,24 @@ def event_sharing_a_cve(
     joined by a shared CVE."""
     if not cves or len(cves) >= LIST_CVES:
         return None
-    # The same set of flaws named again within a month (a vendor's later threat brief on the
-    # flaws a news story covered, #137/#166) is the same incident.
-    same = conn.execute(
-        "select event_id from source_records where cves @> %s::text[] and cves <@ %s::text[]"
-        " and published_at between %s and %s"
-        " order by abs(extract(epoch from published_at - %s)), event_id limit 1",
-        (
-            list(cves),
-            list(cves),
-            published_at - SAME_FLAWS_WINDOW,
-            published_at + SAME_FLAWS_WINDOW,
-            published_at,
-        ),
-    ).fetchone()
+    # The same set of two or more flaws named again within a month (a vendor's later threat
+    # brief on the flaws a news story covered, #137/#166) is the same incident. One CVE alone
+    # keeps the shorter window.
+    same = (
+        len(cves) >= 2
+        and conn.execute(
+            "select event_id from source_records where cves @> %s::text[] and cves <@ %s::text[]"
+            " and published_at between %s and %s"
+            " order by abs(extract(epoch from published_at - %s)), event_id limit 1",
+            (
+                list(cves),
+                list(cves),
+                published_at - SAME_FLAWS_WINDOW,
+                published_at + SAME_FLAWS_WINDOW,
+                published_at,
+            ),
+        ).fetchone()
+    )
     if same:
         return same[0]
     row = conn.execute(
