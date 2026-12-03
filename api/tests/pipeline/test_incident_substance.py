@@ -325,6 +325,7 @@ PLAYBOOK_IDS = {
     "personal-data",
     "payment-cards",
     "software-update",
+    "workplace-software",
     "ransomware",
     "phishing-scam",
     "internal-only",
