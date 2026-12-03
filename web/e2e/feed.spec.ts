@@ -37,7 +37,8 @@ const openDetails = async (page: Page, name: string) => {
 test("Everything lists every incident newest first, each called by its headline and linking to its page", async ({
   page,
 }) => {
-  const { events } = await api<{ events: { title: string }[] }>("/v1/events?limit=100");
+  // every stored incident, attacker claims included (GET /v1/incidents, contract section 15)
+  const { events } = await api<{ events: { title: string }[] }>("/v1/incidents?limit=100");
   await page.goto("/everything");
   await expect(page.getByRole("list", { name: "Everything" }).getByRole("article").getByRole("heading")).toHaveText(
     events.map((e) => e.title),
