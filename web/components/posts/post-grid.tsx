@@ -14,6 +14,7 @@ export function PostGrid({
   now,
   empty,
   children,
+  after,
 }: {
   title: string;
   purpose: string;
@@ -23,6 +24,8 @@ export function PostGrid({
   empty: ReactNode;
   /** Anything between the heading and the posts (a chip that clears a filter). */
   children?: ReactNode;
+  /** Anything after the posts (Everything's "Show more"). */
+  after?: ReactNode;
 }) {
   return (
     <div className="flex flex-col">
@@ -42,6 +45,7 @@ export function PostGrid({
           ))}
         </ul>
       )}
+      {after}
     </div>
   );
 }
