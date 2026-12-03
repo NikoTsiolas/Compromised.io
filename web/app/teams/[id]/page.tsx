@@ -398,7 +398,7 @@ function PostPreview({ summary, levels, fallbackTool }: { summary: TeamSummary |
           {posted === 0
             ? `No posts in the last ${summary!.period.days} days at your settings.`
             : perWeek < 1
-              ? `About ${Math.max(1, Math.round((posted * 30) / summary!.period.days))} a month at the last ${summary!.period.days} days' rate.`
+              ? `About ${Math.max(1, Math.round((posted! * 30) / summary!.period.days))} a month at the last ${summary!.period.days} days' rate.`
               : `About ${Math.round(perWeek)} ${Math.round(perWeek) === 1 ? "post" : "posts"} a week at the last ${summary!.period.days} days' rate.`}
         </p>
       )}

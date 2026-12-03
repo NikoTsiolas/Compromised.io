@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { ThemeProvider } from "next-themes";
 
 import { Hydrated } from "@/components/site/hydrated";
+import { Theme } from "@/components/site/theme";
 
 import { BRAND } from "@/lib/brand";
 
@@ -28,14 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="min-h-dvh">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+        <Theme>{children}</Theme>
         <Hydrated />
       </body>
     </html>

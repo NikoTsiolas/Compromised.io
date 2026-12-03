@@ -211,14 +211,14 @@ for (const address of ["/events/999999999", "/events/not-an-event"]) {
     const response = await page.goto(address);
 
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Event not found");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This incident isn’t here");
     // Every robots line on the page says noindex (the page's and the not-found page's own).
     const robots = await page.locator('head meta[name="robots"]').evaluateAll((m) =>
       m.map((el) => el.getAttribute("content") ?? ""),
     );
     expect(robots.length).toBeGreaterThan(0);
     for (const content of robots) expect(content).toMatch(/noindex/);
-    await page.getByRole("link", { name: "Back to the feed" }).click();
+    await page.getByRole("link", { name: "Go to Home" }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 }

@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <>
       {/* React places this in <head>; route metadata is not applied to a not-found render. */}
-      <title>Event not found · Compromised</title>
+      <title>Incident not found · Compromised</title>
       <AppShell>
         <EventNotFound />
       </AppShell>

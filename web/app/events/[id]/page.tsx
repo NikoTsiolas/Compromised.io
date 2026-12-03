@@ -29,7 +29,7 @@ export async function generateMetadata({
   } catch {
     return { title: "Compromised" };
   }
-  if (!event) return { title: "Event not found · Compromised", robots: { index: false } };
+  if (!event) return { title: "Incident not found · Compromised", robots: { index: false } };
 
   // Plain stored text only. No image: a publisher's photo is theirs to show beside their own
   // story, not ours to put on a share card.

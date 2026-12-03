@@ -7,3 +7,7 @@ import { notFound } from "next/navigation";
 export default function UnknownEvent() {
   notFound();
 }
+
+// It only ever calls notFound(), so there is nothing for Next's instant-navigation check to
+// validate; without this the development server logs an error for it on every visit.
+export const instant = false;

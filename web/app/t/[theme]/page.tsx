@@ -13,6 +13,11 @@ import { toFeedItem } from "@/lib/feed";
 import { withLogo } from "@/lib/logos";
 import { THEMES, themeById } from "@/lib/nav";
 
+// Every real theme is prerendered from generateStaticParams; only an unknown one reads its
+// address at request time, to answer 404, so the route may block on it (round 4 audit: Next's
+// "params accessed outside of <Suspense>").
+export const instant = false;
+
 export function generateStaticParams() {
   return THEMES.map((t) => ({ theme: t.id }));
 }
