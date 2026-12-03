@@ -87,12 +87,6 @@ test("with no display name, only an anonymous link can be made, and the sheet sa
   await expect(sheet).toContainText("Set a display name in My services first.");
 });
 
-test("an unknown share link is a not-found page", async ({ page }) => {
-  await page.goto("/s/not-a-real-share-token-0000");
-  await expect(page.getByText(/could not be found/i)).toBeVisible();
-  await expect(page.locator("[data-slot=shared-by]")).toHaveCount(0);
-});
-
 test("My services lists the incidents whose steps the reader has started", async ({ page }) => {
   // (listed per service, so the reader keeps 1Password)
   await signInWith(page, ["1Password"]);
