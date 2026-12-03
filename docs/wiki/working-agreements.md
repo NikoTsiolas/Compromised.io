@@ -54,3 +54,4 @@
 - The group rebuild was run on his database as a dry run only on this date: it reported 4 incidents to split and 9 groups to join. Nothing was changed; `--apply` waits for his word.
 - Not merged on this date: `claude/agent-hooks@853eadc`. Not verified: real email, Slack and Teams sends; anything using the model; real phones, Safari and VoiceOver.
 - Lesson: after changing the commit a preview runs on, stop it, clear `web/.next` and start it again before judging a page; the API process does not reload.
+- 2026-12-03: Niko approved applying the group rebuild to his local database ("Yes, apply it"). After a second backup (`.scratch/db-backups/compromised-before-rebuild-2026-12-03.dump`) it was applied at `NikoTsiolas/Compromised.io@c8e7ed3`: 4 incidents split and 9 groups joined, events went from 412 to 408, the rules were re-run, and a further dry run reported nothing left to change.
