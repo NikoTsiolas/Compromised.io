@@ -534,7 +534,16 @@ export type LookupAnswer = {
 };
 
 /** A catalog entry for the lookup's suggestions, which the browser filters itself. */
-export type CatalogName = { key: string; name: string; aliases: string[]; logo_key: string | null };
+export type CatalogName = {
+  /** Null for an organisation with an incident that the catalog does not know (add it by name). */
+  key: string | null;
+  name: string;
+  aliases: string[];
+  logo_key: string | null;
+  /** The catalog part is ordered people use first (docs/api-incident-substance.md). */
+  people_use?: boolean;
+  from_incidents?: boolean;
+};
 
 /** Thrown when the API refuses a lookup's names (too many, too long, empty): HTTP 422. */
 export class RefusedLookup extends Error {}

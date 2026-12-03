@@ -15,7 +15,15 @@ import type { Logo } from "@/lib/feed";
 import { cn } from "@/lib/utils";
 import { isWatched, toggleWatch, unwatch, useWatchlist, watch } from "@/lib/watchlist";
 
-export type PickerName = { key: string; name: string; aliases: string[]; logo: Logo | null; often: boolean };
+export type PickerName = {
+  /** Unique on the page; the catalog's key, or one made from the name. */
+  key: string;
+  /** The catalog's key, null for an organisation the catalog does not know (added by name). */
+  catalogKey: string | null;
+  name: string;
+  aliases: string[];
+  logo: Logo | null;
+};
 
 const SHOWN = 48;
 const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
@@ -133,7 +141,7 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
         </form>
 
         <h2 className="mt-8 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
-          {q ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : "Everyday apps, shops and services first, the most often in our log at the top"}
+          {q ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : "Everyday apps, shops and services first"}
         </h2>
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" aria-label="Companies and apps">
           {shown.map((n) => {
@@ -143,7 +151,7 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
                 <button
                   type="button"
                   aria-pressed={on}
-                  onClick={() => toggle({ name: n.name, key: n.key })}
+                  onClick={() => toggle({ name: n.name, key: n.catalogKey ?? undefined })}
                   className={cn(
                     "relative flex h-full w-full min-w-0 flex-col items-center gap-2.5 rounded-[12px] border bg-raised px-3 pt-4 pb-3.5 text-center transition-colors duration-(--motion-fast)",
                     on ? "border-ink" : "border-rule hover:border-ink-3",
