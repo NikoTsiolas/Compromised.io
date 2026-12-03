@@ -30,13 +30,17 @@ WEAKNESSES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
             "a flaw that lets attackers run their own commands",
         ),
         (
-            r"remote code execution|code injection|deserialization|unsafe reflection"
-            r"|code execution",
+            (
+                r"remote code execution|code injection|deserialization|unsafe reflection"
+                r"|code execution"
+            ),
             "a flaw that lets attackers run their own code",
         ),
         (
-            r"use[- ]after[- ]free|out[- ]of[- ]bounds|buffer overflow|heap|memory corruption"
-            r"|type confusion|integer overflow",
+            (
+                r"use[- ]after[- ]free|out[- ]of[- ]bounds|buffer overflow|heap|memory corruption"
+                r"|type confusion|integer overflow"
+            ),
             "a memory flaw that can let attackers run their own code",
         ),
         (
@@ -61,13 +65,17 @@ WEAKNESSES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
             "a flaw that lets attackers make the server reach places it should not",
         ),
         (
-            r"hard[- ]coded credentials|single-factor|authentication bypass|missing authentication"
-            r"|improper authentication",
+            (
+                r"hard[- ]coded credentials|single-factor|authentication bypass"
+                r"|missing authentication|improper authentication"
+            ),
             "a flaw that lets attackers get in without signing in properly",
         ),
         (
-            r"privilege escalation|elevation of privilege|incorrect permission|incorrect"
-            r" authorization|improper access control|improper privilege",
+            (
+                r"privilege escalation|elevation of privilege|incorrect permission|incorrect"
+                r" authorization|improper access control|improper privilege"
+            ),
             "a flaw that lets attackers take more control than they should have",
         ),
         (
@@ -95,9 +103,20 @@ WEAKNESSES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
 )
 
 CISA_STOCK_ACTION = re.compile(r"^apply mitigations\b|\bvendor instructions\b", re.IGNORECASE)
-MONTHS = (
-    "January February March April May June July August September October November December"
-).split()
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 
 
 def weakness(name: str) -> str | None:
