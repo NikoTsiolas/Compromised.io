@@ -60,6 +60,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/teams/[
     }
     case "add-channel": {
       const kind = field("kind") === "teams" ? "teams" : "slack";
+      const problem = channelProblem(kind, (field("url") ?? "").trim());
+      if (problem) return back(`error=${encodeURIComponent(problem)}`);
       const label = (field("label") ?? "").trim();
       return said(await api(`/v1/teams/${team}/channels`, "POST", { kind, url: field("url") ?? "", ...(label ? { label } : {}) }), "channel");
     }
@@ -101,4 +103,24 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/teams/[
     default:
       return back("");
   }
+}
+
+/** A plain reason a pasted address cannot be the chosen kind of channel, before the API is asked
+ * (round 3: a Slack address with Microsoft Teams chosen, or an http:// address, got one generic
+ * message). Null when it looks right; the API still checks it. */
+function channelProblem(kind: "slack" | "teams", url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return "Paste the whole webhook address, starting https://.";
+  }
+  if (u.protocol !== "https:") return "The address must start https://, not http://.";
+  const slack = u.hostname === "hooks.slack.com";
+  const teams = u.hostname.endsWith(".logic.azure.com") || u.hostname.endsWith(".environment.api.powerplatform.com");
+  if (kind === "teams" && slack) return "That is a Slack address. Choose Slack, or paste the address Microsoft Teams gave you.";
+  if (kind === "slack" && teams) return "That is a Microsoft Teams address. Choose Microsoft Teams, or paste the address Slack gave you.";
+  if (kind === "slack" && !slack) return "A Slack webhook address starts https://hooks.slack.com/. Copy it from the Incoming Webhooks app.";
+  if (kind === "teams" && !teams) return "Use the address the Workflows app in Microsoft Teams gives you; it ends in logic.azure.com or powerplatform.com.";
+  return null;
 }

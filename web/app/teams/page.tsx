@@ -17,7 +17,7 @@ const DONE: Record<string, string> = { left: "You left the team.", deleted: "The
 
 export default function TeamsPage({ searchParams }: PageProps<"/teams">) {
   return (
-    <AppShell current="my-services">
+    <AppShell current="teams">
       <Suspense fallback={null}>
         <Teams searchParams={searchParams} />
       </Suspense>

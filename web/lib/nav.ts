@@ -7,6 +7,7 @@ export type Place =
   | "home"
   | "everything"
   | "my-services"
+  | "teams"
   | "trends"
   | "terminology"
   | "about"

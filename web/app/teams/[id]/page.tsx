@@ -37,7 +37,7 @@ const link = "text-ink underline decoration-rule underline-offset-4 hover:decora
 
 export default function TeamPage({ params, searchParams }: PageProps<"/teams/[id]">) {
   return (
-    <AppShell current="my-services">
+    <AppShell current="teams">
       <Suspense fallback={null}>
         <TeamView params={params} searchParams={searchParams} />
       </Suspense>
@@ -162,7 +162,10 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
             <Part id="affect" title="Could affect your tools" aside={s.total > s.incidents.length ? `${s.incidents.length} of ${s.total}` : undefined}>
               {s.incidents.length ? (
                 <ul className="flex flex-col" aria-label="Incidents naming your tools">
-                  {s.incidents.map((i) => (
+                  {/* most urgent first, then newest (round 3: the one Act now was last) */}
+                  {[...s.incidents]
+                    .sort((a, b) => ORDER.indexOf(a.verdict ?? "none") - ORDER.indexOf(b.verdict ?? "none") || b.published_at.localeCompare(a.published_at))
+                    .map((i) => (
                     <li key={i.id} className="flex flex-col gap-1.5 border-t border-rule py-4 first:border-t-0 first:pt-0">
                       <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                         Your {i.tools.length === 1 ? "tool" : "tools"}: {i.tools.join(", ")} · <LocalTime iso={i.published_at} style="day" />
@@ -172,7 +175,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                       </Link>
                       {i.verdict && <VerdictTag level={i.verdict} />}
                     </li>
-                  ))}
+                    ))}
                 </ul>
               ) : (
                 <p className="text-[1rem] leading-6 text-ink-2">Nothing in the last 30 days.</p>
@@ -278,19 +281,42 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
               {team.channels.length < 3 && (
                 <form method="post" action="/api/teams/add-channel" className="mt-4 flex flex-col gap-2" data-slot="add-channel">
                   {hidden}
-                  <label className="text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2" htmlFor="channel-kind">
-                    Connect a channel
-                  </label>
-                  <select id="channel-kind" name="kind" className={field}>
-                    <option value="slack">Slack</option>
-                    <option value="teams">Microsoft Teams</option>
-                  </select>
+                  <fieldset className="flex flex-col gap-2">
+                    <legend className="mb-1 text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2">Connect a channel</legend>
+                    <div className="flex gap-2">
+                      {[
+                        { value: "slack", label: "Slack" },
+                        { value: "teams", label: "Microsoft Teams" },
+                      ].map((k, i) => (
+                        <label key={k.value} className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-rule text-[0.875rem] font-medium text-ink has-checked:border-ink has-checked:bg-raised">
+                          <input type="radio" name="kind" value={k.value} defaultChecked={i === 0} className="sr-only" />
+                          {k.label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   <input name="url" required type="url" inputMode="url" placeholder="The webhook address it gave you" aria-label="Webhook address" className={field} />
                   <input name="label" maxLength={60} placeholder="Its name, for example IT alerts" aria-label="Channel name" className={field} />
                   <button type="submit" className={`${command} self-start`}>
                     Connect
                   </button>
                   <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">The address is kept encrypted and never shown again.</p>
+                  <details className="text-[0.8125rem] leading-[1.125rem] text-ink-2">
+                    <summary className="cursor-pointer text-ink-3 hover:text-ink">Where to find the address</summary>
+                    <p className="mt-2">
+                      Slack: add the Incoming Webhooks app to the channel and copy its Webhook URL, which starts https://hooks.slack.com/.
+                    </p>
+                    <p className="mt-1">
+                      Microsoft Teams: in the channel, add the Workflows app&rsquo;s &ldquo;Post to a channel when a webhook request is received&rdquo; and
+                      copy the address it gives you.
+                    </p>
+                  </details>
+                  <div className="rounded-[12px] border border-rule p-3 text-[0.8125rem] leading-[1.125rem]" data-slot="post-preview">
+                    <p className="text-ink-3">A post looks like this:</p>
+                    <p className="mt-1.5 font-bold text-ink">Act now · {s?.incidents[0]?.headline ?? "Acme Payroll confirms breach of customer database"}</p>
+                    <p className="text-ink-2">Your tool: {s?.incidents[0]?.tools[0] ?? team.tools[0]?.name ?? "Acme Payroll"}</p>
+                    <p className="text-ink-2 underline decoration-rule underline-offset-4">Open on Compromised</p>
+                  </div>
                 </form>
               )}
             </Side>

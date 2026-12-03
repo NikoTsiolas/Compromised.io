@@ -3,16 +3,7 @@
 // you are on held in the page's own ground, the themes under a small heading, and the profile at
 // the foot. The owner, 2026-12-01: "we should have the menu on the left hand side similar to how
 // Perplexity has theirs". The same list fills the phone's menu sheet.
-import {
-  BookOpenText,
-  ChartNoAxesColumn,
-  CircleUserRound,
-  House,
-  Info,
-  ListChecks,
-  Newspaper,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpenText, ChartNoAxesColumn, CircleUserRound, House, Info, ListChecks, Newspaper, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -26,6 +17,7 @@ const MAIN: { id: Place; label: string; href: string; Icon: LucideIcon }[] = [
 
 const MORE: { id: Place; label: string; href: string; Icon: LucideIcon }[] = [
   { id: "my-services", label: "My services", href: "/my-services", Icon: ListChecks },
+  { id: "teams", label: "Teams", href: "/teams", Icon: UsersRound },
   { id: "trends", label: "Trends", href: "/trends", Icon: ChartNoAxesColumn },
   { id: "terminology", label: "Terminology", href: "/terminology", Icon: BookOpenText },
   { id: "about", label: "About", href: "/about", Icon: Info },

@@ -96,6 +96,13 @@ test("an owner makes a team, adds a tool and a Slack channel whose address is ne
   await expect(page.locator("main")).not.toContainText("abcdefghijklmnopqrst");
   await expect(page.getByRole("heading", { level: 1 }).locator("xpath=..")).toContainText("posts to IT alerts");
 
+  // A Slack address with Microsoft Teams chosen, or an http:// address, says what is wrong.
+  await page.locator("[data-slot=add-channel]").getByRole("radio", { name: "Microsoft Teams" }).check({ force: true });
+  await page.getByLabel("Webhook address").fill("https://hooks.slack.com/services/T1/B1/xyz");
+  await page.locator("[data-slot=add-channel]").getByRole("button", { name: "Connect" }).click();
+  await expect(page.locator("[data-slot=team-said]")).toHaveText("That is a Slack address. Choose Slack, or paste the address Microsoft Teams gave you.");
+  await expect(page.locator("[data-slot=post-preview]")).toContainText("A post looks like this");
+
   // A web address is refused as a tool's name, with the API's own words.
   await page.getByLabel("Add a tool").fill("https://example.com");
   await page.locator("[data-slot=add-tool]").getByRole("button", { name: "Add" }).click();

@@ -28,6 +28,7 @@ test("the left menu holds every place, the current one marked, the profile at it
     "Scams and warnings",
     "Research",
     "My services",
+    "Teams",
     "Trends",
     "Terminology",
     "About",
