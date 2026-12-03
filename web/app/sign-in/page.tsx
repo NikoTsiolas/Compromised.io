@@ -9,7 +9,12 @@
 // button; beside the form, what an account is for, so the page is not a lone field on an empty
 // sheet; and "Check your email" names the address (masked, from a 15-minute cookie on this
 // browser only, never the URL), says where else to look, and does not repeat its heading.
-import { BellRing, ListChecks, MonitorSmartphone, type LucideIcon } from "lucide-react";
+import {
+  BellRing,
+  ListChecks,
+  MonitorSmartphone,
+  type LucideIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -18,6 +23,8 @@ import { Suspense, type ReactNode } from "react";
 import { command, field, primary } from "@/components/log/controls";
 import { AppShell } from "@/components/shell/app-shell";
 import { SENT_TO_COOKIE } from "@/lib/account-cookies";
+
+import { MarkInvalid } from "./mark-invalid";
 
 export const metadata: Metadata = {
   title: "Sign in · Compromised",
@@ -50,24 +57,49 @@ const FOR: { Icon: LucideIcon; title: string; text: string }[] = [
 ];
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+  // The form is part of the prerendered page and is sent once. Only what depends on the request
+  // streams in after it, into small slots: "Check your email" (which hides the form, by CSS, so
+  // this works without script), the problem line and the deleted notice. The form must never sit
+  // in a Suspense fallback: the streamed copy would replace it, and with it whatever the reader
+  // had already typed (the flaky sign-in on CI, 2026-12-03).
   return (
     <AppShell current="account">
-      <Suspense fallback={<SignInForm problem={null} deleted={false} />}>
-        <SignIn searchParams={searchParams} />
-      </Suspense>
+      <div className="[&:has([data-slot=sent])>[data-slot=sign-in-form]]:hidden">
+        <Suspense fallback={null}>
+          <Sent searchParams={searchParams} />
+        </Suspense>
+        <div data-slot="sign-in-form">
+          <SignInForm searchParams={searchParams} />
+        </div>
+      </div>
     </AppShell>
   );
 }
 
-function Frame({ title, children, aside, live = false }: { title: string; children: ReactNode; aside?: ReactNode; live?: boolean }) {
+function Frame({
+  title,
+  children,
+  aside,
+  live = false,
+}: {
+  title: string;
+  children: ReactNode;
+  aside?: ReactNode;
+  live?: boolean;
+}) {
   return (
     <div className="grid grid-cols-1 gap-x-16 gap-y-12 pt-4 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* once sent, the heading and its line are announced together */}
-      <div className="flex max-w-[60ch] flex-col" role={live ? "status" : undefined}>
+      <div
+        className="flex max-w-[60ch] flex-col"
+        role={live ? "status" : undefined}
+      >
         <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
           {title}
         </h1>
-        <div className="mt-4 flex flex-col gap-3 text-[1.0625rem] leading-[1.6875rem] text-ink-2">{children}</div>
+        <div className="mt-4 flex flex-col gap-3 text-[1.0625rem] leading-[1.6875rem] text-ink-2">
+          {children}
+        </div>
       </div>
       {aside}
     </div>
@@ -77,24 +109,45 @@ function Frame({ title, children, aside, live = false }: { title: string; childr
 /** What an account is for, beside the form. */
 function AccountFor() {
   return (
-    <section aria-labelledby="account-for" className="flex min-w-0 flex-col lg:border-l lg:border-rule lg:pl-12" data-slot="account-for">
-      <h2 id="account-for" className="text-[1.0625rem] leading-6 font-bold text-ink">
+    <section
+      aria-labelledby="account-for"
+      className="flex min-w-0 flex-col lg:border-l lg:border-rule lg:pl-12"
+      data-slot="account-for"
+    >
+      <h2
+        id="account-for"
+        className="text-[1.0625rem] leading-6 font-bold text-ink"
+      >
         What an account does
       </h2>
       <ul className="mt-3 flex flex-col border-t border-rule">
         {FOR.map(({ Icon, title, text }) => (
-          <li key={title} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 border-b border-rule py-4">
-            <Icon aria-hidden className="mt-0.5 size-6 text-ink" strokeWidth={1.5} />
+          <li
+            key={title}
+            className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 border-b border-rule py-4"
+          >
+            <Icon
+              aria-hidden
+              className="mt-0.5 size-6 text-ink"
+              strokeWidth={1.5}
+            />
             <div className="flex flex-col gap-1">
-              <h3 className="text-[1rem] leading-6 font-bold text-ink">{title}</h3>
-              <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">{text}</p>
+              <h3 className="text-[1rem] leading-6 font-bold text-ink">
+                {title}
+              </h3>
+              <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
+                {text}
+              </p>
             </div>
           </li>
         ))}
       </ul>
       <p className="mt-4 text-[0.9375rem] leading-[1.375rem] text-ink-2">
         Everything on Compromised stays readable without one.{" "}
-        <Link href="/about#accounts" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+        <Link
+          href="/about#accounts"
+          className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+        >
           What we keep
         </Link>
       </p>
@@ -102,58 +155,110 @@ function AccountFor() {
   );
 }
 
-async function SignIn({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams">) {
+type Search = Pick<PageProps<"/sign-in">, "searchParams">;
+
+async function Sent({ searchParams }: Search) {
   const params = await searchParams;
   if (params.sent) {
     const sentTo = (await cookies()).get(SENT_TO_COOKIE)?.value ?? null;
     return (
-      <Frame
-        title="Check your email"
-        live
-        aside={
-          <section aria-labelledby="no-link" className="flex min-w-0 flex-col lg:border-l lg:border-rule lg:pl-12" data-slot="no-link">
-            <h2 id="no-link" className="text-[1.0625rem] leading-6 font-bold text-ink">
-              No email after a few minutes?
-            </h2>
-            <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[0.9375rem] leading-[1.375rem] text-ink-2 marker:text-ink-3">
-              <li>Look in your spam or junk folder, and in any tab your email sorts updates into.</li>
-              <li>Check the address for a typing mistake.</li>
-              <li>Ask for a new link, to the same address or another.</li>
-            </ul>
-          </section>
-        }
-      >
-        <p data-slot="sent-to">
-          {sentTo ? (
-            <>
-              If <span className="font-medium text-ink">{sentTo}</span> can receive mail, a sign-in link is on its way.
-            </>
-          ) : (
-            "If the address can receive mail, a sign-in link is on its way."
-          )}{" "}
-          It works once, for 15 minutes.
-        </p>
-        <p>Open it in this browser to sign in straight away. Nothing else to remember.</p>
-        <Link href="/sign-in" className={`${command} mt-3 h-11 self-start`}>
-          Send a new link, or use another address
-        </Link>
-      </Frame>
+      <div data-slot="sent">
+        <Frame
+          title="Check your email"
+          live
+          aside={
+            <section
+              aria-labelledby="no-link"
+              className="flex min-w-0 flex-col lg:border-l lg:border-rule lg:pl-12"
+              data-slot="no-link"
+            >
+              <h2
+                id="no-link"
+                className="text-[1.0625rem] leading-6 font-bold text-ink"
+              >
+                No email after a few minutes?
+              </h2>
+              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[0.9375rem] leading-[1.375rem] text-ink-2 marker:text-ink-3">
+                <li>
+                  Look in your spam or junk folder, and in any tab your email
+                  sorts updates into.
+                </li>
+                <li>Check the address for a typing mistake.</li>
+                <li>Ask for a new link, to the same address or another.</li>
+              </ul>
+            </section>
+          }
+        >
+          <p data-slot="sent-to">
+            {sentTo ? (
+              <>
+                If <span className="font-medium text-ink">{sentTo}</span> can
+                receive mail, a sign-in link is on its way.
+              </>
+            ) : (
+              "If the address can receive mail, a sign-in link is on its way."
+            )}{" "}
+            It works once, for 15 minutes.
+          </p>
+          <p>
+            Open it in this browser to sign in straight away. Nothing else to
+            remember.
+          </p>
+          <Link href="/sign-in" className={`${command} mt-3 h-11 self-start`}>
+            Send a new link, or use another address
+          </Link>
+        </Frame>
+      </div>
     );
   }
-  const problem = typeof params.error === "string" ? (PROBLEMS[params.error] ?? null) : null;
-  return <SignInForm problem={problem} deleted={Boolean(params.deleted)} />;
+  return null;
 }
 
-function SignInForm({ problem, deleted }: { problem: string | null; deleted: boolean }) {
+async function Problem({ searchParams }: Search) {
+  const params = await searchParams;
+  const problem =
+    typeof params.error === "string" ? (PROBLEMS[params.error] ?? null) : null;
+  if (!problem) return null;
+  return (
+    <>
+      <p
+        id="email-problem"
+        role="alert"
+        className="text-[0.9375rem] leading-[1.375rem] text-red-ink"
+      >
+        {problem}
+      </p>
+      {problem === PROBLEMS.email && <MarkInvalid id="email" />}
+    </>
+  );
+}
+
+async function Deleted({ searchParams }: Search) {
+  const params = await searchParams;
+  return params.deleted ? (
+    <p role="status">Your account and everything in it has been deleted.</p>
+  ) : null;
+}
+
+function SignInForm({ searchParams }: Search) {
   return (
     <Frame title="Sign in" aside={<AccountFor />}>
-      {deleted && <p role="status">Your account and everything in it has been deleted.</p>}
+      <Suspense fallback={null}>
+        <Deleted searchParams={searchParams} />
+      </Suspense>
       <p>
-        An account remembers the services you use, so My services and your first page show the
-        incidents that involve them.
+        An account remembers the services you use, so My services and your first
+        page show the incidents that involve them.
       </p>
-      <form method="post" action="/api/account/sign-in" className="mt-4 flex max-w-[420px] flex-col gap-2">
-        <label htmlFor="email" className="text-[0.9375rem] leading-5 font-bold text-ink">
+      <form
+        method="post"
+        action="/api/account/sign-in"
+        className="mt-4 flex max-w-[420px] flex-col gap-2"
+      >
+        <label
+          htmlFor="email"
+          className="text-[0.9375rem] leading-5 font-bold text-ink"
+        >
           Email address
         </label>
         <input
@@ -164,16 +269,16 @@ function SignInForm({ problem, deleted }: { problem: string | null; deleted: boo
           inputMode="email"
           required
           maxLength={254}
-          aria-describedby={problem ? "email-problem email-use" : "email-use"}
-          aria-invalid={problem === PROBLEMS.email || undefined}
+          aria-describedby="email-problem email-use"
           className={field}
         />
-        {problem && (
-          <p id="email-problem" role="alert" className="text-[0.9375rem] leading-[1.375rem] text-red-ink">
-            {problem}
-          </p>
-        )}
-        <p id="email-use" className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
+        <Suspense fallback={null}>
+          <Problem searchParams={searchParams} />
+        </Suspense>
+        <p
+          id="email-use"
+          className="text-[0.9375rem] leading-[1.375rem] text-ink-2"
+        >
           We use your address only to send sign-in links. No password.
         </p>
         <button type="submit" className={`${primary} mt-3 self-start`}>
