@@ -264,3 +264,12 @@ def test_40_a_flaw_is_filed_under_its_product_not_a_round_ups_other_names(conn):
     ids = ingest(conn, 40)
     e = storage.get_event(conn, ids[0])
     assert e.affected_organization == "GeoServer"
+
+
+def test_134_a_patch_tuesday_story_inside_links_no_other_makers_flaw(conn):
+    ids = ingest(conn, 134)
+    outlook = ids[0]
+    shared = [
+        r["shared"] for r in substance.related(conn, storage.get_event(conn, outlook), exclude=[])
+    ]
+    assert "CVE-2026-125350" not in [s["value"] for s in shared]
