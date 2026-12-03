@@ -87,19 +87,30 @@ class InvalidToken(Exception):
 # --- names --------------------------------------------------------------------------------------
 
 
-def clean_name(raw: object, *, limit: int = 60) -> str:
-    """A team or channel name. It appears in emails to people who agreed to nothing yet, so it
-    may not carry a link or an address."""
+def clean_name(raw: object, *, limit: int = 60, extra: str = "") -> str:
+    """A team name. It appears in emails to people who agreed to nothing yet, so it may not
+    carry a link or an address."""
     if not isinstance(raw, str):
         raise InvalidName
     name = " ".join(raw.split())
     if not 1 <= len(name) <= limit:
         raise InvalidName
-    if not all(c.isalnum() or c in _NAME_CHARS for c in name):
+    if not all(c.isalnum() or c in _NAME_CHARS or c in extra for c in name):
         raise InvalidName
     if _LOOKS_LIKE_ADDRESS.search(name):
         raise InvalidName
     return name
+
+
+def clean_channel_name(raw: object, *, limit: int = 60) -> str:
+    """A chat channel's name as the owner knows it, such as "#it-alerts". Same rules as a team
+    name, plus "_" and one leading "#", kept as typed ("# it-alerts" is stored "#it-alerts")."""
+    if not isinstance(raw, str):
+        raise InvalidName
+    text = raw.strip()
+    if not text.startswith("#"):
+        return clean_name(text, limit=limit, extra="_")
+    return "#" + clean_name(text[1:], limit=limit - 1, extra="_")
 
 
 # --- membership ---------------------------------------------------------------------------------
