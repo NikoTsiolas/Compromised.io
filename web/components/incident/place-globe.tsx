@@ -13,12 +13,14 @@ export function PlaceGlobe({
   level,
   size = 168,
   className,
+  captionClassName,
 }: {
   country: { code: string; name: string } | null | undefined;
   organisation: string | null | undefined;
   level?: VerdictLevel | null;
   size?: number;
   className?: string;
+  captionClassName?: string;
 }) {
   const point = country ? COUNTRY_POINTS[country.code] : undefined;
   if (!country || !point) return null;
@@ -26,7 +28,7 @@ export function PlaceGlobe({
   return (
     <figure className={cn("place-globe flex items-center gap-4", className)} data-level={level ?? undefined} data-slot="place">
       <DotGlobe lat={point[0]} lon={point[1]} size={size} label={`Globe showing ${country.name}${who}`} />
-      <figcaption className="min-w-0 text-[0.875rem] leading-5 text-ink-2">
+      <figcaption className={cn("min-w-0 text-[0.875rem] leading-5 text-ink-2", captionClassName)}>
         <span className="font-bold text-ink">{country.name}</span>
         <span className="block text-[0.8125rem] leading-[1.125rem] text-ink-3">{organisation ? `Where ${organisation} is based` : "Where it is based"}</span>
       </figcaption>

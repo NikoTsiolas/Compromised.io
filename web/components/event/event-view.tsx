@@ -122,7 +122,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
       {/* The top band (the owner, 2026-12-02: "the how sure this is should be towards the top as
           well as the globe"): the verdict, how sure, and where, taken in at a glance, under one
           rule in the verdict's hue. On a phone the verdict comes first and the two read-outs sit
-          side by side under it. */}
+          side by side under it, the place named above its globe so the name stays clear of the
+          tab bar at the fold. */}
       <section
         aria-label="At a glance"
         className={cn(
@@ -141,7 +142,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         </div>
         {item.trust && (
           <div className="flex min-w-0 flex-col items-center gap-1" data-section="event-sure" id="event-sure-part">
-            <h2 className="sr-only" id="event-sure">
+            <h2 className="text-[0.875rem] leading-5 font-bold text-ink xl:sr-only" id="event-sure">
               How sure this is
             </h2>
             <ScoreGauge score={item.trust.score} band={item.trust.label} />
@@ -162,7 +163,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </div>
         )}
         {place && (
-          <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center" />
+          <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center" captionClassName="max-xl:order-first" />
         )}
       </section>
 
