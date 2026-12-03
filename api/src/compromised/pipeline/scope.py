@@ -222,7 +222,9 @@ def facts_for(records, *, release_kind: str | None = None) -> EventFacts:
         organization_confidence=affected.confidence if affected else None,
         attack_named=any(ATTACK_WORDING.search(r.headline) for r in records),
         people_use=affected.people_use if affected else False,
-        exploited=any(c.exploited for c in classified),
+        # Confirmed by a source, as the verdict reads it (pipeline.verdict): "After Zero-Day
+        # Exploitation" of another flaw, a suspicion or "zero-day" alone is not (2026-12-03, #49).
+        exploited=verdict_rules.confirmed_exploitation(records),
         critical=any(c.critical for c in classified),
         claim_only=all(c.claim for c in classified),
         event_type=truth.event_type,
@@ -433,6 +435,7 @@ def save_substance(conn: psycopg.Connection, event_id: int, records, facts: Even
             suspected=verdict_rules.suspected_exploitation(records),
             catalogued=verdict_rules.catalogued(records),
             hosted=guidance.hosted(_text_of(records), facts.roles),
+            no_fix=bool(guidance.NO_FIX.search(_text_of(records))),
             blocked=bool(guidance.BLOCKED.search(_text_of(records))),
             named=bool(products)
             or bool(facts.roles and facts.roles.vendors)

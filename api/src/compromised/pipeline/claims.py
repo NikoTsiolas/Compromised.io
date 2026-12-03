@@ -54,9 +54,67 @@ def is_placeholder(name: str) -> bool:
         # "Coming Soon .... (test.org)", "Test Company", "Unknown": nothing but stand-in words
         return True
     text = clean_victim(raw)
-    if len(_letters(text)) < 2 or _NUMBERED.match(text):
+    if len(_letters(text)) < 2 or _NUMBERED.match(text) or _fragment(text):
         return True
     return text.count("*") >= 2 and text.count("*") * 3 >= len(text.replace(" ", ""))
+
+
+# Lowercase words a real name may contain ("University of Applied Sciences", "Banco do Brasil").
+_CONNECTORS = frozenset(
+    [
+        "of",
+        "and",
+        "the",
+        "de",
+        "du",
+        "des",
+        "der",
+        "den",
+        "di",
+        "da",
+        "do",
+        "dos",
+        "das",
+        "del",
+        "della",
+        "la",
+        "le",
+        "les",
+        "y",
+        "e",
+        "et",
+        "und",
+        "für",
+        "van",
+        "von",
+        "zu",
+        "am",
+        "im",
+        "an",
+        "a",
+        "&",
+        "s.a.",
+        "s.p.a.",
+        "inc.",
+        "ltd.",
+        "llc",
+        "gmbh",
+    ]
+)
+
+
+def _fragment(text: str) -> bool:
+    """A sentence fragment, not a name: it ends on a lowercase word that is not a connector or a
+    web address ("Dirjen Imigrasi Hendarsam Marantoko membantah", "... denies", 2026-12-03 #194)."""
+    words = text.split()
+    last = words[-1] if words else ""
+    return (
+        len(words) >= 3
+        and last.isalpha()
+        and last.islower()
+        and len(last) >= 4
+        and last not in _CONNECTORS
+    )
 
 
 def _letters(text: str) -> str:

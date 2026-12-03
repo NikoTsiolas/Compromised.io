@@ -42,6 +42,7 @@ from compromised import (
     team_api,
     widgets,
 )
+from compromised.api_text import tidy_excerpt
 from compromised.http_guards import HttpGuards
 from compromised.logs import AccessLog
 from compromised.pipeline import scope, verifier
@@ -1071,7 +1072,7 @@ def create_app(
         browser filters itself: what a reader types is never sent to find them."""
         response.headers["Cache-Control"] = "public, max-age=300"
         known = catalog.load()
-        listed = sorted(known.organizations, key=lambda o: not o.people_use)
+        listed = sorted(known.organizations, key=lambda o: not (o.people_use and o.everyday))
         with request.app.state.pool.connection() as conn:
             hit = storage.hit_organisations(conn)
         extra = [n for n in hit if known.resolve(n) is None]
@@ -1082,7 +1083,7 @@ def create_app(
                     name=o.name,
                     aliases=[a for a in o.aliases if a != o.name],
                     logo_key=o.logo,
-                    people_use=o.people_use,
+                    people_use=o.people_use and o.everyday,
                     from_incidents=False,
                 )
                 for o in listed
@@ -1345,6 +1346,8 @@ def _event_fields(event, settings: config.Settings) -> dict:
         "sources": [
             {
                 **asdict(s),
+                # Shown as a summary: ends at a whole sentence, no call to action (api_text).
+                "excerpt": tidy_excerpt(s.excerpt),
                 "image": _source_image(s, settings),
                 "claim": _is_claim(s),
             }

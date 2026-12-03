@@ -26,24 +26,24 @@ source_url = "https://www.cisa.gov/secure-our-world/update-software"
 source_name = "CISA (US)"
 
 [[steps]]
+id = "update-now-first"
+title = "Update {product} now"
+detail = "Attackers are already using this flaw: install the latest {product} update from its maker before any other update, through the app's own update setting or the maker's website, or follow its temporary fix if no update exists yet."
+why = "The update closes a flaw that is being used in attacks."
+effort = "10 minutes"
+when = ["exploited"]
+unless = ["end_of_life", "mobile_app", "no_fix"]
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
 id = "update-now"
 title = "Update {product}"
 detail = "If you use {product}, install the latest update from its maker, through the app's own update setting or the maker's website."
 why = "The update closes the flaw."
 effort = "10 minutes"
-unless = ["end_of_life", "mobile_app", "no_fix"]
+unless = ["end_of_life", "mobile_app", "no_fix", "exploited"]
 source_url = "https://www.cisa.gov/secure-our-world/update-software"
-source_name = "CISA (US)"
-
-[[steps]]
-id = "update-first-when-exploited"
-title = "Do this update first"
-detail = "Attackers are already using this flaw, so update {product} before other updates, or follow the maker's temporary fix if no update exists yet."
-why = "Flaws in active use are the ones most likely to be used against you."
-effort = "10 minutes"
-when = ["exploited"]
-unless = ["end_of_life", "no_fix"]
-source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
 source_name = "CISA (US)"
 
 [[steps]]

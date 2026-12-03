@@ -26,6 +26,7 @@ from importlib import resources
 
 from compromised import catalog
 from compromised.pipeline import verdict as verdict_rules
+from compromised.pipeline.extractor import CHROMIUM, reader_name
 from compromised.pipeline.impact import INTERNAL, PERSONAL, Impact
 from compromised.pipeline.normalizer import plain_text
 
@@ -336,8 +337,8 @@ def product_name(products) -> str | None:
             names = list(dict.fromkeys(products))[:4]
             if len(names) > 1 and all(len(n) <= 12 for n in names):
                 return ", ".join(names[:-1]) + " and " + names[-1]
-    first = products[0]
-    if len(first) > LONG_NAME and " and " in first:
+    first = reader_name(products[0])
+    if len(first) > LONG_NAME and " and " in first and not CHROMIUM.match(products[0]):
         first = first.split(" and ")[0]
     return first
 

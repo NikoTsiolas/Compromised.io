@@ -51,7 +51,7 @@ def test_a_list_item_carries_what_a_card_shows(api, conn):
     assert card["verdict"]["level"] == "act_now"
     assert card["verdict"]["label"] == "Act now"
     assert card["verdict"]["reason"]
-    assert card["first_step"] == {"id": "update-now", "title": "Update Windows"}
+    assert card["first_step"] == {"id": "update-now-first", "title": "Update Windows now"}
 
 
 def test_a_workplace_flaws_card_leads_with_the_it_team(api, conn):
@@ -62,7 +62,7 @@ def test_a_workplace_flaws_card_leads_with_the_it_team(api, conn):
     [card] = [e for e in found if e["id"] == other]
     assert card["first_step"] == {"id": "tell-your-it-team", "title": "At work, tell your IT team"}
     assert card["verdict"]["level"] == "worth_checking"
-    assert item(api, event_id)["first_step"]["id"] == "update-now"
+    assert item(api, event_id)["first_step"]["id"] == "update-now-first"
 
 
 def test_no_first_step_where_unreviewed_guidance_is_not_served(

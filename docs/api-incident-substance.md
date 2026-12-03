@@ -311,3 +311,14 @@ The audits of 2026-12-02 found verdicts and steps that said more than the source
 ## 15. Every incident (2026-12-02)
 
 `GET /v1/incidents?limit=&cursor=`: every stored incident, attacker claims included, newest first, paged by `next_cursor` exactly like `/v1/events`, each item the usual event shape. A claim is marked by `trust.status` ("claimed") and its sources' `claim: true`. Left out: commentary, research, announcements, legal or policy news and placeholder claims ("Company #286"), which are not incidents. Cached 15 seconds, like the feed.
+
+## 16. Final audit corrections (2026-12-03)
+
+- An exploited flaw has one update step, `update-now-first` ("Update <product> now", "... before any other update ..."); `update-first-when-exploited` is gone from `software-update`, and `workplace-software` no longer pairs "Whoever runs it: update it first" with "If you run it yourself, update it".
+- A Chromium flaw names "Google Chrome and other Chromium-based browsers such as Edge"; a product named exactly as a catalog alias reads as the catalog's name.
+- `cves` on an incident: its catalog and advisory entries' CVEs when it has any, else all its sources name.
+- New verdict reasons `no_fix` and `no_fix_workplace` for flaws sources say have no fix yet. The stored `exploited` flag now means a source confirms exploitation, as the verdict reads it.
+- `sources[].excerpt` is shown cut at its last whole sentence and without the publisher's call to action ("Read our analysis ..."); the stored record is unchanged.
+- An organisation that is not a service people hold accounts with gets `watch-for-organisations-word` (a note) instead of `watch-for-official-notice` ("If you have an account ...").
+- A claimed victim name that is a sentence fragment is a placeholder (not an incident).
+- `GET /v1/lookup/names`: `people_use` is false for catalog entries people use only inside something else (WebKit); they sort after everyday services.

@@ -33,7 +33,7 @@
     {"key": "ios", "name": "iOS", "aliases": ["iOS", "iPadOS"], "vendor": "apple", "people_use": true, "logo": "ios", "domain": "", "country": "US"},
     {"key": "macos", "name": "macOS", "aliases": ["macOS", "Mac OS", "MacBook", "Macs"], "vendor": "apple", "people_use": true, "logo": "macos", "domain": "", "country": "US"},
     {"key": "safari", "name": "Safari", "aliases": ["Safari"], "vendor": "apple", "people_use": true, "logo": "safari", "domain": "", "country": "US"},
-    {"key": "webkit", "name": "WebKit", "aliases": ["WebKit"], "vendor": "apple", "people_use": true, "logo": "webkit", "domain": "webkit.org", "country": "US"},
+    {"key": "webkit", "name": "WebKit", "aliases": ["WebKit"], "vendor": "apple", "people_use": true, "logo": "webkit", "domain": "webkit.org", "country": "US", "everyday": false},
     {"key": "icloud", "name": "iCloud", "aliases": ["iCloud"], "vendor": "apple", "people_use": true, "logo": "icloud", "domain": "icloud.com", "country": "US"},
     {"key": "imessage", "name": "iMessage", "aliases": ["iMessage"], "vendor": "apple", "people_use": true, "logo": "imessage", "domain": "", "country": "US"},
     {"key": "apple-watch", "name": "Apple Watch", "aliases": ["Apple Watch", "watchOS"], "vendor": "apple", "people_use": true, "logo": "apple-watch", "domain": "apple.com", "country": "US"},

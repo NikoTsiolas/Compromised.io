@@ -19,6 +19,7 @@ vector is not identified.
 import re
 
 from compromised import catalog
+from compromised.pipeline import classifier
 from compromised.records import SourceRecord
 
 
@@ -161,7 +162,16 @@ def attack_vector(records: list[SourceRecord]) -> str | None:
 
 
 def cves(records: list[SourceRecord]) -> list[str]:
-    return sorted({c for r in records for c in r.cves})
+    """The flaws an incident is about: those of its catalog and advisory entries when it has any
+    (a Patch Tuesday story inside it may name another maker's flaw, 2026-12-03 audit #134), else
+    every CVE its sources name."""
+    own = {
+        c
+        for r in records
+        if classifier.source_prior(r.source_id) in {"exploited", "advisory"}
+        for c in r.cves
+    }
+    return sorted(own or {c for r in records for c in r.cves})
 
 
 def _whole(name: str, text: str):

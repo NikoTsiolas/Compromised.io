@@ -30,6 +30,9 @@ class Organization:
     # with confidence. A product with its own site and mark has its own (windows.com); one
     # without either, its vendor's. The web app asks the logo service for it.
     domain: str = ""
+    # Listed among everyday apps in the service picker; False for what people use only inside
+    # something else (WebKit runs inside Safari and every iPhone browser), whose flaws still count.
+    everyday: bool = True
 
 
 @dataclass(frozen=True)
@@ -135,6 +138,7 @@ def load() -> Catalog:
                 logo=o["logo"],
                 country=o.get("country", ""),
                 domain=o.get("domain", ""),
+                everyday=o.get("everyday", True),
             )
             for o in raw["organizations"]
         ),

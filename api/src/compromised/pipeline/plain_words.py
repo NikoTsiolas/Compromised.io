@@ -147,9 +147,9 @@ def _names(metadata) -> tuple[str, str] | None:
     if not product or product.casefold() == "multiple products":
         return f"several {vendor} products", vendor
     # "Core" by Drupal is "Drupal Core" (pipeline.extractor.structured_name).
-    from compromised.pipeline.extractor import structured_name
+    from compromised.pipeline.extractor import reader_name, structured_name
 
-    return structured_name(product, vendor), vendor
+    return reader_name(structured_name(product, vendor)), vendor
 
 
 def summary(records) -> str | None:
@@ -186,6 +186,11 @@ def action(records) -> str | None:
     if names is None or not CISA_STOCK_ACTION.search(required):
         return None
     product, vendor = names
+    if product.startswith("Google Chrome and other"):
+        return (
+            "Update Google Chrome, Microsoft Edge and any other Chromium-based browser to its"
+            " latest version; each browser updates itself when it is restarted."
+        )
     if product.startswith("several "):
         update = f"Install the latest updates for {vendor} products"
     else:

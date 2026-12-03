@@ -157,7 +157,7 @@ def test_a_flaw_in_a_product_people_use_leads_with_updating_it(conn):
     event_id = store(conn, kev("Microsoft", "Windows", "Privilege Escalation"))
     playbook, steps = steps_of(conn, event_id)
     assert playbook == "software-update"
-    assert steps[0]["title"] == "Update Windows"
+    assert steps[0]["title"] == "Update Windows now"
 
 
 def test_a_platform_named_in_an_apps_headline_is_not_the_product(conn):

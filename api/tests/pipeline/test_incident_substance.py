@@ -221,7 +221,7 @@ def test_an_attack_with_nothing_said_about_data_gets_general_company_steps_namin
     row = guidance_row(conn, event_id)
     assert row["playbook"] == "company-attacked"
     steps = guidance.render(row["playbook"], row["step_ids"], row["organisation"], row["product"])
-    assert steps[0]["title"] == "Watch for a notice from Acme Logistics"
+    assert steps[0]["title"] == "Watch for what Acme Logistics says"
     assert all(s["source_url"].startswith("https://") for s in steps)
 
 
@@ -259,9 +259,9 @@ def test_an_exploited_flaw_gets_update_steps_for_its_product_and_keeps_the_sourc
     assert event.action_record_id == event.sources[0].record_id
     row = guidance_row(conn, event_id)
     assert row["playbook"] == "software-update"
-    assert row["step_ids"][:2] == ["update-now", "update-first-when-exploited"]
+    assert row["step_ids"][0] == "update-now-first"  # one update step, with its urgency
     steps = guidance.render(row["playbook"], row["step_ids"], row["organisation"], row["product"])
-    assert steps[0]["title"] == "Update Windows"
+    assert steps[0]["title"] == "Update Windows now"
 
 
 def test_a_ransomware_claim_gets_ransomware_steps_without_post_attack_disruption(conn):

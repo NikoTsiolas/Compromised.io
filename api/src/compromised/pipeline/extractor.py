@@ -305,3 +305,17 @@ def _vendor_named(entry: catalog.Organization, record: SourceRecord, cat: catalo
         return True
     text = f"{record.headline} {record.excerpt}"
     return any(re.search(rf"(?<!\w){re.escape(a)}(?!\w)", text) for a in vendor.aliases)
+
+
+CHROMIUM = re.compile(r"(?i)^(?:google )?chromium\b")
+
+
+def reader_name(product: str) -> str:
+    """A product as the people who use it know it (2026-12-03 audit): Chromium is the engine
+    of Google Chrome, Edge and other browsers, so a Chromium flaw reads "Google Chrome and other
+    Chromium-based browsers such as Edge"; a name that is exactly a catalog alias reads as the
+    catalog's name ("Microsoft Outlook" is "Outlook")."""
+    if CHROMIUM.match(product or ""):
+        return "Google Chrome and other Chromium-based browsers such as Edge"
+    entry = catalog.load().by_name(product) if product else None
+    return entry.name if entry and entry.people_use else product
