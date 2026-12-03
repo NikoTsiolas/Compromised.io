@@ -27,11 +27,11 @@
 
 .prt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 10px; }
 
-.prt-title { margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.prt-title { margin: 0; font-size: 1.0625rem; line-height: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
 
 .prt-count {
   position: relative;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.3;
   color: var(--prt-mute);
   font-variant-numeric: tabular-nums;
@@ -89,7 +89,7 @@
   position: relative;
   display: flex; align-items: flex-start; gap: 14px; width: 100%;
   padding: 10px; border: 0; border-radius: 12px; background: transparent; color: inherit;
-  font: inherit; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; line-height: 24px; text-align: left;
+  font: inherit; font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.5rem; text-align: left;
   cursor: pointer;
   transition: background-color 160ms ease, scale 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -136,12 +136,12 @@
 .prt-chip {
   display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px;
   background: color-mix(in srgb, var(--fill-on) 6%, var(--fill-slab)); color: var(--c-ink-2);
-  font-size: 12.5px; line-height: 24px; font-variant-numeric: tabular-nums;
+  font-size: 0.7812rem; line-height: 1.5rem; font-variant-numeric: tabular-nums;
 }
-.prt-why { margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--c-ink-2); }
+.prt-why { margin-top: 6px; font-size: 0.875rem; line-height: 1.3125rem; color: var(--c-ink-2); }
 .prt-why > summary {
   display: inline-flex; align-items: center; gap: 4px; min-height: 32px; cursor: pointer; list-style: none;
-  color: var(--prt-mute); font-size: 13px; line-height: 20px;
+  color: var(--prt-mute); font-size: 0.8125rem; line-height: 1.25rem;
 }
 .prt-why > summary::-webkit-details-marker { display: none; }
 .prt-why > summary:hover { color: var(--fill-on); }
@@ -149,7 +149,7 @@
 .prt-why[open] > summary svg { rotate: 180deg; }
 .prt-why > p { margin: 6px 0 0; }
 .prt-why > a {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 13px; color: var(--c-ink-2);
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 0.8125rem; color: var(--c-ink-2);
   text-decoration: underline; text-decoration-color: var(--pane-edge); text-underline-offset: 4px;
 }
 .prt-why > a:hover { color: var(--fill-on); text-decoration-color: var(--fill-on); }
@@ -157,7 +157,7 @@
 .prt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 2px; border-top: 1px solid var(--pane-edge); }
 .prt-all {
   height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--pane-edge); background: transparent;
-  color: var(--fill-on); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  color: var(--fill-on); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer;
 }
 .prt-all:hover { border-color: var(--prt-mute); }
 .prt-all:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
@@ -191,11 +191,11 @@
 @media (pointer: coarse) {
   .prt-why > summary { min-height: 44px; }
 }
-.prt-kept { color: var(--prt-mute); font-size: 13px; line-height: 18px; }
+.prt-kept { color: var(--prt-mute); font-size: 0.8125rem; line-height: 1.125rem; }
 
 /* things to keep in mind, not to do: plain notes under the list, outside the count */
 .prt-notes { display: grid; gap: 10px; margin: 6px 10px 12px; padding: 12px 0 0; border-top: 1px solid var(--pane-edge); list-style: none; }
-.prt-notes > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 15px; line-height: 22px; color: var(--c-ink-2); }
+.prt-notes > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 0.9375rem; line-height: 1.375rem; color: var(--c-ink-2); }
 .prt-note-mark { width: 18px; height: 18px; margin-top: 2px; color: var(--c-ink-3); }
 .prt-note-title { font-weight: 600; color: var(--c-ink); }
 .prt[data-notes-only] .prt-head, .prt[data-notes-only] .prt-track, .prt[data-notes-only] .prt-list, .prt[data-notes-only] .prt-foot { display: none; }

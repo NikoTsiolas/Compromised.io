@@ -36,7 +36,7 @@ export function ShowMore({ children, lines = 5, className }: { children: ReactNo
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="mt-2 text-[15px] leading-[22px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+          className="mt-2 text-[0.9375rem] leading-[1.375rem] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
         >
           {open ? "Show less" : "Show more"}
         </button>

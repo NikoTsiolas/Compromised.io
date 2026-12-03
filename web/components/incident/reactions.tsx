@@ -12,9 +12,9 @@ import { count, REACTIONS } from "@/lib/incident";
 import { cn } from "@/lib/utils";
 
 const pill =
-  "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 pointer-coarse:h-11 text-[15px] leading-5 font-medium transition-colors duration-(--motion-fast)";
+  "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 pointer-coarse:h-11 text-[0.9375rem] leading-5 font-medium transition-colors duration-(--motion-fast)";
 const quiet =
-  "inline-flex h-9 items-center gap-1 rounded-full border px-2.5 pointer-coarse:h-11 text-[13px] leading-5 transition-colors duration-(--motion-fast)";
+  "inline-flex h-9 items-center gap-1 rounded-full border px-2.5 pointer-coarse:h-11 text-[0.8125rem] leading-5 transition-colors duration-(--motion-fast)";
 
 export function Reactions({
   event,
@@ -59,7 +59,7 @@ export function Reactions({
 
   return (
     <section aria-labelledby="reactions-title" data-slot="reactions" className="flex flex-col gap-3">
-      <h2 id="reactions-title" className="text-[15px] leading-[22px] font-bold text-ink">
+      <h2 id="reactions-title" className="text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
         Was this useful?
       </h2>
       <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@ export function Reactions({
               <>
                 <Icon aria-hidden className={lead ? "size-4" : "size-3.5"} strokeWidth={1.75} />
                 {label}
-                {n > 0 && <span className="text-[13px] text-ink-3 tabular">{count(n)}</span>}
+                {n > 0 && <span className="text-[0.8125rem] text-ink-3 tabular">{count(n)}</span>}
               </>
             );
             return (
@@ -99,21 +99,21 @@ export function Reactions({
           })}
         </ul>
         {views > 0 && (
-          <p className="ml-1 inline-flex items-center gap-1.5 text-[13px] leading-5 text-ink-3 tabular" data-slot="views">
+          <p className="ml-1 inline-flex items-center gap-1.5 text-[0.8125rem] leading-5 text-ink-3 tabular" data-slot="views">
             <Eye aria-hidden className="size-4" strokeWidth={1.75} />
             {count(views)} {views === 1 ? "view" : "views"}
           </p>
         )}
       </div>
       {!signedIn && (
-        <p className="text-[13px] leading-[18px] text-ink-3">
+        <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
           <Link href="/sign-in" className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">
             Sign in
           </Link>{" "}
           to react. Anyone can see the counts.
         </p>
       )}
-      <p role="status" className="min-h-5 text-[13px] leading-5 text-red-ink">
+      <p role="status" className="min-h-5 text-[0.8125rem] leading-5 text-red-ink">
         {error ?? ""}
       </p>
     </section>

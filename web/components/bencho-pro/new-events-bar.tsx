@@ -100,8 +100,8 @@ export function NewEventsBar({
             transition={{ duration: 0.22, ease: OUT }}
             className={
               quietLine
-                ? "absolute inset-x-0 top-1 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink text-[13px] leading-[18px] font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
-                : "pointer-events-auto flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] leading-5 font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
+                ? "absolute inset-x-0 top-1 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink text-[0.8125rem] leading-[1.125rem] font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
+                : "pointer-events-auto flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 text-[0.875rem] leading-5 font-medium text-background hover:bg-ink-2 focus-visible:outline-offset-2"
             }
           >
             <span>
@@ -119,7 +119,7 @@ export function NewEventsBar({
             initial={false}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            className="flex h-full items-center text-[13px] leading-4 text-ink-3"
+            className="flex h-full items-center text-[0.8125rem] leading-4 text-ink-3"
           >
             {pending ? "Loading new events…" : "Up to date · checks every minute"}
           </motion.p>

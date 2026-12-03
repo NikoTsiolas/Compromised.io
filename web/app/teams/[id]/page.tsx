@@ -53,7 +53,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
   const me = await signedIn();
   if (!me)
     return (
-      <p className="py-10 text-[17px] text-ink-2">
+      <p className="py-10 text-[1.0625rem] text-ink-2">
         <Link href="/sign-in" className={link}>
           Sign in
         </Link>{" "}
@@ -83,15 +83,15 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
   return (
     <article aria-labelledby="team-title" className="flex flex-col" data-slot="team">
       <header>
-        <h1 id="team-title" className="text-[34px] leading-10 font-bold tracking-[-0.025em] text-ink sm:text-[44px] sm:leading-[50px]">
+        <h1 id="team-title" className="text-[2.125rem] leading-10 font-bold tracking-[-0.025em] text-ink sm:text-[2.75rem] sm:leading-[3.125rem]">
           {team.name}
         </h1>
-        <p className="mt-2 text-[16px] leading-6 text-ink-2">
+        <p className="mt-2 text-[1rem] leading-6 text-ink-2">
           {owner ? "You run this team" : "Your team"} · {team.members.length} {team.members.length === 1 ? "person" : "people"}
           {posts.length > 0 && ` · posts to ${posts.join(" and ")}`}
         </p>
         {(error || done) && (
-          <p role={error ? "alert" : "status"} className={`mt-4 text-[15px] leading-[22px] ${error ? "text-red-ink" : "text-ink-2"}`} data-slot="team-said">
+          <p role={error ? "alert" : "status"} className={`mt-4 text-[0.9375rem] leading-[1.375rem] ${error ? "text-red-ink" : "text-ink-2"}`} data-slot="team-said">
             {error ?? done}
           </p>
         )}
@@ -101,7 +101,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
         <div className="flex min-w-0 flex-col gap-12">
           <Part id="tools" title="Your tools at a glance" aside={`${team.tools.length} of ${team.tool_limit}`}>
             {s && (
-              <p className="mb-4 text-[15px] leading-[22px] text-ink-3">
+              <p className="mb-4 text-[0.9375rem] leading-[1.375rem] text-ink-3">
                 {s.total === 0
                   ? "No incident in our log named one of them in the last 30 days."
                   : `${s.total} ${s.total === 1 ? "incident" : "incidents"} in our log named one of them in the last 30 days. None of this means your company was affected.`}
@@ -116,12 +116,12 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                     <li key={t.id} className="relative flex min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-3.5" data-slot="tool">
                       <span className="flex min-w-0 items-center gap-2.5 pr-7">
                         <CompanyAvatar organization={t.name} logo={resolveLogo(t.logo_key, null, t.name)} size="sm" />
-                        <span className="truncate text-[15px] leading-5 font-medium text-ink">{t.name}</span>
+                        <span className="truncate text-[0.9375rem] leading-5 font-medium text-ink">{t.name}</span>
                       </span>
                       {worst && worst !== "none" ? (
                         <VerdictTag level={worst} />
                       ) : (
-                        <span className="text-[13px] leading-[18px] text-ink-3">{row ? `${row.total} without a verdict` : "No incidents in 30 days"}</span>
+                        <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">{row ? `${row.total} without a verdict` : "No incidents in 30 days"}</span>
                       )}
                       {owner && (
                         <form method="post" action="/api/teams/remove-tool" className="absolute top-2 right-2">
@@ -137,7 +137,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                 })}
               </ul>
             ) : (
-              <p className="text-[16px] leading-6 text-ink-2">No tools yet. Add the apps and services the company uses.</p>
+              <p className="text-[1rem] leading-6 text-ink-2">No tools yet. Add the apps and services the company uses.</p>
             )}
             {owner && (
               <form method="post" action="/api/teams/add-tool" className="mt-4 flex flex-wrap gap-2" data-slot="add-tool">
@@ -164,10 +164,10 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                 <ul className="flex flex-col" aria-label="Incidents naming your tools">
                   {s.incidents.map((i) => (
                     <li key={i.id} className="flex flex-col gap-1.5 border-t border-rule py-4 first:border-t-0 first:pt-0">
-                      <span className="text-[13px] leading-[18px] text-ink-3">
+                      <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                         Your {i.tools.length === 1 ? "tool" : "tools"}: {i.tools.join(", ")} · <LocalTime iso={i.published_at} style="day" />
                       </span>
-                      <Link href={`/events/${i.id}`} className="text-[17px] leading-6 font-bold text-ink hover:underline hover:underline-offset-4">
+                      <Link href={`/events/${i.id}`} className="text-[1.0625rem] leading-6 font-bold text-ink hover:underline hover:underline-offset-4">
                         {i.headline}
                       </Link>
                       {i.verdict && <VerdictTag level={i.verdict} />}
@@ -175,62 +175,16 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                   ))}
                 </ul>
               ) : (
-                <p className="text-[16px] leading-6 text-ink-2">Nothing in the last 30 days.</p>
+                <p className="text-[1rem] leading-6 text-ink-2">Nothing in the last 30 days.</p>
               )}
             </Part>
           )}
-        </div>
-
-        <aside aria-label="About this team" className="flex min-w-0 flex-col gap-10">
-          {owner && (
-            <Side id="channels" title="Where we post">
-              <p className="text-[14px] leading-[21px] text-ink-3">
-                One message per incident that names your tools, only when we say Act now or Worth checking. At most 3 channels.
-              </p>
-              {team.channels.length > 0 && (
-                <ul className="mt-3 flex flex-col" aria-label="Channels">
-                  {team.channels.map((c) => (
-                    <li key={c.id} className="flex flex-col gap-2 border-t border-rule py-3 first:border-t-0" data-slot="channel">
-                      <span className="text-[15px] leading-5 font-medium text-ink">
-                        {c.label} <span className="font-normal text-ink-3">· {c.kind === "slack" ? "Slack" : "Microsoft Teams"}</span>
-                      </span>
-                      <span className="text-[13px] leading-[18px] text-ink-3">
-                        {c.status === "active" ? (c.last_posted_at ? "Last post " : "No posts yet") : (c.disabled_reason ?? "Switched off")}
-                        {c.status === "active" && c.last_posted_at && <LocalTime iso={c.last_posted_at} style="day" />} · {c.url_hint}
-                      </span>
-                      <span className="flex flex-wrap gap-2">
-                        <Act action="test-channel" hidden={hidden} name="channel" value={c.id} label="Send a test post" />
-                        {c.status !== "active" && <Act action="enable-channel" hidden={hidden} name="channel" value={c.id} label="Switch back on" />}
-                        <Act action="remove-channel" hidden={hidden} name="channel" value={c.id} label="Remove" />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {team.channels.length < 3 && (
-                <form method="post" action="/api/teams/add-channel" className="mt-4 flex flex-col gap-2" data-slot="add-channel">
-                  {hidden}
-                  <label className="text-[13px] leading-[18px] font-medium text-ink-2" htmlFor="channel-kind">
-                    Connect a channel
-                  </label>
-                  <select id="channel-kind" name="kind" className={field}>
-                    <option value="slack">Slack</option>
-                    <option value="teams">Microsoft Teams</option>
-                  </select>
-                  <input name="url" required type="url" inputMode="url" placeholder="The webhook address it gave you" aria-label="Webhook address" className={field} />
-                  <input name="label" maxLength={60} placeholder="Its name, for example IT alerts" aria-label="Channel name" className={field} />
-                  <button type="submit" className={`${command} self-start`}>
-                    Connect
-                  </button>
-                  <p className="text-[13px] leading-[18px] text-ink-3">The address is kept encrypted and never shown again.</p>
-                </form>
-              )}
-            </Side>
-          )}
-
+          {/* the weekly email and the people beside each other under the incidents, so the main
+              column does not end while the side one runs on (the audit's empty space) */}
+          <div className="grid grid-cols-1 gap-x-12 gap-y-10 border-t border-rule pt-8 sm:grid-cols-2">
           {owner && (
             <Side id="recipients" title="Colleagues' weekly email">
-              <p className="text-[14px] leading-[21px] text-ink-3">
+              <p className="text-[0.875rem] leading-[1.3125rem] text-ink-3">
                 On Mondays, the week&rsquo;s incidents naming your tools. Each address gets one email asking them to confirm, and nothing else
                 until they do.
               </p>
@@ -238,8 +192,8 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                 <ul className="mt-3 flex flex-col" aria-label="Weekly email">
                   {team.recipients.map((r) => (
                     <li key={r.id} className="flex items-center gap-3 border-t border-rule py-2.5 first:border-t-0">
-                      <span className="min-w-0 flex-1 truncate text-[14px] leading-5 text-ink">{r.email}</span>
-                      <span className="text-[13px] text-ink-3">{r.status === "confirmed" ? "Confirmed" : "Invited"}</span>
+                      <span className="min-w-0 flex-1 truncate text-[0.875rem] leading-5 text-ink">{r.email}</span>
+                      <span className="text-[0.8125rem] text-ink-3">{r.status === "confirmed" ? "Confirmed" : "Invited"}</span>
                       <form method="post" action="/api/teams/remove-recipient">
                         {hidden}
                         <input type="hidden" name="recipient" value={r.id} />
@@ -264,13 +218,13 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
           <Side id="people" title="People">
             <ul className="flex flex-col" aria-label="Members">
               {team.members.map((m) => (
-                <li key={m.id} className="flex items-center justify-between gap-3 border-t border-rule py-2.5 text-[14px] leading-5 first:border-t-0">
+                <li key={m.id} className="flex items-center justify-between gap-3 border-t border-rule py-2.5 text-[0.875rem] leading-5 first:border-t-0">
                   <span className="min-w-0 truncate text-ink">{m.you ? "You" : (m.email ?? "A member")}</span>
                   <span className="text-ink-3">{m.role === "owner" ? "Runs it" : "Member"}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[13px] leading-[18px] text-ink-3">You see who joined. Nobody sees what anyone read, ticked or reacted to.</p>
+            <p className="mt-3 text-[0.8125rem] leading-[1.125rem] text-ink-3">You see who joined. Nobody sees what anyone read, ticked or reacted to.</p>
             {you && (
               <div className="mt-4 flex flex-wrap gap-2">
                 <Act action="leave" hidden={hidden} name="member" value={you.id} label="Leave the team" />
@@ -279,7 +233,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                     <summary className={`${command} inline-flex cursor-pointer list-none`}>Delete the team</summary>
                     <form method="post" action="/api/teams/delete" className="mt-3 flex flex-col gap-2">
                       {hidden}
-                      <label className="flex items-start gap-2 text-[14px] leading-5 text-ink-2">
+                      <label className="flex items-start gap-2 text-[0.875rem] leading-5 text-ink-2">
                         <input type="checkbox" name="confirm" value="yes" required className="mt-0.5 size-4 accent-(--c-ink)" />
                         Delete {team.name}, its tools, channels and weekly email list. This cannot be undone.
                       </label>
@@ -292,6 +246,56 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
               </div>
             )}
           </Side>
+          </div>
+        </div>
+
+        <aside aria-label="About this team" className="flex min-w-0 flex-col gap-10">
+          {owner && (
+            <Side id="channels" title="Where we post">
+              <p className="text-[0.875rem] leading-[1.3125rem] text-ink-3">
+                One message per incident that names your tools, only when we say Act now or Worth checking. At most 3 channels.
+              </p>
+              {team.channels.length > 0 && (
+                <ul className="mt-3 flex flex-col" aria-label="Channels">
+                  {team.channels.map((c) => (
+                    <li key={c.id} className="flex flex-col gap-2 border-t border-rule py-3 first:border-t-0" data-slot="channel">
+                      <span className="text-[0.9375rem] leading-5 font-medium text-ink">
+                        {c.label} <span className="font-normal text-ink-3">· {c.kind === "slack" ? "Slack" : "Microsoft Teams"}</span>
+                      </span>
+                      <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
+                        {c.status === "active" ? (c.last_posted_at ? "Last post " : "No posts yet") : (c.disabled_reason ?? "Switched off")}
+                        {c.status === "active" && c.last_posted_at && <LocalTime iso={c.last_posted_at} style="day" />} · {c.url_hint}
+                      </span>
+                      <span className="flex flex-wrap gap-2">
+                        <Act action="test-channel" hidden={hidden} name="channel" value={c.id} label="Send a test post" />
+                        {c.status !== "active" && <Act action="enable-channel" hidden={hidden} name="channel" value={c.id} label="Switch back on" />}
+                        <Act action="remove-channel" hidden={hidden} name="channel" value={c.id} label="Remove" />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {team.channels.length < 3 && (
+                <form method="post" action="/api/teams/add-channel" className="mt-4 flex flex-col gap-2" data-slot="add-channel">
+                  {hidden}
+                  <label className="text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2" htmlFor="channel-kind">
+                    Connect a channel
+                  </label>
+                  <select id="channel-kind" name="kind" className={field}>
+                    <option value="slack">Slack</option>
+                    <option value="teams">Microsoft Teams</option>
+                  </select>
+                  <input name="url" required type="url" inputMode="url" placeholder="The webhook address it gave you" aria-label="Webhook address" className={field} />
+                  <input name="label" maxLength={60} placeholder="Its name, for example IT alerts" aria-label="Channel name" className={field} />
+                  <button type="submit" className={`${command} self-start`}>
+                    Connect
+                  </button>
+                  <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">The address is kept encrypted and never shown again.</p>
+                </form>
+              )}
+            </Side>
+          )}
+
         </aside>
       </div>
     </article>
@@ -302,10 +306,10 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
   return (
     <section aria-labelledby={`${id}-title`} data-section={id}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id={`${id}-title`} className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id={`${id}-title`} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
           {title}
         </h2>
-        {aside && <span className="text-[14px] text-ink-3 tabular">{aside}</span>}
+        {aside && <span className="text-[0.875rem] text-ink-3 tabular">{aside}</span>}
       </div>
       {children}
     </section>
@@ -315,7 +319,7 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
 function Side({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={`${id}-title`} className="border-t border-rule pt-5 first:border-t-0 first:pt-0" data-section={id}>
-      <h2 id={`${id}-title`} className="mb-2 text-[17px] leading-6 font-bold text-ink">
+      <h2 id={`${id}-title`} className="mb-2 text-[1.0625rem] leading-6 font-bold text-ink">
         {title}
       </h2>
       {children}

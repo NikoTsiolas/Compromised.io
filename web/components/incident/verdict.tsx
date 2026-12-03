@@ -30,14 +30,14 @@ export function Verdict({ verdict, customersOf }: { verdict: VerdictData; custom
         >
           <Icon className="size-[22px]" strokeWidth={2} />
         </span>
-        <h2 id="verdict-level" className="text-[30px] leading-[38px] font-bold tracking-[-0.025em] text-ink sm:text-[40px] sm:leading-[46px]">
+        <h2 id="verdict-level" className="text-[1.875rem] leading-[2.375rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.5rem] sm:leading-[2.875rem]">
           {verdict.label || shown.label}
         </h2>
       </div>
-      <p className="max-w-[56ch] text-[18px] leading-[27px] font-medium text-ink text-pretty sm:text-[20px] sm:leading-[29px]" data-slot="verdict-reason">
+      <p className="max-w-[56ch] text-[1.125rem] leading-[1.6875rem] font-medium text-ink text-pretty sm:text-[1.25rem] sm:leading-[1.8125rem]" data-slot="verdict-reason">
         {verdict.reason}
       </p>
-      <p className="flex items-center gap-2 text-[13px] leading-[18px] text-ink-3" data-slot="verdict-caution">
+      <p className="flex items-center gap-2 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="verdict-caution">
         {verdict.ai_assisted && <AiTag />}
         <span data-slot="verdict-for">
           {verdict.ai_assisted ? "AI-assessed" : "Fixed rules"}, for {customersOf ? `customers of ${customersOf}` : "customers"} in general, not about

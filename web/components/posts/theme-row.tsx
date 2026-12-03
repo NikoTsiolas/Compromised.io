@@ -54,10 +54,10 @@ export function ThemeRow({
     <section aria-labelledby={`${id}-title`} className="flex min-w-0 flex-col" data-slot="theme-row">
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0">
-          <h2 id={`${id}-title`} className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+          <h2 id={`${id}-title`} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
             {title}
           </h2>
-          <p className="mt-1 max-w-[64ch] text-[15px] leading-[22px] text-ink-2">{purpose}</p>
+          <p className="mt-1 max-w-[64ch] text-[0.9375rem] leading-[1.375rem] text-ink-2">{purpose}</p>
         </div>
         <div className="flex flex-none items-center gap-2">
           {/* previous and next only when there is somewhere to go */}

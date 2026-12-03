@@ -20,11 +20,11 @@ export function SiteFooter({
       <div className={`${CONTENT} flex flex-col gap-6 pt-8 pb-28 md:flex-row md:items-start md:justify-between lg:pb-12`}>
         <div className="flex flex-col gap-1.5">
           <Brand />
-          <p className="text-[14px] leading-5 text-ink-2">{BRAND.tagline}.</p>
+          <p className="text-[0.875rem] leading-5 text-ink-2">{BRAND.tagline}.</p>
           {status && <div className="mt-2" data-slot="sources-status">{status}</div>}
         </div>
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] leading-5 text-ink-2">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.875rem] leading-5 text-ink-2">
             {/* (#23) How we score lives in About and behind the evidence wording; the lookup is
                 part of search and My services. */}
             {[

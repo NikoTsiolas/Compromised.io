@@ -10,10 +10,10 @@ import { getScoring, type Scoring } from "@/lib/api";
 
 // The homepage's section heading ("Latest") and body text.
 const H2 =
-  "mt-10 border-b border-rule-strong pb-2 text-[13px] leading-4 font-medium text-ink-3";
-const P = "mt-4 max-w-[68ch] text-[15px] leading-[22px] text-ink-2";
+  "mt-10 border-b border-rule-strong pb-2 text-[0.8125rem] leading-4 font-medium text-ink-3";
+const P = "mt-4 max-w-[68ch] text-[0.9375rem] leading-[1.375rem] text-ink-2";
 const LIST =
-  "mt-4 flex max-w-[68ch] list-disc flex-col gap-2 pl-5 text-[15px] leading-[22px] text-ink marker:text-ink-3";
+  "mt-4 flex max-w-[68ch] list-disc flex-col gap-2 pl-5 text-[0.9375rem] leading-[1.375rem] text-ink marker:text-ink-3";
 
 export const metadata: Metadata = { title: "How we score · Compromised" };
 
@@ -34,7 +34,7 @@ export default function HowWeScore() {
       }
     >
       <div>
-        <h1 className="text-[26px] leading-[30px] font-bold tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[36px]">
+        <h1 className="text-[1.625rem] leading-[1.875rem] font-bold tracking-[-0.02em] text-ink sm:text-[2rem] sm:leading-[2.25rem]">
           How we score
         </h1>
         <p className={P}>
@@ -90,9 +90,9 @@ async function Rules() {
         as the base, and as an additional outlet adds {s.per_extra_outlet} times its weight divided
         by {s.one_outlet}. The cap of {s.press_cap} without official confirmation always holds.
       </p>
-      <table className="mt-4 w-full max-w-[68ch] text-left text-[13px] leading-[18px]">
+      <table className="mt-4 w-full max-w-[68ch] text-left text-[0.8125rem] leading-[1.125rem]">
         <thead>
-          <tr className="border-b border-rule-strong text-[13px] text-ink-3">
+          <tr className="border-b border-rule-strong text-[0.8125rem] text-ink-3">
             <th scope="col" className="py-2 pr-4 font-medium">Source</th>
             <th scope="col" className="py-2 pr-4 font-medium">Kind</th>
             <th scope="col" className="py-2 text-right font-medium">Weight</th>

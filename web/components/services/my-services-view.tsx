@@ -43,10 +43,10 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
   const shown = items.filter((i) => watchesSubject(list, { organization: i.organization, vendor: i.vendor }));
   return (
     <div className="flex flex-col">
-      <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-ink sm:text-[38px] sm:leading-[44px]">
+      <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
         My services
       </h1>
-      <p className="mt-2 max-w-[64ch] text-[16px] leading-6 text-ink-2">
+      <p className="mt-2 max-w-[64ch] text-[1rem] leading-6 text-ink-2">
         Incidents touching the services you watch, newest first. Kept in this browser:{" "}
         <Link href="/sign-in" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
           sign in
@@ -70,7 +70,7 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
         </li>
       </ul>
       {shown.length === 0 ? (
-        <p className="mt-10 max-w-[56ch] text-[16px] leading-6 text-ink-2">
+        <p className="mt-10 max-w-[56ch] text-[1rem] leading-6 text-ink-2">
           Nothing about the services you watch yet. They will show here when a source reports one.
         </p>
       ) : (

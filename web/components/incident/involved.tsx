@@ -27,9 +27,9 @@ export function Involved({ impact }: { impact: Impact }) {
                   <Icon className="size-5" strokeWidth={2} />
                 </span>
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-[15px] leading-[21px] font-medium text-ink">{d.label}</span>
+                  <span className="text-[0.9375rem] leading-[1.3125rem] font-medium text-ink">{d.label}</span>
                   {d.publisher && (
-                    <span className="text-[13px] leading-[18px] text-ink-3" title={d.evidence ?? undefined}>
+                    <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3" title={d.evidence ?? undefined}>
                       Says {d.publisher}
                     </span>
                   )}
@@ -39,14 +39,14 @@ export function Involved({ impact }: { impact: Impact }) {
           })}
         </ul>
       ) : (
-        <p className="text-[16px] leading-[25px] text-ink-2" data-slot="involved-unknown">
+        <p className="text-[1rem] leading-[1.5625rem] text-ink-2" data-slot="involved-unknown">
           {noCustomerData
             ? `No customer data, the company says${noCustomerData.publisher ? ` (via ${noCustomerData.publisher})` : ""}.`
             : "The sources have not said what data was involved yet."}
         </p>
       )}
       {audience && (
-        <p className="text-[15px] leading-[23px] text-ink-2" data-slot="audience">
+        <p className="text-[0.9375rem] leading-[1.4375rem] text-ink-2" data-slot="audience">
           <span className="font-medium text-ink">Who it concerns: </span>
           {audience.label}
           {audience.publisher && <span className="text-ink-3">, says {audience.publisher}</span>}
@@ -62,7 +62,7 @@ export function InvolvedLine({ impact }: { impact: Impact }) {
   const audience = impact.audience.value !== "unknown" ? impact.audience : null;
   const none = impact.customer_data.value === "no" ? impact.customer_data : null;
   return (
-    <p className="mt-4 text-[15px] leading-[23px] text-ink-3" data-slot="involved-line">
+    <p className="mt-4 text-[0.9375rem] leading-[1.4375rem] text-ink-3" data-slot="involved-line">
       {none
         ? `No customer data, the company says${none.publisher ? ` (via ${none.publisher})` : ""}.`
         : "What data was involved: not stated yet."}

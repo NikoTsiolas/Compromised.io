@@ -26,11 +26,11 @@ export function Term({ term, children }: { term: TermEntry; children: ReactNode 
       </PopoverTrigger>
       <PopoverContent
         side="top"
-        className="w-[min(320px,calc(100vw-32px))] gap-1.5 rounded-[12px] bg-ink p-3.5 text-[14px] leading-5 text-background ring-0"
+        className="w-[min(320px,calc(100vw-32px))] gap-1.5 rounded-[12px] bg-ink p-3.5 text-[0.875rem] leading-5 text-background ring-0"
       >
         <p className="font-bold">{term.term}</p>
         <p>{term.plain}</p>
-        <Link href={`/terminology#${term.id}`} className="text-[13px] underline underline-offset-4 opacity-80 hover:opacity-100">
+        <Link href={`/terminology#${term.id}`} className="text-[0.8125rem] underline underline-offset-4 opacity-80 hover:opacity-100">
           All terms
         </Link>
       </PopoverContent>

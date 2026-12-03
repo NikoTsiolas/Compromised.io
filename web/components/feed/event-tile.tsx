@@ -81,7 +81,7 @@ export function EventTile({
         <div
           data-media="category"
           aria-hidden
-          className="px-3 text-center text-[13px] text-ink-2"
+          className="px-3 text-center text-[0.8125rem] text-ink-2"
         >
           {fallbackLabel}
         </div>
@@ -91,7 +91,7 @@ export function EventTile({
           aria-hidden
           className={cn(
             "max-w-[80%] truncate text-center font-bold tracking-[-0.01em] text-ink-2 @max-[160px]:hidden",
-            size === "lead" || size === "post" ? "text-[15px]" : "text-[12px]",
+            size === "lead" || size === "post" ? "text-[0.9375rem]" : "text-[0.75rem]",
           )}
         >
           {caption}

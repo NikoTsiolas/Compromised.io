@@ -52,13 +52,13 @@ export function SearchField() {
           setOpen(false);
           field.current?.blur();
         }}
-        className="absolute inset-y-0 right-3 left-9 h-full rounded-none border-0 bg-transparent px-1 text-[14px] opacity-0 shadow-none transition-opacity duration-200 group-data-open/sek:opacity-100 focus-visible:ring-0 dark:bg-transparent"
+        className="absolute inset-y-0 right-3 left-9 h-full rounded-none border-0 bg-transparent px-1 text-[0.875rem] opacity-0 shadow-none transition-opacity duration-200 group-data-open/sek:opacity-100 focus-visible:ring-0 dark:bg-transparent"
       />
       {!open && (
         <button
           type="button"
           aria-label="Open search"
-          className="absolute inset-0 flex cursor-pointer items-center rounded-[inherit] pl-9 text-[14px] font-medium text-ink transition-[scale] duration-150 active:scale-95"
+          className="absolute inset-0 flex cursor-pointer items-center rounded-[inherit] pl-9 text-[0.875rem] font-medium text-ink transition-[scale] duration-150 active:scale-95"
           onClick={() => {
             setOpen(true);
             field.current?.focus();

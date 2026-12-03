@@ -16,7 +16,7 @@ type Family = "records" | "blocks" | "flaws" | "reading";
 
 const FAMILY: Record<string, Family> = {
   breach: "records",
-  attacker_claim: "records",
+  attacker_claim: "blocks",
   supply_chain: "records",
   ransomware: "blocks",
   attack: "blocks",

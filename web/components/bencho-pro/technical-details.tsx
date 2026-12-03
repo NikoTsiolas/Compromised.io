@@ -17,7 +17,7 @@ export function TechnicalDetails({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="contents">
-      <CollapsibleTrigger className="group/td -my-3 inline-flex min-h-11 cursor-pointer items-center gap-1 text-[13px] leading-[18px] text-ink-3 underline-offset-4 hover:text-ink hover:underline sm:my-0 sm:min-h-0">
+      <CollapsibleTrigger className="group/td -my-3 inline-flex min-h-11 cursor-pointer items-center gap-1 text-[0.8125rem] leading-[1.125rem] text-ink-3 underline-offset-4 hover:text-ink hover:underline sm:my-0 sm:min-h-0">
         Technical details
         <ChevronDown
           aria-hidden

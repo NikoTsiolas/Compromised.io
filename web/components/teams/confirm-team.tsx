@@ -23,11 +23,11 @@ export function ConfirmTeam({ csrf }: { csrf: string | null }) {
   };
   return (
     <section className="max-w-[60ch] py-6" aria-labelledby="confirm-title" data-slot="confirm-team">
-      <h1 id="confirm-title" className="text-[30px] leading-9 font-bold tracking-[-0.02em] text-ink">
+      <h1 id="confirm-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink">
         {answer ? "Confirmed" : "Confirm the weekly email"}
       </h1>
       {answer ? (
-        <p role="status" className="mt-3 text-[17px] leading-[26px] text-ink-2">
+        <p role="status" className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2">
           You will get {answer.team.name}&rsquo;s weekly email on Mondays: the week&rsquo;s incidents naming the tools it uses. Each email has a link to
           stop it.{" "}
           {answer.member ? (
@@ -43,7 +43,7 @@ export function ConfirmTeam({ csrf }: { csrf: string | null }) {
         </p>
       ) : (
         <>
-          <p className="mt-3 text-[17px] leading-[26px] text-ink-2">
+          <p className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2">
             Someone at your workplace asked us to send this address a weekly email about security incidents involving the tools your company
             uses. Nothing is sent unless you confirm.
           </p>
@@ -51,7 +51,7 @@ export function ConfirmTeam({ csrf }: { csrf: string | null }) {
             Confirm
           </button>
           {(error || token === "") && (
-            <p role="alert" className="mt-3 text-[15px] leading-[22px] text-red-ink">
+            <p role="alert" className="mt-3 text-[0.9375rem] leading-[1.375rem] text-red-ink">
               {error ?? "This link is not valid. Use the link in the invitation email itself."}
             </p>
           )}

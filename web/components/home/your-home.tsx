@@ -84,14 +84,14 @@ function FirstVisit({ signedIn }: { signedIn: boolean }) {
       data-slot="first-visit"
     >
       <div className="min-w-0">
-        <p className="text-[15px] leading-[21px] font-bold text-ink sm:text-[17px] sm:leading-6">See the apps and shops you use first</p>
-        <p className="mt-0.5 text-[15px] leading-[22px] text-ink-2 max-sm:hidden">
+        <p className="text-[0.9375rem] leading-[1.3125rem] font-bold text-ink sm:text-[1.0625rem] sm:leading-6">See the apps and shops you use first</p>
+        <p className="mt-0.5 text-[0.9375rem] leading-[1.375rem] text-ink-2 max-sm:hidden">
           {signedIn
             ? "Pick them in about 20 seconds. They are kept on your account."
             : "Pick them in about 20 seconds. Kept in this browser, no account needed."}
         </p>
       </div>
-      <Link href="/services" aria-label="Choose your services" className={`${primary} flex-none max-sm:h-9 max-sm:px-4 max-sm:text-[14px]`}>
+      <Link href="/services" aria-label="Choose your services" className={`${primary} flex-none max-sm:h-9 max-sm:px-4 max-sm:text-[0.875rem]`}>
         <span className="max-sm:hidden">Choose your services</span>
         <span className="sm:hidden">Choose</span>
       </Link>
@@ -109,14 +109,14 @@ function Returning({ data, signedIn, loading = false }: { data: YourHomeData; si
       {forYou.length > 0 && (
         <section aria-labelledby="for-you-title" data-slot="for-you">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="for-you-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+            <h2 id="for-you-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
               For you
             </h2>
-            <Link href="/my-services" className="text-[14px] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+            <Link href="/my-services" className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
               See all
             </Link>
           </div>
-          <p className="mt-1 text-[15px] leading-[22px] text-ink-3">Incidents that touch the services you chose.</p>
+          <p className="mt-1 text-[0.9375rem] leading-[1.375rem] text-ink-3">Incidents that touch the services you chose.</p>
           <ul className={`mt-5 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 ${forYou.length > 2 ? "lg:grid-cols-3" : ""}`}>
             {forYou.map((item) => (
               <li key={item.id} className="flex min-w-0 flex-col gap-2.5">
@@ -137,7 +137,7 @@ function Because({ item }: { item: FeedItem }) {
   if (!b) return null;
   const how = b.role === "victim" ? "" : b.role === "product" ? ", the software involved" : b.role === "vendor" ? ", which makes the software involved" : "";
   return (
-    <p className="flex items-center gap-2 text-[13px] leading-[18px] text-ink-2" data-slot="because">
+    <p className="flex items-center gap-2 text-[0.8125rem] leading-[1.125rem] text-ink-2" data-slot="because">
       <CompanyAvatar organization={b.name} logo={item.logo?.title === b.name ? item.logo : null} size="sm" className="!size-5" />
       <span>
         Because you use <span className="font-medium text-ink">{b.name}</span>
@@ -185,14 +185,14 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
   return (
     <section aria-labelledby="glance-title" data-slot="glance">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="glance-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id="glance-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
           Your services
         </h2>
-        <Link href="/services" className="text-[14px] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+        <Link href="/services" className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
           Change
         </Link>
       </div>
-      <p className="mt-1 text-[15px] leading-[22px] text-ink-3" aria-live="polite" data-slot="glance-summary">
+      <p className="mt-1 text-[0.9375rem] leading-[1.375rem] text-ink-3" aria-live="polite" data-slot="glance-summary">
         {loading
           ? "Checking our log…"
           : [
@@ -219,16 +219,16 @@ function Glance({ services, items, loading }: { services: string[]; items: FeedI
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <CompanyAvatar organization={name} logo={logo} size="sm" />
-                  <span className="min-w-0 text-[15px] leading-5 font-medium break-words text-ink">{name}</span>
+                  <span className="min-w-0 text-[0.9375rem] leading-5 font-medium break-words text-ink">{name}</span>
                 </span>
                 {worst?.verdict ? (
                   <VerdictTag level={worst.verdict.level} label={worst.verdict.label} />
                 ) : (
-                  <span className="text-[13px] leading-[18px] text-ink-3">{loading ? "Checking…" : "No reports in our log"}</span>
+                  <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">{loading ? "Checking…" : "No reports in our log"}</span>
                 )}
                 {latest && (
-                  <span className="flex items-center gap-1.5 text-[12px] leading-4 text-ink-3">
-                    {fresh && <span className="rounded-[4px] bg-ink px-1.5 py-px text-[11px] font-bold text-background">New</span>}
+                  <span className="flex items-center gap-1.5 text-[0.75rem] leading-4 text-ink-3">
+                    {fresh && <span className="rounded-[4px] bg-ink px-1.5 py-px text-[0.6875rem] font-bold text-background">New</span>}
                     Latest report <LocalTime iso={latest} style="day" />
                   </span>
                 )}
@@ -270,9 +270,9 @@ function Lead({ item, steps, name, signedIn }: { item: FeedItem; steps: LeadStep
   const left = steps.steps.filter((s) => !done.includes(s.id)).length;
   return (
     <section aria-labelledby="lead-title" className="border-t border-rule pt-8" data-slot="lead">
-      {hello && <p className="text-[28px] leading-9 font-bold tracking-[-0.02em] text-ink sm:text-[34px] sm:leading-10">{hello}</p>}
+      {hello && <p className="text-[1.75rem] leading-9 font-bold tracking-[-0.02em] text-ink sm:text-[2.125rem] sm:leading-10">{hello}</p>}
       {b && (
-        <p className="mt-1 text-[17px] leading-[26px] text-ink-2">
+        <p className="mt-1 text-[1.0625rem] leading-[1.625rem] text-ink-2">
           {b.role === "victim" ? `${b.name}, one of your services, has an incident.` : `An incident involves ${b.name}, one of your services.`}{" "}
           {next ? "Here is what to do next." : "You have done every step."}
         </p>
@@ -280,14 +280,14 @@ function Lead({ item, steps, name, signedIn }: { item: FeedItem; steps: LeadStep
       <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <PostPicture item={item} className="aspect-[16/9] rounded-[14px]" />
         <div className="flex min-w-0 flex-col gap-3">
-          <h2 id="lead-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-balance text-ink">
+          <h2 id="lead-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-balance text-ink">
             <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
               {item.headline}
             </Link>
           </h2>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
-            <span className="text-[13px] leading-[18px] text-ink-3">
+            <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
               {left ? `${left} ${left === 1 ? "step" : "steps"} to take` : "Handled"}
             </span>
           </p>
@@ -296,8 +296,8 @@ function Lead({ item, steps, name, signedIn }: { item: FeedItem; steps: LeadStep
       {next ? (
         <div className="mt-6 flex flex-col gap-4 border-y border-rule py-4 sm:flex-row sm:items-center sm:justify-between" data-slot="next-step">
           <div className="min-w-0">
-            <p className="text-[16px] leading-6 font-medium text-ink">Next: {next.title}</p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] leading-[18px] text-ink-3">
+            <p className="text-[1rem] leading-6 font-medium text-ink">Next: {next.title}</p>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[0.8125rem] leading-[1.125rem] text-ink-3">
               <span className="inline-flex items-center gap-1.5">
                 <Clock3 aria-hidden className="size-3.5" strokeWidth={1.75} />
                 {next.effort}
@@ -315,7 +315,7 @@ function Lead({ item, steps, name, signedIn }: { item: FeedItem; steps: LeadStep
           </Link>
         </div>
       ) : (
-        <p className="mt-6 inline-flex items-center gap-2 text-[15px] leading-6 text-ink-2" data-slot="next-step">
+        <p className="mt-6 inline-flex items-center gap-2 text-[0.9375rem] leading-6 text-ink-2" data-slot="next-step">
           <Check aria-hidden className="size-4" /> Every step is ticked.
         </p>
       )}

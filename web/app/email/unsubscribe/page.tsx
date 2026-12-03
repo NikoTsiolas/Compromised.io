@@ -32,22 +32,22 @@ async function Body({ searchParams }: Pick<PageProps<"/email/unsubscribe">, "sea
   const token = one("token");
   return (
     <section className="max-w-[60ch] py-6" aria-labelledby="unsub-title" data-slot="unsubscribe">
-      <h1 id="unsub-title" className="text-[30px] leading-9 font-bold tracking-[-0.02em] text-ink">
+      <h1 id="unsub-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink">
         {done ? "Done" : "Stop these emails"}
       </h1>
       {done ? (
-        <p className="mt-3 text-[17px] leading-[26px] text-ink-2" role="status">
+        <p className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2" role="status">
           We won&rsquo;t send you {WHAT[done] ?? "these emails"}
           {team ? ` from ${team}` : ""} again.
         </p>
       ) : one("error") || !token ? (
-        <p className="mt-3 text-[17px] leading-[26px] text-ink-2" role="alert">
+        <p className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2" role="alert">
           This link is not valid. Use the link at the foot of the email itself.
         </p>
       ) : (
         <form method="post" action="/email/unsubscribe" className="mt-5 flex flex-col items-start gap-3">
           <input type="hidden" name="token" value={token} />
-          <p className="text-[17px] leading-[26px] text-ink-2">Press the button and we will stop sending this kind of email to this address.</p>
+          <p className="text-[1.0625rem] leading-[1.625rem] text-ink-2">Press the button and we will stop sending this kind of email to this address.</p>
           <button type="submit" className={primary}>
             Stop these emails
           </button>

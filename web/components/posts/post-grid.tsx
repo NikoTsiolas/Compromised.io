@@ -26,13 +26,13 @@ export function PostGrid({
 }) {
   return (
     <div className="flex flex-col">
-      <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-ink sm:text-[38px] sm:leading-[44px]">
+      <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
         {title}
       </h1>
-      <p className="mt-2 max-w-[64ch] text-[16px] leading-6 text-ink-2">{purpose}</p>
+      <p className="mt-2 max-w-[64ch] text-[1rem] leading-6 text-ink-2">{purpose}</p>
       {children}
       {items.length === 0 ? (
-        <div className="mt-10 max-w-[56ch] text-[16px] leading-6 text-ink-2">{empty}</div>
+        <div className="mt-10 max-w-[56ch] text-[1rem] leading-6 text-ink-2">{empty}</div>
       ) : (
         <ul aria-label={title} className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {items.map((item) => (

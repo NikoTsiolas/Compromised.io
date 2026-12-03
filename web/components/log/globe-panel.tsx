@@ -80,11 +80,11 @@ export function GlobePanel({ places }: { places: Places | null }) {
       aria-labelledby="globe-title"
       className="flex w-full min-w-0 flex-col"
     >
-      <h2 id="globe-title" className="text-[15px] leading-5 font-bold text-ink">
+      <h2 id="globe-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
         Where the organisations hit are based
       </h2>
       {view && (
-        <p className="mt-1 text-[14px] leading-5 text-pretty text-ink-2" data-slot="unplaced">
+        <p className="mt-1 text-[0.875rem] leading-5 text-pretty text-ink-2" data-slot="unplaced">
           {view.total === 0
             ? `No incidents in the last ${period} days yet.`
             : [
@@ -97,7 +97,7 @@ export function GlobePanel({ places }: { places: Places | null }) {
       )}
 
       {!view ? (
-        <p className="mt-6 text-[13px] leading-[18px] text-ink-3">
+        <p className="mt-6 text-[0.8125rem] leading-[1.125rem] text-ink-3">
           The map could not be loaded. Please try again in a minute.
         </p>
       ) : (
@@ -181,10 +181,10 @@ function MapView({
   return (
     <div className="grid max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] overflow-y-auto md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-1 md:overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-rule p-5 md:border-r md:border-b-0">
-        <DialogTitle className="pr-8 text-[18px] leading-6 font-bold text-ink">
+        <DialogTitle className="pr-8 text-[1.125rem] leading-6 font-bold text-ink">
           Where the organisations hit are based
         </DialogTitle>
-        <DialogDescription className="max-w-[52ch] text-[14px] leading-5 text-ink-2">
+        <DialogDescription className="max-w-[52ch] text-[0.875rem] leading-5 text-ink-2">
           A dot marks the country where an affected organisation is based, from
           its listing or a source&apos;s own record. It never shows where an
           attack came from: that is rarely known. Choose a place to see its
@@ -222,7 +222,7 @@ function MapView({
       </div>
 
       <div className="flex min-h-0 flex-col md:overflow-y-auto">
-        <h3 className="px-5 pt-5 text-[13px] leading-[18px] text-ink-3">
+        <h3 className="px-5 pt-5 text-[0.8125rem] leading-[1.125rem] text-ink-3">
           <span className="font-mono text-xs tabular">{view.total}</span>{" "}
           {view.total === 1 ? "incident" : "incidents"} in the last {period}{" "}
           days
@@ -247,7 +247,7 @@ function MapView({
             />
           )}
           {view.total === 0 && (
-            <li className="py-3 text-[14px] leading-5 text-ink-3">
+            <li className="py-3 text-[0.875rem] leading-5 text-ink-3">
               No incidents in this period yet.
             </li>
           )}
@@ -258,13 +258,13 @@ function MapView({
         >
           {listTitle ? (
             <>
-              <h4 className="text-[14px] leading-5 font-bold text-ink">
+              <h4 className="text-[0.875rem] leading-5 font-bold text-ink">
                 {listTitle}
               </h4>
               <GroupedIncidents key={chosen ?? ""} items={list} />
             </>
           ) : (
-            <p className="text-[13px] leading-[18px] text-ink-3">
+            <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
               Choose a place to list its incidents.
             </p>
           )}
@@ -294,7 +294,7 @@ function PlaceRow({
         aria-pressed={on}
         onClick={onChoose}
         className={cn(
-          "flex min-h-10 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[14px] leading-5 transition-colors duration-(--motion-fast) hover:text-ink",
+          "flex min-h-10 w-full items-baseline justify-between gap-4 border-t border-rule py-2 text-left text-[0.875rem] leading-5 transition-colors duration-(--motion-fast) hover:text-ink",
           muted ? "text-ink-3" : "text-ink-2",
           on && "font-bold text-ink",
         )}
@@ -343,7 +343,7 @@ export function GroupedIncidents({ items }: { items: IncidentRef[] }) {
         className="flex max-h-[min(40dvh,320px)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
       >
         {shown.map((g) => (
-          <li key={g.name} className="flex items-baseline justify-between gap-3 text-[14px] leading-5">
+          <li key={g.name} className="flex items-baseline justify-between gap-3 text-[0.875rem] leading-5">
             {hasEventPage(String(g.newest.id)) ? (
               <Link
                 href={eventPath(g.newest.id)}
@@ -355,7 +355,7 @@ export function GroupedIncidents({ items }: { items: IncidentRef[] }) {
               <span className="min-w-0 text-ink">{g.name}</span>
             )}
             {g.count > 1 && (
-              <span className="flex-none text-[13px] text-ink-3">
+              <span className="flex-none text-[0.8125rem] text-ink-3">
                 <span className="font-mono text-xs tabular">{g.count}</span> of them
               </span>
             )}
@@ -366,7 +366,7 @@ export function GroupedIncidents({ items }: { items: IncidentRef[] }) {
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="mt-2 text-[13px] font-medium text-ink underline underline-offset-4"
+          className="mt-2 text-[0.8125rem] font-medium text-ink underline underline-offset-4"
         >
           {all ? "Show fewer" : `Show all ${groups.length}`}
         </button>

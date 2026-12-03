@@ -33,7 +33,7 @@ const MORE: { id: Place; label: string; href: string; Icon: LucideIcon }[] = [
 
 const row = (on: boolean) =>
   cn(
-    "flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[15px] leading-5 transition-colors duration-(--motion-fast)",
+    "flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] leading-5 transition-colors duration-(--motion-fast)",
     on ? "bg-raised font-medium text-ink" : "text-ink-2 hover:text-ink",
   );
 
@@ -50,7 +50,7 @@ export function MenuList({ current }: { current?: Place }) {
     <div className="flex flex-col gap-6">
       <ul className="flex flex-col gap-0.5">{MAIN.map(item)}</ul>
       <div className="flex flex-col gap-1.5">
-        <p id="menu-themes" className="px-3 text-[13px] leading-[18px] font-bold text-ink-3">
+        <p id="menu-themes" className="px-3 text-[0.8125rem] leading-[1.125rem] font-bold text-ink-3">
           Themes
         </p>
         <ul aria-labelledby="menu-themes" className="flex flex-col gap-0.5">

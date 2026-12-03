@@ -39,7 +39,7 @@ export const THEMES: Theme[] = [
   {
     id: "being-exploited",
     label: "Being exploited",
-    purpose: "Flaws attackers are using in real attacks right now, in products people use.",
+    purpose: "Flaws attackers are known to have used in real attacks, in products people use.",
     tab: "under-attack",
   },
   {

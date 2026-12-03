@@ -34,7 +34,7 @@ export function ShareBox({ path, customersOf }: { path: string; customersOf: str
   return (
     <SidePart id="event-share" title={customersOf ? `Know someone who uses ${customersOf}?` : "Know someone this concerns?"}>
       <div className="flex items-center gap-2">
-        <span className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-rule bg-raised px-3 text-[13px] text-ink-2">
+        <span className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-rule bg-raised px-3 text-[0.8125rem] text-ink-2">
           <Link2 aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
           <span className="truncate font-mono" data-slot="share-url">
             {url.replace(/^https?:\/\//, "")}

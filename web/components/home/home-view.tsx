@@ -88,7 +88,7 @@ export function HomeView({
           {latest.length > 0 && <LatestList items={latest} now={now} />}
         </div>
       ) : (
-        <p className="py-16 text-[16px] leading-6 text-ink-2">No incidents yet. They appear here as soon as sources report them.</p>
+        <p className="py-16 text-[1rem] leading-6 text-ink-2">No incidents yet. They appear here as soon as sources report them.</p>
       )}
       {rows.length > 0 && <hr className="mt-14 mb-12 border-rule" />}
       <div className="flex flex-col gap-16">

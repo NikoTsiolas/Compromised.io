@@ -40,7 +40,7 @@ export function AppShell({
       {/* the first stop for a keyboard: past the menu to the page (the baseline audit: 17 stops before content) */}
       <a
         href="#main"
-        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-[15px] font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-[0.9375rem] font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to the page
       </a>

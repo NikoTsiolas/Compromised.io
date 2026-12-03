@@ -92,7 +92,7 @@ export function Steps({
 
   if (!steps.length && !advice)
     return (
-      <p className="text-[17px] leading-[26px] text-ink-2" data-slot="todo" data-kind="none">
+      <p className="text-[1.0625rem] leading-[1.625rem] text-ink-2" data-slot="todo" data-kind="none">
         No source has said what to do yet, and there is no general guidance for this kind of event.
       </p>
     );
@@ -104,8 +104,8 @@ export function Steps({
         <figure className="flex gap-3 border-t border-rule py-5 first:border-t-0 first:pt-0" data-slot="source-advice">
           <Quote aria-hidden className="mt-1 size-5 flex-none text-ink-3" strokeWidth={1.75} />
           <div className="min-w-0">
-            <blockquote className="text-[17px] leading-[26px] text-ink">{advice.text}</blockquote>
-            <figcaption className="mt-1 text-[13px] leading-[18px] text-ink-3">
+            <blockquote className="text-[1.0625rem] leading-[1.625rem] text-ink">{advice.text}</blockquote>
+            <figcaption className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3">
               What{" "}
               <a href={advice.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">
                 {advice.publisher}
@@ -119,7 +119,7 @@ export function Steps({
       {guidance && steps.length > 0 && (
         // who wrote these, before them (the phone audit: "From NCSC" on each step read as the
         // source's own advice): general steps from public guidance, chosen by rules or a model
-        <p className="mb-3 flex items-start gap-2 text-[14px] leading-[21px] text-ink-2" data-slot="guidance-caution">
+        <p className="mb-3 flex items-start gap-2 text-[0.875rem] leading-[1.3125rem] text-ink-2" data-slot="guidance-caution">
           {guidance.ai_assisted && <AiTag />}
           <span>
             General steps for this kind of incident from {sourcesOf(steps)}, not from the reports
@@ -148,7 +148,7 @@ export function Steps({
           kept={signedIn ? "Kept on your account" : "Kept in this browser only"}
         />
       )}
-      <p role="status" className="mt-2 min-h-5 text-[13px] leading-5 text-red-ink">
+      <p role="status" className="mt-2 min-h-5 text-[0.8125rem] leading-5 text-red-ink">
         {error ?? ""}
       </p>
     </div>
@@ -166,7 +166,7 @@ function sourcesOf(steps: { source_name?: string }[]): string {
 /** The label on anything written or chosen with a model. */
 export function AiTag() {
   return (
-    <span className="inline-flex h-[18px] flex-none items-center rounded-[4px] border border-rule px-1 text-[11px] leading-none font-bold tracking-[0.02em] text-ink-2">
+    <span className="inline-flex h-[18px] flex-none items-center rounded-[4px] border border-rule px-1 text-[0.6875rem] leading-none font-bold tracking-[0.02em] text-ink-2">
       AI
     </span>
   );

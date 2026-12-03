@@ -70,7 +70,7 @@ export async function SourceStatus() {
   const current = await loadStatus();
   if (!current) {
     return (
-      <p className="text-[13px] leading-[18px] text-ink-3">
+      <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
         Source status could not be loaded.
       </p>
     );

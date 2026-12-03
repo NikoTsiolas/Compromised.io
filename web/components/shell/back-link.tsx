@@ -99,7 +99,7 @@ function Back({ href, name, onBack }: { href: string; name: string; onBack?: () 
       className={shape}
     >
       <ChevronLeft aria-hidden className="size-[18px]" strokeWidth={1.75} />
-      <span aria-hidden className="text-[14px] leading-5 font-medium max-md:hidden">
+      <span aria-hidden className="text-[0.875rem] leading-5 font-medium max-md:hidden">
         {name}
       </span>
     </Link>

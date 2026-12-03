@@ -223,10 +223,8 @@ test("on a phone, what to do and the story come before the side column, and the 
   await expect(bar).toBeInViewport();
   await page.mouse.wheel(0, 600);
   await expect(bar).not.toBeInViewport();
-  // it rests only near the top or the end of the page, never over content in between
+  // back as soon as the reader scrolls up
   await page.mouse.wheel(0, -200);
-  await expect(bar).not.toBeInViewport();
-  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(bar).toBeInViewport();
   const box = (await section(page, "event-do").getByRole("checkbox").first().boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(24);

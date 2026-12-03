@@ -94,7 +94,7 @@ async function EventContent({
     event = (session && (await readersCopy(id, session))) || (await getEvent(id));
   } catch {
     return (
-      <p className="py-12 text-[15px] text-ink-2">
+      <p className="py-12 text-[0.9375rem] text-ink-2">
         This event could not be loaded. Please try again in a minute.
       </p>
     );

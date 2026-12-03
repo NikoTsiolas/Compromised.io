@@ -82,7 +82,7 @@ export function PostPicture({
     <span
       className={cn(
         "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-ink",
-        size === "large" ? "text-[28px] leading-[34px]" : "text-[13px] leading-[16px]",
+        size === "large" ? "text-[1.375rem] leading-[1.75rem]" : "text-[0.8125rem] leading-[1rem]",
       )}
     >
       {(involved ? item.organization : null) ?? item.eventType ?? item.categoryName ?? "Security incident"}
@@ -114,7 +114,7 @@ export function PostPicture({
               fallback={name}
             />
             {item.organization && (
-              <span aria-hidden className="post-pic-name text-center text-[13px] leading-[18px] font-medium text-ink-2">
+              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2">
                 {item.organization}
               </span>
             )}
@@ -153,7 +153,7 @@ export function PostPicture({
     <figure>
       {framed}
       {/* credited once the picture shows, never for one still on its way or one that failed */}
-      {showPhoto && loaded && <figcaption className="mt-2 text-[13px] leading-[18px] text-ink-3">Image: {photo.publisher}</figcaption>}
+      {showPhoto && loaded && <figcaption className="mt-2 text-[0.8125rem] leading-[1.125rem] text-ink-3">Image: {photo.publisher}</figcaption>}
     </figure>
   );
 }

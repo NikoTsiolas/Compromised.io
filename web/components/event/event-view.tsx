@@ -69,7 +69,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const subject = Boolean(item.victims?.length || item.products?.[0] || item.vendors?.[0] || item.organization);
   const guidance = detail.guidance ?? null;
   const advice = detail.source_advice ?? (item.actionLine ? { text: item.actionLine, publisher: item.publisher, url: item.url } : null);
-  const stepsCount = guidance?.steps.length ?? 0;
+  // steps to tick; one that takes no time is a note, not counted (components/incident/steps.tsx)
+  const stepsCount = guidance?.steps.filter((s) => !/^no time/i.test(s.effort)).length ?? 0;
   // the organisation the API's stated country belongs to: the victim, else the one it is filed under
   const placeOf = item.victims?.[0]?.name ?? item.organization ?? null;
   // Only where someone was hit: for a flaw with no victim the API's country is the maker's
@@ -81,15 +82,16 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
       <header className={cn("grid grid-cols-1 gap-x-12 gap-y-5", picture && "xl:grid-cols-[minmax(0,1fr)_360px]")} data-slot="header">
         <div className="min-w-0 max-w-[880px]">
-          <h1 id="event-title" className="text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[34px] sm:leading-[40px]">
+          <h1 id="event-title" className="text-[1.625rem] leading-[2rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
             {a.headline}
           </h1>
           <StatusLine item={item} a={a} />
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-5 text-ink-3" data-slot="kind">
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.875rem] leading-5 text-ink-3" data-slot="kind">
             {a.kind && <span>{a.kind}</span>}
             {a.kind && <span aria-hidden>·</span>}
             <span>
-              First reported <LocalTime iso={item.publishedAt} style="day" />
+              {/* a CISA catalog entry's date is when CISA listed it, not when it was first reported */}
+              {item.dateKind === "listed" ? "Added to CISA's list on" : "First reported"} <LocalTime iso={item.publishedAt} style="day" />
             </span>
           </p>
           <div className="mt-4">
@@ -133,7 +135,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           {detail.verdict ? (
             <Verdict verdict={detail.verdict} customersOf={customersOf} />
           ) : (
-            <p className="text-[17px] leading-[26px] text-ink-2">{a.kind ? `${a.kind}. ` : ""}There is no verdict for this kind of report.</p>
+            <p className="text-[1.0625rem] leading-[1.625rem] text-ink-2">{a.kind ? `${a.kind}. ` : ""}There is no verdict for this kind of report.</p>
           )}
         </div>
         {item.trust && (
@@ -142,7 +144,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               How sure this is
             </h2>
             <ScoreGauge score={item.trust.score} band={item.trust.label} />
-            <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-[12px] leading-[17px] text-ink-3">
+            <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-[0.75rem] leading-[1.0625rem] text-ink-3">
               <span data-tile="trust">
                 <span
                   role="img"
@@ -179,14 +181,14 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
             {a.what ? (
               <>
                 <ShowMore lines={6}>
-                  <p className="text-[17px] leading-[27px] text-ink">
+                  <p className="text-[1.0625rem] leading-[1.6875rem] text-ink">
                     {a.what.ai && <AiLabel />}
                     <OrgText item={item} text={a.what.text} />
                   </p>
                 </ShowMore>
                 {/* a publisher's excerpt cut off by its own feed: the rest is theirs to read */}
                 {!a.what.ai && /(…|\.\.\.)$/.test(a.what.text) && item.url && (
-                  <p className="mt-2 text-[15px] leading-[22px]">
+                  <p className="mt-2 text-[0.9375rem] leading-[1.375rem]">
                     <a href={item.url} target="_blank" rel="noopener noreferrer" className={cn(link, "text-ink-2")} data-slot="read-on">
                       Read the rest at {item.publisher}
                     </a>
@@ -194,7 +196,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
                 )}
               </>
             ) : (
-              <p className="text-[16px] leading-[25px] text-ink-2">The sources give no more detail than the headline.</p>
+              <p className="text-[1rem] leading-[1.5625rem] text-ink-2">The sources give no more detail than the headline.</p>
             )}
             {detail.impact && !detail.impact.data_types.length && item.isIncident !== false && Boolean(item.victims?.length) && (
               <InvolvedLine impact={detail.impact} />
@@ -211,7 +213,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         <aside aria-label="About this incident" className="flex min-w-0 flex-col gap-8 max-lg:order-last">
           {subject && (
             <section aria-labelledby="event-affected" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-section="event-affected">
-              <h2 id="event-affected" className="mb-3 text-[15px] leading-[22px] font-bold text-ink">
+              <h2 id="event-affected" className="mb-3 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
                 Are you affected?
               </h2>
               <Affected item={item} services={reader.services} />
@@ -241,7 +243,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         </div>
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-rule pt-6 text-[14px] leading-5 text-ink-3" data-slot="report">
+      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-rule pt-6 text-[0.875rem] leading-5 text-ink-3" data-slot="report">
         Something wrong with this incident?
         <ReportProblem eventId={Number(item.id)} />
       </div>
@@ -274,7 +276,7 @@ function StatusLine({ item, a }: { item: FeedItem; a: Answer }) {
   } else if (a.involves) line = <>No organisation is named as hit. It concerns {a.involves}.</>;
   else line = <>No organisation is named as hit.</>;
   return (
-    <p className="mt-3 text-[18px] leading-[27px] text-ink-2" data-slot="status">
+    <p className="mt-3 text-[1.125rem] leading-[1.6875rem] text-ink-2" data-slot="status">
       {line}
     </p>
   );
@@ -308,7 +310,7 @@ function Facts({ item, confirmed }: { item: FeedItem; confirmed: boolean }) {
   if (!rows.length) return null;
   return (
     <Part id="event-details" title="Details">
-      <dl className="grid grid-cols-[132px_minmax(0,1fr)] gap-x-4 text-[15px] leading-[22px]" data-slot="details">
+      <dl className="grid grid-cols-[132px_minmax(0,1fr)] gap-x-4 text-[0.9375rem] leading-[1.375rem]" data-slot="details">
         {rows.map((r, i) => (
           <div key={`${r.slot}-${i}`} className="col-span-2 grid grid-cols-subgrid border-t border-rule py-2.5 first:border-t-0 first:pt-0" data-fact={r.slot}>
             <dt className="text-ink-3">{r.label}</dt>
@@ -325,10 +327,10 @@ function Timeline({ item }: { item: FeedItem }) {
   return (
     <ol aria-label="Timeline" className="timeline flex max-w-[820px] flex-col">
       {item.sources.map((source) => (
-        <li key={source.url} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 pb-5 text-[15px] leading-[22px] last:pb-0">
+        <li key={source.url} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 pb-5 text-[0.9375rem] leading-[1.375rem] last:pb-0">
           <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-ink-2")} />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[13px] leading-[18px] text-ink-3">
+            <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
               <LocalTime iso={source.publishedAt} style="day-time" className="tabular" />
               {" · "}
               {source.claim ? "Attacker claim, via " : ""}
@@ -349,10 +351,10 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
   return (
     <section id={`${id}-part`} aria-labelledby={id} className="scroll-mt-6" data-section={id}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id={id} className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id={id} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
           {title}
         </h2>
-        {aside && <span className="text-[14px] leading-5 text-ink-3 tabular">{aside}</span>}
+        {aside && <span className="text-[0.875rem] leading-5 text-ink-3 tabular">{aside}</span>}
       </div>
       {children}
     </section>

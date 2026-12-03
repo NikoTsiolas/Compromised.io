@@ -199,7 +199,7 @@ export function SourceCard({
         {category && <span>{category}</span>}
         <span>
           First reported{" "}
-          <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px] whitespace-nowrap" />
+          <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem] whitespace-nowrap" />
         </span>
         {item.investigating && <span data-slot="note">Under investigation</span>}
         {watched && <span data-slot="note">On your watch list</span>}
@@ -306,7 +306,7 @@ export function SourceCard({
                   <button type="button" className="scard-step" onClick={() => step(-1)} aria-label="Previous picture">
                     <ChevronLeft aria-hidden size={18} strokeWidth={2} />
                   </button>
-                  <span className="font-mono text-[12px] tabular">
+                  <span className="font-mono text-[0.75rem] tabular">
                     {Math.min(at, photos.length - 1) + 1} of {photos.length}
                   </span>
                   <button type="button" className="scard-step" onClick={() => step(1)} aria-label="Next picture">
@@ -386,7 +386,7 @@ export function SourceCard({
       {open && (
         <div className="mt-3 border-t border-rule pt-3" data-slot="details">
           {(item.attackVector || Boolean(item.threatActors?.length)) && (
-            <dl className="mb-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[13px] leading-[18px]">
+            <dl className="mb-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[0.8125rem] leading-[1.125rem]">
               {item.attackVector && (
                 <>
                   <dt className="text-ink-3">How</dt>
@@ -406,7 +406,7 @@ export function SourceCard({
           {page && (
             <Link
               href={page}
-              className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink underline underline-offset-4"
+              className="mt-2 inline-flex items-center gap-1 text-[0.8125rem] font-medium text-ink underline underline-offset-4"
             >
               Open the incident&rsquo;s page, with its evidence confidence
               <ArrowUpRight aria-hidden className="size-3.5" />
@@ -464,7 +464,7 @@ function Evidence({ item, sources, page }: { item: FeedItem; sources: FeedSource
             aria-label={`Trust: ${trust.label} · ${trust.score}/100 · Sources: ${trust.sources.join(", ")}`}
           >
             <span className="font-mono font-bold text-ink tabular">{trust.score}</span>
-            <span className="font-mono text-[12px]">/100</span>
+            <span className="font-mono text-[0.75rem]">/100</span>
           </span>
           {" · "}
           <Link href="/how-we-score" className="underline decoration-rule underline-offset-4 hover:decoration-ink">

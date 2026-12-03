@@ -40,7 +40,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
     items = page.events.map(toFeedItem).map(withLogo);
     next = page.next_cursor;
   } catch {
-    return <p className="py-12 text-[15px] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
+    return <p className="py-12 text-[0.9375rem] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
   }
   if (who) items = items.filter((i) => [i.organization, i.vendor].some((o) => o?.toLowerCase() === who.toLowerCase()));
   const order = trending ? "Ranked by how many independent sources covered each in the last 72 hours." : "Newest first.";
@@ -51,7 +51,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
       items={items}
       empty={who ? `Nothing about ${who} yet.` : "Nothing yet. Incidents appear here as soon as sources report them."}
     >
-      <nav aria-label="Order" className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] leading-5">
+      <nav aria-label="Order" className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] leading-5">
         {[
           { on: !trending, label: "Latest", href: who ? `/everything?company=${encodeURIComponent(who)}` : "/everything" },
           { on: trending, label: "Trending", href: who ? `/everything?sort=trending&company=${encodeURIComponent(who)}` : "/everything?sort=trending" },

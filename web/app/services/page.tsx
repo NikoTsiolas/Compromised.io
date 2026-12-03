@@ -45,7 +45,7 @@ const FOR_IT_TEAMS = new Set(
 export default function ServicesPage() {
   return (
     <AppShell current="my-services">
-      <Suspense fallback={<p className="py-12 text-[15px] text-ink-3">Loading the list…</p>}>
+      <Suspense fallback={<p className="py-12 text-[0.9375rem] text-ink-3">Loading the list…</p>}>
         <Choose />
       </Suspense>
     </AppShell>

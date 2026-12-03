@@ -17,10 +17,10 @@ export function Companies({ companies }: { companies: CompaniesByPeriod }) {
   const chosen = useContext(ChosenCompany);
   return (
     <section aria-labelledby="companies-title" className="flex min-w-0 flex-col">
-      <h2 id="companies-title" className="text-[15px] leading-5 font-bold text-ink">
+      <h2 id="companies-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
         Companies hit most
       </h2>
-      <p className="mt-1 text-[14px] leading-5 text-ink-2">Incidents in which each was itself hit.</p>
+      <p className="mt-1 text-[0.875rem] leading-5 text-ink-2">Incidents in which each was itself hit.</p>
       <div className="mt-2">
         <CompanyRace
           companies={companies}
