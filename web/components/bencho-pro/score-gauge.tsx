@@ -33,7 +33,9 @@ const N = 41, W = 288, H = 160, CX = W / 2, CY = 150, R = 134;
 /* a place on the scale as a colour: the evidence ramp, the counts' light blue to their deep blue
    (round 4 audit: the gauge had drained to grey). Evidence has its own hue, never a verdict's:
    "Worth checking" is violet. */
-const hue = (t: number) => `color-mix(in srgb, var(--c-evidence-lo) ${Math.round((1 - t) * 100)}%, var(--c-evidence))`;
+// with the values as fallbacks, so a stylesheet without the tokens (a stale development server's
+// on 2026-12-03) still draws the ticks rather than nothing
+const hue = (t: number) => `color-mix(in srgb, var(--c-evidence-lo, #678ccf) ${Math.round((1 - t) * 100)}%, var(--c-evidence, #3456a3))`;
 const BASE = 10, LIT = 15, LENS = 9;
 
 export function ScoreGauge({ score, band }: { score: number; band: string }) {

@@ -348,3 +348,29 @@ test("saved ticks are drawn as they are, without replaying the tracker's motion"
   await expect(tracker).not.toHaveAttribute("data-live");
   await expect(tracker.locator("[data-fresh]")).toHaveCount(0);
 });
+
+// Round 4 regressions (2026-12-03): the gauge drawn with no ticks, and the picture-less tile
+// drawn as a pale panel, when the colour tokens did not resolve. Both now carry their colour
+// with a fallback; these check what is painted, in light and in dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`the gauge's lit ticks and a picture-less tile are painted in colour (${theme})`, async ({ page }) => {
+    await open(page, ONEPASSWORD);
+    await page.evaluate((t) => document.documentElement.classList.replace(t === "dark" ? "light" : "dark", t), theme);
+    const paint = (sel: string, prop: "stroke" | "backgroundColor") =>
+      page.locator(sel).first().evaluate((e, p) => getComputedStyle(e)[p as "stroke"], prop);
+    const lit = await paint(".gag-tick[data-on]", "stroke");
+    const rest = await paint(".gag-tick:not([data-on])", "stroke");
+    expect(lit).not.toMatch(/^(none|rgba\(0, 0, 0, 0\)|transparent)$/);
+    expect(lit).not.toBe(rest);
+    expect(await page.locator(".gag-tick[data-on]").count()).toBeGreaterThan(10);
+
+    // a card with no photo on Everything: a solid deep ground, never the pale panel
+    await page.goto("/everything");
+    await page.evaluate((t) => document.documentElement.classList.replace(t === "dark" ? "light" : "dark", t), theme);
+    const tile = page.locator("[data-slot=tile]").first();
+    const ground = await tile.evaluate((e) => getComputedStyle(e).backgroundColor);
+    const [r, g, b] = ground.match(/\d+/g)!.map(Number);
+    // dark enough for white marks: no channel above 180 (the pale panel is about 235)
+    expect(Math.max(r, g, b)).toBeLessThan(180);
+  });
+}

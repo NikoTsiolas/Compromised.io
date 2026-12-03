@@ -15,6 +15,14 @@ import type { FeedItem } from "@/lib/feed";
 import { organisationInvolved, photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
+/** A picture-less post's solid ground: the verdict's hue at its deep end, ink with no verdict. */
+const GROUND: Record<string, string> = {
+  act_now: "var(--c-tile-act, #a14a07)",
+  worth_checking: "var(--c-tile-check, #5b33a8)",
+  no_action: "var(--c-tile-clear, #1b6b3e)",
+  none: "var(--c-tile-none, #262b35)",
+};
+
 export function PostPicture({
   item,
   className,
@@ -100,9 +108,11 @@ export function PostPicture({
         data-tile={logo ? "logo" : "motif"}
         data-level={item.verdict?.level}
         aria-hidden={showPhoto ? true : undefined}
+        // the ground set here too, with its value as the fallback, so the tile is never the pale
+        // panel even where the stylesheet's tokens are missing (a stale dev server, 2026-12-03)
         // under a picture that has arrived the tile is gone, so a transparent logo picture never
         // shows the tile's words through it (the baseline audit's US Air Force card)
-        style={showPhoto && loaded ? { visibility: "hidden" } : undefined}
+        style={{ background: GROUND[item.verdict?.level ?? ""] ?? GROUND.none, color: "#fff", ...(showPhoto && loaded ? { visibility: "hidden" } : {}) }}
       >
         {logo ? (
           <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[5cqh]">

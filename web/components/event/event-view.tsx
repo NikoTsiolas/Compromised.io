@@ -348,7 +348,7 @@ function Timeline({ item }: { item: FeedItem }) {
     <ol aria-label="Timeline" className="timeline flex max-w-[820px] flex-col">
       {item.sources.map((source) => (
         <li key={source.url} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 pb-5 text-[0.9375rem] leading-[1.375rem] last:pb-0">
-          <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-[var(--c-evidence)]")} />
+          <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-[var(--c-evidence,#3456a3)]")} />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
               <LocalTime iso={source.publishedAt} style="day-time" className="tabular" />

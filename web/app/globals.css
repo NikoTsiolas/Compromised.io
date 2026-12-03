@@ -42,7 +42,7 @@
   /* evidence, how sure a report is: the counts' deep blue (C), its own hue so it never reads as a
      verdict (round 4 audit: "Worth checking" moved to violet to leave blue to evidence) */
   --c-evidence: #3456a3;
-  --c-evidence-lo: #a9bfe5;
+  --c-evidence-lo: #678ccf;
   /* a picture-less post's solid ground, the verdict's hue at its deep end (both themes) */
   --c-tile-act: #a14a07;
   --c-tile-check: #5b33a8;
@@ -109,7 +109,7 @@
   --c-verdict-clear: #4fbf80;
   --c-done: #2dd4bf;
   --c-evidence: #7e9fd9;
-  --c-evidence-lo: #2e4774;
+  --c-evidence-lo: #5171ab;
   --c-tile-none: #343b4a;
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on

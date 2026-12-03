@@ -243,7 +243,7 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 | Violet | `--c-verdict-check` | #6d3fc4 | #b39af7 | Worth checking (moved off blue on 2026-12-03) |
 | Green | `--c-verdict-clear` | #1f7a46 | #4fbf80 | No action needed |
 | Ink, dashed mark | `--c-ink-3` | | | Not enough known yet |
-| Deep blue | `--c-evidence`, `--c-evidence-lo`, `--c-heat-*` | #3456a3 / #a9bfe5 | #7e9fd9 / #2e4774 | Evidence and counts: the how-sure gauge's ramp, the timeline's dots, Trends' counts |
+| Deep blue | `--c-evidence`, `--c-evidence-lo`, `--c-heat-*` | #3456a3 / #678ccf | #7e9fd9 / #5171ab | Evidence and counts: the how-sure gauge's ramp, the timeline's dots, Trends' counts |
 | Teal | `--c-done` | #0f766e | #2dd4bf | A step done: the tracker's rail, rings, fill and ticks |
 | Red | `--c-red-ink` | | | Attacker claims and failures |
 
