@@ -129,9 +129,8 @@ def test_steps_name_the_product_family_a_person_recognises(conn, event, first):
 
 def test_15_drupal_is_named_in_plain_advice(conn):
     e, _, _, _ = view(conn, ingest(conn, 15)[0])
-    assert (
-        e.action_plain is None or "Core update" not in e.action_plain or "Drupal" in e.action_plain
-    )
+    assert e.action_plain.startswith("Install the latest Drupal Core update from Drupal")
+    assert "Drupal Core" in e.plain_summary
 
 
 def test_24_a_long_catalog_name_is_shortened_in_steps(conn):
