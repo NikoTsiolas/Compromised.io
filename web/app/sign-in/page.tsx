@@ -118,11 +118,8 @@ async function SignIn({ searchParams }: Pick<PageProps<"/sign-in">, "searchParam
             <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[0.9375rem] leading-[1.375rem] text-ink-2 marker:text-ink-3">
               <li>Look in your spam or junk folder, and in any tab your email sorts updates into.</li>
               <li>Check the address for a typing mistake.</li>
-              <li>Ask for a new link below.</li>
+              <li>Ask for a new link, to the same address or another.</li>
             </ul>
-            <Link href="/sign-in" className={`${command} mt-5 h-11 self-start`}>
-              Ask for a new link
-            </Link>
           </section>
         }
       >
@@ -138,7 +135,7 @@ async function SignIn({ searchParams }: Pick<PageProps<"/sign-in">, "searchParam
         </p>
         <p>Open it in this browser to sign in straight away. Nothing else to remember.</p>
         <Link href="/sign-in" className={`${command} mt-3 h-11 self-start`}>
-          Use a different address
+          Send a new link, or use another address
         </Link>
       </Frame>
     );
