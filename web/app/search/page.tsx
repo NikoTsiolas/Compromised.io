@@ -3,6 +3,7 @@
 // card per screen, no count, filters in an admin console's words, a bleak "No events match").
 // Everything from the API is rendered as text.
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 import { FeedRowsSkeleton } from "@/components/bencho-pro/home-skeleton";
@@ -100,6 +101,8 @@ function href(query: SearchQuery & { within?: string; view?: string }) {
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
+  // read per request: a preset range is counted back from today
+  await connection();
   const params = await searchParams;
   const within = withinFrom(params);
   const query = queryFrom(params);
@@ -123,6 +126,8 @@ async function Form({ searchParams }: { searchParams: PageProps<"/search">["sear
 }
 
 async function Results({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
+  // read per request: a preset range is counted back from today
+  await connection();
   const params = await searchParams;
   const within = withinFrom(params);
   const query = queryFrom(params);

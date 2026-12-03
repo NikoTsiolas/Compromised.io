@@ -20,13 +20,13 @@ export function SearchResults({ items }: { items: FeedItem[] }) {
         return (
           <li key={item.id} className="border-b border-rule last:border-b-0">
             <article
-              aria-label={a.headline}
+              aria-labelledby={`search-${item.id}-headline`}
               className="relative grid grid-cols-[96px_minmax(0,1fr)] items-start gap-x-4 py-4 sm:grid-cols-[144px_minmax(0,1fr)] sm:gap-x-6"
               data-slot="search-result"
             >
               <PostPicture item={item} size="small" className="aspect-[16/10] rounded-[10px]" />
               <div className="flex min-w-0 flex-col gap-1.5">
-                <h3 className="text-[1rem] leading-[1.375rem] font-bold text-ink sm:text-[1.0625rem] sm:leading-[1.4375rem]" data-slot="result-headline">
+                <h3 id={`search-${item.id}-headline`} className="text-[1rem] leading-[1.375rem] font-bold text-ink sm:text-[1.0625rem] sm:leading-[1.4375rem]" data-slot="result-headline">
                   {href ? (
                     <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                       {a.headline}
