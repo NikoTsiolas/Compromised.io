@@ -14,6 +14,10 @@ import { primary } from "@/components/log/controls";
 import { Steps } from "@/components/incident/steps";
 import { Verdict } from "@/components/incident/verdict";
 import { LocalTime } from "@/components/feed/local-time";
+import { PostPicture } from "@/components/posts/post-picture";
+import { getEvent } from "@/lib/api";
+import { toFeedItem } from "@/lib/feed";
+import { withLogo } from "@/lib/logos";
 import { utcDay } from "@/lib/time";
 import { SidePart } from "@/components/incident/side";
 import { AppShell } from "@/components/shell/app-shell";
@@ -73,6 +77,9 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
   }
   if (!share) notFound();
   const { incident, verdict, guidance, sources } = share;
+  // the incident itself, public, for its picture and how sure it is (the share carries neither)
+  const event = await getEvent(String(incident.id)).catch(() => null);
+  const item = event ? withLogo(toFeedItem(event)) : null;
   const outlets = sources.filter((s, i) => sources.findIndex((x) => x.publisher === s.publisher) === i);
   return (
     <article aria-labelledby="shared-title" className="flex flex-col">
@@ -90,8 +97,13 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
       </p>
       <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <div className="flex min-w-0 max-w-[760px] flex-col gap-10">
+          {/* the incident's picture, its photo or its designed tile (round 4 audit) */}
+          {item && <PostPicture item={item} caption whole className="aspect-[16/9] max-w-[640px] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />}
           <header>
-            <p className="text-[0.875rem] leading-5 text-ink-3">
+            <h1 id="shared-title" className="text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
+              {incident.headline}
+            </h1>
+            <p className="mt-2 text-[0.875rem] leading-5 text-ink-3" data-slot="shared-meta">
               {[incident.organisation, incident.event_type_label].filter(Boolean).join(" · ")}
               {incident.organisation || incident.event_type_label ? " · " : ""}
               {incident.date_kind === "listed" ? (
@@ -102,9 +114,14 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
                 </>
               )}
             </p>
-            <h1 id="shared-title" className="mt-2 text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
-              {incident.headline}
-            </h1>
+            {item?.trust && (
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[0.875rem] leading-5 text-ink-2" data-slot="shared-sure">
+                <span aria-hidden className="size-2.5 rounded-[3px] bg-[var(--c-evidence)]" />
+                <span>
+                  How sure: <span className="font-medium text-ink">{item.trust.label}</span>, {item.trust.score} of 100
+                </span>
+              </p>
+            )}
             {incident.summary ? (
               <p className="mt-4 text-[1.0625rem] leading-[1.6875rem] text-ink" data-slot="shared-what">
                 <span className="mr-1.5 text-[0.8125rem] text-ink-3">AI summary</span>

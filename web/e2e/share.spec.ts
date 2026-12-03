@@ -58,6 +58,9 @@ test("shared by name: the link says who sent it and opens the summary, the verdi
   await expect(other.locator("[data-slot=shared-by]")).toContainText(/^Shared with you by Sam Tester/);
   await expect(other.getByRole("heading", { level: 1 })).toContainText("1Password");
   await expect(other.locator("[data-slot=verdict]")).toBeVisible();
+  // a picture (photo or tile), and how sure it is under the headline (round 4 audit)
+  await expect(other.locator("[data-slot=tile]").first()).toBeAttached();
+  await expect(other.locator("[data-slot=shared-sure]")).toContainText(/^How sure: .+, \d+ of 100$/);
   await expect(other.locator("[data-section=event-do]").getByRole("checkbox").first()).toBeVisible();
   await expect(other.getByRole("group", { name: "Evidence" }).getByRole("link").first()).toHaveAttribute("href", /^https:\/\//);
   await expect(other.getByRole("link", { name: /The full incident/ })).toHaveAttribute("href", /^\/events\/\d+$/);
