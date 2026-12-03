@@ -88,10 +88,15 @@ def test_trending_pages_keep_the_ranking_of_the_first_page(client):
     assert second.json()["next_cursor"] is None
 
 
-def test_trending_uses_no_engagement_data(client):
+def test_trending_uses_no_engagement_data(client, conn):
+    # Events carry real view and like counts (docs/api-incident-substance.md), but the ranking
+    # never reads them: piling views and likes on the last one changes nothing.
+    before = keys(client.get("/v1/trending"))
+    last = client.get("/v1/trending").json()["events"][-1]["id"]
+    conn.execute("update events set view_count = 1000000 where id = %s", (last,))
+    assert keys(client.get("/v1/trending")) == before
     [event, *_] = client.get("/v1/trending").json()["events"]
-    engagement = {"views", "likes", "clicks", "shares", "comments", "reads", "votes"}
-    assert not engagement & set(event)
+    assert not {"clicks", "shares", "comments", "reads", "votes"} & set(event)
 
 
 def test_a_tampered_trending_cursor_is_a_client_error(client):

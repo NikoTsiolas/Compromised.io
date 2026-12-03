@@ -29,6 +29,7 @@ import hmac
 import ipaddress
 import json
 import logging
+import re
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -40,6 +41,9 @@ WEB_CLIENT_HEADER = "x-compromised-client"
 MAX_CLIENTS = 50_000
 UNLIMITED_PATHS = frozenset({"/healthz"})
 SIGN_IN_PATH = "/v1/auth/links"
+ENGAGEMENT_PATH = re.compile(
+    r"^/v1/(?:events/\d+/(?:view|reactions/[a-z_]+|steps/[a-z0-9-]+)|shares)$"
+)
 REFUSED = "Too many requests. Please wait a moment and try again."
 
 
@@ -54,6 +58,8 @@ class Budgets:
     # Sign-in link requests (#24), per client per hour, whoever the client is (a named reader or
     # the web server itself): every request sends an email, so this budget is never shared out.
     sign_in_per_hour: int = 10
+    # Views and likes, per reader per minute (docs/api-incident-substance.md).
+    engagement_per_minute: int = 30
 
 
 class TokenBuckets:
@@ -151,7 +157,14 @@ class RateLimit:
         kind, who = client_key(
             headers, peer, proxy_header=self.proxy_header, web_token=self.web_token
         )
-        is_lookup = scope["path"] in ("/v1/lookup", "/v1/reports")
+        is_lookup = scope["path"] in ("/v1/lookup", "/v1/reports", "/v1/feed/for-services")
+        if ENGAGEMENT_PATH.match(scope["path"]) and scope["method"] in ("POST", "PUT", "DELETE"):
+            # Views, reactions, ticked steps and share links (compromised.engagement): one
+            # reader's own small budget, whether the web server names the reader or not.
+            wait = self.buckets.take(("engagement", who), self.budgets.engagement_per_minute)
+            if wait > 0:
+                return await self._refuse(send, "engagement", scope["path"], wait)
+            return await self.app(scope, receive, send)
         if scope["path"] == SIGN_IN_PATH and scope["method"] == "POST":
             hourly = self.budgets.sign_in_per_hour
             wait = self.buckets.take(("sign-in", who), hourly / 60, capacity=hourly)

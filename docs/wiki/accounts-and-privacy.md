@@ -67,3 +67,33 @@ The email itself (already written, in `api/src/compromised/accounts.py`) says wh
 6. Optional: decide whether readers in the EU or UK need anything more (for example, a named representative); this page is not legal advice.
 
 Until steps 1 to 3 are done, sign-in stays switched off on the live site and everything else works as before.
+
+## Views and likes, 2026-12-02
+Built on branch `claude/incident-substance-7bcc39` (not merged on this date; contract in `docs/api-incident-substance.md`). Plain language, what is kept:
+
+| What | Why | How long |
+|---|---|---|
+| A number per incident: how many times its page was viewed | Shown on the page and in lists as a real count | As long as the incident |
+| For each like: which account liked which incident, and when | So a reader can like an incident once and take it back, and so the page shows the count | Until the reader takes the like back or deletes their account; it is also removed if the incident is |
+
+What is never kept about a view: not the reader's internet address, not their browser details, not their account, not a cookie. To avoid counting the same reader twice, the API keeps in its own memory only, for 30 minutes, a scrambled fingerprint (a keyed one-way hash) of address, browser details and incident, under a random key made when the API starts and never written down; a restart forgets everything. Bots, search crawlers and link-preview fetchers (the services that draw a preview when a link is pasted into Slack, WhatsApp and the like) are not counted. Neither the address nor the browser details appear in any log; a test checks this.
+
+Likes need a signed-in reader (the same session and request-forgery protection as My services). Signed-out readers see the count. A reader's likes are in "Download my data" and are deleted with their account. Views and likes are limited to 30 a minute per reader (`RATE_LIMIT_ENGAGEMENT_PER_MINUTE`).
+
+The signed-out "for you" feed (`POST /v1/feed/for-services`) takes the reader's list of services in the request and keeps nothing: like the lookup, the names are not stored, logged or cached.
+
+For the privacy notice: add the like row to "what is kept", and one line saying page views are counted without recording who viewed.
+
+## Reactions, ticked steps, display name and share links, 2026-12-02 (round 2)
+Same branch, after Niko's answers of 2026-12-02. Supersedes the likes row above: likes became reactions (existing likes became "Useful").
+
+| What | Why | How long |
+|---|---|---|
+| For each reaction: which account gave which reaction (Useful, Not useful, Thanks, Surprised, Angry, Done) to which incident, and when | One of each kind per reader; the page shows the counts to everyone, never who | Until taken back or the account is deleted |
+| For each ticked step: which account ticked which step of which incident, and when | So the page and "My services" remember progress ("3 of 5 done"); each step shows how many readers ticked it, as a number only | Until unticked or the account is deleted |
+| An optional display name the reader types (1 to 40 letters, numbers, spaces, dots, apostrophes or hyphens; never an email address or link) | Shown on the reader's share links unless they share anonymously | Until they remove it or delete the account |
+| For each share link: a scrambled fingerprint of its random code, the incident, the sharing account, whether it is anonymous, when it was made and when it ends (90 days unless chosen, at most a year) | So the link can say who shared it; the link itself carries nothing personal | Until it ends; deleted with the account |
+
+The share link's address holds only a random code. Opening it shows the incident, its verdict, steps and sources, and the sharer's current display name (or nothing if anonymous or unset). Changing the name changes what every link shows; deleting the account deletes the links. Signed-out readers share the plain incident link. All of the above is in "Download my data" (share links listed without their codes, which are not stored) and is deleted with the account.
+
+For the privacy notice: add these rows, and that a display name is shown publicly on share links the reader makes by name.

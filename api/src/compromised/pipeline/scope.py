@@ -24,8 +24,10 @@ from dataclasses import dataclass, replace
 import psycopg
 
 from compromised import catalog, storage
-from compromised.pipeline import batches, classifier, search_terms, verifier
+from compromised.pipeline import batches, classifier, guidance, search_terms, verifier
+from compromised.pipeline import impact as impact_rules
 from compromised.pipeline import roles as role_rules
+from compromised.pipeline import verdict as verdict_rules
 from compromised.pipeline.actions import required_action_line
 from compromised.pipeline.classifier import VULNERABILITY_CATEGORIES, classify
 from compromised.pipeline.extractor import Affected, extract
@@ -281,12 +283,19 @@ def action_line_for(records, facts: EventFacts, ai: dict | None) -> str | None:
     An attacker's own words are never turned into advice: claim-only events get none from the
     model.
     """
-    stated = required_action_line(records)
-    if stated:
-        return stated
+    return action_for(records, facts, ai)[0]
+
+
+def action_for(records, facts: EventFacts, ai: dict | None) -> tuple[str | None, int | None]:
+    """The action line and the record whose words or field it comes from: a structured
+    required action's record, or the earliest record (the one the model read)."""
+    for record in records:
+        stated = required_action_line([record])
+        if stated:
+            return stated, record.record_id
     if ai and ai["action_line"] and not facts.claim_only:
-        return ai["action_line"]
-    return None
+        return ai["action_line"], records[0].record_id if records else None
+    return None, None
 
 
 def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
@@ -299,13 +308,40 @@ def refresh_event(conn: psycopg.Connection, event_id: int) -> EventFacts:
     storage.save_classification(conn, event_id, facts, tabs, hit=organisation_hit(facts, tabs))
     storage.save_roles(conn, event_id, facts.roles or role_rules.Found(event_type=facts.event_type))
     storage.save_release(conn, event_id, release)
-    storage.save_action_line(conn, event_id, action_line_for(records, facts, ai))
+    storage.save_action_line(conn, event_id, *action_for(records, facts, ai))
+    save_substance(conn, event_id, records, facts)
     save_search_terms(conn, event_id, records, facts)
     # Commentary (newsletters, podcasts, opinion) is not an incident: no label and no score.
     # Decided by the rules' commentary flag, never the model's, as trust never comes from it.
     assessment = None if rules.commentary else verifier.assess(records, _registry(conn, records))
     storage.save_trust(conn, event_id, assessment)
     return facts
+
+
+def save_substance(conn: psycopg.Connection, event_id: int, records, facts: EventFacts) -> None:
+    """Store what the event involved and who it affects (pipeline.impact, the model's checked
+    additions laid over the rules'), the general guidance chosen for it (pipeline.guidance) and
+    its verdict (pipeline.verdict)."""
+    products = facts.roles.products if facts.roles else ()
+    found = impact_rules.Impact()
+    if facts.is_incident and not facts.commentary:
+        found = impact_rules.extract(records, event_type=facts.event_type, products=products)
+        found = impact_rules.with_model(found, storage.ai_impact_of(conn, event_id), records)
+    storage.save_impact(conn, event_id, found)
+    situation = guidance.situation_for(records, facts, found, is_claim=impact_rules.is_claim)
+    storage.save_guidance(conn, event_id, guidance.choose(situation))
+    storage.save_verdict(
+        conn,
+        event_id,
+        verdict_rules.by_rules(
+            event_type=facts.event_type,
+            is_incident=facts.is_incident and not facts.commentary,
+            impact=found,
+            exploited=facts.exploited,
+            claim_only=facts.claim_only,
+            product=products[0] if products else None,
+        ),
+    )
 
 
 def save_search_terms(conn: psycopg.Connection, event_id: int, records, facts: EventFacts) -> None:

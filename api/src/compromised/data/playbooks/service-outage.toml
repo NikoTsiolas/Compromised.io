@@ -1,0 +1,41 @@
+id = "service-outage"
+title = "A service is down after an attack"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "use-official-channels"
+title = "Follow {organisation}'s official updates"
+detail = "Check {organisation}'s own website, status page or social accounts for when services will be back, reaching them yourself."
+why = "Official channels are the only reliable word on what is affected and for how long."
+effort = "No time now"
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "expect-disruption"
+title = "Allow for delays"
+detail = "If you rely on {organisation}, plan for slow or missing services, deliveries or replies for a while."
+why = "Companies often take systems offline on purpose to contain an attack."
+effort = "No time now"
+source_url = "https://www.cisa.gov/stopransomware"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "watch-for-scam-messages"
+title = "Be wary of 'fix your account' messages"
+detail = "Ignore emails, texts and calls that use the outage to ask you to sign in, re-enter payment details or call a number."
+why = "Criminals take advantage of outages to send convincing fake messages."
+effort = "No time now"
+source_url = "https://www.ncsc.gov.uk/guidance/suspicious-email-actions"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "check-account-activity"
+title = "Check your account once it is back"
+detail = "When the service returns, look at your recent activity and settings for anything you did not do."
+why = "It shows quickly whether the attack touched your account."
+effort = "5 minutes"
+source_url = "https://www.ncsc.gov.uk/guidance/data-breaches"
+source_name = "NCSC (UK)"

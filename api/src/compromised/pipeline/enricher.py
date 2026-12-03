@@ -38,6 +38,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 from compromised import catalog, storage
 from compromised.pipeline import classifier, scope
 from compromised.pipeline.classifier import CATEGORIES
+from compromised.pipeline.impact import DATA_TYPES
 from compromised.pipeline.normalizer import plain_text
 from compromised.pipeline.roles import EVENT_TYPES
 
@@ -86,6 +87,18 @@ def _text(limit: int):
     return Annotated[str, StringConstraints(strip_whitespace=True, max_length=limit)]
 
 
+class DataTypeQuote(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: Literal[tuple(DATA_TYPES)]  # type: ignore[valid-type]
+    quote: _text(QUOTE_LIMIT)
+
+
+class AudienceQuote(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    value: Literal["customers", "individuals", "employees"]
+    quote: _text(QUOTE_LIMIT)
+
+
 class Reply(BaseModel):
     """The only shape a model reply may have."""
 
@@ -101,6 +114,10 @@ class Reply(BaseModel):
     # to the model requires them.
     event_type: Literal[tuple(EVENT_TYPES)] | None = None  # type: ignore[valid-type]
     victim: _text(ORGANIZATION_LIMIT) | None = None
+    # What was involved and who is affected (pipeline.impact), each with the item's own words.
+    # Optional so earlier replies still validate; the schema sent to the model requires them.
+    data_types: list[DataTypeQuote] | None = None
+    audience: AudienceQuote | None = None
 
 
 # The schema sent to the API with the request. Length limits are enforced by ``Reply`` here,
@@ -117,6 +134,35 @@ REPLY_SCHEMA = {
         "action_quote": _NULLABLE_STRING,
         "event_type": {"type": "string", "enum": list(EVENT_TYPES)},
         "victim": _NULLABLE_STRING,
+        "data_types": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string", "enum": list(DATA_TYPES)},
+                    "quote": {"type": "string"},
+                },
+                "required": ["id", "quote"],
+                "additionalProperties": False,
+            },
+        },
+        "audience": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "value": {
+                            "type": "string",
+                            "enum": ["customers", "individuals", "employees"],
+                        },
+                        "quote": {"type": "string"},
+                    },
+                    "required": ["value", "quote"],
+                    "additionalProperties": False,
+                },
+                {"type": "null"},
+            ]
+        },
     },
     "required": [
         "category",
@@ -127,6 +173,8 @@ REPLY_SCHEMA = {
         "action_quote",
         "event_type",
         "victim",
+        "data_types",
+        "audience",
     ],
     "additionalProperties": False,
 }
@@ -143,6 +191,9 @@ class Enrichment:
     action_line: str | None
     event_type: str | None = None  # #22: checked again in pipeline.scope
     victim: str | None = None  # #22: kept only with evidence (pipeline.scope)
+    # Proposed impact (pipeline.impact.with_model checks every quote against the record):
+    # {"record_id", "data_types": [{"id", "quote"}], "audience": {"value", "quote"} | None}.
+    impact: dict | None = None
 
 
 class Rejected(ValueError):
@@ -169,6 +220,12 @@ def check(raw: str, item: UntrustedItem) -> Enrichment:
         action_line=_stated_action(reply.action_line, reply.action_quote, source_text),
         event_type=reply.event_type,
         victim=_named_in_input(reply.victim, source_text),
+        impact={
+            "data_types": [d.model_dump() for d in reply.data_types or []],
+            "audience": reply.audience.model_dump() if reply.audience else None,
+        }
+        if (reply.data_types or reply.audience)
+        else None,
     )
 
 
@@ -246,8 +303,13 @@ class Enricher:
             enrichment = check(raw, item)
             if _attacker_claim(lead):
                 # The model read an attacker's words: never keep advice drawn from them, not
-                # even once a press story joins the event and it stops being claim-only.
-                enrichment = replace(enrichment, action_line=None)
+                # even once a press story joins the event and it stops being claim-only; nor
+                # what the attacker says was taken.
+                enrichment = replace(enrichment, action_line=None, impact=None)
+            elif enrichment.impact:
+                enrichment = replace(
+                    enrichment, impact={**enrichment.impact, "record_id": lead.record_id}
+                )
         except Rejected as exc:
             storage.record_rejected_enrichment(conn, event_id)
             log.warning("model reply rejected", extra={"event_id": event_id, "error": str(exc)})

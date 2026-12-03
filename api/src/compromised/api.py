@@ -4,7 +4,7 @@ import json
 import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
 from time import monotonic as system_monotonic
@@ -23,15 +23,21 @@ from pydantic import (
     StrictStr,
     ValidationError,
 )
+from starlette.concurrency import run_in_threadpool
 
 from compromised import (
     account_api,
+    accounts,
     catalog,
     config,
+    engagement,
     health,
     incident_log,
     matching,
+    reactions,
+    shares,
     storage,
+    substance,
     widgets,
 )
 from compromised.http_guards import HttpGuards
@@ -124,6 +130,36 @@ class RolesOut(BaseModel):
     reporters: list[RoleOut]  # who discovered or described it (not the publisher)
 
 
+class BasisOut(BaseModel):
+    kind: Literal["data_type", "audience", "customer_data", "flaw"]
+    value: str
+    label: str
+    evidence: str
+    record_id: int | None
+    publisher: str | None
+
+
+class VerdictOut(BaseModel):
+    """For a customer of the affected organisation in general; never about one reader."""
+
+    level: Literal["act_now", "worth_checking", "no_action", "not_enough_known"]
+    label: str
+    reason: str
+    ai_assisted: bool
+    caution: str  # always shown with it; says whether the model or the rules assessed it
+    basis: list[BasisOut]
+    floor: Literal["act_now", "worth_checking"] | None
+    generated_at: UtcTimestamp
+    model: str | None
+
+
+class ProgressOut(BaseModel):
+    done: list[str]
+    done_count: int
+    total: int
+    handled: bool
+
+
 class EventOut(BaseModel):
     id: int
     # The incident's displayed headline (#22): the specific event in a publisher's own words,
@@ -178,11 +214,127 @@ class EventOut(BaseModel):
     event_type_label: str
     is_incident: bool
     roles: RolesOut
+    # Real counts (compromised.engagement; docs/api-incident-substance.md): page views counted by
+    # POST /v1/events/{id}/view, and signed-in readers' reactions per kind (compromised.reactions,
+    # every kind present).
+    views: int
+    reactions: dict[str, int]
+    # One plain verdict for a customer of the affected organisation (pipeline.verdict); None for
+    # what is not an incident.
+    verdict: VerdictOut | None
+
+
+class SourceAdviceOut(BaseModel):
+    """What a source says to do, and where it says so. Shown before general guidance."""
+
+    text: str
+    publisher: str | None
+    record_id: int | None
+    url: str | None
+
+
+class GuidanceStepOut(BaseModel):
+    id: str
+    title: str
+    detail: str
+    why: str
+    effort: str
+    source_url: str
+    source_name: str
+    done_by: int = 0  # readers who ticked it on this incident: a count only
+
+
+class PlaybookOut(BaseModel):
+    id: str
+    title: str
+
+
+class GuidanceOut(BaseModel):
+    """General advice for this kind of incident from reviewed playbooks (pipeline.guidance);
+    never written by the model, which may only choose and order the steps and fill two names."""
+
+    kind: Literal["general"]
+    ai_assisted: bool
+    reviewed: bool
+    reviewer: str | None
+    caution: str  # always shown with the steps
+    playbook: PlaybookOut
+    steps: list[GuidanceStepOut]
+    generated_at: UtcTimestamp
+    model: str | None
+
+
+class DataTypeOut(BaseModel):
+    id: str
+    label: str
+    evidence: str
+    record_id: int | None
+    publisher: str | None
+
+
+class StatedOut(BaseModel):
+    value: str
+    label: str
+    evidence: str | None  # the source's words; None when not stated
+    record_id: int | None
+    publisher: str | None
+
+
+class ImpactOut(BaseModel):
+    """What was involved and who is affected (pipeline.impact): no evidence, no value."""
+
+    data_types: list[DataTypeOut]
+    audience: (
+        StatedOut  # customers | individuals | employees | product_users | company_only | unknown
+    )
+    customer_data: StatedOut  # yes | no | not_stated
+
+
+class IncidentBriefOut(BaseModel):
+    id: int
+    headline: str
+    published_at: UtcTimestamp
+    event_type: str
+    event_type_label: str
+
+
+class OrganisationRefOut(BaseModel):
+    name: str
+    key: str | None
+
+
+class OrganisationHistoryOut(BaseModel):
+    organisation: OrganisationRefOut
+    count: int  # other incidents where it is the victim, or the product or vendor of a flaw
+    recent: list[IncidentBriefOut]  # newest first, at most 5
+
+
+class SharedOut(BaseModel):
+    kind: Literal["product", "cve", "threat_actor"]
+    value: str
+
+
+class RelatedOut(IncidentBriefOut):
+    shared: SharedOut
+
+
+class CountryOut(BaseModel):
+    code: str  # ISO 3166-1 alpha-2
+    name: str
 
 
 class EventDetailOut(EventOut):
-    """One event for its own page (#11): everything the feed sends, including the CVE
-    identifiers its sources name (which #10 added to every event)."""
+    """One event for its own page (#11): everything the feed sends, and what makes the page worth
+    opening (docs/api-incident-substance.md)."""
+
+    my_reactions: list[str] | None  # the signed-in reader's; None when signed out
+    progress: ProgressOut | None  # the signed-in reader's ticked steps; None when signed out
+    source_advice: SourceAdviceOut | None
+    guidance: GuidanceOut | None
+    impact: ImpactOut
+    organisation_history: OrganisationHistoryOut | None
+    related: list[RelatedOut]
+    organisation_country: CountryOut | None
 
 
 class ScoredSourceOut(BaseModel):
@@ -376,6 +528,53 @@ class LookupIn(BaseModel):
     )
 
 
+class ViewIn(BaseModel):
+    """A view: the reader's User-Agent, only to leave out bots; never stored or logged."""
+
+    model_config = ConfigDict(extra="forbid")
+    agent: Annotated[StrictStr, Field(max_length=engagement.MAX_AGENT)] | None = None
+
+
+NO_STORE = {"Cache-Control": "no-store"}
+MAX_GIVEN_SERVICES = 50
+
+
+class GivenServiceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    key: Annotated[StrictStr, Field(min_length=1, max_length=100)] | None = None
+    name: Annotated[StrictStr, Field(min_length=1, max_length=MAX_NAME_LENGTH)] | None = None
+
+
+class ForServicesIn(BaseModel):
+    """The signed-out "for you" feed's request: services only, and paging."""
+
+    model_config = ConfigDict(extra="forbid")
+    services: list[GivenServiceIn] = Field(min_length=1, max_length=MAX_GIVEN_SERVICES)
+    limit: Annotated[int, Field(ge=1, le=storage.MAX_PAGE_SIZE)] = 20
+    cursor: Annotated[StrictStr, Field(max_length=200)] | None = None
+
+
+FOR_SERVICES_REFUSED = (
+    f'Send JSON {{"services": [{{"key": ...}} or {{"name": ...}}]}} with 1 to'
+    f" {MAX_GIVEN_SERVICES} services, names at most {MAX_NAME_LENGTH} characters."
+)
+
+
+@dataclass(frozen=True)
+class GivenService:
+    """A service a signed-out reader sent with one request; never stored."""
+
+    key: str | None
+    name: str
+    id: None = None
+
+    @property
+    def interest(self) -> matching.Interest:
+        if self.key:
+            return matching.interest_in(key=self.key)
+        return matching.interest_in(name=self.name)
+
+
 class ReportIn(BaseModel):
     """A reader's report of a problem with an incident (#23): the event, one reason from a fixed
     set, and an optional short note. Any other field is refused, so a report can carry nothing
@@ -493,6 +692,7 @@ def create_app(
         lookup_per_minute=settings.rate_limit_lookup_per_minute,
         web_per_minute=settings.rate_limit_web_per_minute,
         sign_in_per_hour=settings.rate_limit_sign_in_per_hour,
+        engagement_per_minute=settings.rate_limit_engagement_per_minute,
     )
     # The browser suite's seeded events are from November 2026; it fixes the API's clock with
     # TEST_NOW so the lookup's window, Trending, the widgets and source health never depend on
@@ -623,7 +823,11 @@ def create_app(
     def get_event(request: Request, response: Response, event_id: int):
         """One event by its id. Ids are stable: an event keeps its id as sources join it. An
         event deleted by regrouping answers with a permanent redirect to the event its record
-        joined, so a shared link keeps working."""
+        joined, so a shared link keeps working.
+
+        With a reader's session (from the web server, as for the account routes) the answer
+        carries their reactions and ticked steps and is never cached; without one both are
+        null."""
         with request.app.state.pool.connection() as conn:
             event = storage.get_event(conn, event_id)
             if event is None:
@@ -635,8 +839,87 @@ def create_app(
                     status_code=308,
                     headers={"Cache-Control": "public, max-age=300"},
                 )
+            account_id = None
+            if request.headers.get(account_api.SESSION_HEADER):
+                response.headers["Cache-Control"] = "no-store"
+                session = account_api.reader_session(request, conn, settings, now())
+                account_id = session.account_id if session else None
+            else:
+                response.headers["Cache-Control"] = "public, max-age=60"
+            extra = substance.detail(
+                conn,
+                event,
+                serve_unreviewed=settings.serve_unreviewed_guidance,
+                account_id=account_id,
+            )
+        return EventDetailOut.model_validate({**_event_fields(event, settings), **extra})
+
+    @app.get("/v1/reactions")
+    def reaction_kinds(response: Response):
+        """The reactions a signed-in reader can give, in display order (compromised.reactions)."""
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        return {
+            "reactions": [
+                {"kind": kind, "emoji": emoji, "label": label}
+                for kind, (emoji, label) in reactions.REACTIONS.items()
+            ]
+        }
+
+    @app.get("/v1/shares/{token}", responses={404: {"description": "Unknown or expired"}})
+    def open_share(request: Request, response: Response, token: str):
+        """A share link (docs/api-incident-substance.md, section 11): the incident's summary,
+        verdict, steps and sources, and the sharer's display name unless they shared
+        anonymously. Nothing else about the sharer."""
+        found = None
+        if shares.well_formed(token):
+            with request.app.state.pool.connection() as conn:
+                found = shares.open_share(
+                    conn, token, now(), serve_unreviewed=settings.serve_unreviewed_guidance
+                )
+        if found is None:
+            raise HTTPException(status_code=404, detail="This link has expired or never existed.")
         response.headers["Cache-Control"] = "public, max-age=60"
-        return EventDetailOut.model_validate(_event_fields(event, settings))
+        return found
+
+    view_counter = engagement.ViewCounter(monotonic)
+
+    @app.post(
+        "/v1/events/{event_id}/view",
+        status_code=202,
+        responses={
+            404: {"description": "No such event"},
+            403: {"description": "Not the web server"},
+        },
+    )
+    async def count_view(request: Request, response: Response, event_id: int):
+        """Count a page view (compromised.engagement). Only the web app's server may call it,
+        naming the reader in X-Compromised-Client and their User-Agent in the body. Nothing
+        about the reader is stored or logged."""
+        response.headers["Cache-Control"] = "no-store"
+        account_api.require_web_server(request, settings)
+        try:
+            raw = await request.body()
+            body = ViewIn.model_validate(json.loads(raw) if raw else {})
+        except (ValueError, ValidationError):
+            raise HTTPException(
+                status_code=422, detail='Send at most {"agent": <text>}.', headers=NO_STORE
+            ) from None
+        client = request.headers.get(account_api.CLIENT_HEADER)
+
+        def count():
+            with request.app.state.pool.connection() as conn:
+                live = storage.live_event_id(conn, event_id)
+                if live is None:
+                    return None
+                if view_counter.should_count(client=client, agent=body.agent, event_id=live):
+                    return True, storage.add_view(conn, live)
+                return False, storage.view_count(conn, live)
+
+        result = await run_in_threadpool(count)
+        if result is None:
+            raise HTTPException(status_code=404, detail="Event not found", headers=NO_STORE)
+        counted, views = result
+        return {"counted": counted, "views": views}
 
     @app.post("/v1/lookup", response_model=LookupOut)
     async def lookup(request: Request, response: Response):
@@ -683,6 +966,36 @@ def create_app(
                     )
                 )
         return LookupOut(window_days=lookup_storage.LOOKUP_DAYS, results=results)
+
+    @app.post("/v1/feed/for-services", response_model=CuratedPageOut)
+    async def feed_for_services(request: Request, response: Response):
+        """The "for you" feed for a reader who is not signed in: incidents involving the
+        services in the body, each saying why (``because``). Services come in the body, never
+        the URL, and nothing about them is stored, logged or cached; a refusal does not repeat
+        what was sent. Same rule and shape as the signed-in curated feed."""
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            body = ForServicesIn.model_validate(json.loads(await request.body()))
+            wanted = []
+            for s in body.services:
+                if (s.key is None) == (s.name is None):
+                    raise ValueError("one of key or name")
+                key, name = accounts.resolve_service(key=s.key, name=s.name)
+                if (key, name) not in wanted:
+                    wanted.append((key, name))
+        except (ValueError, KeyError, ValidationError):
+            raise HTTPException(
+                status_code=422, detail=FOR_SERVICES_REFUSED, headers=NO_STORE
+            ) from None
+        services = [GivenService(key=key, name=name) for key, name in wanted]
+        with request.app.state.pool.connection() as conn:
+            try:
+                page = accounts.feed_for(conn, services, limit=body.limit, cursor=body.cursor)
+            except storage.InvalidCursor:
+                raise HTTPException(
+                    status_code=400, detail="Invalid cursor", headers=NO_STORE
+                ) from None
+        return _curated_out(page, services, settings)
 
     @app.post("/v1/reports", status_code=201)
     async def report(request: Request, response: Response):
@@ -905,6 +1218,40 @@ def _page_out(page, settings: config.Settings) -> EventPageOut:
     )
 
 
+class BecauseOut(BaseModel):
+    service_id: str | None  # the reader's saved service; None in the signed-out feed
+    name: str
+    key: str | None
+    role: Literal["victim", "product", "vendor", "organisation"]
+
+
+class CuratedEventOut(EventOut):
+    because: list[BecauseOut]
+
+
+class CuratedPageOut(BaseModel):
+    events: list[CuratedEventOut]
+    next_cursor: str | None
+
+
+def _curated_out(page, services, settings: config.Settings) -> CuratedPageOut:
+    return CuratedPageOut(
+        events=[
+            CuratedEventOut.model_validate(
+                {
+                    **_event_fields(e, settings),
+                    "because": [
+                        {**b, "service_id": str(b["service_id"]) if b["service_id"] else None}
+                        for b in matching.reasons(e, services)
+                    ],
+                }
+            )
+            for e in page.events
+        ],
+        next_cursor=page.next_cursor,
+    )
+
+
 def _event_fields(event, settings: config.Settings) -> dict:
     publishers = {s.record_id: s.publisher for s in event.sources}
     return {
@@ -940,6 +1287,8 @@ def _event_fields(event, settings: config.Settings) -> dict:
         ],
         "organization_vendor": _vendor(event.organization_key),
         "organization_domain": catalog.load().domain_for(event.organization_key),
+        "reactions": reactions.counts(event.reactions),
+        "verdict": substance.verdict_out(event.verdict, publishers),
         "release": (
             {"kind": event.release_kind, "summary": event.release_summary}
             if event.release_kind

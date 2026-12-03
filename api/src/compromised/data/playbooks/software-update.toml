@@ -1,0 +1,52 @@
+id = "software-update"
+title = "A flaw in software you may use"
+reviewed = false
+reviewer = ""
+reviewed_on = ""
+
+[[steps]]
+id = "update-now"
+title = "Update {product}"
+detail = "If you use {product}, install the latest update from its maker, through the app's own update setting or the maker's website."
+why = "The update closes the flaw that attackers use."
+effort = "10 minutes"
+source_url = "https://www.cisa.gov/secure-our-world/update-software"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "update-first-when-exploited"
+title = "Do this update first"
+detail = "Attackers are already using this flaw, so update {product} before other updates, or follow the maker's temporary fix if no update exists yet."
+why = "Flaws in active use are the ones most likely to be used against you."
+effort = "10 minutes"
+when = ["exploited"]
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "turn-on-automatic-updates"
+title = "Turn on automatic updates"
+detail = "In the settings of your devices and apps, turn on automatic updates so fixes arrive without you having to look for them."
+why = "Most attacks use flaws that already have a fix people have not installed."
+effort = "2 minutes"
+source_url = "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/install-the-latest-software-and-app-updates"
+source_name = "NCSC (UK)"
+
+[[steps]]
+id = "tell-your-it-team"
+title = "At work, tell your IT team"
+detail = "If {product} is something your workplace runs, point your IT team to this report rather than changing it yourself."
+why = "Servers and business systems are usually updated by the people who manage them."
+effort = "2 minutes"
+source_url = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+source_name = "CISA (US)"
+
+[[steps]]
+id = "reinstall-from-official-source"
+title = "Reinstall only from the official source"
+detail = "If you installed {product} during the affected period, remove it and reinstall it from the maker's official site once the maker says its downloads are clean."
+why = "In a supply-chain attack the copy you downloaded may itself carry the malicious code."
+effort = "15 minutes"
+when = ["type:supply_chain"]
+source_url = "https://www.cisa.gov/resources-tools/resources/defending-against-software-supply-chain-attacks"
+source_name = "CISA (US)"
