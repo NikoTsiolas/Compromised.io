@@ -11,7 +11,7 @@ import { FeedRowsSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { choice, command } from "@/components/log/controls";
 import { PostGrid } from "@/components/posts/post-grid";
 import { AppShell } from "@/components/shell/app-shell";
-import { listEvents } from "@/lib/api";
+import { listEvents, listIncidents } from "@/lib/api";
 import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
 import { withLogo } from "@/lib/logos";
 
@@ -35,8 +35,12 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
   const who = typeof company === "string" && company.length <= 120 ? company : null;
   let items;
   let next: string | null = null;
+  let full = false;
   try {
-    const page = await listEvents(trending ? "trending" : DEFAULT_TAB, from, 48);
+    // Newest first is every incident the log holds; trending stays the feed's own ranking.
+    const every = trending ? null : await listIncidents(from, 48);
+    full = every !== null;
+    const page = every ?? (await listEvents(trending ? "trending" : DEFAULT_TAB, from, 48));
     items = page.events.map(toFeedItem).map(withLogo);
     next = page.next_cursor;
   } catch {
@@ -47,7 +51,7 @@ async function EverythingList({ searchParams }: { searchParams: PageProps<"/ever
   return (
     <PostGrid
       title={who ? `Everything about ${who}` : "Everything"}
-      purpose={`Every incident in our feed, whoever it touches. ${order}`}
+      purpose={`Every incident in our ${full ? "log, whoever it touches, attackers\u2019 own claims included and marked as claims" : "feed, whoever it touches"}. ${order}`}
       items={items}
       lead={!from}
       empty={who ? `Nothing about ${who} yet.` : "Nothing yet. Incidents appear here as soon as sources report them."}

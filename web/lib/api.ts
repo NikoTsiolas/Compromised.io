@@ -438,6 +438,20 @@ export async function listEvents(
   return getJson(url, reader);
 }
 
+/** Every stored incident, attacker claims included, newest first (GET /v1/incidents,
+ * docs/api-incident-substance.md section 15). Null while the API does not have the route yet
+ * (HTTP 404), so a caller can fall back to the feed. */
+export async function listIncidents(cursor?: string, limit?: number): Promise<EventPage | null> {
+  const url = new URL("/v1/incidents", API_URL);
+  if (cursor) url.searchParams.set("cursor", cursor);
+  if (limit) url.searchParams.set("limit", String(limit));
+  const response = await fetch(url, { cache: "no-store", headers: apiHeaders(null) });
+  refusedForRate(response);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`${url.pathname} request failed: HTTP ${response.status}`);
+  return response.json();
+}
+
 /** Published events matching the query and filters, newest first (GET /v1/search). */
 export async function searchEvents(query: SearchQuery): Promise<EventPage> {
   const url = new URL("/v1/search", API_URL);
