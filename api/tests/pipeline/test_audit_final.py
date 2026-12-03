@@ -149,3 +149,11 @@ def test_every_plain_sentence_ends_at_a_sentence_end(conn):
         e, _, _ = view(conn, ingest(conn, event))
         for text in (e.plain_summary, e.action_plain):
             assert text is None or re.search(r"[.!?]$", text)
+
+
+def test_a_choice_stored_before_the_steps_changed_still_leads_with_the_update():
+    # Stored by the code before 2026-12-03 for an exploited Windows flaw, read with today's files.
+    stored = ["update-now", "update-first-when-exploited", "turn-on-automatic-updates"]
+    steps = guidance.render("software-update", stored, "Microsoft", "Windows")
+    assert [s["id"] for s in steps] == ["update-now-first", "turn-on-automatic-updates"]
+    assert steps[0]["title"] == "Update Windows now"

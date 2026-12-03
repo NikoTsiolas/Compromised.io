@@ -359,12 +359,31 @@ def _kind(value: str, playbook_id: str, step_id: str) -> str:
     return value
 
 
+# Steps replaced since a choice may have been stored (until the next reclassify): the old id
+# reads as its replacement, so a page never loses the step a reader must take.
+REPLACED_STEPS = {"update-first-when-exploited": "update-now-first"}
+# Steps a replacement makes redundant when both are stored ("Update X" beside "Update X now").
+SUPERSEDED_BY = {"update-now-first": {"update-now", "if-you-run-it-yourself"}}
+
+
+def current_step_ids(step_ids) -> list[str]:
+    """Stored step ids read with today's step files: replaced ids mapped to their replacement,
+    put first when the replacement is the urgent one, without what it makes redundant."""
+    ids = [REPLACED_STEPS.get(i, i) for i in step_ids]
+    for newer, older in SUPERSEDED_BY.items():
+        if newer in ids and set(ids) & older and step_ids and step_ids[0] in older:
+            ids.insert(0, ids.pop(ids.index(newer)))
+        if newer in ids:
+            ids = [i for i in ids if i not in older]
+    return list(dict.fromkeys(ids))
+
+
 def render(playbook_id: str, step_ids, organisation: str | None, product: str | None) -> list[dict]:
     """The steps as the API sends them, with the names filled in. Unknown ids are skipped (a
     playbook edited after the choice was stored)."""
     playbook = playbooks()[playbook_id]
     out = []
-    for step_id in step_ids:
+    for step_id in current_step_ids(step_ids):
         step = playbook.step(step_id)
         if step is None:
             continue
