@@ -51,7 +51,7 @@ async function ThemeList({ id }: { id: string }) {
   try {
     items = (await listEvents(t.tab, undefined, 100)).events.map(toFeedItem).map(withLogo);
   } catch {
-    return <p className="py-12 text-[15px] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
+    return <p className="py-12 text-[0.9375rem] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
   }
   return <PostGrid title={t.label} purpose={t.purpose} items={items} empty="Nothing here yet." />;
 }

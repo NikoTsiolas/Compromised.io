@@ -23,7 +23,7 @@ import { isWatched, toggleWatch, useWatchlist } from "@/lib/watchlist";
 import { cn } from "@/lib/utils";
 
 const action =
-  "relative -my-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[2px] text-[13px] leading-[18px] font-medium text-ink-2 hover:text-ink sm:my-0 sm:min-h-[30px]";
+  "relative -my-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[2px] text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2 hover:text-ink sm:my-0 sm:min-h-[30px]";
 
 export function PostActions({
   outlets,
@@ -59,7 +59,7 @@ export function PostActions({
               {eventHref && (
                 <Link
                   href={eventHref}
-                  className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink underline underline-offset-4"
+                  className="mt-2 inline-flex items-center gap-1 text-[0.8125rem] font-medium text-ink underline underline-offset-4"
                 >
                   Open the event page
                   <ArrowUpRight aria-hidden className="size-3.5" />
@@ -75,7 +75,7 @@ export function PostActions({
         className="flex flex-wrap items-center gap-x-6 gap-y-1 sm:gap-x-7"
       >
         {/* A count, not a control: plain text (#18 finish review). */}
-        <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-3">
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] leading-[1.125rem] text-ink-3">
           {outlets} {outlets === 1 ? outletWord : `${outletWord}s`}
         </span>
         <CollapsibleTrigger className={cn(action, "group/details")}>

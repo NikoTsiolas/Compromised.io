@@ -10,7 +10,7 @@ export function VerdictTag({ level, label, className }: { level: VerdictLevel; l
   const Icon = shown.icon;
   const unknown = level === "not_enough_known";
   return (
-    <span className={cn("verdict inline-flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-ink", className)} data-level={level} data-slot="verdict-tag">
+    <span className={cn("verdict inline-flex items-center gap-1.5 text-[0.8125rem] leading-[1.125rem] font-medium text-ink", className)} data-level={level} data-slot="verdict-tag">
       <span
         aria-hidden
         className={cn(

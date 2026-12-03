@@ -43,10 +43,10 @@ export function Affected({
       {victims.length ? (
         <ul className="flex flex-col gap-3" aria-label="Organisations hit">
           {victims.map((v) => (
-            <li key={v.name} className="text-[17px] leading-[26px] text-ink">
+            <li key={v.name} className="text-[1.0625rem] leading-[1.625rem] text-ink">
               <LogoChip item={item} name={v.name} logoKey={v.key} />
               {a.sure?.claimed && <span className="text-ink-2">, named by the attackers</span>}
-              <span className="mt-0.5 block text-[15px] leading-[22px] text-ink-2" data-slot="evidence">
+              <span className="mt-0.5 block text-[0.9375rem] leading-[1.375rem] text-ink-2" data-slot="evidence">
                 {v.field ? `From ${v.publisher ?? "a source"}'s ${v.field} field: ` : `${v.publisher ?? "A source"}: `}
                 &ldquo;{v.evidence}&rdquo;
               </span>
@@ -54,7 +54,7 @@ export function Affected({
           ))}
         </ul>
       ) : (
-        <p className="text-[17px] leading-[26px] text-ink-2">
+        <p className="text-[1.0625rem] leading-[1.625rem] text-ink-2">
           No source says an organisation was hit.
           {a.involves && (
             <>
@@ -66,7 +66,7 @@ export function Affected({
       )}
 
       {subject && (
-        <p className="text-[15px] leading-[22px] text-ink-2" data-slot="yours" data-yours={yours ? "yes" : "no"}>
+        <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2" data-slot="yours" data-yours={yours ? "yes" : "no"}>
           {services ? (
             yours ? (
               <>
@@ -101,7 +101,7 @@ export function Affected({
       {item.organization && (
         <Link
           href={`/everything?company=${encodeURIComponent(item.organization)}`}
-          className="self-start text-[15px] leading-[22px] text-ink-2 underline decoration-rule underline-offset-4 hover:decoration-ink"
+          className="self-start text-[0.9375rem] leading-[1.375rem] text-ink-2 underline decoration-rule underline-offset-4 hover:decoration-ink"
         >
           Everything about {item.organization}
         </Link>

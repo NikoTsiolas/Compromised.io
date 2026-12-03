@@ -17,9 +17,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { FilterOption, SearchFilters, SearchQuery } from "@/lib/api";
 
 const LABEL =
-  "text-[13px] leading-4 font-medium text-ink-3";
+  "text-[0.8125rem] leading-4 font-medium text-ink-3";
 const CONTROL =
-  "h-9 w-full rounded-[2px] border-rule bg-raised text-[13px] dark:bg-raised";
+  "h-9 w-full rounded-[2px] border-rule bg-raised text-[0.8125rem] dark:bg-raised";
 
 export function SearchForm({
   query,
@@ -66,12 +66,12 @@ export function SearchForm({
             maxLength={200}
             placeholder="Company, product, CVE, threat actor or keyword"
             aria-label="Search events"
-            className={`${CONTROL} h-11 pl-9 text-[15px]`}
+            className={`${CONTROL} h-11 pl-9 text-[0.9375rem]`}
           />
         </div>
         <Button
           type="submit"
-          className="h-11 rounded-[2px] bg-ink px-4 text-[13px] font-medium text-background hover:bg-ink/90"
+          className="h-11 rounded-[2px] bg-ink px-4 text-[0.8125rem] font-medium text-background hover:bg-ink/90"
         >
           Search
         </Button>
@@ -110,7 +110,7 @@ export function SearchForm({
       {clearHref && (
         <Link
           href={clearHref}
-          className="mt-3 inline-block text-[13px] leading-[18px] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          className="mt-3 inline-block text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
         >
           Clear filters
         </Link>
@@ -145,7 +145,7 @@ function Filter({
         name={name}
         defaultValue={value ?? ""}
         onChange={onChange}
-        className="w-full [&_select]:h-9 [&_select]:rounded-[2px] [&_select]:border-rule [&_select]:text-[13px]"
+        className="w-full [&_select]:h-9 [&_select]:rounded-[2px] [&_select]:border-rule [&_select]:text-[0.8125rem]"
       >
         <NativeSelectOption value="">{any}</NativeSelectOption>
         {options.map((o) => (

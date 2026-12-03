@@ -9,9 +9,9 @@
 // concentric tile. Changed: these are links to places with their own URLs, so it is a <nav>
 // with aria-current instead of a tablist, and every item keeps its name for screen readers;
 // colours mapped to our tokens; the bar floats above the page's safe area, and the page reserves
-// its height so it never covers the last post. Added for v1 (#29): it shows near the top and at
-// the end of a page, or with focus in it, and steps out of the way in between, so at rest it never
-// sits over a step's tickbox, title or button.
+// its height so it never covers the last post. Added for v1 (#29): it steps out of the way while
+// the reader scrolls down and comes back when they scroll up, reach the top or the end, or move
+// focus into it (the coordinator's call after the round 2 audit: the bar must stay reachable).
 import { ChartNoAxesColumn, House, ListChecks, Newspaper, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
@@ -93,20 +93,22 @@ export function BottomTabBar({ current, menu }: { current?: string; menu?: React
 
   const dock = useRef<HTMLElement | null>(null);
   useEffect(() => {
-        let frame = 0;
+    let frame = 0;
+    let last = window.scrollY;
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const y = window.scrollY;
         const end = y + window.innerHeight >= document.documentElement.scrollHeight - 24;
-        // shown near the top and at the end of a page only, never resting over content in the
-        // middle (the round 2 audit: on the way back up it covered steps and their buttons)
-        const away = y > 120 && !end;
-        const back = y <= 120 || end;
+        // the usual pattern: out of the way while the reader scrolls down, back as soon as they
+        // scroll up, at the top or the end, or with focus in it
+        const away = y > 120 && y > last + 2 && !end;
+        const back = y < last - 2 || y <= 120 || end;
         if (dock.current && !dock.current.contains(document.activeElement)) {
           if (away) dock.current.dataset.away = "";
           else if (back) delete dock.current.dataset.away;
         }
+        last = y;
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });

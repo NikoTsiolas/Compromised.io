@@ -36,7 +36,7 @@ export function CompanyAvatar({
     );
   }
   const letter = (
-    <span className={cn("font-bold text-ink", size === "sm" ? "text-[11px] leading-none" : "text-[15px] leading-5")}>
+    <span className={cn("font-bold text-ink", size === "sm" ? "text-[0.6875rem] leading-none" : "text-[0.9375rem] leading-5")}>
       {lettermark(organization)}
     </span>
   );

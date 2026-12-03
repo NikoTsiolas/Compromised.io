@@ -22,7 +22,7 @@ export function Kicker({ item, className }: { item: FeedItem; className?: string
     parts.push(
       <span
         key="live"
-        className="text-[13px] font-bold text-red-ink"
+        className="text-[0.8125rem] font-bold text-red-ink"
       >
         Live
       </span>,
@@ -30,13 +30,13 @@ export function Kicker({ item, className }: { item: FeedItem; className?: string
   }
   if (item.organization) {
     parts.push(
-      <span key="org" className="text-[13px] font-bold text-ink">
+      <span key="org" className="text-[0.8125rem] font-bold text-ink">
         {item.organization}
       </span>,
     );
   } else if (item.organization === null) {
     parts.push(
-      <span key="org" className="text-[13px] text-ink-3">
+      <span key="org" className="text-[0.8125rem] text-ink-3">
         Organisation unknown
       </span>,
     );
@@ -46,7 +46,7 @@ export function Kicker({ item, className }: { item: FeedItem; className?: string
     parts.push(
       <span
         key="cat"
-        className="text-[13px] font-medium text-ink-3"
+        className="text-[0.8125rem] font-medium text-ink-3"
       >
         {category}
       </span>,
@@ -86,7 +86,7 @@ export function summaryText(item: FeedItem): { text: string; ai: boolean } | nul
 
 export function AiLabel() {
   return (
-    <span className="mr-1.5 text-[13px] text-ink-3">
+    <span className="mr-1.5 text-[0.8125rem] text-ink-3">
       AI summary
     </span>
   );
@@ -95,8 +95,8 @@ export function AiLabel() {
 export function ActionLine({ item }: { item: FeedItem }) {
   if (!item.actionLine) return null;
   return (
-    <p className="mt-2 text-[13px] leading-[18px] font-bold text-ink">
-      <span className="text-[13px] font-normal text-ink-3">
+    <p className="mt-2 text-[0.8125rem] leading-[1.125rem] font-bold text-ink">
+      <span className="text-[0.8125rem] font-normal text-ink-3">
         Advice from source{" "}
       </span>
       {item.actionLine}
@@ -147,7 +147,7 @@ export function DetailsLink({
       {separator === "before" && dot}
       <Link
         href={eventPath(item.id)}
-        className="-my-3 inline-flex min-h-11 items-center text-[13px] leading-[18px] text-ink-3 underline-offset-4 hover:text-ink hover:underline sm:my-0 sm:min-h-0"
+        className="-my-3 inline-flex min-h-11 items-center text-[0.8125rem] leading-[1.125rem] text-ink-3 underline-offset-4 hover:text-ink hover:underline sm:my-0 sm:min-h-0"
       >
         Details
       </Link>
@@ -196,21 +196,21 @@ export function TechnicalFacts({
   className?: string;
 }) {
   const term =
-    "text-[13px] leading-[18px] font-medium text-ink-3";
+    "text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3";
   const category = categoryName(item);
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-6 gap-y-2 text-[13px] leading-[18px] sm:grid-cols-[140px_minmax(0,1fr)]",
+        "grid grid-cols-1 gap-x-6 gap-y-2 text-[0.8125rem] leading-[1.125rem] sm:grid-cols-[140px_minmax(0,1fr)]",
         className,
       )}
     >
       <dt className={term}>CVE identifiers</dt>
       <dd className="font-mono text-xs text-ink">
         {item.cves === undefined ? (
-          <span className="font-sans text-[13px] text-ink-3">Not extracted yet</span>
+          <span className="font-sans text-[0.8125rem] text-ink-3">Not extracted yet</span>
         ) : item.cves.length === 0 ? (
-          <span className="font-sans text-[13px] text-ink-3">None named</span>
+          <span className="font-sans text-[0.8125rem] text-ink-3">None named</span>
         ) : (
           item.cves.join(", ")
         )}
@@ -243,7 +243,7 @@ export function TechnicalFacts({
         <ol className="flex flex-col gap-2">
           {item.sources.map((source) => (
             <li key={source.url} className="flex flex-col gap-0.5">
-              <span className="text-[13px] text-ink-3">
+              <span className="text-[0.8125rem] text-ink-3">
                 <LocalTime iso={source.publishedAt} style="full" className="font-mono text-xs" />
                 {" · "}
                 {source.publisher}

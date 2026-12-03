@@ -117,7 +117,7 @@ export function IncidentActions({
             data-slot="primary"
             // secondary on a phone, so the verdict and the first step are what the eye meets first
             className={cn(
-              watched ? cn(command, "h-11 border-ink px-5 text-[15px]") : primary,
+              watched ? cn(command, "h-11 border-ink px-5 text-[0.9375rem]") : primary,
               !watched && "max-sm:border max-sm:border-ink max-sm:bg-transparent max-sm:text-ink",
             )}
           >
@@ -151,7 +151,7 @@ export function IncidentActions({
           </li>
         </ul>
       </div>
-      <p role="status" className="min-h-5 text-[13px] leading-5 text-ink-2 empty:min-h-0">
+      <p role="status" className="min-h-5 text-[0.8125rem] leading-5 text-ink-2 empty:min-h-0">
         {said ?? ""}
       </p>
     </div>
@@ -219,10 +219,10 @@ function ShareSheet({
         Share
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(380px,calc(100vw-32px))] gap-4 rounded-[16px] p-5" data-slot="share-sheet">
-        <p className="text-[17px] leading-6 font-bold text-ink">Share this incident</p>
-        <p className="-mt-2 text-[14px] leading-5 text-ink-2">The link opens a short summary, the verdict and the steps.</p>
+        <p className="text-[1.0625rem] leading-6 font-bold text-ink">Share this incident</p>
+        <p className="-mt-2 text-[0.875rem] leading-5 text-ink-2">The link opens a short summary, the verdict and the steps.</p>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[13px] leading-[18px] font-medium text-ink-2">Who it says it is from</legend>
+          <legend className="mb-2 text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2">Who it says it is from</legend>
           {[
             {
               value: false,
@@ -242,14 +242,14 @@ function ShareSheet({
                 className="mt-1 size-4 accent-(--c-ink)"
               />
               <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] leading-[21px] font-medium text-ink">{o.label}</span>
-                <span className="text-[13px] leading-[18px] text-ink-3">{o.hint}</span>
+                <span className="text-[0.9375rem] leading-[1.3125rem] font-medium text-ink">{o.label}</span>
+                <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">{o.hint}</span>
               </span>
             </label>
           ))}
         </fieldset>
         <div className="flex gap-2">
-          <button type="button" disabled={busy} onClick={() => go("copy")} className={cn(primary, "h-10 flex-1 text-[14px]")}>
+          <button type="button" disabled={busy} onClick={() => go("copy")} className={cn(primary, "h-10 flex-1 text-[0.875rem]")}>
             Copy link
           </button>
           <button type="button" disabled={busy} onClick={() => go("share")} className={cn(command, "h-10 flex-1 justify-center")}>
@@ -316,7 +316,7 @@ export function ReportProblem({ eventId }: { eventId: number }) {
         className="w-[min(340px,calc(100vw-32px))] gap-3 rounded-[12px] bg-raised p-4 text-ink ring-1 ring-rule"
       >
         {state === "sent" ? (
-          <p className="text-[15px] leading-[22px]" role="status">
+          <p className="text-[0.9375rem] leading-[1.375rem]" role="status">
             Thank you. The report is with the team; nothing about you was sent with it.
           </p>
         ) : (
@@ -328,9 +328,9 @@ export function ReportProblem({ eventId }: { eventId: number }) {
             }}
           >
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-[15px] leading-5 font-bold">What is wrong?</legend>
+              <legend className="mb-1 text-[0.9375rem] leading-5 font-bold">What is wrong?</legend>
               {(Object.entries(REPORT_REASONS) as [ReportReason, string][]).map(([id, label]) => (
-                <label key={id} className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[14px] leading-5 text-ink-2">
+                <label key={id} className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[0.875rem] leading-5 text-ink-2">
                   <input
                     type="radio"
                     name="reason"
@@ -344,7 +344,7 @@ export function ReportProblem({ eventId }: { eventId: number }) {
               ))}
             </fieldset>
             <div className="flex flex-col gap-1">
-              <label htmlFor={noteId} className="text-[13px] leading-[18px] text-ink-3">
+              <label htmlFor={noteId} className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                 Anything to add (optional)
               </label>
               <textarea
@@ -353,11 +353,11 @@ export function ReportProblem({ eventId }: { eventId: number }) {
                 maxLength={500}
                 rows={3}
                 onChange={(e) => setNote(e.target.value)}
-                className="rounded-[8px] border border-rule bg-transparent px-2.5 py-2 text-[14px] leading-5 text-ink focus-visible:border-ink focus-visible:outline-none"
+                className="rounded-[8px] border border-rule bg-transparent px-2.5 py-2 text-[0.875rem] leading-5 text-ink focus-visible:border-ink focus-visible:outline-none"
               />
             </div>
             {state === "error" && (
-              <p className="text-[13px] leading-[18px] text-red-ink" role="alert">
+              <p className="text-[0.8125rem] leading-[1.125rem] text-red-ink" role="alert">
                 {error}
               </p>
             )}

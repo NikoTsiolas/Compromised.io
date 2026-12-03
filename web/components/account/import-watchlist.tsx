@@ -17,7 +17,7 @@ export function ImportWatchlist({ csrf, offered }: { csrf: string; offered: bool
       {names.map((name) => (
         <input key={name} type="hidden" name="names" value={name} />
       ))}
-      <p className="text-[15px] leading-[22px] text-ink-2">
+      <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
         This browser was watching {names.join(", ")}. Add {names.length === 1 ? "it" : "them"} to your
         services so every device you sign in on keeps the list.
       </p>

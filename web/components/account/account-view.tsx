@@ -62,15 +62,15 @@ export function AccountView({
   const said = problem ? PROBLEMS[problem] : undefined;
   return (
     <div className="flex flex-col">
-      <h1 className="text-[30px] leading-[36px] font-bold tracking-[-0.025em] text-ink sm:text-[38px] sm:leading-[44px]">
+      <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
         My services
       </h1>
-      <p className="mt-2 max-w-[64ch] text-[16px] leading-6 text-ink-2">
+      <p className="mt-2 max-w-[64ch] text-[1rem] leading-6 text-ink-2">
         Incidents involving the services you use, newest first. A company counts its own products:
         Microsoft keeps Windows.
       </p>
       {said && (
-        <p role="alert" className="mt-4 max-w-[64ch] text-[15px] leading-[22px] text-red-ink">
+        <p role="alert" className="mt-4 max-w-[64ch] text-[0.9375rem] leading-[1.375rem] text-red-ink">
           {said}
         </p>
       )}
@@ -78,15 +78,15 @@ export function AccountView({
 
       <section aria-labelledby="services-title" className="mt-8 flex flex-col">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="services-title" className="text-[15px] leading-5 font-bold text-ink">
+          <h2 id="services-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
             Your services
           </h2>
-          <Link href="/services" className={`${link} text-[14px]`}>
+          <Link href="/services" className={`${link} text-[0.875rem]`}>
             Choose from the list
           </Link>
         </div>
         {services.length === 0 && (
-          <p className="mt-2 text-[15px] leading-[22px] text-ink-2">None yet. Add the apps, shops and services you use.</p>
+          <p className="mt-2 text-[0.9375rem] leading-[1.375rem] text-ink-2">None yet. Add the apps, shops and services you use.</p>
         )}
         <ul aria-label="Your services" className="mt-3 flex flex-wrap gap-2 empty:hidden">
           {services.map((s) => (
@@ -104,7 +104,7 @@ export function AccountView({
         </ul>
         <form method="post" action="/api/account/add-service" className="mt-5 flex max-w-[520px] flex-col gap-2">
           <input type="hidden" name="csrf" value={csrf} />
-          <label htmlFor="service-name" className="text-[15px] leading-5 text-ink-2">
+          <label htmlFor="service-name" className="text-[0.9375rem] leading-5 text-ink-2">
             Add a service
           </label>
           <div className="flex gap-2">
@@ -132,17 +132,17 @@ export function AccountView({
 
       {progress.some((p) => p.incidents.length) && (
         <section aria-labelledby="ticked-title" className="mt-12 flex max-w-[64ch] flex-col border-t border-rule pt-10" data-slot="ticked">
-          <h2 id="ticked-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+          <h2 id="ticked-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
             Steps you have started
           </h2>
           <ul className="mt-4 flex flex-col">
             {progress.flatMap((p) =>
               p.incidents.map((i) => (
-                <li key={`${p.name}-${i.id}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3 text-[15px] leading-[22px]">
+                <li key={`${p.name}-${i.id}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3 text-[0.9375rem] leading-[1.375rem]">
                   <Link href={`/events/${i.id}`} className={`${link} min-w-0 flex-1`}>
                     {i.headline}
                   </Link>
-                  <span className="text-[13px] text-ink-3 tabular">
+                  <span className="text-[0.8125rem] text-ink-3 tabular">
                     {p.name} · {i.handled ? "Handled" : `${i.done_count} of ${i.total} done`}
                   </span>
                 </li>
@@ -153,11 +153,11 @@ export function AccountView({
       )}
 
       <section aria-labelledby="feed-title" className="mt-12 flex flex-col border-t border-rule pt-10">
-        <h2 id="feed-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id="feed-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
           Incidents involving your services
         </h2>
         {items.length === 0 ? (
-          <p className="mt-2 max-w-[56ch] text-[16px] leading-6 text-ink-2">
+          <p className="mt-2 max-w-[56ch] text-[1rem] leading-6 text-ink-2">
             {services.length === 0
               ? "Add a service above and its incidents show here."
               : "No reported incidents involve your services. They show here as soon as a source reports one."}
@@ -182,10 +182,10 @@ export function AccountView({
       </section>
 
       <section id="account" aria-labelledby="account-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10">
-        <h2 id="account-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id="account-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
           Your account
         </h2>
-        <p className="mt-2 text-[15px] leading-[22px] text-ink-2">
+        <p className="mt-2 text-[0.9375rem] leading-[1.375rem] text-ink-2">
           Signed in as <span data-testid="account-email" className="text-ink">{account.email}</span>.{" "}
           <Link href="/about#accounts" className={link}>
             What we keep
@@ -194,32 +194,32 @@ export function AccountView({
 
         {email && (
           <>
-            <h3 id="email" className="mt-8 scroll-mt-6 text-[15px] leading-5 font-bold text-ink">
+            <h3 id="email" className="mt-8 scroll-mt-6 text-[0.9375rem] leading-5 font-bold text-ink">
               Email
             </h3>
-            <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
+            <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-3">
               We email you at once only when we say Act now or Worth checking about one of your services. Everything else waits for the
               weekly email, on {email.digest_day.charAt(0).toUpperCase() + email.digest_day.slice(1)}s. Both start off.
             </p>
             {!email.sending && (
-              <p className="mt-1 text-[14px] leading-[21px] text-ink-2" data-slot="email-off">
+              <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-2" data-slot="email-off">
                 Email isn&rsquo;t switched on yet. Your choice is kept for when it is.
               </p>
             )}
             <form method="post" action="/api/account/email" className="mt-3 flex flex-col gap-2" data-slot="email-prefs">
               <input type="hidden" name="csrf" value={csrf} />
-              <label className="flex items-start gap-3 text-[15px] leading-[22px] text-ink">
+              <label className="flex items-start gap-3 text-[0.9375rem] leading-[1.375rem] text-ink">
                 <input type="checkbox" name="alerts" defaultChecked={email.alerts} className="mt-1 size-[18px] accent-(--c-ink)" />
                 <span>
                   Alerts
-                  <span className="block text-[13px] leading-[18px] text-ink-3">An email when one of your services has an incident that asks something of its customers.</span>
+                  <span className="block text-[0.8125rem] leading-[1.125rem] text-ink-3">An email when one of your services has an incident that asks something of its customers.</span>
                 </span>
               </label>
-              <label className="flex items-start gap-3 text-[15px] leading-[22px] text-ink">
+              <label className="flex items-start gap-3 text-[0.9375rem] leading-[1.375rem] text-ink">
                 <input type="checkbox" name="digest" defaultChecked={email.digest} className="mt-1 size-[18px] accent-(--c-ink)" />
                 <span>
                   Weekly email
-                  <span className="block text-[13px] leading-[18px] text-ink-3">The week&rsquo;s incidents involving your services, in one email. Nothing in a quiet week.</span>
+                  <span className="block text-[0.8125rem] leading-[1.125rem] text-ink-3">The week&rsquo;s incidents involving your services, in one email. Nothing in a quiet week.</span>
                 </span>
               </label>
               <button type="submit" className={`${command} mt-1 self-start`}>
@@ -229,16 +229,16 @@ export function AccountView({
           </>
         )}
 
-        <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Teams</h3>
-        <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
+        <h3 className="mt-8 text-[0.9375rem] leading-5 font-bold text-ink">Teams</h3>
+        <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-3">
           Share a list of your company&rsquo;s tools, post their incidents to Slack or Microsoft Teams, and send colleagues a weekly email.{" "}
           <Link href="/teams" className={link}>
             Your teams
           </Link>
         </p>
 
-        <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Your name on shared links</h3>
-        <p className="mt-1 text-[14px] leading-[21px] text-ink-3">
+        <h3 className="mt-8 text-[0.9375rem] leading-5 font-bold text-ink">Your name on shared links</h3>
+        <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-3">
           When you share an incident, the link can say it is from you. Leave it empty to share without a name.
         </p>
         <form method="post" action="/api/account/display-name" className="mt-3 flex flex-wrap items-center gap-2" data-slot="display-name">
@@ -260,16 +260,16 @@ export function AccountView({
           </button>
         </form>
 
-        <h3 className="mt-8 text-[15px] leading-5 font-bold text-ink">Where you are signed in</h3>
+        <h3 className="mt-8 text-[0.9375rem] leading-5 font-bold text-ink">Where you are signed in</h3>
         <ul aria-label="Sessions" className="mt-2 flex flex-col">
           {sessions.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule py-3 text-[15px] leading-[22px]">
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule py-3 text-[0.9375rem] leading-[1.375rem]">
               <span className="text-ink-2">
                 {r.current ? <span className="text-ink">This browser</span> : "Another browser"}
                 {" · signed in "}
-                <LocalTime iso={r.created_at} style="short" className="font-mono text-[13px]" />
+                <LocalTime iso={r.created_at} style="short" className="font-mono text-[0.8125rem]" />
                 {" · last used "}
-                <LocalTime iso={r.last_seen_at} style="short" className="font-mono text-[13px]" />
+                <LocalTime iso={r.last_seen_at} style="short" className="font-mono text-[0.8125rem]" />
               </span>
               {!r.current && (
                 <form method="post" action="/api/account/end-session">
@@ -300,8 +300,8 @@ export function AccountView({
         </div>
 
         <details className="group mt-8">
-          <summary className="cursor-pointer text-[15px] leading-[22px] text-ink-2 hover:text-ink">Delete my account</summary>
-          <div className="mt-3 flex flex-col gap-3 text-[15px] leading-[22px] text-ink-2">
+          <summary className="cursor-pointer text-[0.9375rem] leading-[1.375rem] text-ink-2 hover:text-ink">Delete my account</summary>
+          <div className="mt-3 flex flex-col gap-3 text-[0.9375rem] leading-[1.375rem] text-ink-2">
             <p>
               This removes your address, your services and every session at once. It cannot be undone.
               It needs a sign-in in the last 10 minutes.

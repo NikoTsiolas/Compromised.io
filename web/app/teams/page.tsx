@@ -30,10 +30,10 @@ async function Teams({ searchParams }: Pick<PageProps<"/teams">, "searchParams">
   const q = await searchParams;
   const me = await signedIn();
   const title = (
-    <h1 className="text-[34px] leading-10 font-bold tracking-[-0.025em] text-ink sm:text-[44px] sm:leading-[50px]">Teams</h1>
+    <h1 className="text-[2.125rem] leading-10 font-bold tracking-[-0.025em] text-ink sm:text-[2.75rem] sm:leading-[3.125rem]">Teams</h1>
   );
   const what = (
-    <p className="mt-3 max-w-[64ch] text-[17px] leading-[26px] text-ink-2">
+    <p className="mt-3 max-w-[64ch] text-[1.0625rem] leading-[1.625rem] text-ink-2">
       For a workplace: a shared list of the tools your company uses, their incidents posted to your Slack or Microsoft Teams channel, and a
       weekly email for colleagues who confirm it themselves. You see who joined, never what anyone read or ticked.
     </p>
@@ -57,7 +57,7 @@ async function Teams({ searchParams }: Pick<PageProps<"/teams">, "searchParams">
       {title}
       {what}
       {(error || done) && (
-        <p role={error ? "alert" : "status"} className={`mt-4 text-[15px] leading-[22px] ${error ? "text-red-ink" : "text-ink-2"}`}>
+        <p role={error ? "alert" : "status"} className={`mt-4 text-[0.9375rem] leading-[1.375rem] ${error ? "text-red-ink" : "text-ink-2"}`}>
           {error ?? done}
         </p>
       )}
@@ -66,8 +66,8 @@ async function Teams({ searchParams }: Pick<PageProps<"/teams">, "searchParams">
           {teams.map((t) => (
             <li key={t.id}>
               <Link href={`/teams/${t.id}`} className="flex flex-col gap-1 rounded-[12px] border border-rule bg-raised p-4 hover:border-ink-3">
-                <span className="text-[17px] leading-6 font-bold text-ink">{t.name}</span>
-                <span className="text-[14px] leading-5 text-ink-3">
+                <span className="text-[1.0625rem] leading-6 font-bold text-ink">{t.name}</span>
+                <span className="text-[0.875rem] leading-5 text-ink-3">
                   {t.role === "owner" ? "You run it" : "You are a member"} · {t.members} {t.members === 1 ? "person" : "people"} · {t.tools}{" "}
                   {t.tools === 1 ? "tool" : "tools"}
                 </span>
@@ -78,10 +78,10 @@ async function Teams({ searchParams }: Pick<PageProps<"/teams">, "searchParams">
       )}
       <form method="post" action="/api/teams/create" className="mt-10 flex max-w-[640px] flex-col gap-2 border-t border-rule pt-6" data-slot="create-team">
         <input type="hidden" name="csrf" value={me.csrf} />
-        <label htmlFor="team-name" className="text-[17px] leading-6 font-bold text-ink">
+        <label htmlFor="team-name" className="text-[1.0625rem] leading-6 font-bold text-ink">
           Make a team
         </label>
-        <p className="text-[14px] leading-5 text-ink-3">Use the company&rsquo;s name, without a web address. You can add its tools next.</p>
+        <p className="text-[0.875rem] leading-5 text-ink-3">Use the company&rsquo;s name, without a web address. You can add its tools next.</p>
         <div className="mt-1 flex flex-wrap gap-2">
           <input id="team-name" name="name" required maxLength={60} placeholder="For example, Riverside Dental" className={`${field} w-72 max-w-full`} />
           <button type="submit" className={command}>

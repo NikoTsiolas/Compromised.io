@@ -40,7 +40,7 @@ export function Trust({
       aria-label="Trust"
       data-layout={layout}
       className={cn(
-        "text-[13px] leading-[18px] text-ink-3",
+        "text-[0.8125rem] leading-[1.125rem] text-ink-3",
         post && "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5",
         className,
       )}
@@ -48,7 +48,7 @@ export function Trust({
       <Badge
         variant="outline"
         className={cn(
-          "inline h-auto whitespace-normal border-0 p-0 text-left align-baseline text-[13px] leading-[18px] font-medium",
+          "inline h-auto whitespace-normal border-0 p-0 text-left align-baseline text-[0.8125rem] leading-[1.125rem] font-medium",
           claimed ? "text-red-ink" : "text-ink",
           status === "investigating" && "text-ink-2",
           status === "disputed" && "text-ink-2 line-through decoration-1",
@@ -61,7 +61,7 @@ export function Trust({
         className={cn("whitespace-nowrap font-mono", post && "col-start-2 row-start-1 justify-self-end")}
         aria-label={`Confidence score ${score} out of 100`}
       >
-        <span className="text-[15px] leading-4 font-bold text-ink tabular">{score}</span>
+        <span className="text-[0.9375rem] leading-4 font-bold text-ink tabular">{score}</span>
         <span className="text-xs leading-4">/100</span>
       </span>
       <Separator hidden={post} />

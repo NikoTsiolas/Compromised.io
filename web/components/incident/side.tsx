@@ -18,7 +18,7 @@ const SHARED: Record<RelatedIncident["shared"]["kind"], string> = {
 export function SidePart({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="border-t border-rule pt-5" data-section={id}>
-      <h2 id={id} className="mb-3 text-[15px] leading-[22px] font-bold text-ink">
+      <h2 id={id} className="mb-3 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
         {title}
       </h2>
       {children}
@@ -27,13 +27,13 @@ export function SidePart({ id, title, children }: { id: string; title: ReactNode
 }
 
 const row = "group flex flex-col gap-0.5 py-2.5 first:pt-0";
-const headline = "text-[15px] leading-[21px] text-ink line-clamp-3 group-hover:underline group-hover:decoration-rule group-hover:underline-offset-4";
+const headline = "text-[0.9375rem] leading-[1.3125rem] text-ink line-clamp-3 group-hover:underline group-hover:decoration-rule group-hover:underline-offset-4";
 
 export function Record({ history }: { history: OrganisationHistory }) {
   const name = history.organisation.name;
   return (
     <SidePart id="event-record" title={`${name} in our log`}>
-      <p className="text-[14px] leading-[21px] text-ink-2" data-slot="record-count">
+      <p className="text-[0.875rem] leading-[1.3125rem] text-ink-2" data-slot="record-count">
         {history.count === 0
           ? `No other incident at ${name} in our log.`
           : `${history.count} other ${history.count === 1 ? "incident" : "incidents"} at ${name} in our log.`}
@@ -43,7 +43,7 @@ export function Record({ history }: { history: OrganisationHistory }) {
           {history.recent.map((r) => (
             <li key={r.id}>
               <Link href={`/events/${r.id}`} className={row}>
-                <span className="text-[13px] leading-[18px] text-ink-3">
+                <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                   <LocalTime iso={r.published_at} style="day" /> · {r.event_type_label}
                 </span>
                 <span className={headline}>{r.headline}</span>
@@ -63,7 +63,7 @@ export function Related({ related }: { related: RelatedIncident[] }) {
         {related.map((r) => (
           <li key={r.id}>
             <Link href={`/events/${r.id}`} className={row}>
-              <span className="text-[13px] leading-[18px] text-ink-3">
+              <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                 {SHARED[r.shared.kind] ?? "Shares"} {r.shared.value} · <LocalTime iso={r.published_at} style="day" />
               </span>
               <span className={headline}>{r.headline}</span>
@@ -92,7 +92,7 @@ export function Reports({ item }: { item: FeedItem }) {
           <li key={s.url}>
             <a href={s.url} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[minmax(0,1fr)_16px] gap-x-3 py-2 first:pt-0" aria-label={s.claim ? `${s.publisher} (attacker claim)` : s.publisher}>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[14px] leading-5 font-medium text-ink">
+                <span className="text-[0.875rem] leading-5 font-medium text-ink">
                   {s.publisher}
                   {s.claim && <span className="font-normal text-red-ink"> · attacker claim</span>}
                 </span>

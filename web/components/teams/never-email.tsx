@@ -17,16 +17,16 @@ export function NeverEmail() {
   };
   return (
     <section className="max-w-[60ch] py-6" aria-labelledby="never-title" data-slot="never">
-      <h1 id="never-title" className="text-[30px] leading-9 font-bold tracking-[-0.02em] text-ink">
+      <h1 id="never-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink">
         {state === "done" ? "Done" : "Never invite this address again"}
       </h1>
       {state === "done" ? (
-        <p role="status" className="mt-3 text-[17px] leading-[26px] text-ink-2">
+        <p role="status" className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2">
           This address is off every team&rsquo;s list, and no team can invite it again.
         </p>
       ) : (
         <>
-          <p className="mt-3 text-[17px] leading-[26px] text-ink-2">
+          <p className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2">
             Someone added this address to a team&rsquo;s weekly email. If you don&rsquo;t know them or don&rsquo;t want these invitations, press the
             button and we will never send this address another one.
           </p>
@@ -34,7 +34,7 @@ export function NeverEmail() {
             Never invite this address
           </button>
           {(state === "error" || token === "") && (
-            <p role="alert" className="mt-3 text-[15px] leading-[22px] text-red-ink">
+            <p role="alert" className="mt-3 text-[0.9375rem] leading-[1.375rem] text-red-ink">
               This link is not valid. Use the link in the invitation email itself.
             </p>
           )}

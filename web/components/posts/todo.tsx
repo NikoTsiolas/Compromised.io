@@ -17,7 +17,7 @@ export function Todo({ item, compact = false }: { item: FeedItem; compact?: bool
   if (!todo) {
     if (!item.firstStep) return null;
     return (
-      <p className={cn("flex gap-2.5 text-ink", compact ? "text-[13px] leading-[18px]" : "text-[15px] leading-[22px]")} data-slot="todo" data-kind="first-step">
+      <p className={cn("flex gap-2.5 text-ink", compact ? "text-[0.8125rem] leading-[1.125rem]" : "text-[0.9375rem] leading-[1.375rem]")} data-slot="todo" data-kind="first-step">
         <ListChecks aria-hidden className="mt-[2px] size-4 flex-none text-ink-3" strokeWidth={1.75} />
         <span className="min-w-0">
           <span className="font-bold">First step: </span>
@@ -29,7 +29,7 @@ export function Todo({ item, compact = false }: { item: FeedItem; compact?: bool
   const source = todo.kind === "source";
   return (
     <div
-      className={cn("flex gap-2.5 text-ink", compact ? "text-[13px] leading-[18px]" : "text-[15px] leading-[22px]")}
+      className={cn("flex gap-2.5 text-ink", compact ? "text-[0.8125rem] leading-[1.125rem]" : "text-[0.9375rem] leading-[1.375rem]")}
       data-slot="todo"
       data-kind={todo.kind}
     >
@@ -42,7 +42,7 @@ export function Todo({ item, compact = false }: { item: FeedItem; compact?: bool
         <span className="font-bold">{source ? "What to do, from the source: " : `${GUIDANCE_LABEL}: `}</span>
         {todo.text}
         {!source && (
-          <span className="mt-0.5 block text-[13px] leading-[18px] text-ink-3" data-slot="guidance-caution">
+          <span className="mt-0.5 block text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="guidance-caution">
             {GUIDANCE_CAUTION}
           </span>
         )}

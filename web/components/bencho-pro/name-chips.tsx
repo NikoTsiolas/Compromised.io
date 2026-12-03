@@ -118,7 +118,7 @@ export function NameChips({
         ref={anchor}
         key={full}
         data-full={full > 0 || undefined}
-        className="nmc-field min-h-11 gap-1.5 rounded-[2px] border-rule bg-raised px-1.5 py-1.5 text-[15px] focus-within:border-ink focus-within:ring-0 dark:bg-raised has-data-[slot=combobox-chip]:px-1.5"
+        className="nmc-field min-h-11 gap-1.5 rounded-[2px] border-rule bg-raised px-1.5 py-1.5 text-[0.9375rem] focus-within:border-ink focus-within:ring-0 dark:bg-raised has-data-[slot=combobox-chip]:px-1.5"
       >
         {names.map((name, i) => (
           <ComboboxChip
@@ -126,7 +126,7 @@ export function NameChips({
             showRemove={false}
             data-armed={(armed && i === names.length - 1) || undefined}
             data-shake={shook && same(shook.name, name) ? shook.n : undefined}
-            className="nmc-chip h-8 gap-0.5 rounded-[2px] bg-surface pr-0.5 pl-2.5 text-[14px] font-medium text-ink"
+            className="nmc-chip h-8 gap-0.5 rounded-[2px] bg-surface pr-0.5 pl-2.5 text-[0.875rem] font-medium text-ink"
           >
             {name}
             <ComboboxPrimitive.ChipRemove
@@ -152,7 +152,7 @@ export function NameChips({
           autoComplete="off"
           autoCapitalize="words"
           spellCheck={false}
-          className="h-8 min-w-32 bg-transparent px-1.5 text-[15px] text-ink placeholder:text-ink-3"
+          className="h-8 min-w-32 bg-transparent px-1.5 text-[0.9375rem] text-ink placeholder:text-ink-3"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !highlighted.current) {
               // Free text: a name the suggestions do not hold is looked up too.
@@ -192,10 +192,10 @@ export function NameChips({
               <ComboboxItem
                 key={item}
                 value={item}
-                className={cn("min-h-10 rounded-[2px] px-2.5 text-[15px] text-ink data-highlighted:bg-surface")}
+                className={cn("min-h-10 rounded-[2px] px-2.5 text-[0.9375rem] text-ink data-highlighted:bg-surface")}
               >
                 <span>{item}</span>
-                {alias && <span className="text-[13px] text-ink-3">· also “{alias}”</span>}
+                {alias && <span className="text-[0.8125rem] text-ink-3">· also “{alias}”</span>}
               </ComboboxItem>
             );
           }}

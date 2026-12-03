@@ -32,7 +32,7 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
 
   return (
     <div>
-      <p className="text-[14px] leading-5 text-ink-2" data-slot="sources-state">
+      <p className="text-[0.875rem] leading-5 text-ink-2" data-slot="sources-state">
         {n} {n === 1 ? "source" : "sources"} checked
         {trouble.length ? ": " : ", all working"}
         {trouble.map((t, i) => (
@@ -48,7 +48,7 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
           <li
             key={source.id}
             data-state={source.state}
-            className="flex items-baseline justify-between gap-3 text-[13px] leading-[18px]"
+            className="flex items-baseline justify-between gap-3 text-[0.8125rem] leading-[1.125rem]"
           >
             <span className="min-w-0 truncate text-ink">{source.name}</span>
             <span className="flex-none text-ink-3">
@@ -63,7 +63,7 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
           aria-expanded={all}
           aria-controls="sources-list"
           onClick={() => setAll((a) => !a)}
-          className="mt-2 text-[13px] leading-[18px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+          className="mt-2 text-[0.8125rem] leading-[1.125rem] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
         >
           {all ? "Show fewer sources" : `Show all ${n} sources`}
         </button>

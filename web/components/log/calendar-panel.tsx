@@ -119,12 +119,12 @@ export function CalendarPanel({
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2
           id="calendar-title"
-          className="text-[15px] leading-5 font-bold text-ink"
+          className="text-[0.9375rem] leading-5 font-bold text-ink"
         >
           Incidents each day
         </h2>
         {days && (
-          <p className="flex items-center gap-2 text-[13px] leading-[18px] text-ink-3" data-slot="tracking">
+          <p className="flex items-center gap-2 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="tracking">
             {days.first_tracked_day ? `Since ${shortDay(days.first_tracked_day)}` : "Not tracking yet"}
             <span aria-hidden>·</span>
             <Scale />
@@ -134,7 +134,7 @@ export function CalendarPanel({
 
       <div ref={column} className="@container mt-2 min-w-0">
         {!days ? (
-          <p className="text-[13px] leading-[18px] text-ink-3">
+          <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
             The calendar could not be loaded. Please try again in a minute.
           </p>
         ) : (

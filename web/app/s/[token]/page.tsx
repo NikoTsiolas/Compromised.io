@@ -52,7 +52,7 @@ async function getShare(token: string): Promise<Share | null> {
 export default function SharedPage({ params }: PageProps<"/s/[token]">) {
   return (
     <AppShell>
-      <Suspense fallback={<p className="py-12 text-[15px] text-ink-3">Loading…</p>}>
+      <Suspense fallback={<p className="py-12 text-[0.9375rem] text-ink-3">Loading…</p>}>
         <Shared params={params} />
       </Suspense>
     </AppShell>
@@ -66,14 +66,14 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
   try {
     share = await getShare(token);
   } catch {
-    return <p className="py-12 text-[15px] text-ink-2">This link could not be opened. Please try again in a minute.</p>;
+    return <p className="py-12 text-[0.9375rem] text-ink-2">This link could not be opened. Please try again in a minute.</p>;
   }
   if (!share) notFound();
   const { incident, verdict, guidance, sources } = share;
   const outlets = sources.filter((s, i) => sources.findIndex((x) => x.publisher === s.publisher) === i);
   return (
     <article aria-labelledby="shared-title" className="flex flex-col">
-      <p className="border-b border-rule pb-4 text-[15px] leading-[22px] text-ink-2" data-slot="shared-by">
+      <p className="border-b border-rule pb-4 text-[0.9375rem] leading-[1.375rem] text-ink-2" data-slot="shared-by">
         {share.shared_by ? (
           <>
             Shared with you by <span className="font-bold text-ink">{share.shared_by}</span>
@@ -81,24 +81,24 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
         ) : (
           "Shared with you"
         )}
-        <span className="block text-[14px] leading-5 text-ink-3">
+        <span className="block text-[0.875rem] leading-5 text-ink-3">
           Compromised is a plain-language log of security incidents at companies people use: what happened, how sure it is, and what to do.
         </span>
       </p>
       <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <div className="flex min-w-0 max-w-[760px] flex-col gap-10">
           <header>
-            <p className="text-[14px] leading-5 text-ink-3">
+            <p className="text-[0.875rem] leading-5 text-ink-3">
               {[incident.organisation, incident.event_type_label].filter(Boolean).join(" · ")}
               {incident.organisation || incident.event_type_label ? " · " : ""}
               First reported <LocalTime iso={incident.published_at} style="day" />
             </p>
-            <h1 id="shared-title" className="mt-2 text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[34px] sm:leading-[40px]">
+            <h1 id="shared-title" className="mt-2 text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
               {incident.headline}
             </h1>
             {incident.summary && (
-              <p className="mt-4 text-[17px] leading-[27px] text-ink">
-                <span className="mr-1.5 text-[13px] text-ink-3">AI summary</span>
+              <p className="mt-4 text-[1.0625rem] leading-[1.6875rem] text-ink">
+                <span className="mr-1.5 text-[0.8125rem] text-ink-3">AI summary</span>
                 {incident.summary}
               </p>
             )}
@@ -106,7 +106,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
           {verdict && (
             <section aria-label="Verdict" className="verdict border-t-[3px] border-b border-b-rule py-6" data-slot="verdict" data-level={verdict.level}>
               <Verdict verdict={verdict} customersOf={incident.organisation} />
-              <details className="mt-3 text-[14px] leading-[21px] text-ink-2" data-slot="verdict-meaning">
+              <details className="mt-3 text-[0.875rem] leading-[1.3125rem] text-ink-2" data-slot="verdict-meaning">
                 <summary className="cursor-pointer text-ink-3 hover:text-ink">What the verdicts mean</summary>
                 <dl className="mt-2 grid grid-cols-[150px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
                   <dt className="font-medium text-ink">Act now</dt>
@@ -122,23 +122,23 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
             </section>
           )}
           <section aria-labelledby="shared-do" data-section="event-do">
-            <h2 id="shared-do" className="mb-4 text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+            <h2 id="shared-do" className="mb-4 text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
               What to do
             </h2>
             <Steps event={incident.id} guidance={guidance} advice={null} progress={null} csrf={null} />
           </section>
           <p>
-            <Link href={`/events/${incident.id}`} className="text-[15px] leading-6 text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+            <Link href={`/events/${incident.id}`} className="text-[0.9375rem] leading-6 text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
               The full incident: what happened, how sure it is and the timeline
             </Link>
           </p>
         </div>
         <aside aria-label="About this link" className="flex min-w-0 flex-col gap-10">
           <section aria-labelledby="new-here" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-slot="new-here">
-            <h2 id="new-here" className="text-[17px] leading-6 font-bold text-ink">
+            <h2 id="new-here" className="text-[1.0625rem] leading-6 font-bold text-ink">
               Compromised tells you when a company you use has an incident, how sure that is, and what to do.
             </h2>
-            <p className="mt-2 text-[14px] leading-[21px] text-ink-2">Pick the services you use and see their incidents first. No account needed.</p>
+            <p className="mt-2 text-[0.875rem] leading-[1.3125rem] text-ink-2">Pick the services you use and see their incidents first. No account needed.</p>
             <Link href="/services" className={`${primary} mt-4`}>
               Choose your services
             </Link>
@@ -148,14 +148,14 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
               {outlets.map((s) => (
                 <li key={s.url} className="py-2 first:pt-0">
                   <a href={s.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-0.5">
-                    <span className="text-[14px] leading-5 font-medium text-ink group-hover:underline">{s.publisher}</span>
-                    <span className="line-clamp-2 text-[13px] leading-[18px] text-ink-3">{s.headline}</span>
+                    <span className="text-[0.875rem] leading-5 font-medium text-ink group-hover:underline">{s.publisher}</span>
+                    <span className="line-clamp-2 text-[0.8125rem] leading-[1.125rem] text-ink-3">{s.headline}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </SidePart>
-          <p className="text-[13px] leading-[18px] text-ink-3">
+          <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
             This link works until <LocalTime iso={share.expires_at} style="day" />.
           </p>
         </aside>

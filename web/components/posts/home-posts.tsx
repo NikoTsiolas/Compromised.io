@@ -23,7 +23,7 @@ const hrefOf = (item: FeedItem) => (hasEventPage(item.id) ? eventPath(item.id) :
 function Kind({ item, className }: { item: FeedItem; className?: string }) {
   const a = answer(item);
   return (
-    <p className={cn("text-[13px] leading-[18px]", className)} data-slot="kind">
+    <p className={cn("text-[0.8125rem] leading-[1.125rem]", className)} data-slot="kind">
       {[a.kind, a.who ?? a.involves].filter(Boolean).join(" · ")}
     </p>
   );
@@ -34,7 +34,7 @@ export function Sure({ item, className }: { item: FeedItem; className?: string }
   const a = answer(item);
   if (!a.sure) return null;
   return (
-    <p className={cn("text-[13px] leading-[18px]", className)} data-slot="sure">
+    <p className={cn("text-[0.8125rem] leading-[1.125rem]", className)} data-slot="sure">
       <span className={cn("font-medium", a.sure.claimed ? "text-red-ink" : "text-ink", a.sure.disputed && "line-through")}>
         {a.sure.words}
       </span>
@@ -55,7 +55,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
       <div className="relative overflow-hidden rounded-[20px]">
         <PostPicture item={item} morph eager className="aspect-[16/10] rounded-none" />
         <div className="bg-[#15171c] px-5 py-4 sm:px-7 sm:py-5">
-          <h2 id={id} className="text-[22px] leading-[28px] font-bold tracking-[-0.02em] text-balance text-white sm:text-[28px] sm:leading-[34px] xl:text-[32px] xl:leading-[38px]">
+          <h2 id={id} className="text-[1.375rem] leading-[1.75rem] font-bold tracking-[-0.02em] text-balance text-white sm:text-[1.75rem] sm:leading-[2.125rem] xl:text-[2rem] xl:leading-[2.375rem]">
             {href ? (
               <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                 {a.headline}
@@ -69,7 +69,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
       <div className="mt-4 flex max-w-[72ch] flex-col gap-2">
         {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
         {a.what && (
-          <p className="line-clamp-3 text-[16px] leading-6 text-ink-2" data-slot="what">
+          <p className="line-clamp-3 text-[1rem] leading-6 text-ink-2" data-slot="what">
             {a.what.ai && <AiLabel />}
             <WithTerms text={a.what.text} />
           </p>
@@ -77,8 +77,9 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
         <Kind item={item} className="text-ink-3" />
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <Sure item={item} />
-          <span className="text-[13px] leading-[18px] text-ink-3">
-            First reported <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px]" />
+          <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
+            {item.dateKind === "listed" ? "Added to CISA's list" : "First reported"}{" "}
+            <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem]" />
           </span>
         </div>
         <Todo item={item} />
@@ -91,7 +92,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
 export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
   return (
     <section aria-labelledby="latest-title" className="flex min-w-0 flex-col" data-slot="latest">
-      <h2 id="latest-title" className="text-[22px] leading-7 font-bold tracking-[-0.015em] text-ink">
+      <h2 id="latest-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
         Latest
       </h2>
       <ol className="mt-4 flex flex-col gap-5">
@@ -105,7 +106,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                     often a logo, keeps its words rather than being cut like a photo */}
                 <PostPicture item={item} size="small" className="aspect-[16/9] rounded-[10px]" />
                 <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="line-clamp-3 text-[15px] leading-5 font-bold text-ink">
+                  <h3 className="line-clamp-3 text-[0.9375rem] leading-5 font-bold text-ink">
                     {href ? (
                       <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
                         {a.headline}
@@ -115,14 +116,14 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                     )}
                   </h3>
                   {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} />}
-                  <p className="text-[13px] leading-[18px] text-ink-3">
+                  <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
                     {a.sure ? (
                       <span className={a.sure.claimed ? "text-red-ink" : undefined}>{a.sure.words}</span>
                     ) : (
                       a.kind
                     )}
                     {" · "}
-                    <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px]" />
+                    <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem]" />
                   </p>
                 </div>
               </article>
@@ -143,7 +144,7 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
   return (
     <article aria-labelledby={id} className="relative flex min-w-0 flex-col" data-slot="card">
       <PostPicture item={item} className="aspect-[3/2] rounded-[16px]" />
-      <h3 id={id} className="mt-3 line-clamp-2 text-[17px] leading-[23px] font-bold tracking-[-0.01em] text-ink">
+      <h3 id={id} className="mt-3 line-clamp-3 text-[1.0625rem] leading-[1.4375rem] font-bold tracking-[-0.01em] text-ink">
         {href ? (
           <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
             {a.headline}
@@ -154,16 +155,16 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
       </h3>
       {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} className="mt-2" />}
       {a.what && (
-        <p className="mt-1.5 line-clamp-2 text-[14px] leading-5 text-ink-2" data-slot="what">
+        <p className="mt-1.5 line-clamp-2 text-[0.875rem] leading-5 text-ink-2" data-slot="what">
           {a.what.ai && <AiLabel />}
           <WithTerms text={a.what.text} />
         </p>
       )}
       <Kind item={item} className="mt-2 text-ink-3" />
-      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[13px] leading-[18px]">
+      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-[1.125rem]">
         <Sure item={item} />
         <span className="text-ink-3">
-          · <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[12px]" />
+          · <LocalTime iso={item.publishedAt} style="short" now={now} className="font-mono text-[0.75rem]" />
         </span>
       </div>
       <div className="mt-2">
