@@ -17,7 +17,15 @@ const orNull = <T,>(p: Promise<T>) => p.catch(() => null);
 export default function Trends() {
   return (
     <AppShell current="trends">
-      <Suspense fallback={<div aria-busy="true" aria-label="Loading trends" className="h-[60vh]" />}>
+      {/* the page's name and a plain line while the figures load, never a blank sheet */}
+      <Suspense
+        fallback={
+          <div aria-busy="true" className="flex min-h-[60vh] flex-col gap-3">
+            <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">Trends</h1>
+            <p className="text-[0.9375rem] leading-[1.375rem] text-ink-3">Counting the log&rsquo;s incidents…</p>
+          </div>
+        }
+      >
         <TrendsData />
       </Suspense>
     </AppShell>
