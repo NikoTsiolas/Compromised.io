@@ -36,9 +36,11 @@ pages your task touches before you start. This file holds only the standing rule
 
 ## Design work
 
-- **Figma first.** New pages and layout changes are mocked in Figma and built only after Niko
-  picks. Bug fixes, API work, and components or colours he has already chosen go ahead without a
-  mock.
+- **Live prototype first.** New pages and layout changes are built as real, working pages on their
+  own branch, with real data, shadcn and Bencho blocks, and shown to Niko in the browser. Nothing
+  reaches `mvp` until he picks. Figma mocks are no longer used for this (decided 2026-12-03, after
+  three rounds of mocks he rejected). Bug fixes, API work, and components or colours he has already
+  chosen go ahead without a prototype round.
 - **Use the Impeccable skill** (`.claude/skills/impeccable`) for every UI change, and look at the
   rendered page at 1440 and 390 wide before calling it done. Use the Mobbin MCP for references and
   the Bencho MCP for blocks; map a Bencho block's tokens to this project's own.
@@ -46,11 +48,17 @@ pages your task touches before you start. This file holds only the standing rule
   page is built, walk it as each of them and fix what stops them.
 - **What Niko has ruled out:** anything that looks AI-generated or "vibe coded"; pale tinted panels
   and gradient or glowing backgrounds; glowing dots; a news-site look; a dark default; looping
-  motion; points, levels, progress rings and leaderboards; comments; walls of black text on white
+  motion other than the one slow globe; points, levels, streaks, progress rings and leaderboards;
+  giant verdict words repeated down a page, stock-style photos and invented letter-tile logos;
+  walls of black text on white
   with nowhere for the eye to land.
 - **What he wants:** pictures on every post; the whole screen used; colour that carries meaning;
   visuals over words; plain language for people who do not follow security; motion only where
-  something happens, and none under reduced motion.
+  something happens, and none under reduced motion; "fun" through slick motion on each post and
+  through finishing things (a handled stamp, a board that clears), never through scores.
+- **Comments** (allowed from 2026-12-03): signed-in only, text only, no links, email addresses or
+  phone numbers, a warning beside every comment box, a report control on every comment, and held
+  until approved.
 
 ## Trust and safety rules that never bend
 
