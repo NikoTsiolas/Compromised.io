@@ -384,6 +384,10 @@ def refresh_event_header(conn: psycopg.Connection, event_id: int) -> None:
     )
 
 
+def set_event_title(conn: psycopg.Connection, event_id: int, title: str) -> None:
+    conn.execute("update events set title = %s where id = %s", (title, event_id))
+
+
 def insert_record(conn: psycopg.Connection, record: SourceRecord, event_id: int) -> None:
     conn.execute(
         "insert into source_records (source_id, guid, canonical_url, original_url, headline,"

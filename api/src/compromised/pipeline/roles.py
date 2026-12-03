@@ -34,7 +34,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from compromised import catalog
-from compromised.pipeline import classifier, extractor
+from compromised.pipeline import claims, classifier, extractor
 from compromised.records import Role, SourceRecord
 
 EVENT_TYPES: dict[str, str] = {
@@ -1320,8 +1320,10 @@ def for_record(record: SourceRecord) -> Found:
     victims: list[Role] = []
     claimed = metadata.get("victim")
     if isinstance(claimed, str) and claimed.strip():
-        name = claimed.strip()
-        victims.append(_role("victim", name, name, record, field="victim"))
+        # A claimed name is shown cleaned (pipeline.claims); a placeholder names nobody.
+        if not claims.is_placeholder(claimed):
+            name = claims.clean_victim(claimed)
+            victims.append(_role("victim", name, name, record, field="victim"))
     elif (
         classifier.source_prior(record.source_id) not in {"exploited"}
         and record.source_id != "msrc-update-guide"

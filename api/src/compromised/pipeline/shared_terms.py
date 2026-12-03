@@ -11,7 +11,8 @@ packages".
 
 The rule (``Rule``): a report joins an event from another source, published within the window,
 when they share at least ``min_terms`` terms that no other event in the window uses, at least one
-of them ``strong``: a count of things ("13 packages"), a name written with inner capitals,
+of them ``strong``: a count of things ("13 packages"), a name of two or more capitalised words
+in an excerpt ("Air Force", "Cloud One"; added 2026-12-02), a name written with inner capitals,
 digits or dots ("NuGet", "Q-Dir", "DesktopOK", "Hex.pm"), a CVE, or a catalog organisation or
 threat actor. Ordinary words count only when they are exclusive to the two. Records that name
 CVEs never join an event whose records name only other CVEs. Attacker claims and structured
@@ -228,6 +229,13 @@ def _terms(headline: str, excerpt: str, cves: tuple[str, ...]) -> Terms:
     for cve in cves:
         words.add(cve.casefold())
         strong.add(cve.casefold())
+    # Two or more capitalised words in a row inside the excerpt's running text are a name
+    # ("Air Force", "Cloud One"); headlines are title case, so only the excerpt is read.
+    for match in NAME_PHRASE.finditer(excerpt.replace("’", "'")):
+        phrase = match.group(0).casefold()
+        if phrase.split()[0] not in STOPWORDS:
+            words.add(phrase)
+            strong.add(phrase)
     cat = catalog.load()
     for _, start, end in cat.matches_in(text):
         name = text[start:end].casefold()
@@ -239,6 +247,7 @@ def _terms(headline: str, excerpt: str, cves: tuple[str, ...]) -> Terms:
     return Terms(all=frozenset(words), strong=frozenset(strong))
 
 
+NAME_PHRASE = re.compile(r"(?<![\w.])[A-Z][a-z]+(?: [A-Z][a-z]+)+(?![\w])")
 LISTED = re.compile(
     r"\b(?P<n>\d{1,3}(?:,\d{3})*)\+? (?:[\w-]+ ){0,3}(?:vulnerabilities|flaws|bugs|zero-days|cves)\b",
     re.IGNORECASE,
