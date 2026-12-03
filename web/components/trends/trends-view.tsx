@@ -112,7 +112,7 @@ export function TrendsView({
                         <button
                           type="button"
                           onClick={() => setDay(d.date)}
-                          className="group flex min-h-11 w-full items-baseline gap-4 py-2.5 text-left"
+                          className="group flex min-h-11 w-full flex-wrap items-baseline gap-x-4 py-2.5 text-left"
                         >
                           <span className="w-24 flex-none text-[0.9375rem] leading-5 font-medium text-ink group-hover:underline group-hover:underline-offset-4">
                             {dayLabel(d.date)}

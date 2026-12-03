@@ -48,7 +48,7 @@ export function SourceList({ status, now }: { status: IngestionStatus; now?: Dat
           <li
             key={source.id}
             data-state={source.state}
-            className="flex items-baseline justify-between gap-3 text-[0.8125rem] leading-[1.125rem]"
+            className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.8125rem] leading-[1.125rem]"
           >
             <span className="min-w-0 truncate text-ink">{source.name}</span>
             <span className="flex-none text-ink-3">

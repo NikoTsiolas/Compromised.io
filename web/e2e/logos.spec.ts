@@ -52,7 +52,7 @@ async function loaded(img: Locator) {
     .toBe(true);
 }
 
-test("a company's logo on a post's light tile comes from Brandfetch in its dark version, hotlinked with only the site's origin as referrer", async ({
+test("a company's logo on a post's solid tile comes from Brandfetch in its light version, hotlinked with only the site's origin as referrer", async ({
   page,
 }) => {
   const asked = await brandfetch(page, ["1password.com"]);
@@ -65,7 +65,8 @@ test("a company's logo on a post's light tile comes from Brandfetch in its dark 
   await loaded(tile);
   await expect(tile).toBeVisible();
   expect(new URL((await tile.getAttribute("src")) ?? "").pathname).toBe(
-    "/domain/1password.com/w/640/h/640/theme/dark/fallback/404/logo",
+    // the tile is a solid deep ground since the round 4 audit, so the light version
+    "/domain/1password.com/w/640/h/640/theme/light/fallback/404/logo",
   );
 
   // Every address carries the client ID and asks for a 404 when the brand is unknown; every

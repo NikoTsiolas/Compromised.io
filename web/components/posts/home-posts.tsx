@@ -132,7 +132,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
                   {item.firstStep ? (
                     <p className="flex gap-1.5 text-[0.8125rem] leading-[1.125rem] text-ink-2" data-slot="latest-step">
                       <ListChecks aria-hidden className="mt-px size-3.5 flex-none text-ink-3" strokeWidth={1.75} />
-                      <span className="line-clamp-1 min-w-0">{item.firstStep}</span>
+                      <span className="line-clamp-2 min-w-0">{item.firstStep}</span>
                     </p>
                   ) : (
                     (a.who ?? a.involves ?? a.sure) && (

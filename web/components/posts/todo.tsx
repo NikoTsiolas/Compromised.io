@@ -38,7 +38,7 @@ export function Todo({ item, compact = false }: { item: FeedItem; compact?: bool
       ) : (
         <Info aria-hidden className="mt-[3px] size-4 flex-none text-ink-3" strokeWidth={1.75} />
       )}
-      <p className={cn("min-w-0", compact && source && "line-clamp-3")}>
+      <p className="min-w-0">
         <span className="font-bold">{source ? "What to do, from the source: " : `${GUIDANCE_LABEL}: `}</span>
         {todo.text}
         {!source && (

@@ -102,8 +102,8 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
 
   return (
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
-      <header className={cn("grid grid-cols-1 gap-x-12 gap-y-5", picture && "xl:grid-cols-[minmax(0,1fr)_360px]")} data-slot="header">
-        <div className="min-w-0 max-w-[880px]">
+      <header className={cn("grid grid-cols-1 gap-x-12 gap-y-5 max-sm:contents", picture && "xl:grid-cols-[minmax(0,1fr)_360px]")} data-slot="header">
+        <div className="min-w-0 max-w-[880px] max-sm:contents">
           <h1
             id="event-title"
             className={cn(
@@ -122,8 +122,10 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               {item.dateKind === "listed" ? <>Added to CISA&rsquo;s list on {utcDay(item.publishedAt)}</> : <>First reported <LocalTime iso={item.publishedAt} style="day" /></>}
             </span>
           </p>
-          {/* on a phone the actions follow the verdict, so how sure it is stays above the fold */}
-          <div className="mt-4 max-sm:hidden">{incidentActions}</div>
+          {/* on a phone the actions follow the verdict, so how sure it is stays above the fold: the
+              header and its column dissolve into the article's column there and the order
+              moves them (one set of actions, not two) */}
+          <div className="mt-4 max-sm:order-3 max-sm:mt-5">{incidentActions}</div>
         </div>
         {picture && (
           // the picture beside the headline on a desktop; narrower, it follows What to do
@@ -141,7 +143,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
       <section
         aria-label="At a glance"
         className={cn(
-          "verdict mt-6 grid grid-cols-[minmax(0,1fr)_120px] gap-x-4 gap-y-6 border-t-[3px] sm:grid-cols-2 border-b border-b-rule pt-6 pb-6 sm:gap-x-10 xl:items-center",
+          "verdict mt-6 grid grid-cols-[minmax(0,1fr)_120px] max-sm:order-2 gap-x-4 gap-y-6 border-t-[3px] sm:grid-cols-2 border-b border-b-rule pt-6 pb-6 sm:gap-x-10 xl:items-center",
           place ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,250px)_minmax(0,250px)]" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,270px)]",
         )}
         data-slot={detail.verdict ? "verdict" : "glance"}
@@ -183,11 +185,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         )}
       </section>
 
-      {/* a phone: the actions, then the picture, before What to do (round 4 audit: the picture
-          came only after the steps) */}
-      <div className="mt-5 sm:hidden">{incidentActions}</div>
-
-      <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-12 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+      <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-12 max-sm:order-4 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
         <div className="flex min-w-0 flex-col gap-12">
           <Part id="event-do" title="What to do" aside={stepsCount > 0 ? `${stepsCount} ${stepsCount === 1 ? "step" : "steps"}` : undefined}>
             <Steps event={Number(item.id)} guidance={guidance} advice={advice} progress={detail.progress ?? null} csrf={reader.csrf} />
@@ -265,7 +263,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         </div>
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-rule pt-6 text-[0.875rem] leading-5 text-ink-3" data-slot="report">
+      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-rule pt-6 max-sm:order-5 text-[0.875rem] leading-5 text-ink-3" data-slot="report">
         Something wrong with this incident?
         <ReportProblem eventId={Number(item.id)} />
       </div>
