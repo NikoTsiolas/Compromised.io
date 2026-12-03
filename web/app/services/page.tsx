@@ -20,6 +20,27 @@ export const metadata: Metadata = {
 
 /** How many of the catalog's names lead the page, by how often they are in our log. */
 const OFTEN = 24;
+/** Names given a drawn mark: the ones shown before "Show all" (the picker's SHOWN). */
+const MARKED = 48;
+
+/** Catalog names that are products for IT teams and developers rather than for everyday use;
+ * they follow the everyday apps, shops and services (round 1 phone audit: the list opened with
+ * GitHub, .NET, NGINX and VMware vSphere under "Tap the shops, banks..."). The catalog has no such
+ * flag, so the list is kept here. */
+const FOR_IT_TEAMS = new Set(
+  (
+    "windows-server sharepoint microsoft-exchange azure entra-id dotnet visual-studio-code visual-studio hyper-v github " +
+    "webkit google-cloud google-workspace aws hugging-face wordpress stripe qualcomm mediatek arm mikrotik ubiquiti " +
+    "draytek zyxel totolink tenda synology qnap hikvision dahua change-healthcare cisco cisco-ios-xe cisco-asa webex " +
+    "fortinet fortios fortiweb forticlient fortimanager palo-alto-networks pan-os ivanti ivanti-epmm citrix netscaler " +
+    "vmware vsphere esxi broadcom juniper hpe aruba sonicwall check-point f5 sophos watchguard barracuda mitel " +
+    "mitel-micollab avaya oracle weblogic sap ibm red-hat linux ubuntu debian apache tomcat struts log4j nginx openssl " +
+    "openssh gitlab bitbucket atlassian jira confluence jenkins docker kubernetes npm pypi nuget drupal joomla magento " +
+    "salesforce servicenow workday zendesk hubspot mailchimp twilio okta cloudflare akamai crowdstrike sentinelone " +
+    "snowflake mongodb elastic splunk solarwinds moveit connectwise kaseya veeam commvault zimbra roundcube crushftp " +
+    "cleo manageengine zoho siemens schneider-electric rockwell box"
+  ).split(" "),
+);
 
 export default function ServicesPage() {
   return (
@@ -45,15 +66,19 @@ async function Choose() {
   for (const e of recent.events.map(toFeedItem))
     for (const n of new Set([...(e.victims ?? []).map((v) => v.name), ...(e.products ?? []), e.organization ?? ""]))
       if (n) seen.set(n.toLowerCase(), (seen.get(n.toLowerCase()) ?? 0) + 1);
+  const forIt = (key: string) => (FOR_IT_TEAMS.has(key) ? 1 : 0);
   const ranked = [...catalog.names].sort(
-    (a, b) => (seen.get(b.name.toLowerCase()) ?? 0) - (seen.get(a.name.toLowerCase()) ?? 0) || a.name.localeCompare(b.name),
+    (a, b) =>
+      forIt(a.key) - forIt(b.key) ||
+      (seen.get(b.name.toLowerCase()) ?? 0) - (seen.get(a.name.toLowerCase()) ?? 0) ||
+      a.name.localeCompare(b.name),
   );
   const names: PickerName[] = ranked.map((n, i) => ({
     key: n.key,
     name: n.name,
     aliases: n.aliases,
     // a drawn mark only for the names shown first, to keep the page light
-    logo: i < OFTEN ? resolveLogo(n.logo_key, null, n.name) : null,
+    logo: i < MARKED ? resolveLogo(n.logo_key, null, n.name) : null,
     often: i < OFTEN && (seen.get(n.name.toLowerCase()) ?? 0) > 0,
   }));
   const signedIn =

@@ -19,6 +19,7 @@ export type PickerName = { key: string; name: string; aliases: string[]; logo: L
 
 const SHOWN = 48;
 const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { csrf: string; services: Service[] } | null }) {
   const kept = useWatchlist();
@@ -38,6 +39,19 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
   }, [names, q]);
   const shown = q || all ? matches : matches.slice(0, SHOWN);
   const exact = names.some((n) => same(n.name, q) || n.aliases.some((a) => same(a, q)));
+  // The name is already in the list under another spelling (round 1 desktop audit: "Chase"
+  // offered JPMorgan Chase and 'Add "Chase"' side by side), so there is nothing to add.
+  const whole = q ? new RegExp(`(^|\\W)${escape(q)}($|\\W)`, "i") : null;
+  const known =
+    exact ||
+    (whole !== null &&
+      matches.some((n) => whole.test(n.name) || n.aliases.some((a) => a.toLowerCase().includes(q.toLowerCase()))));
+  /** The other name a search found an entry by, when its own name does not contain the words
+   * ("Microsoft 365" finds Microsoft Office). */
+  const viaAlias = (n: PickerName) =>
+    q && !n.name.toLowerCase().includes(q.toLowerCase())
+      ? n.aliases.find((a) => a.toLowerCase().includes(q.toLowerCase()))
+      : undefined;
 
   const send = async (body: Record<string, string>) => {
     setError(null);
@@ -89,10 +103,10 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
           className="mt-6 flex items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (q && !exact) addTyped();
+            if (q && !known) addTyped();
           }}
         >
-          <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-rule bg-raised px-4 focus-within:border-ink">
+          <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-rule bg-raised pr-1.5 pl-4 focus-within:border-ink">
             <Search aria-hidden className="size-[18px] flex-none text-ink-3" strokeWidth={1.75} />
             <span className="sr-only">Search {names.length} companies and apps</span>
             <input
@@ -103,11 +117,23 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
               maxLength={100}
               className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3"
             />
+            {/* its own clear control, with a word, instead of the browser's blue cross */}
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="inline-flex h-10 flex-none items-center gap-1 rounded-full px-3 text-[14px] font-medium text-ink-2 hover:bg-surface hover:text-ink"
+                data-slot="clear-search"
+              >
+                <X aria-hidden className="size-3.5" strokeWidth={2} />
+                Clear
+              </button>
+            )}
           </label>
         </form>
 
         <h2 className="mt-8 text-[15px] leading-[22px] font-bold text-ink">
-          {q ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : "Most often in our log, then A to Z"}
+          {q ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : "Everyday apps, shops and services first, the most often in our log at the top"}
         </h2>
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" aria-label="Companies and apps">
           {shown.map((n) => {
@@ -124,8 +150,15 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
                   )}
                   data-slot="pick"
                 >
-                  <CompanyAvatar organization={n.name} logo={n.logo} />
-                  <span className="line-clamp-2 text-[14px] leading-[19px] font-medium text-ink">{n.name}</span>
+                  {/* a mark only where there is a real one: a wall of letter discs read as
+                      placeholders (round 1 audits) */}
+                  {n.logo && <CompanyAvatar organization={n.name} logo={n.logo} />}
+                  <span className={cn("line-clamp-2 font-medium text-ink", n.logo ? "text-[14px] leading-[19px]" : "my-auto text-[15px] leading-5")}>{n.name}</span>
+                  {viaAlias(n) && (
+                    <span className="text-[12px] leading-4 text-ink-3" data-slot="alias">
+                      Includes {viaAlias(n)}
+                    </span>
+                  )}
                   {on && (
                     <span aria-hidden className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-ink text-background">
                       <Check className="size-3" strokeWidth={3} />
@@ -136,7 +169,7 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
             );
           })}
         </ul>
-        {q && !exact && (
+        {q && !known && (
           <button type="button" onClick={addTyped} className="mt-4 inline-flex items-center gap-2 text-[15px] leading-6 font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="add-typed">
             <Plus aria-hidden className="size-4" />
             Add &ldquo;{q}&rdquo; to your list
@@ -191,6 +224,27 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
         <p role="status" className="mt-2 min-h-5 text-[13px] leading-5 text-red-ink empty:min-h-0">
           {error ?? ""}
         </p>
+        <section aria-labelledby="picker-next" className="mt-8 border-t border-rule pt-6 max-lg:hidden" data-slot="what-next">
+          <h3 id="picker-next" className="text-[15px] leading-[22px] font-bold text-ink">
+            What happens next
+          </h3>
+          <ol className="mt-3 flex flex-col gap-3 text-[14px] leading-5 text-ink-2">
+            {[
+              "Home shows these first, each with the most pressing verdict in our log, or that we have no reports.",
+              "When one of them has an incident, Home leads with it and its first step.",
+              signedIn
+                ? "The list is kept on your account and nowhere else."
+                : "The list stays in this browser. Nobody else sees it.",
+            ].map((line, i) => (
+              <li key={i} className="flex gap-3">
+                <span aria-hidden className="w-4 flex-none text-ink-3 tabular">
+                  {i + 1}
+                </span>
+                {line}
+              </li>
+            ))}
+          </ol>
+        </section>
         {!signedIn && (
           <p className="mt-4 text-[14px] leading-[21px] text-ink-3">
             To keep them on every device,{" "}
