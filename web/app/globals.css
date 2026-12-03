@@ -37,6 +37,8 @@
   --c-verdict-act: #b45309;
   --c-verdict-check: #2d5bb0;
   --c-verdict-clear: #1f7a46;
+  /* a step done: a teal no verdict uses (the round 2 audit) */
+  --c-done: #0f766e;
 
   /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
      1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
@@ -96,6 +98,7 @@
   --c-verdict-act: #f59e0b;
   --c-verdict-check: #7ea6ec;
   --c-verdict-clear: #4fbf80;
+  --c-done: #2dd4bf;
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
      #111; on the brand's #09090B each is a touch higher). */
@@ -421,8 +424,8 @@ body { background: var(--c-shell); }
    (done green for steps, evidence blue for how sure and the timeline, the verdict's hue for
    what was involved), never a fill behind text. */
 .part-mark { background: var(--c-ink-2); }
-.part-mark[data-tone="done"] { background: var(--c-verdict-clear); }
-.part-mark[data-tone="evidence"] { background: var(--c-heat-3); }
+.part-mark[data-tone="done"] { background: var(--c-done); }
+.part-mark[data-tone="evidence"] { background: var(--c-ink-2); }
 .part-mark[data-tone="verdict"] { background: var(--verdict, var(--c-ink-2)); }
 /* the timeline's dots on one hairline */
 .timeline > li:not(:last-child)::before {

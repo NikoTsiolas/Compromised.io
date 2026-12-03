@@ -18,7 +18,7 @@ import {
   Mail,
   MapPin,
   Phone,
-  ShieldAlert,
+  ScanSearch,
   ThumbsDown,
   ThumbsUp,
   TriangleAlert,
@@ -34,7 +34,7 @@ import type { ReactionKind, VerdictLevel } from "@/lib/api";
  * never as a fill behind text (DESIGN.md, the Verdict Rule). */
 export const VERDICT: Record<VerdictLevel, { label: string; icon: LucideIcon; tone: string }> = {
   act_now: { label: "Act now", icon: TriangleAlert, tone: "act" },
-  worth_checking: { label: "Worth checking", icon: ShieldAlert, tone: "check" },
+  worth_checking: { label: "Worth checking", icon: ScanSearch, tone: "check" },
   no_action: { label: "No action needed", icon: CircleCheck, tone: "clear" },
   not_enough_known: { label: "Not enough known yet", icon: Clock3, tone: "unknown" },
 };

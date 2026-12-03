@@ -12,7 +12,7 @@
 // the site's "done" green, not the block's gradient (the owner bans gradients), and the circles
 // fill in the same green, so done always looks the same. Saved ticks are drawn as they are on
 // load: the pop, the bar's run and the finish only play for a change the reader makes.
-import { ChevronDown, Clock3, ExternalLink, Users } from "lucide-react";
+import { ChevronDown, Clock3, ExternalLink, Info, Users } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 
 import "./progress-tracker.css";
@@ -87,6 +87,9 @@ export type TrackerStep = {
   sourceName?: string;
   /** Readers who ticked it, this reader included when signed in; shown only above zero. */
   people: number;
+  /** Something to keep in mind rather than to do ("Do not look for the stolen files"): shown as
+   * a plain note, not a tickbox, and outside the count. */
+  note?: boolean;
 };
 
 export function ProgressTracker({
@@ -110,8 +113,10 @@ export function ProgressTracker({
   const [up, setUp] = useState(true);
   const [burst, setBurst] = useState<{ k: number; at: number } | null>(null);
 
-  const n = steps.filter((s) => done.includes(s.id)).length;
-  const total = steps.length;
+  const tasks = steps.filter((s) => !s.note);
+  const notes = steps.filter((s) => s.note);
+  const n = tasks.filter((s) => done.includes(s.id)).length;
+  const total = tasks.length;
   const all = total > 0 && n === total;
 
   const change = (ids: string[], tick: boolean) => {
@@ -125,9 +130,9 @@ export function ProgressTracker({
   };
 
   return (
-    <div className="prt" data-all={all || undefined} data-live={live || undefined} data-slot="tracker">
+    <div className="prt" data-notes-only={total === 0 || undefined} data-all={all || undefined} data-live={live || undefined} data-slot="tracker">
       <div className="prt-head">
-        <p className="prt-title">
+        <p className="prt-title" aria-live="polite">
           <Roll value={all ? "All done" : `${n} of ${total} done`} up={up} />
         </p>
         <span className="prt-count" aria-hidden="true">
@@ -181,7 +186,7 @@ export function ProgressTracker({
         )}
       </div>
       <ol className="prt-list" aria-label="Steps">
-        {steps.map((step, i) => {
+        {tasks.map((step, i) => {
           const checked = done.includes(step.id);
           return (
             <li key={step.id} data-step={step.id}>
@@ -242,6 +247,18 @@ export function ProgressTracker({
           );
         })}
       </ol>
+      {notes.length > 0 && (
+        <ul className="prt-notes" aria-label="Keep in mind" data-slot="notes">
+          {notes.map((step) => (
+            <li key={step.id} data-step={step.id}>
+              <Info aria-hidden className="prt-note-mark" strokeWidth={2} />
+              <span>
+                <span className="prt-note-title">{step.title}</span> {step.detail}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="prt-foot" data-slot="handled">
         {kept && (
           <span className="prt-kept" data-slot="kept">
@@ -249,11 +266,11 @@ export function ProgressTracker({
           </span>
         )}
         {all ? (
-          <button type="button" className="prt-all" onClick={() => change(steps.map((s) => s.id), false)}>
+          <button type="button" className="prt-all" onClick={() => change(tasks.map((s) => s.id), false)}>
             Untick all
           </button>
         ) : (
-          <button type="button" className="prt-all" onClick={() => change(steps.map((s) => s.id), true)}>
+          <button type="button" className="prt-all" onClick={() => change(tasks.map((s) => s.id), true)}>
             Mark all as done
           </button>
         )}

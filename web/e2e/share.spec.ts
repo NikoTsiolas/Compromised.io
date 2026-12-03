@@ -89,7 +89,7 @@ test("with no display name, only an anonymous link can be made, and the sheet sa
 
 test("an unknown share link is a not-found page", async ({ page }) => {
   await page.goto("/s/not-a-real-share-token-0000");
-  await expect(page.getByText(/could not be found/i)).toBeVisible();
+  await expect(page.getByText("This shared link has ended")).toBeVisible();
   await expect(page.locator("[data-slot=shared-by]")).toHaveCount(0);
 });
 

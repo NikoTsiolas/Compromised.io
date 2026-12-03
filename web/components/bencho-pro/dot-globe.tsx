@@ -135,7 +135,7 @@ export function DotGlobe({ lat, lon, label, size = 240 }: { lat: number; lon: nu
         ctx.globalAlpha = p.land ? 0.28 + 0.6 * v.z : (0.04 + 0.1 * v.z) * (onLight ? 1.7 : 1);
         ctx.fillRect(cx + v.x * R - d / 2, cy - v.y * R - d / 2, d, d);
       }
-      /* the place: a solid mark in the page's colour for it, ringed so it reads as a place */
+      /* the place: one solid mark in the page's colour for it (no ring: a ring reads as a glowing dot) */
       const v = view(place);
       if (v.z > 0.05) {
         const sx = cx + v.x * R, sy = cy - v.y * R;
@@ -143,13 +143,8 @@ export function DotGlobe({ lat, lon, label, size = 240 }: { lat: number; lon: nu
         ctx.fillStyle = mark;
         ctx.strokeStyle = mark;
         ctx.beginPath();
-        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.globalAlpha = 0.55;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 10, 0, Math.PI * 2);
-        ctx.stroke();
       }
       ctx.globalAlpha = 1;
     };

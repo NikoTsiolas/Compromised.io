@@ -35,7 +35,10 @@ export async function leadSteps(id: string, session: string | null): Promise<Lea
   if (!detail?.guidance) return null;
   return {
     id,
-    steps: detail.guidance.steps.map((s) => ({ id: s.id, title: s.title, effort: s.effort, doneBy: s.done_by ?? 0 })),
+    // steps that take no time are things to keep in mind, never the next thing to do
+    steps: detail.guidance.steps
+      .filter((s) => !/^no time/i.test(s.effort))
+      .map((s) => ({ id: s.id, title: s.title, effort: s.effort, doneBy: s.done_by ?? 0 })),
     done: session ? (detail.progress?.done ?? []) : null,
   };
 }

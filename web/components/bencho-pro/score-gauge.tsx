@@ -18,8 +18,7 @@ import "./score-gauge.css";
 
    ── THE COLOUR IS THE SCALE, NOT THE SCORE ────────────────
    Every tick has a fixed colour for where it sits on the arc: here
-   the evidence ramp's lightest blue at the low end to its deepest at
-   the high end. Raising the score does not recolour anything; it
+   mid grey at the low end to full ink at the high end. Raising the score does not recolour anything; it
    lights more of a scale that was always there, which is why the
    colour under the head can be trusted to mean the same thing at any
    score.
@@ -31,11 +30,10 @@ import "./score-gauge.css";
    animation, tick by tick from the low end, that plays once. */
 
 const N = 41, W = 288, H = 160, CX = W / 2, CY = 150, R = 134;
-/* a place on the scale as a colour: the evidence ramp, light to deep */
-const hue = (t: number) =>
-  t < 0.5
-    ? `color-mix(in srgb, var(--c-heat-1) ${(1 - t * 2) * 100}%, var(--c-heat-2))`
-    : `color-mix(in srgb, var(--c-heat-2) ${(1 - (t - 0.5) * 2) * 100}%, var(--c-heat-4))`;
+/* a place on the scale as a colour: the evidence ramp, mid grey to ink. Evidence has no hue of its
+   own so it never reads as a verdict (the round 2 audit: "Worth checking" blue and evidence blue
+   were indistinguishable) */
+const hue = (t: number) => `color-mix(in srgb, var(--c-ink-3) ${Math.round((1 - t) * 100)}%, var(--c-ink))`;
 const BASE = 10, LIT = 15, LENS = 9;
 
 export function ScoreGauge({ score, band }: { score: number; band: string }) {
@@ -69,17 +67,17 @@ export function ScoreGauge({ score, band }: { score: number; band: string }) {
               key={i}
               className="gag-tick"
               data-on={on || undefined}
-              x1={CX + Math.cos(a) * R}
-              y1={CY + Math.sin(a) * R}
-              x2={CX + Math.cos(a) * (R - len)}
-              y2={CY + Math.sin(a) * (R - len)}
+              x1={(CX + Math.cos(a) * R).toFixed(2)}
+              y1={(CY + Math.sin(a) * R).toFixed(2)}
+              x2={(CX + Math.cos(a) * (R - len)).toFixed(2)}
+              y2={(CY + Math.sin(a) * (R - len)).toFixed(2)}
               style={{ ["--c" as string]: hue(t), ["--d" as string]: `${i * 14}ms` }}
             />
           );
         })}
         {target > 0 && (
           <g style={{ ["--c" as string]: hue(lastLit) }}>
-            <circle className="gag-knob" cx={CX + Math.cos(ka) * (R + 9)} cy={CY + Math.sin(ka) * (R + 9)} r={5} />
+            <circle className="gag-knob" cx={(CX + Math.cos(ka) * (R + 9)).toFixed(2)} cy={(CY + Math.sin(ka) * (R + 9)).toFixed(2)} r={5} />
           </g>
         )}
         <text className="gag-figure" x={CX} y={CY - 28}>
