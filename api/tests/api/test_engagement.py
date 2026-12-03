@@ -145,10 +145,11 @@ def test_nothing_that_identifies_a_reader_is_stored_or_logged(
         root.handlers[:], _ = saved
         root.setLevel(saved[1])
     assert "Marker-7731" not in stream.getvalue() and READER_IP not in stream.getvalue()
-    # The only engagement column is the count; no table holds an address or an agent.
+    # The only engagement column is the count; no table holds an address or an agent. "ip" as a
+    # word of the column name, so a team's ``recipient_id`` (email-and-teams) is not a match.
     columns = conn.execute(
         "select table_name, column_name from information_schema.columns"
-        " where table_schema = 'public' and (column_name ilike '%%ip%%'"
+        " where table_schema = 'public' and (column_name ~* '(^|_)ip(_|$)'"
         " or column_name ilike '%%agent%%' or column_name ilike '%%viewer%%')"
     ).fetchall()
     assert columns == []
