@@ -27,10 +27,10 @@ export default function LookupPage() {
     >
       {/* Below 1024px the page keeps room for the tab bar, so it never covers a result. */}
       <div>
-        <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-ink sm:text-[34px] sm:leading-10">
+        <h1 className="text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-ink sm:text-[2.125rem] sm:leading-10">
           Check the companies you use
         </h1>
-        <p className="mt-2 mb-8 max-w-[60ch] text-[16px] leading-6 text-ink-2">
+        <p className="mt-2 mb-8 max-w-[60ch] text-[1rem] leading-6 text-ink-2">
           Type the companies, apps and products you use. For each one you see what has been
           publicly reported about it in the last 90 days, from the sources we follow.
         </p>

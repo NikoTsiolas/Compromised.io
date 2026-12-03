@@ -34,12 +34,12 @@ const VERDICTS: { level: VerdictLevel; plain: string }[] = [
       "The reports say personal details were involved, or that a flaw was found in a product, so customers in general should look at the steps when they can.",
   },
   {
-    level: "no_action",
-    plain: "The company says no customer data was involved and only its own files were named.",
-  },
-  {
     level: "not_enough_known",
     plain: "The reports do not yet say what was involved or who is affected. The level changes as more is reported.",
+  },
+  {
+    level: "no_action",
+    plain: "The company says no customer data was involved and only its own files were named.",
   },
 ];
 

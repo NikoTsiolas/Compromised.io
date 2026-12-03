@@ -33,7 +33,7 @@ type State =
   | { kind: "failed"; message: string };
 
 const LABEL =
-  "text-[13px] leading-4 font-medium text-ink-3";
+  "text-[0.8125rem] leading-4 font-medium text-ink-3";
 
 export function LookupView() {
   const fieldId = useId();
@@ -112,12 +112,12 @@ export function LookupView() {
             <Button
               type="submit"
               disabled={count === 0 || state.kind === "loading"}
-              className="h-11 rounded-[2px] px-5 text-[15px] font-semibold"
+              className="h-11 rounded-[2px] px-5 text-[0.9375rem] font-semibold"
             >
               {count === 0 ? "Check" : `Check ${count} ${count === 1 ? "name" : "names"}`}
             </Button>
           </div>
-          <p id={hintId} className="mt-2 text-[13px] leading-[18px] text-ink-3">
+          <p id={hintId} className="mt-2 text-[0.8125rem] leading-[1.125rem] text-ink-3">
             Press Enter after each name. No account needed, and we never ask who you are.
           </p>
         </form>
@@ -154,7 +154,7 @@ function Disclaimer() {
     <div
       role="note"
       aria-label="What this page can tell you"
-      className="sticky top-0 z-10 -mx-1 border-b border-rule bg-background px-1 py-3 text-[14px] leading-5 text-ink-2"
+      className="sticky top-0 z-10 -mx-1 border-b border-rule bg-background px-1 py-3 text-[0.875rem] leading-5 text-ink-2"
     >
       This page shows public reports only. It cannot tell whether you or your accounts were
       affected.
@@ -165,7 +165,7 @@ function Disclaimer() {
 function Results({ state }: { state: State }) {
   if (state.kind === "idle") {
     return (
-      <p className="py-8 text-[15px] leading-[22px] text-ink-3">
+      <p className="py-8 text-[0.9375rem] leading-[1.375rem] text-ink-3">
         Add the companies, apps and products you use, then press Check.
       </p>
     );
@@ -178,7 +178,7 @@ function Results({ state }: { state: State }) {
     );
   }
   if (state.kind === "failed") {
-    return <p className="py-8 text-[15px] leading-[22px] text-ink-2">{state.message}</p>;
+    return <p className="py-8 text-[0.9375rem] leading-[1.375rem] text-ink-2">{state.message}</p>;
   }
   // An event two names share (Windows is Microsoft's) is drawn once, under the first name;
   // later groups point back to it, so no event's picture or headline id appears twice.
@@ -235,10 +235,10 @@ function Group({
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-[20px] leading-7 font-bold tracking-[-0.015em] break-words text-ink">
+          <h3 className="text-[1.25rem] leading-7 font-bold tracking-[-0.015em] break-words text-ink">
             {group.name}
           </h3>
-          <p id={headingId} className="mt-0.5 text-[14px] leading-5 text-ink-2">
+          <p id={headingId} className="mt-0.5 text-[0.875rem] leading-5 text-ink-2">
             {n === 0
               ? `No public reports in the last ${days} days`
               : `${n} public ${n === 1 ? "report" : "reports"} in the last ${days} days`}
@@ -248,7 +248,7 @@ function Group({
         <WatchButton company={company} variant="pill" className="mt-1.5" />
       </header>
       {n === 0 ? (
-        <p className="mt-3 max-w-[60ch] text-[15px] leading-[22px] text-ink-3">
+        <p className="mt-3 max-w-[60ch] text-[0.9375rem] leading-[1.375rem] text-ink-3">
           {group.matched
             ? `None of the sources we follow reported an incident about ${group.matched} in that time. That does not mean ${group.matched} is safe, or that your account is unaffected.`
             : "We do not recognise this name, and none of the sources we follow named it in that time. Check the spelling, or try the name the company itself uses. That does not mean it is safe."}
@@ -259,7 +259,7 @@ function Group({
           {repeats.length > 0 && (
             <ul className={items.length ? "mt-2 border-t border-rule pt-3" : "mt-2"}>
               {repeats.map(({ item, under }) => (
-                <li key={item.id} className="py-1 text-[14px] leading-5 text-ink-3">
+                <li key={item.id} className="py-1 text-[0.875rem] leading-5 text-ink-3">
                   Shown above under {under}:{" "}
                   <a
                     href={item.url}
@@ -305,7 +305,7 @@ function WatchlistPanel({
         </Link>
       </div>
       {list.length === 0 ? (
-        <p className="mt-2 text-[14px] leading-5 text-ink-2">
+        <p className="mt-2 text-[0.875rem] leading-5 text-ink-2">
           Your list is empty.{" "}
           <span className="text-ink-3">
             Press Watch on a result, or choose your services, to keep a name here. It is the same
@@ -318,7 +318,7 @@ function WatchlistPanel({
             {list.map((company) => (
               <li key={company} className="flex items-center gap-2 py-0.5">
                 <Eye aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
-                <span className="min-w-0 flex-1 truncate text-[15px] leading-5 font-medium text-ink">
+                <span className="min-w-0 flex-1 truncate text-[0.9375rem] leading-5 font-medium text-ink">
                   {company}
                 </span>
                 <button
@@ -337,12 +337,12 @@ function WatchlistPanel({
             variant="outline"
             onClick={onCheck}
             disabled={busy || list.length > MAX_NAMES}
-            className="mt-3 h-11 w-full rounded-[2px] border-ink bg-raised text-[15px] font-semibold"
+            className="mt-3 h-11 w-full rounded-[2px] border-ink bg-raised text-[0.9375rem] font-semibold"
           >
             {`Check all ${list.length}`}
           </Button>
           {list.length > MAX_NAMES && (
-            <p className="mt-2 text-[13px] text-ink-3">
+            <p className="mt-2 text-[0.8125rem] text-ink-3">
               Up to {MAX_NAMES} names can be checked at once.
             </p>
           )}
