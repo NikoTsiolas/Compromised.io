@@ -43,6 +43,11 @@
      verdict (round 4 audit: "Worth checking" moved to violet to leave blue to evidence) */
   --c-evidence: #3456a3;
   --c-evidence-lo: #a9bfe5;
+  /* a picture-less post's solid ground, the verdict's hue at its deep end (both themes) */
+  --c-tile-act: #a14a07;
+  --c-tile-check: #5b33a8;
+  --c-tile-clear: #1b6b3e;
+  --c-tile-none: #262b35;
 
   /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
      1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
@@ -105,6 +110,7 @@
   --c-done: #2dd4bf;
   --c-evidence: #7e9fd9;
   --c-evidence-lo: #2e4774;
+  --c-tile-none: #343b4a;
 
   /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
      #111; on the brand's #09090B each is a touch higher). */
@@ -360,6 +366,12 @@
    symbols drawn at the same weight (an equal area, 18% of the tile's width squared), never
    stretched or cropped, and faded in once loaded so nothing jumps. */
 .post-pic-tile { container-type: size; }
+/* A post with no photo (round 4 audit): a solid ground in the verdict's hue, ink with no verdict,
+   the same deep tones in both themes so white marks read on them; never a pale wash. */
+.tile-ground { background: var(--c-tile-none); color: #fff; }
+.tile-ground[data-level="act_now"] { background: var(--c-tile-act); }
+.tile-ground[data-level="worth_checking"] { background: var(--c-tile-check); }
+.tile-ground[data-level="no_action"] { background: var(--c-tile-clear); }
 .post-pic-logo {
   width: min(64cqw, calc(var(--logo-area, 26cqw) * sqrt(var(--logo-ar, 1))));
   height: min(42cqh, calc(var(--logo-area, 26cqw) / sqrt(var(--logo-ar, 1))));

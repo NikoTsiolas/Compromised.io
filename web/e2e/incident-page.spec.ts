@@ -298,6 +298,8 @@ test("with no photo, the organisation's logo stands whole on its tile; with no o
   await expect(tile).toHaveAttribute("data-tile", "motif");
   await expect(tile).toHaveText("Research");
   await expect(tile.locator("svg[data-motif=reading]")).toBeAttached();
+  // on a solid ground (ink, with no verdict), never a pale grey panel (round 4 audit)
+  await expect(tile).toHaveCSS("background-color", "rgb(38, 43, 53)");
   const drawn = await tile.locator("svg[data-motif]").innerHTML();
   await page.reload();
   expect(await card.locator("[data-slot=tile] svg[data-motif]").innerHTML()).toBe(drawn);

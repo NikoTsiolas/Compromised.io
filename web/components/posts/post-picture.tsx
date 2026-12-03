@@ -12,7 +12,7 @@ import { LogoMark } from "@/components/feed/logo-mark";
 import { MediaMorph } from "@/components/feed/story-parts";
 import { TypeMark } from "@/components/posts/type-motif";
 import type { FeedItem } from "@/lib/feed";
-import { organisationInvolved, photoOf } from "@/lib/post";
+import { organisationInvolved, photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
 export function PostPicture({
@@ -75,29 +75,30 @@ export function PostPicture({
   // or is the product involved; otherwise the kind of event.
   const involved = organisationInvolved(item);
   const logo = involved ? item.logo : null;
-  // No logo (or one that fails): the organisation's name, set in ink (a single letter read as a
-  // placeholder), or, with no organisation, the kind of event. An attacker claim nobody else
-  // reported always gets this (lib/logos.ts).
+  // No logo (or one that fails): the organisation's name; with no organisation, the kind of
+  // incident in plain words (round 4 audit: "Exploitation in the wild" on a tile).
+  const kind = plainKind(item.eventType ?? item.categoryName ?? null);
   const name = (
     <span
       className={cn(
-        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-ink",
+        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-white",
         size === "large" ? "text-[1.375rem] leading-[1.75rem]" : "text-[0.8125rem] leading-[1rem]",
       )}
     >
-      {(involved ? item.organization : null) ?? item.eventType ?? item.categoryName ?? "Security incident"}
+      {(involved ? item.organization : null) ?? kind ?? "Security incident"}
     </span>
   );
   const inner = (
     <div className={cn("post-pic relative overflow-hidden bg-pic", className)} data-media={showPhoto ? "photo" : "tile"}>
-      {/* the organisation's mark is always underneath, so a photo still on its way (or one
-          that never comes) leaves the mark showing, never an empty box. With a logo: the logo
-          whole on the plain ground, its name under it where the tile is large enough. Without:
-          the name over a quiet motif for the kind of event (components/posts/type-motif.tsx). */}
+      {/* the tile is always underneath, so a photo still on its way (or one that never comes)
+          leaves it showing, never an empty box. A solid ground in the verdict's hue (ink with no
+          verdict), never a pale wash (round 4 audit, the owner: solid, deliberate colour), with
+          the maker's mark large in its light version, or the kind of incident's mark and name. */}
       <span
-        className="post-pic-tile absolute inset-0 grid place-items-center p-[8%]"
+        className="post-pic-tile tile-ground absolute inset-0 grid place-items-center p-[8%]"
         data-slot="tile"
         data-tile={logo ? "logo" : "motif"}
+        data-level={item.verdict?.level}
         aria-hidden={showPhoto ? true : undefined}
         // under a picture that has arrived the tile is gone, so a transparent logo picture never
         // shows the tile's words through it (the baseline audit's US Air Force card)
@@ -107,20 +108,20 @@ export function PostPicture({
           <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[5cqh]">
             <LogoMark
               logo={logo}
-              use="surface"
+              use="tile"
               label={!showPhoto}
-              className={cn("w-auto fill-ink", size === "large" ? "h-[22cqh] max-h-16 max-w-[40cqw]" : "h-[34cqh] max-w-[60cqw]")}
+              className={cn("w-auto fill-white", size === "large" ? "h-[30cqh] max-h-24 max-w-[50cqw]" : "h-[40cqh] max-w-[64cqw]")}
               imageClassName="post-pic-logo max-h-full max-w-full object-contain"
               fallback={name}
             />
             {item.organization && (
-              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2">
+              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-white/85">
                 {item.organization}
               </span>
             )}
           </span>
         ) : (
-          <span className="flex max-w-full flex-col items-center justify-center gap-[4cqh]">
+          <span className="flex max-w-full flex-col items-center justify-center gap-[5cqh]">
             <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} />
             {name}
           </span>

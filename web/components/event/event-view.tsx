@@ -65,7 +65,12 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const a = answer(item);
   const confirmed = confirmedByOrganisation(item);
   // The picture earns its place only as a real photo or the logo of an organisation involved.
-  const picture = Boolean(photoOf(item) || (item.logo && organisationInvolved(item)));
+  // every incident has a picture: its photo, else a designed tile (the owner: a picture on every
+  // post; round 4 audit: the Act now pages were the barest)
+  const picture = true;
+  // a long headline (a CISA catalog title runs to four lines) is set smaller, so the verdict,
+  // not the headline, is the biggest thing on the page
+  const long = a.headline.length > 90;
   const customersOf = item.victims?.[0]?.name ?? (item.hit ? (item.organization ?? null) : null);
   const subject = Boolean(item.victims?.length || item.products?.[0] || item.vendors?.[0] || item.organization);
   const guidance = detail.guidance ?? null;
@@ -83,7 +88,13 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
       <header className={cn("grid grid-cols-1 gap-x-12 gap-y-5", picture && "xl:grid-cols-[minmax(0,1fr)_360px]")} data-slot="header">
         <div className="min-w-0 max-w-[880px]">
-          <h1 id="event-title" className="text-[1.625rem] leading-[2rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
+          <h1
+            id="event-title"
+            className={cn(
+              "font-bold tracking-[-0.02em] text-balance text-ink",
+              long ? "text-[1.375rem] leading-[1.75rem] sm:text-[1.625rem] sm:leading-[2.0625rem]" : "text-[1.625rem] leading-[2rem] sm:text-[2.125rem] sm:leading-[2.5rem]",
+            )}
+          >
             {a.headline}
           </h1>
           <StatusLine item={item} a={a} />
