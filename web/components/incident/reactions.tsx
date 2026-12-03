@@ -12,7 +12,7 @@ import { count, REACTIONS } from "@/lib/incident";
 import { cn } from "@/lib/utils";
 
 const pill =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[14px] leading-5 transition-colors duration-(--motion-fast)";
+  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 pointer-coarse:h-11 text-[14px] leading-5 transition-colors duration-(--motion-fast)";
 
 export function Reactions({
   event,

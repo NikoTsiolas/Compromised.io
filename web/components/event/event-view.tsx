@@ -73,7 +73,10 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const stepsCount = guidance?.steps.length ?? 0;
   // the organisation the API's stated country belongs to: the victim, else the one it is filed under
   const placeOf = item.victims?.[0]?.name ?? item.organization ?? null;
-  const place = Boolean(detail.organisation_country && COUNTRY_POINTS[detail.organisation_country.code]);
+  // Only where someone was hit: for a flaw with no victim the API's country is the maker's
+  // headquarters, which is not where anything happened (incident-substance session, 2026-12-02).
+  const placed = detail.organisation_history ? detail.organisation_country : null;
+  const place = Boolean(placed && COUNTRY_POINTS[placed.code]);
 
   return (
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
@@ -96,7 +99,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               First reported <LocalTime iso={item.publishedAt} style="day" />
             </span>
             {/* said once: where the globe names the place, the line does not */}
-            {detail.organisation_country && !place && (
+            {detail.organisation_country && detail.organisation_history && !place && (
               <>
                 <span aria-hidden>·</span>
                 <span data-slot="country">Based in {detail.organisation_country.name}</span>
@@ -131,7 +134,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
                 />
               </div>
             )}
-            <PlaceGlobe country={detail.organisation_country} organisation={placeOf} level={detail.verdict?.level} />
+            <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} />
           </div>
         )}
       </header>
@@ -167,7 +170,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
               {photoOf(item) && (
                 <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
               )}
-              <PlaceGlobe country={detail.organisation_country} organisation={placeOf} level={detail.verdict?.level} size={132} />
+              <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} />
             </div>
           )}
           <Part id="event-what" title="What happened" icon={Newspaper}>

@@ -21,7 +21,7 @@ import "./progress-tracker.css";
    A count, a bar, and the tasks. Tick one and four things happen as
    one: the circle fills and a tick draws in it, a line crosses the
    words out and they fall back to mute, the bar springs to its new
-   length with a light running along it, and the count rolls a digit
+   length, and the count rolls a digit
    — up when you tick, down when you untick.
 
    ── EVERY TASK KEEPS ITS PLACE ──────────────────────────
@@ -154,7 +154,6 @@ export function ProgressTracker({
               transitionTimingFunction: curve(bounce, 1.08),
             }}
           >
-            {live && <span key={n} className="prt-shine" />}
           </span>
         </div>
         {burst && (
