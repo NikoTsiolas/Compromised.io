@@ -263,7 +263,7 @@ C. Neither a victim nor data types (an announcement):
 |---|---|---|
 | `PUT /v1/account/display-name` `{"display_name": "Niko" or null}` | session, csrf | 200 `{"display_name": ...}`; 422 if not 1 to 40 characters of letters, digits, spaces and `.'-`, or if it contains an email address or a link |
 | `POST /v1/shares` `{"event_id": int, "anonymous": bool, "days": int (optional, 1-365, default 90)}` | session, csrf | 201 `{"token": "...", "path": "/s/<token>", "expires_at": ..., "shared_by": "Niko" or null}`; 404 unknown event |
-| `GET /v1/shares/{token}` | nothing (public, `max-age=60`) | 200 `{"shared_by", "expires_at", "incident": {"id", "headline", "published_at", "summary", "event_type", "event_type_label", "organisation"}, "verdict", "guidance", "sources": [{"publisher", "url", "headline"}]}`; 404 unknown or expired |
+| `GET /v1/shares/{token}` | nothing (public, `max-age=60`) | 200 `{"shared_by", "expires_at", "incident": {"id", "headline", "published_at", "date_kind", "summary", "event_type", "event_type_label", "organisation"}, "verdict", "guidance", "sources": [{"publisher", "url", "headline"}]}`; 404 unknown or expired |
 
 - `GET /v1/account` gains `display_name` (null until set). The display name is never the email address and is in the export.
 - A share token is 22 random URL-safe characters; only its SHA-256 is stored, with the incident, the sharing account, whether it is anonymous, and when it was made and ends. The URL carries nothing else. `shared_by` is the sharer's current display name unless the share is anonymous or no name is set (then null). Deleting the account deletes its shares; the export lists them (incident, anonymous, created, ends; not the token, which is not stored).
