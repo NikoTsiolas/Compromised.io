@@ -646,7 +646,19 @@ INSTITUTION = (
     rf"(?:(?:{_WORD}['’]s|[A-Z][a-z]+) (?:[a-z]+ ){{0,3}}(?:ministry|department|government|agency"
     r"|council|parliament|police|regulator|health service|hospital|university|airline|bank))"
 )
-SUBJECT = rf"(?P<name>{INSTITUTION}|{NAME})"
+# A phrase that describes the organisation a name then gives: "French bank BRED", "UK retailer
+# Marks and Spencer", "Japanese carmaker Nissan", "US health insurer Aflac". The description is
+# never the name; it is kept only when no name follows it (see victim_evidence).
+KIND_NOUN = (
+    r"(?:bank|lender|airline|carrier|hospital|university|council|insurer|retailer|carmaker"
+    r"|automaker|manufacturer|maker|giant|firm|company|provider|vendor|platform|operator|startup"
+    r"|chain|group|telco|telecom|broker|exchange|fintech|supermarket|grocer|brand)"
+)
+DESCRIPTION = (
+    rf"(?P<desc>(?:{_WORD}['’]s |[A-Z][\w.-]* )?(?:[a-z][\w-]* ){{0,3}}{KIND_NOUN}) "
+    r"(?=[A-Z0-9]|[a-z]+[A-Z])"
+)
+SUBJECT = rf"(?:{DESCRIPTION})?(?P<name>{INSTITUTION}|{NAME})"
 ASSET = r"(?P<asset>(?: [a-z][\w-]*){0,3})"
 HIT_VERB = _I(
     r"(?:(?:was|were|has been|had been|is|have been) )?(?:reportedly |allegedly |likely )?"
@@ -758,9 +770,12 @@ def victim_evidence(record: SourceRecord, name: str | None = None) -> list[Role]
                     if not _valid_victim(name, record, in_headline=False):
                         return []
                     candidate = name
+                elif _one_of_many(candidate):
+                    continue  # "French bank", "Spanish airline": a description, not a name
                 elif re.fullmatch(INSTITUTION, candidate) and _is_generic(candidate):
                     # "British government": a national body named by its country. Kept only
-                    # when nothing in the record names the body more precisely.
+                    # when nothing in the record names the body more precisely. "French bank"
+                    # is one of many and names nothing: never kept.
                     institutions.append(_role("victim", candidate, match.group(0), record))
                     continue
                 elif not _valid_victim(candidate, record, in_headline=in_headline) or _platform_use(
@@ -779,6 +794,17 @@ def victim_evidence(record: SourceRecord, name: str | None = None) -> list[Role]
 
 
 _SUBJECT_INNER = f"{INSTITUTION}|{NAME}"
+# Institutions a country has many of: "French bank" or "UK university" describes, never names.
+ONE_OF_MANY = frozenset(["bank", "airline", "hospital", "university", "council"])
+
+
+def _one_of_many(name: str) -> bool:
+    words = name.split()
+    return (
+        bool(re.fullmatch(INSTITUTION, name))
+        and words[-1].casefold() in ONE_OF_MANY
+        and _is_generic(" ".join(words[:-1]) or "the")
+    )
 
 
 def _victim_name(match: re.Match) -> str | None:
