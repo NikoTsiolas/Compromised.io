@@ -153,7 +153,7 @@ export function Picker({ names, signedIn }: { names: PickerName[]; signedIn: { c
                   aria-pressed={on}
                   onClick={() => toggle({ name: n.name, key: n.catalogKey ?? undefined })}
                   className={cn(
-                    "relative flex h-full w-full min-w-0 flex-col items-center gap-2.5 rounded-[12px] border bg-raised px-3 pt-4 pb-3.5 text-center transition-colors duration-(--motion-fast)",
+                    "relative flex h-full min-h-[7.5rem] w-full min-w-0 flex-col items-center justify-center gap-2.5 rounded-[12px] border bg-raised px-3 pt-4 pb-3.5 text-center transition-colors duration-(--motion-fast)",
                     on ? "border-ink" : "border-rule hover:border-ink-3",
                   )}
                   data-slot="pick"

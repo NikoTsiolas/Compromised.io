@@ -103,7 +103,10 @@ function FirstVisit({ signedIn }: { signedIn: boolean }) {
 
 function Returning({ data, signedIn, loading = false }: { data: YourHomeData; signedIn: boolean; loading?: boolean }) {
   const lead = data.lead ? data.items.find((i) => i.id === data.lead!.id) : undefined;
-  const forYou = data.items.filter((i) => i.id !== lead?.id).slice(0, FOR_YOU);
+  const others = data.items.filter((i) => i.id !== lead?.id);
+  // whole rows of three, never a row of one beside two empty thirds (round 4 audit): six, three,
+  // or the one or two there are
+  const forYou = others.slice(0, others.length >= FOR_YOU ? FOR_YOU : others.length >= 3 ? 3 : others.length);
   return (
     <div className="mb-14 flex flex-col gap-12" data-slot="your-home">
       <Glance services={data.services} items={data.items} loading={loading} levels={data.levels} />
