@@ -60,7 +60,7 @@ test("new events wait behind the bar until the reader asks for them", async ({
   page,
 }, testInfo) => {
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/home-classic");
 
   // The poll has started (its part of the page is hydrated).
   await expect(page.locator("[data-polling]")).toBeAttached();

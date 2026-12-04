@@ -15,13 +15,16 @@ export function CompanyAvatar({
   logo,
   size = "md",
   className,
+  noLetter = false,
 }: {
   organization: string | null | undefined;
   logo: Logo | null | undefined;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
+  /** Home (2026-12-03): a logo that fails to load leaves the quiet disc, never a letter. */
+  noLetter?: boolean;
 }) {
-  const box = size === "sm" ? "size-[26px]" : "size-10";
+  const box = size === "sm" ? "size-[26px]" : size === "lg" ? "size-14" : "size-10";
   if (!organization) {
     return (
       <span
@@ -36,7 +39,7 @@ export function CompanyAvatar({
     );
   }
   const letter = (
-    <span className={cn("font-bold text-ink", size === "sm" ? "text-[0.6875rem] leading-none" : "text-[0.9375rem] leading-5")}>
+    <span className={cn("font-bold text-ink", size === "sm" ? "text-[0.6875rem] leading-none" : size === "lg" ? "text-[1.125rem] leading-6" : "text-[0.9375rem] leading-5")}>
       {lettermark(organization)}
     </span>
   );
@@ -46,7 +49,8 @@ export function CompanyAvatar({
       data-avatar={logo ? "logo" : "lettermark"}
       data-tile={tintFor(organization)}
       className={cn(
-        "event-tile grid flex-none place-items-center overflow-hidden rounded-full",
+        // with no letter to fall back on, no disc either: a logo that fails leaves only space
+        noLetter ? cn("grid flex-none place-items-center overflow-hidden rounded-full", !logo && "bg-pic") : "event-tile grid flex-none place-items-center overflow-hidden rounded-full",
         box,
         className,
       )}
@@ -56,10 +60,10 @@ export function CompanyAvatar({
           logo={logo}
           use="mark"
           label={false}
-          className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : "size-[18px]")}
-          fallback={letter}
+          className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : size === "lg" ? "size-[26px]" : "size-[18px]")}
+          fallback={noLetter ? null : letter}
         />
-      ) : (
+      ) : noLetter ? null : (
         letter
       )}
     </span>

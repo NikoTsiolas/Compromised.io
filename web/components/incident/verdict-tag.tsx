@@ -1,25 +1,22 @@
-// A verdict in a list or on a card (v1 layouts, #29): a small solid mark in the level's hue and
-// the level's word in ink. The hue never fills behind the word (DESIGN.md, the Verdict Rule).
-// "Not enough known yet" is an outlined mark in ink.
+// A verdict in a list or on a card. Since 2026-12-03 Home's pill on every page: the level's
+// mark and its word in white on ink, never hue alone and never a coloured fill behind the word.
+import { VerdictMark } from "@/components/experience/tile";
 import type { VerdictLevel } from "@/lib/api";
 import { VERDICT } from "@/lib/incident";
 import { cn } from "@/lib/utils";
 
 export function VerdictTag({ level, label, className }: { level: VerdictLevel; label?: string; className?: string }) {
   const shown = VERDICT[level] ?? VERDICT.not_enough_known;
-  const Icon = shown.icon;
-  const unknown = level === "not_enough_known";
   return (
-    <span className={cn("verdict inline-flex items-center gap-1.5 text-[0.8125rem] leading-[1.125rem] font-medium text-ink", className)} data-level={level} data-slot="verdict-tag">
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-[18px] flex-none place-items-center rounded-[5px]",
-          unknown ? "border border-dashed border-ink-3 text-ink-3" : "verdict-mark text-background",
-        )}
-      >
-        <Icon className="size-3" strokeWidth={2.5} />
-      </span>
+    <span
+      className={cn(
+        "inline-flex h-6 items-center gap-[7px] self-start rounded-[12px] bg-[#0e1117] pr-[11px] pl-[9px] text-[11.5px] leading-none font-semibold text-white dark:ring-1 dark:ring-white/20",
+        className,
+      )}
+      data-level={level}
+      data-slot="verdict-tag"
+    >
+      <VerdictMark level={level} onPill />
       {label ?? shown.label}
     </span>
   );

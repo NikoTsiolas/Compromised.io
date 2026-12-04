@@ -84,7 +84,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
   return (
     <article aria-labelledby="team-title" className="flex flex-col" data-slot="team">
       <header>
-        <h1 id="team-title" className="text-[2.125rem] leading-10 font-bold tracking-[-0.025em] text-ink sm:text-[2.75rem] sm:leading-[3.125rem]">
+        <h1 id="team-title" className="text-[2.125rem] leading-10 font-semibold tracking-[-0.025em] text-ink sm:text-[2.75rem] sm:leading-[3.125rem]">
           {team.name}
         </h1>
         <p className="mt-2 text-[1rem] leading-6 text-ink-2">
@@ -114,7 +114,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                   const row = s?.by_tool.find((b) => b.tool_id === t.id);
                   const worst = row ? ORDER.find((l) => row.by_verdict[l] > 0) : undefined;
                   return (
-                    <li key={t.id} className="relative flex min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-3.5" data-slot="tool">
+                    <li key={t.id} className="relative flex min-w-0 flex-col gap-3 border-t border-rule pt-3.5" data-slot="tool">
                       <span className="flex min-w-0 items-center gap-2.5 pr-7">
                         <CompanyAvatar organization={t.name} logo={resolveLogo(t.logo_key, null, t.name)} size="sm" />
                         <span className="truncate text-[0.9375rem] leading-5 font-medium text-ink">{t.name}</span>
@@ -339,7 +339,7 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
   return (
     <section aria-labelledby={`${id}-title`} data-section={id}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id={`${id}-title`} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id={`${id}-title`} className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
           {title}
         </h2>
         {aside && <span className="text-[0.875rem] text-ink-3 tabular">{aside}</span>}
@@ -352,7 +352,7 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
 function Side({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={`${id}-title`} className="border-t border-rule pt-5 first:border-t-0 first:pt-0" data-section={id}>
-      <h2 id={`${id}-title`} className="mb-2 text-[1.0625rem] leading-6 font-bold text-ink">
+      <h2 id={`${id}-title`} className="mb-2 text-[1.0625rem] leading-6 font-semibold text-ink">
         {title}
       </h2>
       {children}

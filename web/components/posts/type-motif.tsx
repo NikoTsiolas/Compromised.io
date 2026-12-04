@@ -137,13 +137,13 @@ const KIND_MARK: Record<string, LucideIcon> = {
   patch_release: Download,
 };
 
-export function TypeMark({ eventType, size }: { eventType?: string | null; size: "large" | "small" }) {
+export function TypeMark({ eventType, size, className }: { eventType?: string | null; size: "large" | "small"; className?: string }) {
   const Icon = (eventType && KIND_MARK[eventType]) || BookOpen;
   return (
     <Icon
       aria-hidden
       data-motif={motifFamily(eventType)}
-      className={cn("flex-none text-white", size === "large" ? "size-[26cqh] max-h-20 max-w-20" : "size-[34cqh] max-h-10 max-w-10")}
+      className={cn("flex-none text-white", size === "large" ? "size-[26cqh] max-h-20 max-w-20" : "size-[34cqh] max-h-10 max-w-10", className)}
       strokeWidth={1.75}
     />
   );

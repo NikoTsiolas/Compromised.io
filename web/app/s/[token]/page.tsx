@@ -100,7 +100,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
           {/* the incident's picture, its photo or its designed tile (round 4 audit) */}
           {item && <PostPicture item={item} caption whole className="aspect-[16/9] max-w-[640px] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />}
           <header>
-            <h1 id="shared-title" className="text-[1.75rem] leading-[2.125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
+            <h1 id="shared-title" className="text-[1.75rem] leading-[2.125rem] font-semibold tracking-[-0.02em] text-balance text-ink sm:text-[2.125rem] sm:leading-[2.5rem]">
               {incident.headline}
             </h1>
             <p className="mt-2 text-[0.875rem] leading-5 text-ink-3" data-slot="shared-meta">
@@ -116,7 +116,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
             </p>
             {item?.trust && (
               <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[0.875rem] leading-5 text-ink-2" data-slot="shared-sure">
-                <span aria-hidden className="size-2.5 rounded-[3px] bg-[var(--c-evidence,#3456a3)]" />
+                <span aria-hidden className="size-2.5 rounded-[3px] bg-[var(--c-evidence,#000000)]" />
                 <span>
                   How sure: <span className="font-medium text-ink">{item.trust.label}</span>, {item.trust.score} of 100
                 </span>
@@ -141,7 +141,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
             </section>
           )}
           <section aria-labelledby="shared-do" data-section="event-do">
-            <h2 id="shared-do" className="mb-4 text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+            <h2 id="shared-do" className="mb-4 text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
               What to do
             </h2>
             <Steps event={incident.id} guidance={guidance} advice={null} progress={null} csrf={null} />
@@ -167,7 +167,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
         </div>
         <aside aria-label="About this link" className="flex min-w-0 flex-col gap-10">
           <section aria-labelledby="new-here" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-slot="new-here">
-            <h2 id="new-here" className="text-[1.0625rem] leading-6 font-bold text-ink">
+            <h2 id="new-here" className="text-[1.0625rem] leading-6 font-semibold text-ink">
               Compromised tells you when a company you use has an incident, how sure that is, and what to do.
             </h2>
             <p className="mt-2 text-[0.875rem] leading-[1.3125rem] text-ink-2">Pick the services you use and see their incidents first. No account needed.</p>

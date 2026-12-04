@@ -26,7 +26,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
     // An event page, reached as a reader reaches it.
     await page.goto("/");
-    await page.locator("[data-slot=featured]").getByRole("heading").getByRole("link").click();
+    await page.locator("[data-slot=hero]").getByRole("heading").getByRole("link").click();
     await page.waitForURL(/\/events\/\d+/);
     await page.waitForLoadState("networkidle");
     expect(errors).toEqual([]);

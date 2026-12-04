@@ -120,14 +120,16 @@ test("an incident whose image is broken gets the organisation's mark on a band i
 
 });
 
-test("type is Helvetica Neue first, with monospace for times", async ({ page }) => {
+test("type is Home's: Hanken Grotesk for headlines, Inter for text, monospace for times", async ({ page }) => {
   await page.goto("/search?view=full");
   const first = card(page, ONEPASSWORD);
 
   const nameFont = await first
     .getByRole("heading")
     .evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(nameFont).toMatch(/^"Helvetica Neue"/);
+  expect(nameFont).toMatch(/Hanken Grotesk/);
+  const textFont = await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(textFont).toMatch(/Inter/);
 
   const timeFont = await first
     .locator("time")
@@ -169,23 +171,22 @@ test("the theme switch moves between light and dark and is remembered", async ({
   await page.goto("/");
   const html = page.locator("html");
   const toggle = page.getByRole("switch", { name: "Dark theme" });
-  // The grounds a reader sees: the desk (the menu and header, the body's own background) and the
-  // sheet the content is laid on (#main's parent).
+  // The ground a reader sees on Home: since the home rebuild (2026-12-03) one room, the menu and
+  // the content on the same ground, no desk and no inset sheet.
   const grounds = () =>
     page.evaluate(() => ({
-      desk: getComputedStyle(document.body).backgroundColor,
-      sheet: getComputedStyle(document.getElementById("main")!.parentElement!).backgroundColor,
+      ground: getComputedStyle(document.getElementById("main")!.closest("[data-slot=home-frame]")!).backgroundColor,
     }));
 
   await expect(toggle).toHaveAttribute("aria-checked", "false");
-  // Desk and sheet (the owner's choice, 2026-12-02): a near-white sheet on a blue-grey desk.
-  expect(await grounds()).toEqual({ desk: "rgb(226, 232, 238)", sheet: "rgb(248, 249, 251)" });
+  // The owner's colour scheme (2026-12-03): white, no tint.
+  expect(await grounds()).toEqual({ ground: "rgb(248, 247, 245)" });
 
   await toggle.click();
   await expect(html).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-checked", "true");
-  // In the dark the sheet is the brand's near-black (#18), recessed inside a lighter desk.
-  expect(await grounds()).toEqual({ desk: "rgb(24, 24, 27)", sheet: "rgb(9, 9, 11)" });
+  // In the dark, black (no #3D0000 desk on Home: no colour is the fill of a block).
+  expect(await grounds()).toEqual({ ground: "rgb(14, 17, 23)" });
 
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
@@ -202,8 +203,8 @@ test.describe("when the operating system prefers dark", () => {
     await page.goto("/");
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
     expect(
-      await page.evaluate(() => getComputedStyle(document.getElementById("main")!.parentElement!).backgroundColor),
-    ).toBe("rgb(248, 249, 251)");
+      await page.evaluate(() => getComputedStyle(document.getElementById("main")!.closest("[data-slot=home-frame]")!).backgroundColor),
+    ).toBe("rgb(248, 247, 245)");
     await expect(page.getByRole("switch", { name: "Dark theme" })).toHaveAttribute(
       "aria-checked",
       "false",

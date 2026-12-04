@@ -15,9 +15,14 @@ const api = async <T,>(path: string): Promise<T> =>
   (await fetch(`${API}${path}`, { headers: { "X-Compromised-Web": webServerToken } })).json();
 const menu = (page: Page) => page.getByRole("navigation", { name: "Menu" });
 
-test("the left menu holds every place, the current one marked, the profile at its foot", async ({ page }) => {
-  await page.goto("/");
-  const m = menu(page);
+test("the menu holds every place, the current one marked, the profile at its foot", async ({ page }) => {
+  // Every page's top bar since 2026-12-03: the menu icon opens every place in a sheet.
+  await page.goto("/everything");
+  const open = async () => {
+    await page.locator("[data-slot=menu]:visible").click();
+    return menu(page);
+  };
+  const m = await open();
   await expect(m.getByRole("link")).toHaveText([
     "Home",
     "Everything",
@@ -32,25 +37,23 @@ test("the left menu holds every place, the current one marked, the profile at it
     "Trends",
     "Terminology",
     "About",
-    "Sign in",
   ]);
-  await expect(m.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-  // The profile sits at the menu's foot, the menu runs the window's height.
-  const signIn = (await m.getByRole("link", { name: "Sign in" }).boundingBox())!;
-  expect(signIn.y + signIn.height).toBeGreaterThan(page.viewportSize()!.height - 80);
+  await expect(m.getByRole("link", { name: "Everything" })).toHaveAttribute("aria-current", "page");
+  // The profile sits at the sheet's foot.
+  await expect(page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Sign in" })).toBeVisible();
+  await page.keyboard.press("Escape");
   // Every place resolves, and says where the reader is.
   for (const [name, path] of [
-    ["Everything", "/everything"],
     ["Ransomware", "/t/ransomware"],
     ["My services", "/my-services"],
     ["Trends", "/trends"],
     ["Terminology", "/terminology"],
     ["About", "/about"],
-    ["Sign in", "/sign-in"],
   ] as const) {
-    await menu(page).getByRole("link", { name, exact: true }).click();
+    await (await open()).getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path.replace("/", "\\/")}$`));
-    await expect(menu(page).getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect((await open()).getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
 });
@@ -58,18 +61,16 @@ test("the left menu holds every place, the current one marked, the profile at it
 test("the lockup is centred over the content, with search at the top", async ({ page }) => {
   for (const width of [1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/everything");
     const lockup = (await page.getByRole("link", { name: "Compromised, home" }).first().boundingBox())!;
     const main = (await page.locator("main").boundingBox())!;
     expect(Math.abs(lockup.x + lockup.width / 2 - (main.x + main.width / 2))).toBeLessThan(4);
-    await expect(page.getByRole("banner").getByRole("button", { name: "Open search" })).toBeVisible();
-    // The whole screen beside the menu: the content reaches within 48px of the window's right edge.
-    await expect(page.locator("[data-slot=featured]")).toBeVisible();
-    const featured = (await page.locator("[data-slot=featured]").boundingBox())!;
-    const latest = (await page.locator("[data-slot=latest]").boundingBox())!;
-    // beside the 240px menu, inset only by the gutter (and, past 1800px, the content's cap)
-    expect(featured.x).toBeLessThanOrEqual(240 + Math.max(0, (width - 240 - 1560) / 2) + 41);
-    expect(width - (latest.x + latest.width)).toBeLessThanOrEqual(Math.max(48, (width - 240 - 1560) / 2 + 48));
+    await expect(page.locator("[data-slot=top-bar]").getByRole("link", { name: "Search" })).toBeVisible();
+    // The site's measure (widened 2026-12-03, night): no left menu, the content centred, 56px from
+    // the window's edges at 1440.
+    expect(main.width).toBeLessThanOrEqual(1440 + 1);
+    if (width === 1440) expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.x).toBeLessThanOrEqual(57);
+    await expect(page.getByRole("navigation", { name: "Menu" })).toHaveCount(0);
   }
 });
 
@@ -80,7 +81,7 @@ test("the first page: the featured incident's headline on a strip at its picture
     "/v1/events?limit=100",
   );
   const titles = new Set(events.map((e) => e.title));
-  await page.goto("/");
+  await page.goto("/home-classic");
   const featured = page.locator("[data-slot=featured]");
   const headline = featured.getByRole("heading", { level: 2 });
   await expect(headline).toBeVisible();
@@ -120,7 +121,7 @@ test("the first page: the featured incident's headline on a strip at its picture
 });
 
 test("every post answers what happened, who, how sure, in that order, with how sure in words", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home-classic");
   const featured = page.locator("[data-slot=featured]");
   await expect(featured).toBeVisible();
   const y = async (sel: string) => (await featured.locator(sel).first().boundingBox())!.y;
@@ -138,7 +139,7 @@ test("every post answers what happened, who, how sure, in that order, with how s
 
 test("a theme's row pages by three with its buttons", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/home-classic");
   const row = page.locator("[data-slot=theme-row]").filter({ has: page.getByRole("button", { name: /^Next in / }) });
   const many = row.filter({ has: page.locator("li:nth-child(4)") }).first();
   if ((await many.count()) === 0) test.skip(true, "no row holds more than three posts in this data");
@@ -154,15 +155,12 @@ test("a theme's row pages by three with its buttons", async ({ page }) => {
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("the lockup is centred, the menu is a bottom bar whose Menu opens every place, and nothing scrolls sideways", async ({
-    page,
-  }) => {
-    await page.goto("/");
+  test("the lockup is centred, the menu icon opens every place, and nothing scrolls sideways", async ({ page }) => {
+    await page.goto("/everything");
     const lockup = (await page.getByRole("link", { name: "Compromised, home" }).first().boundingBox())!;
     expect(Math.abs(lockup.x + lockup.width / 2 - 195)).toBeLessThan(6);
-    const bar = page.getByRole("navigation", { name: "Tab bar" });
-    await expect(bar.getByRole("link")).toHaveCount(4);
-    await bar.getByRole("button", { name: "Menu" }).tap();
+    await expect(page.getByRole("navigation", { name: "Tab bar" })).toHaveCount(0);
+    await page.locator("[data-slot=menu]:visible").tap();
     const sheet = page.getByRole("dialog", { name: "Menu" });
     await expect(sheet.getByRole("link", { name: "Terminology" })).toBeVisible();
     await sheet.getByRole("link", { name: "Trends" }).tap();
@@ -172,7 +170,7 @@ test.describe("on a phone", () => {
   });
 
   test("the featured incident leads, Latest follows it, and an incident is in the first screen", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/home-classic");
     await expect(page.locator("[data-slot=latest]")).toBeVisible();
     const f = (await page.locator("[data-slot=featured]").boundingBox())!;
     const l = (await page.locator("[data-slot=latest]").boundingBox())!;

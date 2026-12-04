@@ -1,7 +1,7 @@
 "use client";
 // The way back from an inner page (the owner, 2026-12-02: "add good back buttons and such for the
-// sections back"). One control in the header's start column, across from search: on a phone a
-// round button like search's, from md a pill that names where it leads ("Everything").
+// sections back"). One control in the top bar beside the menu icon (since 2026-12-03): on a phone
+// a round icon like the bar's others, from md the arrow and the name of where it leads.
 //
 // It is the browser's own Back whenever the reader came here from within the site, so it lands
 // on the list they were in at their scroll position, and the browser's Back button and this one
@@ -80,7 +80,7 @@ function isTop(path: string, search: string) {
 }
 
 const shape =
-  "flex h-10 items-center justify-self-start rounded-full bg-raised text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink max-md:size-10 max-md:justify-center md:gap-1 md:pr-4 md:pl-2.5";
+  "flex h-10 items-center justify-self-start rounded-full text-ink transition-colors duration-(--motion-fast) hover:bg-(--c-pic) max-md:size-10 max-md:justify-center md:gap-1 md:pr-3.5 md:pl-2";
 
 function Back({ href, name, onBack }: { href: string; name: string; onBack?: () => void }) {
   return (

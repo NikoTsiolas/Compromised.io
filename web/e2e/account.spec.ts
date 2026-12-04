@@ -121,8 +121,8 @@ test("a link opened in another browser asks for the address it was sent to", asy
 
 test("the site stays readable signed out, and the menu offers sign-in calmly", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Latest" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "For your services" })).toHaveCount(0);
+  await expect(page.locator("[data-slot=hero]")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^For your services/ })).toHaveCount(0);
   await page.goto("/my-services");
   await expect(page.getByRole("link", { name: "Sign in to keep them on every device" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/sign-in");
@@ -144,11 +144,9 @@ test("signed in with services, the first page leads with the reader's own feed",
     await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText(name);
   }
 
-  // v1 layouts (#29): Home leads with the reader's services and For you, with its reasons.
+  // Home (Figma concept A, 2026-12-03): the strip under the top bar shows the account's services.
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Your services" })).toBeVisible();
-  const forYou = page.getByRole("region", { name: "For you" });
-  await expect(forYou).toBeVisible();
-  await expect(forYou.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/my-services");
-  await expect(forYou.locator("[data-slot=because]").first()).toContainText("Because you use");
+  const strip = page.locator("[data-slot=strip]");
+  await expect(strip).toHaveAttribute("data-mode", "board");
+  for (const name of CURATED) await expect(strip).toContainText(name);
 });

@@ -6,22 +6,21 @@
 // light surface, else its name (or the kind of event) over a motif for that kind (#23, the owner,
 // 2026-12-02: never a blank box), so a photo and a mark never look like the same kind of thing. An attacker
 // claim never shows a photo (a tracker's images are leak-site screenshots).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { LogoMark } from "@/components/feed/logo-mark";
 import { MediaMorph } from "@/components/feed/story-parts";
-import { TypeMark } from "@/components/posts/type-motif";
 import type { FeedItem } from "@/lib/feed";
 import { organisationInvolved, photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
-/** A picture-less post's solid ground: the verdict's hue at its deep end, ink with no verdict. */
-const GROUND: Record<string, string> = {
-  act_now: "var(--c-tile-act, #a14a07)",
-  worth_checking: "var(--c-tile-check, #5b33a8)",
-  no_action: "var(--c-tile-clear, #1b6b3e)",
-  none: "var(--c-tile-none, #262b35)",
-};
+
+function onTheme(change: () => void) {
+  const observer = new MutationObserver(change);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+const pageIsDark = () => document.documentElement.classList.contains("dark");
 
 export function PostPicture({
   item,
@@ -31,6 +30,8 @@ export function PostPicture({
   size = "large",
   caption = false,
   whole = false,
+  cover = false,
+  photoFirst = false,
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -45,8 +46,19 @@ export function PostPicture({
   /** Show a photo whole unless it nearly fits the frame already (the incident page's anchor: a
    * publisher's wide graphic, often a logo, is never cut mid-word there). */
   whole?: boolean;
+  /** Always fill the frame (Home's posters and featured picture, 2026-12-03: a 16:9 photo in a
+   * 4:5 poster is cropped, never letterboxed); only a picture far too small is shown whole. */
+  cover?: boolean;
+  /** Home (2026-12-03): while a photo is on its way only the plain picture ground shows, and the
+   * logo tile (with its logo request) is drawn only if there is no photo or it fails; so the
+   * entrance never flashes a tile before the photo, and no unseen logo is fetched (the hidden
+   * tiles' light logos were Home's four 404s). */
+  photoFirst?: boolean;
 }) {
   const photo = photoOf(item);
+  // which logo file suits the ground: read from the page itself (the server assumes the site's
+  // default, light), so the first render always matches the server's
+  const dark = useSyncExternalStore(onTheme, pageIsDark, () => false);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A publisher's picture too small for its frame (a logo graphic, a small banner) is shown whole
@@ -62,9 +74,9 @@ export function PostPicture({
     // Too small (under 60% of the frame's width), or a shape far from the frame's (over 1.5
     // times wider or taller, as a 500x200 logo is; a 16:9 or 1.91:1 photo is at most 1.43 off
     // any of our frames, so photos still cover).
-    const small = el.naturalWidth < box.clientWidth * 0.6;
+    const small = el.naturalWidth < box.clientWidth * (cover ? 0.35 : 0.6);
     const farShape = Math.abs(Math.log(own / frame)) > Math.log(whole ? 1.1 : 1.5);
-    setFit(small || farShape ? "contain" : "cover");
+    setFit(small || (farShape && !cover) ? "contain" : "cover");
   };
   // An image that settled before React attached its handlers never fires load or error again.
   useEffect(() => {
@@ -86,12 +98,16 @@ export function PostPicture({
   // No logo (or one that fails): the organisation's name; with no organisation, the kind of
   // incident in plain words (round 4 audit: "Exploitation in the wild" on a tile).
   const kind = plainKind(item.eventType ?? item.categoryName ?? null);
+  // With no logo the name is the picture: set large and tight on the quiet ground, never a small
+  // generic icon over a caption (the lead's review, 2026-12-03: such tiles "read as placeholders
+  // that never loaded"). Sized by the tile's own width, so a long name still fits.
   const name = (
     <span
       className={cn(
-        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-white",
-        size === "large" ? "text-[1.375rem] leading-[1.75rem]" : "text-[0.8125rem] leading-[1rem]",
+        "relative line-clamp-3 text-center font-extrabold tracking-[-0.035em] text-balance break-words text-ink",
+        size === "large" ? "text-[clamp(1.25rem,11cqw,3.25rem)] leading-[1.02]" : "text-[clamp(0.8125rem,13cqw,1.25rem)] leading-[1.05]",
       )}
+      data-slot="tile-name"
     >
       {(involved ? item.organization : null) ?? kind ?? "Security incident"}
     </span>
@@ -99,44 +115,48 @@ export function PostPicture({
   const inner = (
     <div className={cn("post-pic relative overflow-hidden bg-pic", className)} data-media={showPhoto ? "photo" : "tile"}>
       {/* the tile is always underneath, so a photo still on its way (or one that never comes)
-          leaves it showing, never an empty box. A solid ground in the verdict's hue (ink with no
-          verdict), never a pale wash (round 4 audit, the owner: solid, deliberate colour), with
-          the maker's mark large in its light version, or the kind of incident's mark and name. */}
+          leaves it showing, never an empty box: the quiet picture ground with the organisation's
+          real logo in ink, or its name over the kind's mark, and the verdict only as a thin edge
+          along the top, never a fill (the owner's colour scheme, 2026-12-03). Under a picture that
+          has arrived the tile is hidden, so a transparent logo picture never shows its words
+          through (the baseline audit's US Air Force card). */}
+      {photoFirst && showPhoto ? (
+        <span aria-hidden className="absolute inset-0 bg-pic" />
+      ) : (
       <span
-        className="post-pic-tile tile-ground absolute inset-0 grid place-items-center p-[8%]"
+        className="post-pic-tile absolute inset-0 grid place-items-center bg-pic p-[10%]"
         data-slot="tile"
+        data-ground="neutral"
         data-tile={logo ? "logo" : "motif"}
         data-level={item.verdict?.level}
         aria-hidden={showPhoto ? true : undefined}
-        // the ground set here too, with its value as the fallback, so the tile is never the pale
-        // panel even where the stylesheet's tokens are missing (a stale dev server, 2026-12-03)
-        // under a picture that has arrived the tile is gone, so a transparent logo picture never
-        // shows the tile's words through it (the baseline audit's US Air Force card)
-        style={{ background: GROUND[item.verdict?.level ?? ""] ?? GROUND.none, color: "#fff", ...(showPhoto && loaded ? { visibility: "hidden" } : {}) }}
+        style={showPhoto && loaded ? { visibility: "hidden" } : undefined}
       >
+        {item.verdict && <span aria-hidden className="verdict absolute inset-x-0 top-0 h-[3px] bg-(--verdict)" data-level={item.verdict.level} />}
         {logo ? (
-          <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[5cqh]">
+          <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[6cqh]">
+            {/* the logo's dark version on the light theme's ground, its light version on the dark */}
             <LogoMark
               logo={logo}
-              use="tile"
+              use={dark ? "tile" : "surface"}
               label={!showPhoto}
-              className={cn("w-auto fill-white", size === "large" ? "h-[30cqh] max-h-24 max-w-[50cqw]" : "h-[40cqh] max-w-[64cqw]")}
-              imageClassName="post-pic-logo max-h-full max-w-full object-contain"
+              className={cn("w-auto fill-ink", size === "large" ? "h-[40cqh] max-h-36 max-w-[62cqw]" : "h-[46cqh] max-w-[70cqw]")}
+              imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[40cqh]" : "max-h-[46cqh]")}
               fallback={name}
             />
             {item.organization && (
-              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-white/85">
+              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3">
                 {item.organization}
               </span>
             )}
           </span>
         ) : (
           <span className="flex max-w-full flex-col items-center justify-center gap-[5cqh]">
-            <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} />
             {name}
           </span>
         )}
       </span>
+      )}
       {showPhoto && (
         // eslint-disable-next-line @next/next/no-img-element -- the publisher's picture, as sent
         <img

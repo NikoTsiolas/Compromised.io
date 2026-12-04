@@ -4,74 +4,61 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ══ Compromised design tokens ═══════════════════════════════════════════════
-   Desk and sheet (option C, the owner's choice on 2026-12-02, the default for every visitor):
-   the menu and header on a blue-grey desk, the content on a near-white sheet laid over it, with
-   a dark theme behind the toggle. Colour does work, never decoration: one deep-blue ramp for
-   counts (the calendar's days, the globe's places, the chart's spike months) and one red kept
-   for attacker claims, live state and failing sources only. Contrast ratios are
-   measured and listed in docs/design/checkpoint/README.md.
-   shadcn's own variables are mapped onto these, so every primitive follows. */
-:root {
-  /* Re-decided on 2026-12-02 (C): the sheet #F8F9FB under near-black ink #15171C, a cool
-     #EBEFF2 for anything held or pressed, and red #C81F1F (5.43:1 on the sheet, 4.63:1 on the
-     desk) for attacker claims and failures (a failing source) and nothing else, so a claim never
-     shares its colour with a count (#23). */
-  --c-bg: #f8f9fb;
-  --c-surface: #ebeff2;
-  --c-ink: #15171c;
-  --c-ink-2: #3e434b;
-  --c-ink-3: #5e646d;
-  --c-rule: #dce0e4;
-  --c-rule-strong: #15171c;
-  --c-accent: #c81f1f;
-  --c-accent-soft: #fef5f4;
-  --c-focus: #15171c;
-  /* The ground's relations: the menu's ground (shell), anything lifted off the page (the menu's
-     current place, fields, pills, popovers: raised) and a picture's waiting ground (pic). */
-  --c-shell: #e2e8ee;
-  --c-raised: #fbfcfd;
-  --c-pic: #ebeff2;
-  /* The verdict's three hues (v1 layouts, #29): only in its small solid mark and the rule above
-     it, never behind text. "Not enough known yet" stays in ink. Measured in scripts/contrast.mjs. */
-  --c-verdict-act: #b45309;
-  --c-verdict-check: #6d3fc4;
-  --c-verdict-clear: #1f7a46;
-  /* a step done: a teal no verdict uses (the round 2 audit) */
-  --c-done: #0f766e;
-  /* evidence, how sure a report is: the counts' deep blue (C), its own hue so it never reads as a
-     verdict (round 4 audit: "Worth checking" moved to violet to leave blue to evidence) */
-  --c-evidence: #3456a3;
-  --c-evidence-lo: #678ccf;
-  /* a picture-less post's solid ground, the verdict's hue at its deep end (both themes) */
-  --c-tile-act: #a14a07;
-  --c-tile-check: #5b33a8;
-  --c-tile-clear: #1b6b3e;
-  --c-tile-none: #262b35;
 
-  /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
-     1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
-     attacker claims and live state. "None recorded" (--c-heat-0) is a cool grey fill outside
-     the ramp; days with no data (before tracking began, or still to come in the year) are a
-     fainter empty cell in --c-heat-untracked. Measured in scripts/contrast.mjs. */
-  --c-heat-0: #e3e7eb;
-  --c-heat-1: #a9bfe5;
-  --c-heat-2: #678ccf;
-  --c-heat-3: #3456a3;
-  --c-heat-4: #1d3168;
-  --c-heat-untracked: #f1f4f6;
+/* ══ Compromised design tokens ═══════════════════════════════════════════════
+   Since 2026-12-03 the whole site wears the Home the owner picked (Figma concept A, after the
+   Quartz web home; "Yes, other pages"): an off-white ground, dark ink, two greys, a hairline, a
+   neutral picture area, and red only for the "Act now" mark and for failures. No desk, no raised
+   boxes: "raised" and "shell" are the ground itself. Values measured off the concept
+   (web/DESIGN.md). The older names stay so every page follows; the .qz names are Home's. */
+:root {
+  --c-bg: #f8f7f5;
+  --c-surface: #efede9;
+  --c-ink: #0e1117;
+  --c-ink-2: #5f6673;
+  --c-ink-3: #626874; /* Home's #6b7280 a step darker: 4.79:1 on the picture ground */
+  --c-rule: #e4e2de;
+  --c-rule-strong: #0e1117;
+  /* failures and attacker claims, as text */
+  --c-accent: #b4223a;
+  --c-accent-soft: #efede9;
+  --c-focus: #0e1117;
+  --c-shell: #f8f7f5;
+  --c-raised: #f8f7f5;
+  --c-pic: #efede9;
+  /* the Act now mark */
+  --c-red: #d6304a;
+  /* the one filled button: white words on ink */
+  --c-action: #0e1117;
+  /* verdict marks: Act now red, Worth checking ink, No action needed ink, Not enough known grey */
+  --c-verdict-act: #d6304a;
+  --c-verdict-check: #0e1117;
+  --c-verdict-clear: #0e1117;
+  --c-done: #0e1117;
+  --c-evidence: #0e1117;
+  --c-evidence-lo: #a3a8b0;
+  --c-tile-act: #efede9;
+  --c-tile-check: #efede9;
+  --c-tile-clear: #efede9;
+  --c-tile-none: #efede9;
+  --c-heat-0: #efede9;
+  --c-heat-1: #c9c6c0;
+  --c-heat-2: #8a909a;
+  --c-heat-3: #4a505b;
+  --c-heat-4: #0e1117;
+  --c-heat-untracked: #f8f7f5;
 
   /* Motion: one small set of durations and one curve for every interaction. */
-  --motion-fast: 140ms; /* hover, focus, colour */
-  --motion-base: 220ms; /* state changes: tabs, expand, picture fade */
-  --motion-slow: 320ms; /* arrivals: new events, rail side, view transitions */
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --background: var(--c-bg);
   --foreground: var(--c-ink);
   --card: var(--c-raised);
   --card-foreground: var(--c-ink);
-  --popover: var(--c-raised);
+  --popover: var(--c-bg);
   --popover-foreground: var(--c-ink);
   --primary: var(--c-ink);
   --primary-foreground: var(--c-bg);
@@ -85,49 +72,50 @@
   --border: var(--c-rule);
   --input: var(--c-rule);
   --ring: var(--c-focus);
-  --radius: 0.125rem;
+  --radius: 0.375rem;
 }
 
 .dark {
-  /* Near-black #09090B with the white of the mark's dark variant as ink (softened to #F5F5F4);
-     red lifted to #ef5a55 for text (5.9:1 on the ground). */
-  --c-bg: #09090b;
-  --c-surface: #18181b;
-  --c-ink: #f5f5f4;
-  --c-ink-2: #c7c7c4;
-  --c-ink-3: #9c9c98;
-  --c-rule: #2a2a2d;
-  --c-rule-strong: #f5f5f4;
-  --c-accent: #ef5a55;
-  --c-accent-soft: #2a1312;
-  --c-focus: #f5f5f4;
-  --c-shell: #18181b;
-  --c-raised: #232327;
-  --c-pic: #18181b;
-  --c-verdict-act: #f59e0b;
-  --c-verdict-check: #b39af7;
-  --c-verdict-clear: #4fbf80;
-  --c-done: #2dd4bf;
-  --c-evidence: #7e9fd9;
-  --c-evidence-lo: #5171ab;
-  --c-tile-none: #343b4a;
-
-  /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
-     #111; on the brand's #09090B each is a touch higher). */
-  --c-heat-0: #27272b;
-  --c-heat-1: #2e4774;
-  --c-heat-2: #5171ab;
-  --c-heat-3: #7e9fd9;
-  --c-heat-4: #c0d2f1;
-  --c-heat-untracked: #141417;
+  --c-bg: #0e1117;
+  --c-surface: #1b1e24;
+  --c-ink: #f8f7f5;
+  --c-ink-2: #b4b9c2;
+  --c-ink-3: #9aa0aa;
+  --c-rule: #2a2d33;
+  --c-rule-strong: #f8f7f5;
+  --c-accent: #f0566a;
+  --c-accent-soft: #1b1e24;
+  --c-focus: #f8f7f5;
+  --c-shell: #0e1117;
+  --c-raised: #0e1117;
+  --c-pic: #1b1e24;
+  --c-red: #f0566a;
+  --c-action: #f8f7f5;
+  --c-verdict-act: #f0566a;
+  --c-verdict-check: #f8f7f5;
+  --c-verdict-clear: #f8f7f5;
+  --c-done: #f8f7f5;
+  --c-evidence: #f8f7f5;
+  --c-evidence-lo: #5a606b;
+  --c-tile-act: #1b1e24;
+  --c-tile-check: #1b1e24;
+  --c-tile-clear: #1b1e24;
+  --c-tile-none: #1b1e24;
+  --c-heat-0: #1b1e24;
+  --c-heat-1: #3a3f48;
+  --c-heat-2: #6b7280;
+  --c-heat-3: #b4b9c2;
+  --c-heat-4: #f8f7f5;
+  --c-heat-untracked: #0e1117;
 }
 
 @theme inline {
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-qz-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono:
     ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-qz-head), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-home-serif, Georgia), Georgia, "Times New Roman", serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -182,6 +170,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* headlines in Hanken Grotesk, as on Home */
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
   /* The browser's blue clear cross belongs to no design; the picker draws its own "Clear". */
   input[type="search"]::-webkit-search-cancel-button,
   input[type="search"]::-webkit-search-decoration {
@@ -205,26 +198,19 @@
   *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    /* with no delay either, nothing waits blank in its first keyframe before appearing */
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
 /* ══ Event tile ══════════════════════════════════════════════════════════════
-   Five restrained grounds, one per organisation (picked by name), each a small
-   step off the page in light and dark, with a hairline inside the edge. Light: cooled on
-   2026-12-02 to sit on the blue-grey sheet (C), a step below it like a picture's ground. */
+   One ground since 2026-12-03: the picture ground, with a hairline inside the edge. */
 :root {
-  --tile-1: #eceef0; /* stone */
-  --tile-2: #e7ede9; /* sage */
-  --tile-3: #e5eaf0; /* slate */
-  --tile-4: #efece6; /* sand */
-  --tile-5: #eee8e6; /* clay */
+  --tile-1: #efede9;
 }
 .dark {
-  --tile-1: #1f1e1c;
-  --tile-2: #1c1f1c;
-  --tile-3: #1c1e22;
-  --tile-4: #221f1a;
-  --tile-5: #231d1c;
+  --tile-1: #1b1e24;
 }
 .event-tile { background: var(--tile-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent); }
 .event-tile[data-tile="2"] { background: var(--tile-2); }
@@ -414,9 +400,8 @@
    The menu and the header sit on a blue-grey desk; the reading column is a near-white sheet laid
    on it, its corner rounded where it meets the menu. Pictures wait on a step below the sheet.
    Counts in one deep blue ramp, far from the claim red. */
-body { background: var(--c-shell); }
-.sheet { background: var(--c-bg); border-radius: 20px 20px 0 0; }
-@media (min-width: 1024px) { .sheet { border-radius: 20px 0 0 0; } }
+body { background: var(--c-bg); }
+.sheet { background: var(--c-bg); }
 
 /* The verdict line (components/incident/verdict.tsx): the level's hue in the 3px rule above it
    and in its mark, nowhere else. */
@@ -425,7 +410,16 @@ body { background: var(--c-shell); }
 [data-level="act_now"] { --verdict: var(--c-verdict-act); }
 [data-level="worth_checking"] { --verdict: var(--c-verdict-check); }
 [data-level="no_action"] { --verdict: var(--c-verdict-clear); }
-.verdict-mark { background: var(--verdict); }
+/* Act now: a filled mark; Worth checking: the same red as an outline; No action needed: an
+   outlined mark in ink. Never hue alone: each level has its own icon and label too. */
+.verdict-mark { background: var(--verdict); color: var(--c-bg); }
+[data-level="act_now"] .verdict-mark, .verdict-mark[data-level="act_now"] { background: var(--c-verdict-act); color: #fff; }
+[data-level="worth_checking"] .verdict-mark, .verdict-mark[data-level="worth_checking"],
+[data-level="no_action"] .verdict-mark, .verdict-mark[data-level="no_action"] {
+  background: var(--c-raised);
+  color: var(--verdict);
+  box-shadow: inset 0 0 0 1.5px var(--verdict);
+}
 
 /* Below 1024px a focused control scrolls clear of the floating tab bar. */
 @media (max-width: 1023.98px) { html { scroll-padding-bottom: 96px; } }
@@ -446,3 +440,90 @@ body { background: var(--c-shell); }
 .timeline > li:not(:last-child)::before {
   content: ""; position: absolute; left: 5.5px; top: 20px; bottom: 2px; width: 1px; background: var(--c-rule);
 }
+
+/* Rolling counts (components/experience/rolling-number.tsx, after the MIT Bencho "Rolling
+   counter"): one strip of digits per column, rolled to its digit. */
+.roll { display: inline-flex; font-variant-numeric: tabular-nums; }
+.roll-window { display: inline-flex; user-select: none; height: 1em; line-height: 1em; overflow: hidden; }
+.roll-col { display: inline-block; height: 1em; overflow: hidden; }
+.roll-strip { display: flex; flex-direction: column; transition: translate 520ms cubic-bezier(0.3, 1.25, 0.4, 1); }
+.roll-strip > span { height: 1em; }
+@media (prefers-reduced-motion: reduce) { .roll-strip { transition: none; } }
+
+/* Home's feed settling into reading mode (the owner: "with the side bar on the left and the
+   content moved a bit to the right. we can animate this on scroll"). The column is laid out at its
+   reading place, right of the title held at the left, and arrives there from 64px to the left as
+   it scrolls in, by scroll position alone (a transform only; never past the page's edge, the
+   motion review). Wide screens only; reduced motion and browsers without scroll timelines show it
+   in place. */
+@media (min-width: 1024px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reading {
+        animation: reading-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}
+@keyframes reading-settle {
+  from { translate: -64px 0; }
+  to { translate: 0 0; }
+}
+
+
+/* ══ Home: Figma concept A, "strip" (picked by the owner 2026-12-03: "Yes, build it") ══════════
+   After the Quartz web home: a plain top bar, a thin strip of the reader's services where Quartz
+   has its ticker, a lead story with a large headline and a rounded picture, "Also this week" in
+   three columns, then "Latest" as full-width rows with the picture on the right. Values read off
+   the concept's exports (.scratch/mocks/home-quartz-2026-12-03/a-strip-*.png) and the Figma
+   session's notes. Faces (home-frame.tsx): Hanken Grotesk for headlines, Inter for text. Only the
+   concept's colours: an off-white ground, dark ink, two greys, a hairline, a neutral picture area,
+   and red for the "Act now" mark only. No boxes round groups, no fills, no gradients. */
+.qz, .site {
+  --qz-bg: var(--c-bg);
+  --qz-ink: var(--c-ink);
+  --qz-text: var(--c-ink-2);
+  --qz-meta: var(--c-ink-3);
+  --qz-rule: var(--c-rule);
+  --qz-pic: var(--c-pic);
+  --qz-act: #f0566a;
+  --qz-act-ground: #d6304a;
+  --qz-add: #8a909a;
+  --qz-label: #3d434c;
+  --qz-outline-pill: #9aa0a8;
+  --qz-outline: #8a909a;
+  background: var(--qz-bg);
+  color: var(--qz-ink);
+  font-family: var(--font-qz-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.dark .qz, .dark .site {
+  --qz-outline: #9aa0aa;
+}
+.qz-head { font-family: var(--font-qz-head), "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.02em; }
+.qz-lead { letter-spacing: -0.03em; }
+.qz-card { letter-spacing: -0.016em; }
+.qz-latest { letter-spacing: -0.018em; }
+.qz-strip { scrollbar-width: none; overscroll-behavior-x: contain; }
+.qz-strip::-webkit-scrollbar { display: none; }
+
+/* a picture lifts a touch under the pointer; a row's headline underlines */
+.qz-pic img { transition: scale 400ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .qz-story:hover .qz-pic img { scale: 1.02; }
+}
+.qz-story:hover .qz-hed, .qz-hed:focus-within { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* a service added to the strip settles into place */
+@keyframes qz-settle { from { translate: 0 6px; opacity: 0.4; } }
+.qz-settle { animation: qz-settle 360ms var(--ease-out) both; }
+/* Mark done: the tick lands */
+@keyframes qz-tick { 0% { scale: 0.6; } 60% { scale: 1.15; } 100% { scale: 1; } }
+.qz-tick { animation: qz-tick 320ms var(--ease-out) both; }
+
+/* the no-picture area: the concept's neutral ground with the real logo large, no verdict edge */
+.qz .post-pic, .qz .post-pic-tile { background: var(--qz-pic); }
+.qz .post-pic-tile > .verdict { display: none; }
+.qz .post-pic-logo { width: 110px; height: 110px; }
+@media (min-width: 1024px) { .qz .post-pic-logo { width: 190px; height: 190px; } }

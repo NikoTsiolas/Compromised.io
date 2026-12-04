@@ -23,7 +23,7 @@ export function ConfirmTeam({ csrf }: { csrf: string | null }) {
   };
   return (
     <section className="max-w-[60ch] py-6" aria-labelledby="confirm-title" data-slot="confirm-team">
-      <h1 id="confirm-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink">
+      <h1 id="confirm-title" className="text-[1.875rem] leading-9 font-semibold tracking-[-0.02em] text-ink">
         {answer ? "Confirmed" : "Confirm the weekly email"}
       </h1>
       {answer ? (

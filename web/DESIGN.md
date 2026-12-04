@@ -1,190 +1,101 @@
 ---
 name: Compromised
-description: The internet's incident log, as a calm feed. The menu and header on a blue-grey desk, the content on a near-white sheet laid over it, pictures with soft corners, counts in one deep blue and red kept for attacker claims and failures.
+description: The internet's incident log, laid out as the Quartz-style Home (Figma concept A) on every page. An off-white ground, ink and greys, Hanken Grotesk headlines and Inter text, rounded pictures, hairlines between blocks and no boxes around groups; red only for Act now.
 colors:
-  sheet: "#f8f9fb"
-  desk: "#e2e8ee"
-  raised: "#fbfcfd"
-  surface: "#ebeff2"
-  picture-ground: "#ebeff2"
-  ink: "#15171c"
-  ink-2: "#3e434b"
-  ink-3: "#5e646d"
-  hairline: "#dce0e4"
-  focus: "#15171c"
-  claim-red: "#c81f1f"
-  claim-red-soft: "#fef5f4"
-  night-ground: "#09090b"
-  night-desk: "#18181b"
-  night-raised: "#232327"
-  night-surface: "#18181b"
-  night-ink: "#f5f5f4"
-  night-ink-2: "#c7c7c4"
-  night-ink-3: "#9c9c98"
-  night-hairline: "#2a2a2d"
-  claim-red-night: "#ef5a55"
-  count-0: "#e3e7eb"
-  count-1: "#a9bfe5"
-  count-2: "#678ccf"
-  count-3: "#3456a3"
-  count-4: "#1d3168"
-  count-untracked: "#f1f4f6"
-  night-count-1: "#2e4774"
-  night-count-2: "#5171ab"
-  night-count-3: "#7e9fd9"
-  night-count-4: "#c0d2f1"
-  verdict-act: "#b45309"
-  verdict-check: "#2d5bb0"
-  verdict-clear: "#1f7a46"
-  night-verdict-act: "#f59e0b"
-  night-verdict-check: "#7ea6ec"
-  night-verdict-clear: "#4fbf80"
-typography:
-  page-title:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "38px"
-    fontWeight: 700
-    lineHeight: "44px"
-    letterSpacing: "-0.025em"
-  featured-headline:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "34px"
-    fontWeight: 700
-    lineHeight: "40px"
-    letterSpacing: "-0.02em"
-  section-title:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "22px"
-    fontWeight: 700
-    lineHeight: "28px"
-    letterSpacing: "-0.015em"
-  card-headline:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "17px"
-    fontWeight: 700
-    lineHeight: "23px"
-    letterSpacing: "-0.01em"
-  reading:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "17px"
-    fontWeight: 400
-    lineHeight: "27px"
-  body:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: "24px"
-  row-title:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "15px"
-    fontWeight: 700
-    lineHeight: "20px"
-  menu:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: "20px"
-  small:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: "20px"
-  meta:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: "18px"
-  figure:
-    fontFamily: "ui-monospace, SF Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"
-    fontSize: "12px"
-    fontWeight: 400
-    fontFeature: "tnum"
-rounded:
-  hairline: "2px"
-  field: "8px"
-  menu-row: "10px"
-  small: "12px"
-  picture: "16px"
-  featured: "20px"
-  pill: "9999px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "40px"
-  section: "64px"
-  menu-width: "240px"
-  content-max: "1560px"
-components:
-  command:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    typography: "{typography.small}"
-    rounded: "{rounded.pill}"
-    padding: "0 16px"
-    height: "36px"
-  command-round:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    size: "40px"
-  choice:
-    textColor: "{colors.ink-2}"
-    typography: "{typography.menu}"
-    height: "32px"
-  choice-on:
-    textColor: "{colors.ink}"
-  menu-row:
-    textColor: "{colors.ink-2}"
-    typography: "{typography.menu}"
-    rounded: "{rounded.menu-row}"
-    padding: "0 12px"
-    height: "40px"
-  menu-row-current:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-  side-menu:
-    backgroundColor: "{colors.desk}"
-    width: "{spacing.menu-width}"
-  featured-picture:
-    backgroundColor: "{colors.picture-ground}"
-    rounded: "{rounded.featured}"
-  post-card:
-    rounded: "{rounded.picture}"
-  latest-thumbnail:
-    backgroundColor: "{colors.picture-ground}"
-    rounded: "{rounded.small}"
-    width: "96px"
-  term-popover:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet}"
-    typography: "{typography.small}"
-    rounded: "{rounded.small}"
-    padding: "14px"
-  report-popover:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.small}"
-    padding: "16px"
-  note-field:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
-    padding: "8px 10px"
-  text-field:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.menu-row}"
-    height: "44px"
-  tab-bar:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-  tab-bar-current:
-    backgroundColor: "{colors.desk}"
-    textColor: "{colors.ink}"
+  ground: "#f8f7f5"
+  picture-ground: "#efede9"
+  ink: "#0e1117"
+  ink-2: "#5f6673"
+  ink-3: "#626874"
+  hairline: "#e4e2de"
+  action: "#0e1117"
+  act-now-pill: "#f0566a"
+  act-now-ground: "#d6304a"
+  not-enough-known: "#8a909a"
+  night-ground: "#0e1117"
+  night-picture-ground: "#1b1e24"
+  night-ink: "#f8f7f5"
+  night-ink-2: "#b4b9c2"
+  night-ink-3: "#9aa0aa"
+  night-hairline: "#2a2d33"
+  night-act-now: "#f0566a"
 ---
 
 # Design System: Compromised
+
+## Home: Figma concept A, "strip" (2026-12-03, branch claude/home-quartz)
+
+Picked by the owner ("Yes, build it") after he rejected The New Yorker copy ("this looks like
+shit honestly"). Follows the Quartz web home (`.scratch/refs-2026-12-03/ref-4-quartz-home.png`).
+The specification is the concept's four exports in `.scratch/mocks/home-quartz-2026-12-03/`
+(`a-strip-{returning,first-visit}-{1440,390}.png`); colours below were sampled from them, sizes
+read off them and the Figma session's notes. Tokens: `.qz` in `app/globals.css`.
+
+| Role | Value |
+|---|---|
+| Ground | `#f8f7f5` |
+| Ink (headlines, pills, buttons) | `#0e1117` |
+| Summaries, reactions | `#5f6673` |
+| Meta (source, date, strip words) | `#6b7280` |
+| Hairline (under the bar, the strip, between Latest rows) | 1px `#e4e2de` |
+| No-picture area | `#efede9`, the real logo large on it |
+| Act now mark | `#f0566a` (the only red) |
+| Not enough known yet mark | an outlined `#8a909a` square |
+| Worth checking mark | an ink square |
+
+Type: Hanken Grotesk for headlines (lead 54/56 at 1440, 34/38 on phones; section titles 34/38;
+"Also this week" 21/27 medium; "Latest" 36/40), Inter for everything else (lead summary 20/27,
+Latest summary 18/25, card summary 15/20, action link 15 semibold underlined, meta 14 and 13,
+pills 12 semibold). Layout at 1440: top bar 76px with a hairline, the strip 42px with a hairline;
+content edges 110 and 1330 (the lead indented to 141); lead picture 543x361, corners 14px;
+"Also this week" three 384px columns 34px apart, pictures 384x250; "Latest" rows text 450px left,
+picture 712x430 right, rows 48px apart with a hairline. Phones: one column, the picture under the
+lead's words and above each card's and row's words. Motion: a picture eases up 2% under the
+pointer, a row's headline underlines, a service added to the strip settles, the Mark done tick
+lands; nothing loops; all off under reduced motion.
+
+## Every page: Home's look (2026-12-03, branch claude/home-quartz)
+
+The owner on the built Home: "Yes, other pages". Every page now uses Home's frame and tokens.
+Where this section and the older ones below disagree (the desk and sheet of 2026-12-02, the left
+menu, the bottom bar, Helvetica Neue, the blue count ramp, the coloured verdicts), this one holds.
+
+- **Tokens.** `:root` and `.dark` in `app/globals.css` carry the values in the front matter; the
+  `--c-*` names are kept so every page took the new look without renaming, and `.qz, .site` map
+  Home's `--qz-*` names onto them. No orange, purple, teal or blue anywhere; red only for Act now
+  (and attacker claims and failures, in the same red).
+- **Type.** Hanken Grotesk (500, 600, 700) for every h1 to h3, Inter (400, 500, 600) for the rest,
+  both loaded once in `app/layout.tsx`. Headlines tracked -0.02em. Monospace stays for times,
+  counts and identifiers.
+- **Frame.** `components/shell/app-shell.tsx`: Home's top bar (`components/experience/top-bar.tsx`),
+  the content at the site's measure (`CONTENT`: widened 2026-12-03, night, at the owner's word "just
+  widen the margins": 16px gutters on phones, 24px from 640px, 48px from 1024px, 56px from 1280px,
+  the box capped at 1440px and centred beyond; Home uses the same edges), the footer
+  with the theme switch (its one place on every page). No left menu, no grey desk.
+- **Phones: one pattern.** The top bar's menu icon opens the site's menu as a sheet from the left,
+  on every width; there is no bottom bar on any page. Below 260px wide (a phone at 200% zoom) the
+  account icon steps aside; the sheet carries the account at its foot.
+- **Back.** Beside the menu icon: a 40px round icon on phones, the arrow and the destination's name
+  from 768px; no fill, the picture ground on hover.
+- **Controls.** `components/log/controls.ts`: the dark button (`primary`, ink, 6px corners, 13.5px
+  semibold), the hairline button (`command`, 6px corners, ink border on hover), fields on the
+  ground with 6px corners. Short action labels from `lib/action-label.ts`, the full step as the
+  accessible name.
+- **Grey text on the ground** (WCAG contrast): ink-2 `#5f6673` on `#f8f7f5` 5.40:1, ink-3
+  `#626874` on `#f8f7f5` 5.23:1 (Home's sampled `#6b7280` was 4.52:1 on the ground but 4.13:1 on the
+  picture ground, so it was taken one step darker); on the picture ground `#efede9` 4.94:1 and
+  4.79:1. Night: ink-2
+  `#b4b9c2` on `#0e1117` 9.59:1, ink-3 `#9aa0aa` 7.18:1. Every pair is checked by `scripts/contrast.mjs`.
+- **Incident page.** The header is Home's lead story: the verdict's pill, the headline, the
+  verdict's one plain sentence with its caution, who was hit, then the first step's short label as
+  the dark button (it leads to What to do) beside Watch and Share; the rounded picture beside it
+  from 1024px (half the row at 1024, 7/12 from 1280), 1.91:1, shown whole where its own shape is
+  within 10% of the frame and otherwise cropped from the centre (Home's lead and Latest pictures
+  follow the same rule). Then a band between two hairlines on the header's columns: how sure (the gauge
+  with its sources and How we score) under the words, where (the globe and its caption) under the
+  picture; stacked below 1024px. Then What to do as a plain tickable list, What was involved as a
+  ruled list naming each source, the story and the side column. The six reactions share one
+  hairline button style.
 
 ## Overview
 
@@ -214,9 +125,9 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 - **Claim Red Soft** (claim-red-soft): the faint tint behind a claim where one needs a ground.
 
 ### Secondary
-- **Count Blue ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): one deep blue, light to dark, for 1, 2, 3 and 4 or more; it replaced teal with C. Used on Trends only (the calendar's days, the globe's places, the chart's spike months, the companies-hit bars). Two incidents clear the sheet at 3.20:1; the ramp's ends sit 6.66:1 apart. The dark theme flips the ramp so more is lighter (night-count-*).
+- **Count ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): since 2026-12-03 one plain grey ramp, light to black (white in the dark), for 1, 2, 3 and 4 or more; no hue.
 
-- **Verdict hues** (verdict-act, verdict-check, verdict-clear, with night-verdict-* for the dark theme): amber for Act now, blue for Worth checking, green for No action needed (v1 layouts, #29, 2026-12-02). Only in the verdict's small solid mark and the 3px rule above it, never behind text and never as a card's edge; "Not enough known yet" stays in ink with a dashed outlined mark. 4.77:1, 6.16:1 and 5.07:1 against the sheet, as the rule and as the mark's fill under its sheet-coloured icon.
+- **Verdict colours** (verdict-act, verdict-check, verdict-clear): since 2026-12-03 the owner's scheme: Act now a filled red mark, Worth checking a red outline, No action needed an ink outline, Not enough known yet a dashed grey mark, each with its own icon and label (see the colour scheme below). Only in the mark, the chip and the 3px rule, never as a fill.
 
 ### Neutral
 - **Sheet** (sheet): the ground of everything a reader reads: the page's content and the footer, laid on the desk with a 20px rounded top-left corner beside the menu (both top corners on phones, where the sheet runs full width under the header).
@@ -233,21 +144,24 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 ### Named Rules
 **The Desk-and-Sheet Rule.** There are two grounds and only two: the desk (menu, header) and the sheet (everything read). The sheet is the layout's ground, not a card: it carries no border or shadow, nothing inside it is boxed to imitate it, and no third tinted panel is laid on it. A control that must lift (a field, a popover, the tab bar) takes the raised fill, never a mix of ink over the page, which reads as dull grey on a tint.
 
-**The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; the three verdict hues mark a verdict and nothing else; no further hue enters without the owner.
+**The One-Hue-Per-Job Rule.** Plain greys do the work. Since 2026-12-03 the only colours are the owner's black, `#3D0000`, `#950101` and red (below); Trends counts in a grey ramp; no further colour enters without the owner.
 
-**The hue table (2026-12-03, round 4 audit).** The owner asked for "more hierarchy of colors… not colors and just white black"; the audit found one non-grey hue above the fold, so evidence and done took visible hues back. One meaning per hue, light / dark, all measured by `web/scripts/contrast.mjs`:
+**The colour scheme (set by the owner, 2026-12-03).** "get rid of the fucking purple and orange … this is the color scheme": black `#000000`, `#3D0000`, `#950101` and red `#FF0000`, with white and plain untinted greys as neutrals. No other hue anywhere. This replaces the hue table of the round 4 audit (orange, violet, green, deep blue, teal), which stays in the history in `docs/wiki/design-direction.md`. The lead's picks under it, not yet confirmed by the owner and kept in the tokens of `app/globals.css` so they are easy to change:
 
-| Hue | Token | Light | Dark | Means, and only this |
-|---|---|---|---|---|
-| Orange | `--c-verdict-act` | #b45309 | #f59e0b | Act now |
-| Violet | `--c-verdict-check` | #6d3fc4 | #b39af7 | Worth checking (moved off blue on 2026-12-03) |
-| Green | `--c-verdict-clear` | #1f7a46 | #4fbf80 | No action needed |
-| Ink, dashed mark | `--c-ink-3` | | | Not enough known yet |
-| Deep blue | `--c-evidence`, `--c-evidence-lo`, `--c-heat-*` | #3456a3 / #678ccf | #7e9fd9 / #5171ab | Evidence and counts: the how-sure gauge's ramp, the timeline's dots, Trends' counts |
-| Teal | `--c-done` | #0f766e | #2dd4bf | A step done: the tracker's rail, rings, fill and ticks |
-| Red | `--c-red-ink` | | | Attacker claims and failures |
+| Colour | Light theme | Dark theme | Used for, and only this |
+|---|---|---|---|
+| White `#ffffff` | The page, raised cards | Ink | Grounds, and words on black or `#950101` |
+| Greys (untinted) | Desk `#f2f2f2`, rules `#e0e0e0`, picture ground `#ededed`, ink-2 `#333333`, ink-3 `#5c5c5c` | Cards `#0f0f0f`, surfaces `#141414`, picture ground `#1a1a1a`, rules `#2b2b2b`, ink-2 `#cccccc`, ink-3 `#a3a3a3` | Neutrals; Trends' count ramp |
+| Black `#000000` | Ink; "done" (a black tick); evidence; No action needed's outline | The page | Words, done, evidence |
+| `#3D0000` | Not used | The desk (menu and header) | The dark desk only; red words never sit on it (4.38:1) |
+| `#950101` | Red words, links, filled buttons, Act now's filled mark and Worth checking's outline | Filled buttons only (white words 9.20:1); never words on black (2.28:1) | Asking something of the reader; attacker claims |
+| Red `#FF0000` | Marks and large shapes only (4.00:1 on white, too low for words) | Red words (5.25:1 on black), Act now's mark and Worth checking's outline | The brand mark, globe marks, the dark theme's red |
 
-**The Colour-Means-One-Thing Rule** (2026-12-02, after the owner's "i dont know where to look... not colors and just white black"). Every colour on the incident page answers one question: the verdict hue (amber, blue, green) is how much an incident asks of customers, and marks the verdict, the place on the globe, and each kind of data by the verdict it leads to under the API's rules (passwords and cards amber, personal details blue, company files ink); evidence blue is how sure the reports are (the score gauge's ticks, the timeline's dots, How sure's mark); done green is a step done (the tracker's bar and ticked circles, What to do's mark); red is an attacker claim. Each section heading carries a 32px solid square mark in its colour. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
+**Verdicts by shape, not hue alone.** Act now: a filled red mark, the triangle icon, bold label. Worth checking: the same red as an outline, the magnifier icon, bold label. No action needed: an outlined ink mark, the check icon, medium label. Not enough known yet: a dashed grey mark, the clock icon, medium label. Measured pairs (light / dark): white on the Act now mark 9.20 / 4.00:1 (an icon, needs 3:1); Worth checking's words on the card 9.20 / 4.79:1; No action needed's words 21.00 / 19.17:1; white on a filled button 9.20:1 in both. `node scripts/contrast.mjs` checks every pair.
+
+**Where colour may appear, and fills (2026-12-03).** The owner on Home's orange featured block: "do you seriously think this looks good. the orange?" Colour appears only in small parts: the verdict chip or mark, a thin rule or edge (3px), and the primary action button. It is never the fill of a card, tile, poster, block or widget, in red either. A picture-less incident sits on the picture ground with the organisation's real logo in ink at a good size, or its name over the kind's mark when no logo exists, and the verdict as a 3px edge along the top (`PostPicture`, on every page). On Home the featured slot shows only an incident with a real picture; with none, the first row leads.
+
+**The Colour-Means-One-Thing Rule** (2026-12-02; colours replaced 2026-12-03). Every colour on the incident page answers one question: red (`#950101`, `#FF0000` in the dark) is how much an incident asks of customers, together with the mark's shape and icon, and marks attacker claims; black is how sure the reports are (the gauge, the timeline's dots) and a step done; greys are everything else. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
 
 **The Verdict Rule.** The owner turned down the mocks' tinted verdict band on 2026-12-02 ("no ai vibe coded shit like the background hue colros"). A status is carried by type size and weight, the word itself, a small solid mark and a full-width rule in its hue; no panel, tile or card is filled with a pale tint of a status colour, and no coloured edge runs down one side of a box.
 

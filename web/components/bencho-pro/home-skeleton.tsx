@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 function Bar({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return <Skeleton className={cn("skm-bar rounded-[2px]", className)} style={style} />;
+  return <Skeleton className={cn("skm-bar rounded-[6px]", className)} style={style} />;
 }
 
 /** One post: the headline, the meta line, the sentence and the evidence, then the picture. */

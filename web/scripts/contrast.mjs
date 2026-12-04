@@ -51,7 +51,6 @@ const PAIRS = [
   // The Feed (#16).
   ["c-ink-2", "c-bg", "Post action row (outlets, Details, Share, Watch)", 4.5],
   ["c-ink", "c-raised", "Tab bar icons on the bar (its own raised fill)", 4.5],
-  ["c-ink", "c-shell", "Tab bar: chosen item's name on its tile", 4.5],
   ["c-ink", "c-surface", "Watch pill, nav highlight, advice box", 4.5],
   ["c-ink-3", "c-surface", "Advice label, details terms", 4.5],
   ["c-bg", "c-ink", "Link copied pill", 4.5],
@@ -59,27 +58,32 @@ const PAIRS = [
   ["c-ink", "c-shell", "Menu: current place, header, logo", 4.5],
   ["c-ink-2", "c-shell", "Menu rows", 4.5],
   ["c-ink-3", "c-shell", "Menu group label (Themes)", 4.5],
-  ["c-accent", "c-shell", "A claim or live state reaching the desk", 4.5],
+  // red words never sit on the desk: in the dark it is #3D0000, where #FF0000 is only 4.38:1
   ["c-ink", "c-raised", "Fields, search pill, popovers, menu's current place", 4.5],
   ["c-ink-3", "c-raised", "Placeholders and hints in fields", 4.5],
   ["c-ink", "c-pic", "Logo or name on a picture's ground", 3],
   ["c-ink-2", "c-pic", "Caption on a picture's ground", 4.5],
   ["c-heat-2", "c-bg", "Calendar: two incidents (non-text)", 3],
   ["c-heat-4", "c-heat-1", "Calendar: ramp ends apart (non-text)", 3],
-  // The verdict (v1 layouts, #29): each hue as the 3px rule on the sheet and as the mark's fill
-  // under its icon, which is drawn in the sheet's colour.
-  ["c-verdict-act", "c-bg", "Verdict rule and mark: Act now (non-text)", 3],
-  ["c-verdict-check", "c-bg", "Verdict rule and mark: Worth checking (non-text)", 3],
-  ["c-verdict-clear", "c-bg", "Verdict rule and mark: No action needed (non-text)", 3],
-  ["c-bg", "c-verdict-act", "Verdict mark's icon: Act now (non-text)", 3],
-  ["c-bg", "c-verdict-check", "Verdict mark's icon: Worth checking (non-text)", 3],
-  ["c-evidence", "c-bg", "Evidence: the gauge's lit end, timeline dots, evidence marks (non-text)", 3],
-  ["c-done", "c-bg", "Done: the tracker's fill and ticked circles (non-text)", 3],
-  ["c-bg", "c-verdict-clear", "Verdict mark's icon: No action needed (non-text)", 3],
-  ...[1, 2, 3, 4, 5].flatMap((n) => [
-    ["c-ink", `tile-${n}`, `Tile ${n}: logo or lettermark`, 3],
-    ["c-ink-2", `tile-${n}`, `Tile ${n}: organisation caption`, 4.5],
-  ]),
+  // The owner's scheme (2026-12-03): black, #3D0000, #950101 and red. Verdicts by shape as well
+  // as these reds: Act now a filled mark (white icon on the verdict red), Worth checking and No
+  // action needed outlined marks and chips (their colour on the raised ground).
+  ["c-verdict-act", "c-bg", "Verdict rule and filled mark: Act now (non-text)", 3],
+  ["c-verdict-check", "c-bg", "Verdict rule and outline: Worth checking (non-text)", 3],
+  ["c-verdict-clear", "c-bg", "Verdict rule and outline: No action needed (non-text)", 3],
+  ["white", "c-verdict-act", "Act now mark's icon (non-text)", 3],
+  ["c-bg", "c-action", "Dark buttons: the ground's colour on ink (reversed in the dark)", 4.5],
+  ["c-verdict-check", "c-raised", "Worth checking chip's words (outlined)", 4.5],
+  ["c-verdict-clear", "c-raised", "No action needed chip's words (outlined)", 4.5],
+  // #950101 is text only on the light page (9.20:1); on black it is 2.28:1, so red words in the
+  // dark theme are --c-accent, #FF0000 (5.25:1), and #950101 there only fills a button
+  ["c-red", "c-bg", "Brand red #FF0000: marks and large shapes only (non-text)", 3],
+  ["c-ink", "c-shell", "Ink on the desk (#3D0000 in the dark)", 4.5],
+  ["c-red", "c-shell", "Brand red on the desk (non-text)", 3],
+  ["c-evidence", "c-bg", "Evidence: the gauge's lit end, timeline dots (non-text)", 3],
+  ["c-done", "c-bg", "Done: the tracker's fill and ticks (non-text)", 3],
+  ["c-ink", "tile-1", "Tile: logo or lettermark", 3],
+  ["c-ink-2", "tile-1", "Tile: organisation caption", 4.5],
 ];
 
 const light = tokens(":root");
@@ -90,9 +94,10 @@ const dark = { ...light, ...tokens("\\.dark") };
 light["chart-grey"] = mix(light["c-ink"], 48, light["c-surface"]);
 dark["chart-grey"] = mix(dark["c-ink"], 38, dark["c-surface"]);
 for (const t of [light, dark]) {
-  // Image credit chip: #111111 at 75% over the lightest possible picture (white).
-  t["chip-worst"] = mix("#111111", 75, "#ffffff");
-  t["chip-text"] = "#f6f5f1";
+  // Image credit chip: black at 75% over the lightest possible picture (white).
+  t["chip-worst"] = mix("#000000", 75, "#ffffff");
+  t["chip-text"] = "#ffffff";
+  t["white"] = "#ffffff";
 }
 let failed = 0;
 console.log("| Pair | Use | Light | Dark | Needs |");

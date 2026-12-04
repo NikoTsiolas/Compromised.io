@@ -17,7 +17,7 @@ export function Term({ term, children }: { term: TermEntry; children: ReactNode 
         openOnHover
         delay={250}
         // above a card's stretched headline link, so a term in a card's sentence can be pressed
-        className="term relative z-[1] cursor-help text-left underline decoration-ink-3 decoration-dotted decoration-1 underline-offset-[3px] hover:decoration-ink focus-visible:rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--c-focus)"
+        className="term relative z-[1] cursor-help text-left underline decoration-ink-3 decoration-dotted decoration-1 underline-offset-[3px] hover:decoration-ink focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--c-focus)"
         aria-label={`${typeof children === "string" ? children : term.term}: what this means`}
         nativeButton
         render={<button type="button" />}

@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 function Bar({ className }: { className?: string }) {
-  return <Skeleton className={cn("skm-bar rounded-[2px]", className)} />;
+  return <Skeleton className={cn("skm-bar rounded-[6px]", className)} />;
 }
 
 export function EventSkeleton() {

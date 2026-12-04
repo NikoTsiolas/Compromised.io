@@ -112,7 +112,7 @@ export function LookupView() {
             <Button
               type="submit"
               disabled={count === 0 || state.kind === "loading"}
-              className="h-11 rounded-[2px] px-5 text-[0.9375rem] font-semibold"
+              className="h-11 rounded-[6px] px-5 text-[0.9375rem] font-semibold"
             >
               {count === 0 ? "Check" : `Check ${count} ${count === 1 ? "name" : "names"}`}
             </Button>
@@ -235,7 +235,7 @@ function Group({
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-[1.25rem] leading-7 font-bold tracking-[-0.015em] break-words text-ink">
+          <h3 className="text-[1.25rem] leading-7 font-semibold tracking-[-0.015em] break-words text-ink">
             {group.name}
           </h3>
           <p id={headingId} className="mt-0.5 text-[0.875rem] leading-5 text-ink-2">
@@ -292,7 +292,7 @@ function WatchlistPanel({
   const kept = useWatchlistKept();
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="rounded-[2px] bg-surface px-4 pt-3 pb-4">
+    <section aria-labelledby={titleId} className="border-t border-rule pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
       <div className="flex items-baseline justify-between gap-2">
         <h2 id={titleId} className={LABEL}>
           Your list
@@ -337,7 +337,7 @@ function WatchlistPanel({
             variant="outline"
             onClick={onCheck}
             disabled={busy || list.length > MAX_NAMES}
-            className="mt-3 h-11 w-full rounded-[2px] border-ink bg-raised text-[0.9375rem] font-semibold"
+            className="mt-3 h-11 w-full rounded-[6px] border-ink bg-raised text-[0.9375rem] font-semibold"
           >
             {`Check all ${list.length}`}
           </Button>

@@ -10,7 +10,7 @@ import { THEMES } from "@/lib/nav";
 export function NotHere({ title, line }: { title: string; line: string }) {
   return (
     <section aria-labelledby="not-here-title" className="max-w-[760px] py-4" data-slot="not-found">
-      <h1 id="not-here-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+      <h1 id="not-here-title" className="text-[1.875rem] leading-9 font-semibold tracking-[-0.02em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
         {title}
       </h1>
       <p className="mt-3 text-[1.0625rem] leading-[1.625rem] text-ink-2">{line}</p>

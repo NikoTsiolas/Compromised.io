@@ -62,6 +62,7 @@ export function IncidentActions({
   extras,
   sharer = null,
   inServices = null,
+  quiet = false,
 }: {
   item: FeedItem;
   extras?: PlainExtras;
@@ -70,6 +71,8 @@ export function IncidentActions({
   /** Signed in, whether the organisation is among the reader's services: there is one list, the
    * account's, so the action adds it there rather than to this browser (the phone audit). */
   inServices?: boolean | null;
+  /** Watch as a quiet hairline button, when the page's first action (a step) leads. */
+  quiet?: boolean;
 }) {
   const list = useWatchlist();
   const org = item.organization;
@@ -117,8 +120,8 @@ export function IncidentActions({
             data-slot="primary"
             // secondary on a phone, so the verdict and the first step are what the eye meets first
             className={cn(
-              watched ? cn(command, "h-11 border-ink px-5 text-[0.9375rem]") : primary,
-              !watched && "max-sm:border max-sm:border-ink max-sm:bg-transparent max-sm:text-ink",
+              watched ? cn(command, "border-ink") : quiet ? command : primary,
+              !watched && !quiet && "max-sm:border max-sm:border-ink max-sm:bg-transparent max-sm:text-ink",
             )}
           >
             {watched ? <Check aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}

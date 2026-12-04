@@ -18,7 +18,7 @@ const SHARED: Record<RelatedIncident["shared"]["kind"], string> = {
 export function SidePart({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="border-t border-rule pt-5" data-section={id}>
-      <h2 id={id} className="mb-3 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
+      <h2 id={id} className="mb-3 text-[0.9375rem] leading-[1.375rem] font-semibold text-ink">
         {title}
       </h2>
       {children}
