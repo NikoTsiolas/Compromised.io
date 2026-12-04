@@ -144,11 +144,11 @@ test("signed in with services, the first page leads with the reader's own feed",
     await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText(name);
   }
 
-  // v1 layouts (#29): Home leads with the reader's services and For you, with its reasons.
+  // The Home prototype (2026-12-03): the first box shows the account's services, and the stories
+  // for them say which of the reader's services they touch.
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Your services" })).toBeVisible();
-  const forYou = page.getByRole("region", { name: "For you" });
-  await expect(forYou).toBeVisible();
-  await expect(forYou.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/my-services");
-  await expect(forYou.locator("[data-slot=because]").first()).toContainText("Because you use");
+  const services = page.locator("[data-slot=services-box]");
+  await expect(services).toHaveAttribute("data-mode", "board");
+  for (const name of CURATED) await expect(services.getByRole("list", { name: "Your services" })).toContainText(name);
+  await expect(page.getByRole("region", { name: "For your services this week", exact: true })).toBeVisible();
 });
