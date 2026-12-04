@@ -568,7 +568,7 @@
     {"key": "csg", "name": "CSG Systems International", "aliases": ["CSG Systems International", "CSG"], "vendor": null, "people_use": false, "logo": "csg", "domain": "csgi.com", "country": "US", "everyday": false},
     {"key": "monolithic-power", "name": "Monolithic Power Systems", "aliases": ["Monolithic Power Systems"], "vendor": null, "people_use": false, "logo": "monolithic-power", "domain": "monolithicpower.com", "country": "US", "everyday": false},
     {"key": "mechanix-wear", "name": "Mechanix Wear", "aliases": ["Mechanix Wear"], "vendor": null, "people_use": false, "logo": "mechanix-wear", "domain": "mechanix.com", "country": "US", "everyday": false},
-    {"key": "primary-arms", "name": "Primary Arms", "aliases": ["Primary Arms"], "vendor": null, "people_use": false, "logo": "primary-arms", "domain": "primaryarms.com", "country": "US", "everyday": false},
+    {"key": "primary-arms", "name": "Primary Arms", "aliases": ["Primary Arms"], "vendor": null, "people_use": false, "logo": "primary-arms", "domain": "", "country": "US", "everyday": false},
     {"key": "koh-young", "name": "Koh Young Technology", "aliases": ["Koh Young Technology", "Koh Young"], "vendor": null, "people_use": false, "logo": "koh-young", "domain": "kohyoung.com", "country": "KR", "everyday": false},
     {"key": "emudhra", "name": "eMudhra", "aliases": ["eMudhra"], "vendor": null, "people_use": false, "logo": "emudhra", "domain": "emudhra.com", "country": "IN", "everyday": false},
     {"key": "brit-insurance", "name": "Brit Insurance", "aliases": ["Brit Insurance", "Brit Ltd"], "vendor": null, "people_use": false, "logo": "brit-insurance", "domain": "britinsurance.com", "country": "GB", "everyday": false},
