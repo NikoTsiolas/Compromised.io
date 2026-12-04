@@ -11,7 +11,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { LogoMark } from "@/components/feed/logo-mark";
 import { MediaMorph } from "@/components/feed/story-parts";
-import { TypeMark } from "@/components/posts/type-motif";
 import type { FeedItem } from "@/lib/feed";
 import { organisationInvolved, photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
@@ -81,12 +80,16 @@ export function PostPicture({
   // No logo (or one that fails): the organisation's name; with no organisation, the kind of
   // incident in plain words (round 4 audit: "Exploitation in the wild" on a tile).
   const kind = plainKind(item.eventType ?? item.categoryName ?? null);
+  // With no logo the name is the picture: set large and tight on the quiet ground, never a small
+  // generic icon over a caption (the lead's review, 2026-12-03: such tiles "read as placeholders
+  // that never loaded"). Sized by the tile's own width, so a long name still fits.
   const name = (
     <span
       className={cn(
-        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-ink",
-        size === "large" ? "text-[1.375rem] leading-[1.75rem]" : "text-[0.8125rem] leading-[1rem]",
+        "relative line-clamp-3 text-center font-extrabold tracking-[-0.035em] text-balance break-words text-ink",
+        size === "large" ? "text-[clamp(1.25rem,11cqw,3.25rem)] leading-[1.02]" : "text-[clamp(0.8125rem,13cqw,1.25rem)] leading-[1.05]",
       )}
+      data-slot="tile-name"
     >
       {(involved ? item.organization : null) ?? kind ?? "Security incident"}
     </span>
@@ -116,8 +119,8 @@ export function PostPicture({
               logo={logo}
               use={resolvedTheme === "dark" ? "tile" : "surface"}
               label={!showPhoto}
-              className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
-              imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}
+              className={cn("w-auto fill-ink", size === "large" ? "h-[40cqh] max-h-36 max-w-[62cqw]" : "h-[46cqh] max-w-[70cqw]")}
+              imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[40cqh]" : "max-h-[46cqh]")}
               fallback={name}
             />
             {item.organization && (
@@ -128,7 +131,6 @@ export function PostPicture({
           </span>
         ) : (
           <span className="flex max-w-full flex-col items-center justify-center gap-[5cqh]">
-            <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} className="text-ink-3" />
             {name}
           </span>
         )}

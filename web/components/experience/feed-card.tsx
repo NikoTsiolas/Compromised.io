@@ -13,7 +13,7 @@ import { useState } from "react";
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
 import { useAct } from "@/components/experience/act";
 import { RollingNumber } from "@/components/experience/rolling-number";
-import { ActionButton, Chip, titleOf } from "@/components/experience/tile";
+import { ActionButton, Chip, SubjectTitle, titleOf } from "@/components/experience/tile";
 import { ItemDate } from "@/components/feed/item-date";
 import { AiLabel } from "@/components/feed/story-parts";
 import { PostPicture } from "@/components/posts/post-picture";
@@ -64,7 +64,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
           </p>
           <h3 id={id} className="mt-1 line-clamp-3 text-[1.1875rem] leading-[1.5rem] font-bold tracking-[-0.012em] text-white sm:text-[1.5rem] sm:leading-[1.875rem]">
             <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-              {title.text}
+              <SubjectTitle item={item} />
             </Link>
           </h3>
         </div>

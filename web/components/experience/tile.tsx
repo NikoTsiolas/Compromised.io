@@ -38,6 +38,29 @@ const CHIP: Record<VerdictLevel, string> = {
   not_enough_known: "bg-raised text-ink-2 font-medium border border-dashed border-ink-3",
 };
 
+/** What a post is about, in a few words: who was hit, else the product involved, else the
+ * organisation. From fields the API already sends; nothing stored is rewritten. */
+export function subjectOf(item: FeedItem): string | null {
+  return item.victims?.[0]?.name ?? item.products?.[0] ?? item.organization ?? null;
+}
+
+/** A post's title as shown on Home: led by what it is about, so cards whose sentences open alike
+ * ("Attackers are already using a flaw…") differ in their first words (the lead's review,
+ * 2026-12-03). The subject is not repeated when the sentence already opens with it. */
+export function SubjectTitle({ item }: { item: FeedItem }) {
+  const text = titleOf(item).text;
+  const subject = subjectOf(item);
+  if (!subject || text.slice(0, subject.length + 12).toLowerCase().includes(subject.toLowerCase())) return <>{text}</>;
+  // "Attackers are…" reads on as "attackers are…"; an acronym or a name keeps its capital
+  const rest = /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+  return (
+    <>
+      <span data-slot="subject">{subject}</span>
+      <span className="font-medium">: {rest}</span>
+    </>
+  );
+}
+
 export function Chip({ level, className }: { level: VerdictLevel; className?: string }) {
   const v = VERDICT[level];
   const Icon = v.icon;
@@ -93,7 +116,6 @@ export function ActionButton({ item, size = "md", className }: { item: FeedItem;
 export function StoryTile({ item }: { item: FeedItem }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
-  const title = titleOf(item);
   const because = item.because?.[0];
   const useful = item.reactions?.useful ?? 0;
   const id = `tile-${item.id}-headline`;
@@ -112,7 +134,7 @@ export function StoryTile({ item }: { item: FeedItem }) {
       <div className="flex flex-1 flex-col gap-1.5 p-4">
         <h3 id={id} className="line-clamp-3 text-[1.0625rem] leading-[1.4375rem] font-bold tracking-[-0.01em] text-ink">
           <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-            {title.text}
+            <SubjectTitle item={item} />
           </Link>
         </h3>
         <p className="line-clamp-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="tile-meta">
@@ -147,7 +169,6 @@ export function StoryTile({ item }: { item: FeedItem }) {
  * never the ground (the owner, 2026-12-03: "do you seriously think this looks good. the orange?").
  * Home only features an incident that has a real picture. */
 export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
-  const title = titleOf(item);
   const act = useAct();
   const done = act.handled.includes(item.id);
   return (
@@ -165,7 +186,7 @@ export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
         {item.verdict && <Chip level={item.verdict.level} className="self-start" />}
         <h2 id={`hero-${item.id}-headline`} className="line-clamp-4 text-[1.375rem] leading-[1.8125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[1.625rem] sm:leading-[2.125rem]">
           <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-            {title.text}
+            <SubjectTitle item={item} />
           </Link>
         </h2>
         {item.firstStep && (

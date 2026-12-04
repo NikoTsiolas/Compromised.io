@@ -28,7 +28,7 @@ import { RollingNumber } from "@/components/experience/rolling-number";
 import { FeedCard } from "@/components/experience/feed-card";
 import { ShareSheet } from "@/components/experience/share-sheet";
 import { readTicks, StepsSheet, useIncidentSteps, useTicks } from "@/components/experience/steps-sheet";
-import { ActionButton, HeroStory, StoryTile, titleOf } from "@/components/experience/tile";
+import { ActionButton, HeroStory, StoryTile, SubjectTitle, titleOf } from "@/components/experience/tile";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import type { PickerName } from "@/components/services/picker";
 import type { VerdictLevel } from "@/lib/api";
@@ -93,21 +93,28 @@ const ROW_MAX = 6;
 /** The fewest tiles worth a sideways row; a shorter one goes on in the column below instead. */
 const ROW_MIN = 3;
 
+/** How far into the catalog counts as everyday: it lists the apps, shops and services people use
+ * first (the API's people_use order), then the rest. */
+const CONSUMER = 120;
+
 /** The log's featured incident for a reader with no services of their own: the most pressing
  * verdict that has a real picture, about the most widely used organisation (the catalog lists
  * the apps and services people use first), newest first (the lead's review, 2026-12-03: a
  * picture-less, niche product led for everyone). None when no such incident has a picture. */
 function featured(feed: FeedItem[], handled: string[], catalog: PickerName[]): FeedItem | undefined {
   const rank = (i: FeedItem) => {
-    const names = [i.organization, i.vendor, ...(i.victims ?? []).map((v) => v.name), ...(i.products ?? [])].filter(Boolean) as string[];
-    const at = Math.min(...names.map((n) => catalog.findIndex((c) => same(c.name, n))).filter((x) => x >= 0), 9999);
-    return at;
+    // who was hit or the product itself, never only its maker: ".NET developers targeted" is not
+    // about Microsoft's customers (the lead's review, 2026-12-03)
+    const names = [...(i.victims ?? []).map((v) => v.name), ...(i.products ?? [])];
+    return Math.min(...names.map((n) => catalog.findIndex((c) => same(c.name, n))).filter((x) => x >= 0 && x < CONSUMER), 9999);
   };
-  const open = feed.filter((i) => i.verdict && !handled.includes(i.id) && i.verdict.level !== "not_enough_known");
+  const open = feed.filter((i) => i.verdict && !handled.includes(i.id) && i.verdict.level !== "not_enough_known" && photoOf(i));
   const order = (a: FeedItem, b: FeedItem) =>
-    ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || rank(a) - rank(b) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-  // never a featured block without a real picture: with none, the first row leads instead
-  return [...open.filter((i) => photoOf(i))].sort(order)[0];
+    ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+  // a widely used consumer service or product first; otherwise the most pressing with a picture.
+  // Never a featured block without a real picture: with none, the first row leads instead.
+  const consumer = open.filter((i) => rank(i) < 9999);
+  return [...(consumer.length ? consumer : open)].sort(order)[0];
 }
 
 /** The rows under the hero, in order; an incident shows in the first row it fits and nowhere
@@ -143,7 +150,9 @@ export function rowsOf(input: { mine: FeedItem[]; feed: FeedItem[]; tabs: Record
     items.forEach((i) => seen.add(i.id));
     rows.push({ ...row, items });
   }
-  return rows;
+  // rows with pictures come before rows of picture-less tiles; the reader's own row stays first
+  const share = (r: (typeof rows)[number]) => (r.id === "mine" ? 2 : r.items.filter((i) => photoOf(i)).length / r.items.length);
+  return rows.map((r, i) => ({ r, i })).sort((a, b) => share(b.r) - share(a.r) || a.i - b.i).map(({ r }) => r);
 }
 
 export function HomeExperience({
@@ -521,7 +530,9 @@ function RightWidget({ started, feed, since, csrf, onOpen }: { started: string[]
         <h2 id="right-title" className={widgetTitle}>
           Continue
         </h2>
-        <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink">{titleOf(first.item).text}</p>
+        <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink">
+          <SubjectTitle item={first.item} />
+        </p>
         <p className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="steps-left">
           {left} of {total} {total === 1 ? "step" : "steps"} left
         </p>
@@ -555,7 +566,7 @@ function RightWidget({ started, feed, since, csrf, onOpen }: { started: string[]
       <div className="mt-2 flex items-start gap-2.5">
         {pick.item.logo && <CompanyAvatar organization={pick.item.logo.title} logo={pick.item.logo} size="sm" />}
         <Link href={`/events/${pick.item.id}`} className="line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink hover:underline">
-          {titleOf(pick.item).text}
+          <SubjectTitle item={pick.item} />
         </Link>
       </div>
       {pick.n > 0 && (

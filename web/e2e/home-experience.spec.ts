@@ -2,6 +2,7 @@
 // (This week with the globe, You in the middle, Continue or what most people did), one featured
 // incident with one button, then sideways rows of tiles, each with exactly one action. Seeded as
 // feed.spec.ts: the real 1Password story has a verdict for its customers and general guidance.
+import { PNG } from "./images";
 import { expect, offline, test, type Page } from "./test";
 
 offline();
@@ -46,6 +47,9 @@ test("a first visit: the middle widget is the picker, and the rest fills in as l
 });
 
 test("the featured incident on a first visit has a real picture, never half an empty block", async ({ page }) => {
+  // every publisher's picture answers here (the suite's mock serves only one), so this checks the
+  // choice of incident, not which picture the mock happens to serve
+  await page.route((url) => url.hostname !== "127.0.0.1" && url.hostname !== "localhost", (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG }));
   await page.goto("/");
   const hero = page.locator("[data-slot=hero]");
   await expect(hero).toBeVisible();
