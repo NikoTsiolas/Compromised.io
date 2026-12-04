@@ -1,6 +1,7 @@
 // The first page, as the Home prototype of 2026-12-03 (branch claude/home-experience; not picked
 // by the owner yet). The frame after shadcn's sidebar-08 (components/experience/home-frame.tsx),
-// three boxes about the reader, then one column of stories (components/experience/). The Home
+// three widgets about the reader, one featured incident, then sideways rows of incidents by what to
+// do, each with one action (components/experience/). The Home
 // before it is kept at /home-classic; reverting this file's commit restores it here.
 // Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
 import type { Metadata } from "next";
@@ -66,12 +67,16 @@ async function yours(): Promise<HomeSignedIn | null> {
   const started = progress?.status === 200 ? (progress.body as Started).services.flatMap((p) => p.incidents).filter((i) => !i.handled) : [];
   const lead = items.find((i) => started.some((s) => String(s.id) === i.id)) ?? pickLead(items);
   return {
+    started: started.map((s) => String(s.id)),
     csrf: (me.body as Account).csrf_token,
     services: (services.body as { services: Service[] }).services,
     items,
     lead: lead ? await leadSteps(lead.id, session) : null,
   };
 }
+
+/** The API's feed tabs the rows under the hero read, beside the whole log. */
+const ROW_TABS = ["update-now", "under-attack", "breaches", "ransomware"] as const;
 
 const STARTERS = ["Google", "Apple", "Microsoft", "Amazon", "WhatsApp", "PayPal", "Netflix", "Instagram"];
 
@@ -94,21 +99,24 @@ async function pickerNames(): Promise<PickerName[]> {
 
 async function FirstPage() {
   await connection();
-  const [page, mine, catalog, places] = await Promise.all([
+  const [page, mine, catalog, places, ...rows] = await Promise.all([
     orNull(listEvents(DEFAULT_TAB, undefined, 40)),
     yours(),
     pickerNames(),
     orNull(getPlaces(7)),
+    ...ROW_TABS.map((tab) => orNull(listEvents(tab, undefined, 12))),
   ]);
+  const asItems = (p: EventPage | null) => (p?.events ?? []).map(toFeedItem).map(withLogo);
   if (!page) {
     return <p className="py-12 text-[0.9375rem] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
   }
   return (
     <HomeExperience
-      feed={page.events.map(toFeedItem).map(withLogo)}
+      feed={asItems(page)}
+      tabs={Object.fromEntries(ROW_TABS.map((tab, i) => [tab, asItems(rows[i])]))}
       signedIn={mine}
       catalog={catalog}
-      week={{ total: places?.total ?? 0, places: (places?.places ?? []).map((p) => ({ lat: p.lat, lon: p.lon })) }}
+      week={{ total: places?.total ?? 0, places: (places?.places ?? []).map((p) => ({ lat: p.lat, lon: p.lon, name: p.name, count: p.count })) }}
       now={startOfToday()}
     />
   );

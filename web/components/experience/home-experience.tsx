@@ -1,32 +1,34 @@
 "use client";
-// Home in the prototype of 2026-12-03 (branch claude/home-experience; the owner has not picked
-// it). Three boxes in a row, then one column of stories:
-//   1. Your services: the reader's services as real logos, each with its verdict mark, and a
-//      "Handled" stamp once every incident there that asks something of customers is marked done.
-//      On a first visit the same box is the picker: tap logos and the other two boxes fill in.
-//   2. Your next step: the one open step among the reader's services, ticked in place.
-//   3. This week: the dot globe turning slowly (the site's only loop) and how many incidents are
-//      new for the reader's services this week, or in the whole log before any are chosen.
-// Then the stories: the reader's own first, an ending line for the visit, then the rest.
+// Home in the prototype, round 2 (2026-12-03; branch claude/home-experience, not picked yet). The
+// owner on round 1: "looks like shit", "the header should have widgets", "i like the globe",
+// "the middle one should be about the user", "each post should invoke action", "fun, friendly,
+// known", pointing at a streaming-app home ("Open", "FilScreen") for the vibe, not the look.
 //
-// Where things are kept: a signed-in reader's services, ticks and responses on their account; a
-// signed-out reader's services and ticks in this browser (lib/watchlist.ts, the incident page's
-// own step keys). "Done" on a story is kept in this browser (and sent as the "done" response when
-// signed in). The incidents touching the services come from /api/for-you, which stores nothing.
-// Nothing here tells a reader they are safe, exposed or compromised.
-import { ArrowRight, Plus, Search, X } from "lucide-react";
+//   Widgets: This week (the globe) · You (services, then the next step; the picker on a first
+//            visit) · Continue, or what most people did this week.
+//   Hero:    the one incident that most asks something of the reader, with one button.
+//   Rows:    sideways rows of tiles by what to do (For your services, Act now, Update now, …),
+//            each tile with one filled button that is its action (act.tsx).
+//
+// Kept: a signed-in reader's services, ticks and responses on their account; a signed-out
+// reader's in this browser. "Done" and "Got it" are kept in this browser. The incidents touching
+// the services come from /api/for-you, which stores nothing. Never says a reader is safe or hit.
+import { ArrowRight, ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { CheckKey } from "@/components/bencho-pro/check-key";
+import { Develop } from "@/components/bencho-pro/develop";
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
 import { WeekGlobe } from "@/components/bencho-pro/week-globe";
+import { ActContext, verbFor, type Act } from "@/components/experience/act";
 import { RollingNumber } from "@/components/experience/rolling-number";
 import { ShareSheet } from "@/components/experience/share-sheet";
-import { plainOf, StoryCard } from "@/components/experience/story-card";
+import { readTicks, StepsSheet, useIncidentSteps, useTicks } from "@/components/experience/steps-sheet";
+import { ActionButton, HeroStory, StoryTile, titleOf } from "@/components/experience/tile";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import type { PickerName } from "@/components/services/picker";
-import type { ReactionKind, Reactions, VerdictLevel } from "@/lib/api";
+import type { VerdictLevel } from "@/lib/api";
 import type { Service } from "@/lib/account";
 import type { FeedItem, Logo } from "@/lib/feed";
 import { count, VERDICT } from "@/lib/incident";
@@ -39,7 +41,11 @@ export type HomeSignedIn = {
   services: Service[];
   items: FeedItem[];
   lead: LeadSteps | null;
+  /** Incidents the reader started and has not finished, newest first. */
+  started: string[];
 };
+
+export type WeekPlace = { lat: number; lon: number; name: string; count: number };
 
 type Mine = { key: string; items: FeedItem[]; lead: LeadSteps | null };
 
@@ -50,11 +56,9 @@ const HANDLED_KEY = "compromised:handled:v1";
 const noop = () => () => {};
 const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
 
-// every box holds the picker's height from the first paint, so nothing below moves as it fills in
-const box = "flex min-h-[320px] min-w-0 flex-col rounded-[18px] border border-rule bg-raised p-4 sm:p-5";
-const boxTitle = "text-[0.9375rem] leading-5 font-bold text-ink";
+const widget = "flex min-w-0 flex-col rounded-[20px] border border-rule bg-raised p-4 sm:p-5";
+const widgetTitle = "text-[0.8125rem] leading-[1.125rem] font-bold text-ink-3";
 
-/* ── this browser's own records ─────────────────────────────── */
 function readList(key: string): string[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
@@ -72,17 +76,42 @@ function writeList(key: string, list: string[]) {
   }
 }
 
+/** The newest incident that asks something of customers, the most pressing first. */
+function pickLead(items: FeedItem[], handled: string[]): FeedItem | undefined {
+  return items
+    .filter((i) => ASKS(i.verdict?.level) && !handled.includes(i.id))
+    .sort((a, b) => ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
+}
+
+/** The rows under the hero, in order; an incident shows in the first row it fits and nowhere
+ * else, and a row with nothing in it is not drawn. */
+export function rowsOf(input: { mine: FeedItem[]; feed: FeedItem[]; tabs: Record<string, FeedItem[]>; skip: string[] }) {
+  const seen = new Set(input.skip);
+  const take = (list: FeedItem[]) => list.filter((i) => !seen.has(i.id) && (seen.add(i.id), true)).slice(0, 12);
+  const rows: { id: string; title: string; line: string; href: string; items: FeedItem[] }[] = [
+    { id: "mine", title: "For your services", line: "Incidents that name something you use.", href: "/my-services", items: take(input.mine) },
+    { id: "act-now", title: "Act now", line: "Customers of these are being asked to do something.", href: "/everything", items: take(input.feed.filter((i) => i.verdict?.level === "act_now")) },
+    { id: "update-now", title: "Update now", line: "A fix is out. Installing it is the whole job.", href: "/t/update-now", items: take(input.tabs["update-now"] ?? []) },
+    { id: "under-attack", title: "Being attacked right now", line: "Flaws criminals are already using.", href: "/t/being-exploited", items: take(input.tabs["under-attack"] ?? []) },
+    { id: "breaches", title: "Data breaches", line: "Where customer information got out.", href: "/t/breaches", items: take(input.tabs.breaches ?? []) },
+    { id: "ransomware", title: "Ransomware", line: "Organisations locked out of their own systems.", href: "/t/ransomware", items: take(input.tabs.ransomware ?? []) },
+  ];
+  return rows.filter((r) => r.items.length > 0);
+}
+
 export function HomeExperience({
   feed,
+  tabs,
   signedIn,
   catalog,
   week,
   now,
 }: {
   feed: FeedItem[];
+  tabs: Record<string, FeedItem[]>;
   signedIn: HomeSignedIn | null;
   catalog: PickerName[];
-  week: { total: number; places: { lat: number; lon: number }[] };
+  week: { total: number; places: WeekPlace[] };
   now: number;
 }) {
   const kept = useWatchlist();
@@ -93,15 +122,24 @@ export function HomeExperience({
   const initialKey = signedIn ? signedIn.services.map((s) => s.name).join("\n") : null;
   const [mine, setMine] = useState<Mine | null>(signedIn ? { key: initialKey!, items: signedIn.items, lead: signedIn.lead } : null);
   const [picking, setPicking] = useState(false);
+  const [firstVisit, setFirstVisit] = useState(false);
   const [handled, setHandled] = useState<string[]>([]);
   const [sharing, setSharing] = useState<FeedItem | null>(null);
+  const [sheet, setSheet] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [touched, setTouched] = useState(0);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- this browser's records are read after hydration
-  useEffect(() => setHandled(readList(HANDLED_KEY)), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this browser's records are read after hydration
+    setHandled(readList(HANDLED_KEY));
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- known only once this browser's list is read
+    if (ready && !signedIn && !kept.length) setFirstVisit(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- decided once
+  }, [ready]);
 
-  // The incidents touching the chosen services, fetched again (shortly after the last tap) whenever
-  // the list changes: the other two boxes fill in live as logos are tapped.
+  // The incidents touching the chosen services, fetched again shortly after the last tap.
   useEffect(() => {
     if (!names.length || mine?.key === key) return;
     let live = true;
@@ -124,7 +162,6 @@ export function HomeExperience({
   const loading = names.length > 0 && !current;
   const items = useMemo(() => current?.items ?? [], [current]);
 
-  /* ── adding and removing a service ── */
   const toggleService = useCallback(
     async (entry: { name: string; key?: string | null }) => {
       if (!signedIn) return toggleWatch(entry.name);
@@ -133,9 +170,7 @@ export function HomeExperience({
       const response = await fetch("/api/services", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(
-          existing ? { action: "remove", id: existing.id, csrf: signedIn.csrf } : { action: "add", ...(entry.key ? { key: entry.key } : { name: entry.name }), csrf: signedIn.csrf },
-        ),
+        body: JSON.stringify(existing ? { action: "remove", id: existing.id, csrf: signedIn.csrf } : { action: "add", ...(entry.key ? { key: entry.key } : { name: entry.name }), csrf: signedIn.csrf }),
       }).catch(() => null);
       if (!response?.ok) return setError("That did not save. Please try again in a moment.");
       const answer = (await response.json()) as { services?: Service[] } & Partial<Service>;
@@ -144,32 +179,46 @@ export function HomeExperience({
     },
     [signedIn, accountServices],
   );
-  const has = (name: string) => names.some((n) => same(n, name));
+  const has = useCallback((name: string) => names.some((n) => same(n, name)), [names]);
 
-  /* ── marking a story done ── */
-  const respond = useCallback(
-    async (item: FeedItem, kind: ReactionKind, on: boolean): Promise<Reactions | null> => {
-      if (!signedIn) return null;
-      const response = await fetch("/api/engage", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: on ? "react" : "unreact", event: Number(item.id), kind, csrf: signedIn.csrf }),
-      }).catch(() => null);
-      if (!response?.ok) return null;
-      return ((await response.json()) as { reactions: Reactions }).reactions;
-    },
-    [signedIn],
-  );
-  const setDone = useCallback(
+  const markDone = useCallback(
     (item: FeedItem, done: boolean) => {
       setHandled((list) => {
         const next = done ? [...new Set([...list, item.id])] : list.filter((id) => id !== item.id);
         writeList(HANDLED_KEY, next);
         return next;
       });
-      void respond(item, "done", done);
+      if (signedIn)
+        void fetch("/api/engage", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: done ? "react" : "unreact", event: Number(item.id), kind: "done", csrf: signedIn.csrf }),
+        }).catch(() => null);
     },
-    [respond],
+    [signedIn],
+  );
+
+  const act: Act = useMemo(
+    () => ({
+      handled,
+      followed: (item) => {
+        const n = followName(item);
+        return Boolean(n && has(n));
+      },
+      share: setSharing,
+      run: (item) => {
+        const verb = verbFor(item, false);
+        if (verb.kind === "steps") return setSheet(item.id);
+        if (verb.kind === "follow") {
+          const n = followName(item);
+          if (n) void toggleService({ name: n });
+          return;
+        }
+        if (verb.kind === "ack") return markDone(item, !handled.includes(item.id));
+        if (verb.kind === "share") return setSharing(item);
+      },
+    }),
+    [handled, has, toggleService, markDone],
   );
 
   /* ── each service: its most pressing verdict, and whether it is handled ── */
@@ -194,109 +243,257 @@ export function HomeExperience({
     [names, items, signedIn, accountServices, catalog, handled],
   );
 
-  /* ── the feed ── */
   const since = now - WEEK;
-  const mineThisWeek = items.filter((i) => Date.parse(i.publishedAt) >= since);
-  const mineIds = new Set(items.map((i) => i.id));
-  const rest = feed.filter((i) => !mineIds.has(i.id)).slice(0, names.length ? 10 : 14);
-  const weekday = new Date(since).toLocaleDateString("en-GB", { weekday: "long" });
+  const mineThisWeek = items.filter((i) => Date.parse(i.publishedAt) >= since).length;
+  const open = items.filter((i) => ASKS(i.verdict?.level) && !handled.includes(i.id));
 
-  // a first visit stays in the picker until the reader says Done, however many they tap
-  const [firstVisit, setFirstVisit] = useState(false);
+  // the hero: the reader's own most pressing open incident, else the log's
+  const hero = (names.length ? pickLead(items, handled) : undefined) ?? pickLead(feed, handled) ?? feed[0];
+  const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : "Newest incident that asks something of customers") : "";
+  const rows = rowsOf({ mine: items, feed, tabs, skip: hero ? [hero.id] : [] });
+
+  /* ── Continue: incidents with some steps ticked and some left ── */
+  const [started, setStarted] = useState<string[]>([]);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- known only once this browser's list is read
-    if (ready && !signedIn && !kept.length) setFirstVisit(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- decided once, when the list is first read
-  }, [ready]);
-  const lead = current?.lead ? { steps: current.lead, item: items.find((i) => i.id === current.lead!.id) ?? null } : null;
-  const showPicker = picking || firstVisit || (ready && !names.length);
+    if (!ready) return;
+    if (signedIn) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the account's own list
+      setStarted(signedIn.started.slice(0, 4));
+      return;
+    }
+    const ids: string[] = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k?.startsWith("compromised:steps:")) ids.push(k.slice("compromised:steps:".length));
+      }
+    } catch {
+      // storage refused
+    }
+    setStarted(ids.filter((id) => /^\d+$/.test(id) && readTicks(id).length > 0).slice(0, 4));
+  }, [ready, signedIn, touched]);
+
+  const leadItem = current?.lead ? (items.find((i) => i.id === current.lead!.id) ?? null) : null;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* phones: one swipeable row, the next box peeking in, so the first story is in the first screen */}
-      <section
-        aria-label="At a glance"
-        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] max-md:*:w-[84%] max-md:*:flex-none max-md:*:snap-start md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-[1.3fr_1fr_1fr]"
-        data-slot="widgets"
-      >
-        <ServicesBox
-          picking={showPicker}
-          ready={ready}
-          board={board}
-          loading={loading}
-          catalog={catalog}
-          has={has}
-          toggle={toggleService}
-          onPick={() => setPicking(true)}
-          onDone={() => {
-            setPicking(false);
-            setFirstVisit(false);
-          }}
-          signedIn={Boolean(signedIn)}
-          error={error}
-        />
-        <NextStepBox
-          names={names}
-          loading={loading}
-          lead={lead}
-          signedIn={signedIn}
-          onAllDone={(item) => setDone(item, true)}
-          handled={handled}
-        />
-        <WeekBox names={names} loading={loading} mineThisWeek={mineThisWeek.length} week={week} />
-      </section>
+    <ActContext.Provider value={act}>
+      <div className="flex flex-col gap-10 sm:gap-12">
+        <section aria-label="At a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-12" data-slot="widgets">
+          <div className="col-span-2 lg:order-2 lg:col-span-6">
+            <YouWidget
+              ready={ready}
+              picking={picking || firstVisit || !names.length}
+              board={board}
+              loading={loading}
+              catalog={catalog}
+              has={has}
+              toggle={toggleService}
+              onPick={() => setPicking(true)}
+              onDone={() => {
+                setPicking(false);
+                setFirstVisit(false);
+              }}
+              signedIn={signedIn}
+              error={error}
+              open={open.length}
+              lead={current?.lead ?? null}
+              leadItem={leadItem}
+              onFinished={(item) => {
+                markDone(item, true);
+                setTouched((n) => n + 1);
+              }}
+              onTick={() => setTouched((n) => n + 1)}
+              names={names}
+            />
+          </div>
+          <div className="lg:order-1 lg:col-span-3">
+            <WeekWidget week={week} mine={names.length ? (loading ? null : mineThisWeek) : null} />
+          </div>
+          <div className="lg:order-3 lg:col-span-3">
+            <RightWidget started={started.filter((id) => !handled.includes(id))} feed={feed} since={since} csrf={signedIn?.csrf ?? null} onOpen={setSheet} />
+          </div>
+        </section>
 
-      <section aria-labelledby="stories-title" className="mx-auto flex w-full max-w-[720px] flex-col gap-5" data-slot="stories">
-        {names.length > 0 ? (
-          <>
-            <h2 id="stories-title" className="text-[1.25rem] leading-7 font-bold tracking-[-0.015em] text-ink">
-              For your services this week
-            </h2>
-            {loading ? (
-              <p className="text-[0.9375rem] leading-6 text-ink-3">Checking our log for your services…</p>
-            ) : (
-              <ol className="flex flex-col gap-5">
-                {mineThisWeek.map((item) => (
-                  <li key={item.id}>
-                    <StoryCard item={item} handled={handled.includes(item.id)} onDone={setDone} onShare={setSharing} canRespond={Boolean(signedIn)} respond={respond} />
-                  </li>
-                ))}
-              </ol>
-            )}
-            {!loading && (
-              <p className="flex items-center gap-3 py-2 text-[0.9375rem] leading-6 text-ink-2" data-slot="visit-end">
-                <span aria-hidden className="h-px flex-1 bg-rule" />
-                {mineThisWeek.length
-                  ? `That's everything for your services since ${weekday}.`
-                  : `Nothing new in our log for your services since ${weekday}.`}
-                <span aria-hidden className="h-px flex-1 bg-rule" />
-              </p>
-            )}
-            <h2 className="mt-4 text-[1.25rem] leading-7 font-bold tracking-[-0.015em] text-ink">Elsewhere in the log</h2>
-          </>
-        ) : (
-          <h2 id="stories-title" className="text-[1.25rem] leading-7 font-bold tracking-[-0.015em] text-ink">
-            Latest in the log
-          </h2>
+        {hero && (
+          <Develop>
+            <HeroStory item={hero} note={heroNote} />
+          </Develop>
         )}
-        <ol className="flex flex-col gap-5">
-          {rest.map((item) => (
-            <li key={item.id}>
-              <StoryCard item={item} handled={handled.includes(item.id)} onDone={setDone} onShare={setSharing} canRespond={Boolean(signedIn)} respond={respond} />
-            </li>
-          ))}
-        </ol>
+
+        {rows.map((row) => (
+          <Row key={row.id} id={row.id} title={row.title} line={row.line} href={row.href} count={row.items.length}>
+            {row.items.map((item) => (
+              <li key={item.id} className="w-[78vw] max-w-[300px] flex-none snap-start sm:w-[280px]">
+                <StoryTile item={item} />
+              </li>
+            ))}
+          </Row>
+        ))}
+
         <Link href="/everything" className="inline-flex items-center gap-2 self-center rounded-full border border-rule px-5 py-2.5 text-[0.9375rem] leading-5 font-medium text-ink hover:border-ink-3" data-slot="see-everything">
           See everything in the log
           <ArrowRight aria-hidden className="size-4" />
         </Link>
-      </section>
+      </div>
       <ShareSheet item={sharing} onClose={() => setSharing(null)} />
-    </div>
+      <StepsSheet
+        id={sheet}
+        csrf={signedIn?.csrf ?? null}
+        onClose={() => {
+          setSheet(null);
+          setTouched((n) => n + 1);
+        }}
+        onFinished={(item) => markDone(item, true)}
+      />
+    </ActContext.Provider>
   );
 }
 
-/* ══ 1. Your services ═════════════════════════════════════════════ */
+const followName = (item: FeedItem) => item.victims?.[0]?.name ?? item.organization ?? null;
+
+/* ══ A sideways row ═══════════════════════════════════════════════ */
+function Row({ id, title, line, href, count: n, children }: { id: string; title: string; line: string; href: string; count: number; children: ReactNode }) {
+  const list = useRef<HTMLUListElement>(null);
+  const page = (dir: 1 | -1) =>
+    list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.9, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  return (
+    <Develop as="div">
+      <section aria-labelledby={`row-${id}`} data-slot="row" data-row={id}>
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id={`row-${id}`} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+              {title} <span className="font-medium text-ink-3 tabular">{n}</span>
+            </h2>
+            <p className="mt-0.5 text-[0.9375rem] leading-[1.375rem] text-ink-2">{line}</p>
+          </div>
+          <div className="flex flex-none items-center gap-1">
+            <button type="button" onClick={() => page(-1)} aria-label={`Back in ${title}`} className="grid size-9 place-items-center rounded-full border border-rule text-ink-2 hover:border-ink-3 hover:text-ink max-sm:hidden">
+              <ChevronLeft aria-hidden className="size-4" />
+            </button>
+            <button type="button" onClick={() => page(1)} aria-label={`More in ${title}`} className="grid size-9 place-items-center rounded-full border border-rule text-ink-2 hover:border-ink-3 hover:text-ink max-sm:hidden">
+              <ChevronRight aria-hidden className="size-4" />
+            </button>
+            <Link href={href} className="ml-2 inline-flex h-9 items-center rounded-full px-3 text-[0.875rem] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              See all
+            </Link>
+          </div>
+        </div>
+        <ul ref={list} className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8" aria-label={title}>
+          {children}
+        </ul>
+      </section>
+    </Develop>
+  );
+}
+
+/* ══ Left: This week ══════════════════════════════════════════════ */
+function WeekWidget({ week, mine }: { week: { total: number; places: WeekPlace[] }; mine: number | null }) {
+  const top = [...week.places].sort((a, b) => b.count - a.count).slice(0, 3);
+  const label = `A turning globe marking where this week's ${week.places.length} placed organisations are based`;
+  return (
+    <section aria-labelledby="week-title" className={cn(widget, "relative h-full overflow-hidden")} data-slot="week-box">
+      <h2 id="week-title" className={widgetTitle}>
+        This week
+      </h2>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="text-[2.5rem] leading-none font-bold tracking-[-0.03em] text-ink" data-slot="week-count">
+          <RollingNumber value={week.total} />
+        </p>
+        <div style={{ ["--glb-mark" as string]: "var(--c-verdict-act, #b45309)" }} className="-my-2 -mr-2 flex-none">
+          <span className="sm:hidden">
+            <WeekGlobe size={84} places={week.places} label={label} />
+          </span>
+          <span className="max-sm:hidden">
+            <WeekGlobe size={128} places={week.places} label={label} />
+          </span>
+        </div>
+      </div>
+      <p className="text-[0.875rem] leading-5 text-ink-2">{week.total ? `new ${week.total === 1 ? "incident" : "incidents"} in the log` : "Nothing new logged this week"}</p>
+      {mine !== null && mine > 0 && (
+        <p className="mt-1 text-[0.875rem] leading-5 font-bold text-ink" data-slot="week-mine">
+          {mine === 1 ? "1 of them names" : `${mine} of them name`} something you use
+        </p>
+      )}
+      {top.length > 0 && (
+        <ul className="mt-auto flex flex-col gap-1 pt-3 text-[0.8125rem] leading-[1.125rem] text-ink-2 max-sm:hidden" aria-label="Where, most first">
+          {top.map((p) => (
+            <li key={p.name} className="flex justify-between gap-2">
+              <span className="truncate">{p.name}</span>
+              <span className="text-ink-3 tabular">{p.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ══ Right: Continue, or what most people did ═════════════════════ */
+function RightWidget({ started, feed, since, csrf, onOpen }: { started: string[]; feed: FeedItem[]; since: number; csrf: string | null; onOpen: (id: string) => void }) {
+  const first = useIncidentSteps(started[0] ?? null);
+  const { ticks } = useTicks(started[0] ?? null, first?.steps?.done ?? null, csrf);
+  const total = first?.steps?.steps.length ?? 0;
+  const left = total - (first?.steps?.steps.filter((s) => ticks.includes(s.id)).length ?? 0);
+
+  if (started.length && first && left > 0)
+    return (
+      <section aria-labelledby="right-title" className={cn(widget, "h-full")} data-slot="right-box" data-kind="continue">
+        <h2 id="right-title" className={widgetTitle}>
+          Continue
+        </h2>
+        <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink">{titleOf(first.item).text}</p>
+        <p className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="steps-left">
+          {left} of {total} {total === 1 ? "step" : "steps"} left
+        </p>
+        <button type="button" onClick={() => onOpen(first.item.id)} className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[0.875rem] font-bold text-background active:scale-[0.98]" data-slot="continue">
+          Continue
+          <ArrowRight aria-hidden className="size-4" />
+        </button>
+      </section>
+    );
+
+  const week = feed.filter((i) => Date.parse(i.publishedAt) >= since);
+  const pool = week.length ? week : feed;
+  const top = (f: (i: FeedItem) => number) => [...pool].sort((a, b) => f(b) - f(a))[0];
+  const done = top((i) => i.reactions?.done ?? 0);
+  const read = top((i) => i.views ?? 0);
+  const lead = pickLead(feed, []);
+  const pick =
+    done && (done.reactions?.done ?? 0) > 0
+      ? { item: done, title: "Most done this week", n: done.reactions!.done, words: (n: number) => (n === 1 ? "person did this" : "people did this") }
+      : read && (read.views ?? 0) > 0
+        ? { item: read, title: "Most read this week", n: read.views ?? 0, words: (n: number) => (n === 1 ? "read" : "reads") }
+        : lead
+          ? { item: lead, title: "Newest to act on", n: 0, words: () => "" }
+          : null;
+  if (!pick) return <section aria-label="Most done this week" className={cn(widget, "h-full")} data-slot="right-box" />;
+  return (
+    <section aria-labelledby="right-title" className={cn(widget, "h-full")} data-slot="right-box" data-kind={pick.title}>
+      <h2 id="right-title" className={widgetTitle}>
+        {pick.title}
+      </h2>
+      <div className="mt-2 flex items-start gap-2.5">
+        {pick.item.logo && <CompanyAvatar organization={pick.item.logo.title} logo={pick.item.logo} size="sm" />}
+        <Link href={`/events/${pick.item.id}`} className="line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink hover:underline">
+          {titleOf(pick.item).text}
+        </Link>
+      </div>
+      {pick.n > 0 && (
+        <p className="mt-1.5 text-[0.8125rem] leading-[1.125rem] text-ink-3">
+          <span className="font-bold text-ink">
+            <RollingNumber value={pick.n} />
+          </span>{" "}
+          {pick.words(pick.n)}
+        </p>
+      )}
+      <div className="mt-auto pt-3">
+        <ActionButton item={pick.item} className="w-full" />
+      </div>
+    </section>
+  );
+}
+
+/* ══ Middle: You ══════════════════════════════════════════════════ */
 type BoardRow = { name: string; level: VerdictLevel | null; logo: Logo | null; href: string | null; handled: boolean };
 
 function VerdictMark({ level }: { level: VerdictLevel | null }) {
@@ -312,6 +509,154 @@ function VerdictMark({ level }: { level: VerdictLevel | null }) {
     >
       <Icon aria-hidden className="size-[11px]" strokeWidth={2.75} />
     </span>
+  );
+}
+
+const SHOWN = 8;
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+type YouProps = {
+  ready: boolean;
+  picking: boolean;
+  board: BoardRow[];
+  loading: boolean;
+  catalog: PickerName[];
+  has: (name: string) => boolean;
+  toggle: (entry: { name: string; key?: string | null }) => void;
+  onPick: () => void;
+  onDone: () => void;
+  signedIn: HomeSignedIn | null;
+  error: string | null;
+  open: number;
+  lead: LeadSteps | null;
+  leadItem: FeedItem | null;
+  onFinished: (item: FeedItem) => void;
+  onTick: () => void;
+  names: string[];
+};
+
+function YouWidget(p: YouProps) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const offered = useMemo(
+    () => (q ? p.catalog.filter((c) => c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q))) : p.catalog.filter((c) => c.logo)).slice(0, SHOWN),
+    [p.catalog, q],
+  );
+  const known = q && p.catalog.some((c) => c.name.toLowerCase() === q || c.aliases.some((a) => a.toLowerCase() === q));
+  const add = () => {
+    if (p.signedIn) p.toggle({ name: query.trim() });
+    else watch(query.trim());
+    setQuery("");
+  };
+  const [hello, setHello] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the reader's own clock
+  useEffect(() => setHello(greeting()), []);
+
+  const top = p.picking ? (
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="you-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+          What do you use?
+        </h2>
+        {p.board.length > 0 && (
+          <button type="button" onClick={p.onDone} className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[0.875rem] font-bold text-background" data-slot="picker-done">
+            Done · {p.board.length}
+          </button>
+        )}
+      </div>
+      <p className="mt-0.5 text-[0.875rem] leading-5 text-ink-3">Tap the apps, shops and banks you use. {p.signedIn ? "Kept on your account." : "Kept in this browser, no account needed."}</p>
+      <label className="mt-3 flex h-10 items-center gap-2 rounded-full border border-rule bg-background pr-1 pl-3.5 focus-within:border-ink">
+        <Search aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
+        <span className="sr-only">Find a company or app</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && q && !known) {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder="Search, or type a name"
+          maxLength={100}
+          className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-ink-3"
+        />
+        {q && (
+          <button type="button" onClick={() => setQuery("")} aria-label="Clear the search" className="grid size-8 place-items-center rounded-full text-ink-3 hover:text-ink">
+            <X aria-hidden className="size-4" />
+          </button>
+        )}
+      </label>
+      <ul className="mt-3 grid grid-cols-4 gap-1 sm:grid-cols-8" aria-label="Companies and apps">
+        {offered.map((c) => {
+          const on = p.has(c.name);
+          const row = p.board.find((r) => same(r.name, c.name));
+          return (
+            <li key={c.key}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => p.toggle({ name: c.name, key: c.catalogKey })}
+                className={cn("relative flex w-full min-w-0 flex-col items-center gap-1.5 rounded-[12px] border px-1 py-2.5 transition-colors duration-(--motion-fast)", on ? "border-ink" : "border-transparent hover:bg-[color-mix(in_srgb,var(--c-ink)_5%,transparent)]")}
+                data-slot="pick"
+              >
+                <span className="relative">
+                  <CompanyAvatar organization={c.name} logo={c.logo} />
+                  {on && <VerdictMark level={row?.level ?? null} />}
+                </span>
+                <span className="line-clamp-1 w-full text-center text-[0.75rem] leading-4 text-ink-2">{c.name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {q && !known && (
+        <button type="button" onClick={add} className="mt-2 inline-flex items-center gap-1.5 self-start text-[0.8125rem] leading-5 font-medium text-ink underline decoration-rule underline-offset-4" data-slot="add-typed">
+          <Plus aria-hidden className="size-3.5" />
+          Add &ldquo;{query.trim()}&rdquo;
+        </button>
+      )}
+    </>
+  ) : (
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="you-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink" data-slot="greeting">
+          {hello ?? "Your services"}
+        </h2>
+        <button type="button" onClick={p.onPick} className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+          Change
+        </button>
+      </div>
+      <ul className="mt-3 grid grid-cols-4 gap-1 sm:grid-cols-8" aria-label="Your services">
+        {p.board.slice(0, SHOWN).map((row) => (
+          <li key={row.name}>
+            <ServiceTile row={row} />
+          </li>
+        ))}
+      </ul>
+      {p.board.length > SHOWN && (
+        <Link href="/my-services" className="mt-1 self-start text-[0.8125rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+          All {p.board.length}
+        </Link>
+      )}
+    </>
+  );
+
+  return (
+    <section aria-labelledby="you-title" className={cn(widget, "h-full")} data-slot="you-box" data-mode={p.picking ? "picker" : "board"}>
+      {top}
+      <div className="mt-auto border-t border-rule pt-4" data-slot="you-next">
+        <NextStep {...p} />
+      </div>
+      <p role="status" className="mt-2 text-[0.8125rem] leading-5 text-red-ink empty:hidden">
+        {p.error ?? ""}
+      </p>
+    </section>
   );
 }
 
@@ -339,295 +684,79 @@ function ServiceTile({ row }: { row: BoardRow }) {
   );
 }
 
-const SHOWN = 8;
-
-function ServicesBox({
-  picking,
-  ready,
-  board,
-  loading,
-  catalog,
-  has,
-  toggle,
-  onPick,
-  onDone,
-  signedIn,
-  error,
-}: {
-  picking: boolean;
-  ready: boolean;
-  board: BoardRow[];
-  loading: boolean;
-  catalog: PickerName[];
-  has: (name: string) => boolean;
-  toggle: (entry: { name: string; key?: string | null }) => void;
-  onPick: () => void;
-  onDone: () => void;
-  signedIn: boolean;
-  error: string | null;
-}) {
-  const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const offered = useMemo(() => {
-    if (q) return catalog.filter((c) => c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q))).slice(0, SHOWN);
-    // before a search, the everyday brands the page puts first, each with its real logo
-    return catalog.filter((c) => c.logo).slice(0, SHOWN);
-  }, [catalog, q]);
-  const known = q && catalog.some((c) => c.name.toLowerCase() === q || c.aliases.some((a) => a.toLowerCase() === q));
-  const asking = board.filter((r) => r.level === "act_now" || r.level === "worth_checking").length;
-
-  if (!ready) return <section aria-label="Your services" className={box} data-slot="services-box" />;
-
-  if (picking)
+/** The one open step for the reader, ticked in place. */
+function NextStep(p: YouProps) {
+  const id = p.lead?.id ?? null;
+  const { ticks, set, error } = useTicks(id, p.lead?.done ?? null, p.signedIn?.csrf ?? null);
+  const quiet = "flex items-center gap-3 text-[0.9375rem] leading-[1.375rem] text-ink-2";
+  const ghost = <span aria-hidden className="size-10 flex-none rounded-[12px] border-[1.5px] border-dashed border-rule" />;
+  if (!p.names.length)
     return (
-      <section aria-labelledby="services-title" className={box} data-slot="services-box" data-mode="picker">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="services-title" className={boxTitle}>
-            What do you use?
-          </h2>
-          {board.length > 0 && (
-            <button type="button" onClick={onDone} className="text-[0.8125rem] leading-5 font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="picker-done">
-              Done, {board.length} chosen
-            </button>
-          )}
-        </div>
-        <p className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3">
-          Tap the ones you use. {signedIn ? "Kept on your account." : "Kept in this browser, no account needed."}
-        </p>
-        <label className="mt-3 flex h-10 items-center gap-2 rounded-full border border-rule bg-background pr-1 pl-3.5 focus-within:border-ink">
-          <Search aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
-          <span className="sr-only">Find a company or app</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && q && !known) {
-                e.preventDefault();
-                if (signedIn) toggle({ name: query.trim() });
-                else watch(query.trim());
-                setQuery("");
-              }
-            }}
-            placeholder="Search, or type a name"
-            maxLength={100}
-            className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-ink-3"
-          />
-          {q && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear the search" className="grid size-8 place-items-center rounded-full text-ink-3 hover:text-ink">
-              <X aria-hidden className="size-4" />
-            </button>
-          )}
-        </label>
-        <ul className="mt-3 grid grid-cols-4 gap-1" aria-label="Companies and apps">
-          {offered.map((c) => {
-            const on = has(c.name);
-            const row = board.find((r) => same(r.name, c.name));
-            return (
-              <li key={c.key}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle({ name: c.name, key: c.catalogKey })}
-                  className={cn(
-                    "relative flex w-full min-w-0 flex-col items-center gap-1.5 rounded-[12px] border px-1 py-2.5 transition-colors duration-(--motion-fast)",
-                    on ? "border-ink" : "border-transparent hover:bg-[color-mix(in_srgb,var(--c-ink)_5%,transparent)]",
-                  )}
-                  data-slot="pick"
-                >
-                  <span className="relative">
-                    <CompanyAvatar organization={c.name} logo={c.logo} />
-                    {on && <VerdictMark level={row?.level ?? null} />}
-                  </span>
-                  <span className="line-clamp-1 w-full text-center text-[0.75rem] leading-4 text-ink-2">{c.name}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {q && !known && (
-          <button
-            type="button"
-            onClick={() => {
-              if (signedIn) toggle({ name: query.trim() });
-              else watch(query.trim());
-              setQuery("");
-            }}
-            className="mt-2 inline-flex items-center gap-1.5 self-start text-[0.8125rem] leading-5 font-medium text-ink underline decoration-rule underline-offset-4"
-            data-slot="add-typed"
-          >
-            <Plus aria-hidden className="size-3.5" />
-            Add &ldquo;{query.trim()}&rdquo;
-          </button>
-        )}
-        <p role="status" className="mt-2 text-[0.8125rem] leading-5 text-red-ink empty:hidden">
-          {error ?? ""}
-        </p>
-      </section>
-    );
-
-  return (
-    <section aria-labelledby="services-title" className={box} data-slot="services-box" data-mode="board">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="services-title" className={boxTitle}>
-          Your services
-        </h2>
-        <button type="button" onClick={onPick} className="text-[0.8125rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
-          Change
-        </button>
-      </div>
-      <p className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" aria-live="polite" data-slot="services-summary">
-        {loading
-          ? "Checking our log…"
-          : asking === 0
-            ? "Nothing in our log asks anything of their customers right now."
-            : `${asking} of ${board.length} ${asking === 1 ? "has an incident that asks" : "have incidents that ask"} something of customers.`}
+      <p className={quiet} data-slot="next-empty">
+        {ghost}
+        Pick two or three. Your next step and what is open for you fill in here.
       </p>
-      <ul className="mt-3 grid grid-cols-4 gap-1" aria-label="Your services">
-        {board.slice(0, SHOWN).map((row) => (
-          <li key={row.name}>
-            <ServiceTile row={row} />
-          </li>
-        ))}
-      </ul>
-      {board.length > SHOWN && (
-        <Link href="/my-services" className="mt-2 self-start text-[0.8125rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
-          All {board.length} services
-        </Link>
-      )}
-    </section>
-  );
-}
-
-/* ══ 2. Your next step ════════════════════════════════════════════ */
-function NextStepBox({
-  names,
-  loading,
-  lead,
-  signedIn,
-  onAllDone,
-  handled,
-}: {
-  names: string[];
-  loading: boolean;
-  lead: { steps: LeadSteps; item: FeedItem | null } | null;
-  signedIn: HomeSignedIn | null;
-  onAllDone: (item: FeedItem) => void;
-  handled: string[];
-}) {
-  const id = lead?.steps.id ?? null;
-  const [done, setDone] = useState<{ id: string | null; list: string[] }>({ id: null, list: [] });
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!id) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the ticks are this browser's, or the account's as sent
-    setDone({ id, list: signedIn ? (lead?.steps.done ?? []) : readList(`compromised:steps:${id}`) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per incident
-  }, [id]);
-  const ticks = done.id === id ? done.list : [];
-
-  const tick = async (step: string, on: boolean) => {
-    if (!id || !lead) return;
-    const next = on ? [...new Set([...ticks, step])] : ticks.filter((s) => s !== step);
-    setDone({ id, list: next });
-    setError(null);
-    if (signedIn) {
-      const response = await fetch("/api/engage", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: on ? "tick" : "untick", event: Number(id), step, csrf: signedIn.csrf }),
-      }).catch(() => null);
-      if (!response?.ok) {
-        setDone({ id, list: ticks });
-        return setError("That did not save. Please try again in a moment.");
-      }
-    } else writeList(`compromised:steps:${id}`, next);
-    if (lead.item && lead.steps.steps.every((s) => next.includes(s.id)) && !handled.includes(lead.item.id)) onAllDone(lead.item);
-  };
-
-  const heading = (
-    <h2 id="next-title" className={boxTitle}>
-      Your next step
-    </h2>
-  );
-  if (!names.length || loading || !lead || !lead.item)
-    return (
-      <section aria-labelledby="next-title" className={box} data-slot="next-box">
-        {heading}
-        <div className="mt-auto flex items-start gap-3 pt-5" data-slot="next-empty">
-          <span aria-hidden className="size-10 flex-none rounded-[12px] border-[1.5px] border-dashed border-rule" />
-          <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
-            {!names.length
-              ? "Pick what you use. The one thing worth doing next shows here."
-              : loading
-                ? "Checking our log…"
-                : "Nothing in our log asks anything of your services' customers right now."}
-          </p>
-        </div>
-      </section>
     );
-
-  const steps = lead.steps.steps;
+  if (p.loading)
+    return (
+      <p className={quiet} data-slot="next-empty">
+        {ghost}
+        Checking our log…
+      </p>
+    );
+  if (!p.lead || !p.leadItem)
+    return (
+      <p className={quiet} data-slot="next-empty">
+        {ghost}
+        No open steps on incidents that name your services.
+      </p>
+    );
+  const steps = p.lead.steps;
   const nextIndex = steps.findIndex((s) => !ticks.includes(s.id));
   const step = nextIndex >= 0 ? steps[nextIndex] : null;
+  const leadItem = p.leadItem;
   return (
-    <section aria-labelledby="next-title" className={box} data-slot="next-box">
-      <div className="flex items-baseline justify-between gap-3">
-        {heading}
-        <span className="text-[0.8125rem] leading-5 text-ink-3 tabular">
-          {step ? `${nextIndex + 1} of ${steps.length}` : `${steps.length} of ${steps.length}`}
+    <div data-slot="next-box">
+      <p className="flex items-baseline justify-between gap-3 text-[0.8125rem] leading-[1.125rem] text-ink-3">
+        <span>
+          <span className="font-bold text-ink">Open for you: {p.open}</span> · next step
         </span>
-      </div>
-      <Link href={`/events/${lead.item.id}`} className="mt-1 line-clamp-2 text-[0.8125rem] leading-[1.125rem] text-ink-3 hover:text-ink hover:underline" data-slot="next-incident">
-        {plainOf(lead.item)?.text ?? lead.item.headline}
-      </Link>
+        <span className="tabular">{step ? `${nextIndex + 1} of ${steps.length}` : `${steps.length} of ${steps.length}`}</span>
+      </p>
       {step ? (
-        <div key={step.id} className="next-step mt-auto flex items-start gap-3 pt-5" data-slot="next-step">
-          <CheckKey checked={false} onChange={(on) => tick(step.id, on)} label={`Done: ${step.title}`} />
+        <div key={step.id} className="next-step mt-2 flex items-start gap-3" data-slot="next-step">
+          <CheckKey
+            checked={false}
+            label={`Done: ${step.title}`}
+            onChange={async (on) => {
+              const after = await set(step.id, on);
+              p.onTick();
+              if (steps.every((s) => after.includes(s.id))) p.onFinished(leadItem);
+            }}
+          />
           <div className="min-w-0">
-            <p className="text-[1.0625rem] leading-6 font-bold text-ink">{step.title}</p>
-            <p className="mt-0.5 text-[0.8125rem] leading-[1.125rem] text-ink-3">
+            <p className="text-[1.1875rem] leading-[1.5rem] font-bold text-ink">{step.title}</p>
+            <p className="mt-0.5 line-clamp-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="next-incident">
               {step.effort}
               {step.doneBy > 0 && ` · ${count(step.doneBy)} ${step.doneBy === 1 ? "person has" : "people have"} done this`}
+              {" · "}
+              <Link href={`/events/${leadItem.id}`} className="hover:text-ink hover:underline">
+                {titleOf(leadItem).text}
+              </Link>
             </p>
           </div>
         </div>
       ) : (
-        <div className="next-step mt-auto flex items-start gap-3 pt-5" data-slot="next-step">
-          <CheckKey checked onChange={() => tick(steps.at(-1)!.id, false)} label="Every step is done. Untick the last one" />
+        <div className="next-step mt-2 flex items-center gap-3" data-slot="next-step">
+          <CheckKey checked onChange={() => void set(steps.at(-1)!.id, false)} label="Every step is done. Untick the last one" />
           <p className="text-[1.0625rem] leading-6 font-bold text-ink">Every step is done.</p>
         </div>
       )}
-      <p role="status" className="mt-2 text-[0.8125rem] leading-5 text-red-ink empty:hidden">
-        {error ?? ""}
-      </p>
-    </section>
-  );
-}
-
-/* ══ 3. This week ═════════════════════════════════════════════════ */
-function WeekBox({ names, loading, mineThisWeek, week }: { names: string[]; loading: boolean; mineThisWeek: number; week: { total: number; places: { lat: number; lon: number }[] } }) {
-  const forMine = names.length > 0;
-  const n = forMine ? (loading ? 0 : mineThisWeek) : week.total;
-  return (
-    <section aria-labelledby="week-title" className={cn(box, "relative overflow-hidden md:col-span-2 xl:col-span-1")} data-slot="week-box">
-      <h2 id="week-title" className={boxTitle}>
-        This week
-      </h2>
-      <div className="mt-2 flex flex-1 items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[2.75rem] leading-none font-bold tracking-[-0.03em] text-ink" data-slot="week-count">
-            <RollingNumber value={n} />
-          </p>
-          <p className="mt-2 text-[0.875rem] leading-5 text-ink-2">
-            {forMine ? (loading ? "Checking…" : "new for your services") : "new in the log"}
-          </p>
-        </div>
-        <div style={{ ["--glb-mark" as string]: "var(--c-evidence, #3456a3)" }} className="flex-none">
-          <WeekGlobe size={132} places={week.places} label={`A turning globe with a mark for each place where this week's ${week.places.length} placed organisations are based`} />
-        </div>
-      </div>
-      {week.places.length > 0 && <p className="mt-2 text-[0.75rem] leading-4 text-ink-3">Dots mark where they are based.</p>}
-    </section>
+      {error && (
+        <p role="status" className="mt-2 text-[0.8125rem] leading-5 text-red-ink">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

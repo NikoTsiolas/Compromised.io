@@ -121,8 +121,8 @@ test("a link opened in another browser asks for the address it was sent to", asy
 
 test("the site stays readable signed out, and the menu offers sign-in calmly", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Latest" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "For your services" })).toHaveCount(0);
+  await expect(page.locator("[data-slot=hero]")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^For your services/ })).toHaveCount(0);
   await page.goto("/my-services");
   await expect(page.getByRole("link", { name: "Sign in to keep them on every device" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/sign-in");
@@ -144,11 +144,11 @@ test("signed in with services, the first page leads with the reader's own feed",
     await expect(page.getByRole("list", { name: "Your services", exact: true })).toContainText(name);
   }
 
-  // The Home prototype (2026-12-03): the first box shows the account's services, and the stories
-  // for them say which of the reader's services they touch.
+  // The Home prototype (2026-12-03): the middle widget shows the account's services, and a row
+  // holds the incidents that name them.
   await page.goto("/");
-  const services = page.locator("[data-slot=services-box]");
+  const services = page.locator("[data-slot=you-box]");
   await expect(services).toHaveAttribute("data-mode", "board");
   for (const name of CURATED) await expect(services.getByRole("list", { name: "Your services" })).toContainText(name);
-  await expect(page.getByRole("region", { name: "For your services this week", exact: true })).toBeVisible();
+  await expect(page.locator("[data-slot=row][data-row=mine]")).toBeVisible();
 });
