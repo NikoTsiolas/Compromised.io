@@ -42,7 +42,8 @@ MAX_CLIENTS = 50_000
 UNLIMITED_PATHS = frozenset({"/healthz"})
 SIGN_IN_PATH = "/v1/auth/links"
 ENGAGEMENT_PATH = re.compile(
-    r"^/v1/(?:events/\d+/(?:view|reactions/[a-z_]+|steps/[a-z0-9-]+)|shares)$"
+    r"^/v1/(?:events/\d+/(?:view|reactions/[a-z_]+|steps/[a-z0-9-]+|comments)|shares"
+    r"|comments/\d+(?:/report)?)$"
 )
 REFUSED = "Too many requests. Please wait a moment and try again."
 

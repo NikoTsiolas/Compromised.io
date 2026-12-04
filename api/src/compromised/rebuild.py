@@ -10,7 +10,7 @@ schema, which is dropped afterwards. The stored records are never changed: they 
 between incidents, as the regroup moves them.
 
 Each new group keeps the stored incident that already holds most of its records (the earliest on
-a tie), so its address, views, reactions, ticked steps, share links, alert and team-post history
+a tie), so its address, views, reactions, ticked steps, share links, comments, alert and team-post history
 and reports stay where readers left them. Records leaving it start or join the incident their new
 group keeps. An incident left empty is deleted and redirects to where its records went, and what
 readers attached to it moves there too (storage.delete_event_if_empty). What readers attached to
@@ -142,7 +142,7 @@ def describe(conn: psycopg.Connection, found: Plan) -> list[str]:
             lines.append(f"  {len(g.records)} record(s) {where}")
         lines.append(
             f"  what readers attached to event {event_id} (views, reactions, ticked steps,"
-            " shares, alerts, team posts, reports) stays with the part that keeps it"
+            " shares, comments, alerts, team posts, reports) stays with the part that keeps it"
         )
     for g in found.joins():
         others = [e for e in g.from_events if e != g.keeps]
@@ -151,7 +151,7 @@ def describe(conn: psycopg.Connection, found: Plan) -> list[str]:
             + ", ".join(f"{e} ({title(e)})" for e in others)
         )
         lines.append(
-            "  what readers attached to the joined events moves into it (an alert or team post"
+            "  what readers attached to the joined events (comments included) moves into it (an alert or team post"
             " already made for it at the same level is kept instead of the joined one's)"
         )
     return lines

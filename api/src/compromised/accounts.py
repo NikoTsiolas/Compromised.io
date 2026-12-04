@@ -28,7 +28,7 @@ from datetime import datetime, timedelta
 import psycopg
 from psycopg.rows import dict_row
 
-from compromised import catalog, matching, storage
+from compromised import catalog, comments, matching, storage
 from compromised.mail import Message
 from compromised.records import EventPage
 from compromised.storage import search as search_storage
@@ -536,6 +536,7 @@ def export(conn: psycopg.Connection, session: Session, now: datetime) -> dict:
         "reactions": storage.account_reactions(conn, session.account_id),
         "steps_done": storage.account_progress_rows(conn, session.account_id),
         "shares": storage.account_shares(conn, session.account_id),
+        "comments": comments.export(conn, session.account_id),
         **_email_and_teams(conn, session.account_id),
     }
 
@@ -549,8 +550,8 @@ def _email_and_teams(conn: psycopg.Connection, account_id: int) -> dict:
 
 def delete_account(conn: psycopg.Connection, session: Session) -> None:
     """Remove the account: its address, display name, services, sessions, reactions, ticked
-    steps, share links and outstanding sign-in links (all but the links go with the account
-    row), its email preferences and alerts, and its team memberships (a team it owned alone
+    steps, share links, comments and the reports it made, and outstanding sign-in links (all
+    but the links go with the account row), its email preferences and alerts, and its team memberships (a team it owned alone
     passes to the member who joined earliest, or is deleted with no member left:
     teams.before_account_deleted).
     """

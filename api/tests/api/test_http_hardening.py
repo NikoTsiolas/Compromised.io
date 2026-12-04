@@ -73,6 +73,10 @@ ACCOUNT_ROUTES = [
     ("GET", "/v1/account/progress"),
     ("PUT", "/v1/account/display-name"),
     ("POST", "/v1/shares"),
+    # Comments (docs/api-comments.md): posting, reporting and deleting are about one reader.
+    ("POST", "/v1/events/{event_id}/comments"),
+    ("POST", "/v1/comments/{comment_id}/report"),
+    ("DELETE", "/v1/comments/{comment_id}"),
 ]
 
 
@@ -122,7 +126,9 @@ def test_every_route_is_covered_by_the_caching_table(client):
         {p.split("?")[0] for _, p, _ in CACHING}
         | {p for _, p in ACCOUNT_ROUTES}
         | {p for _, p in EMAIL_AND_TEAM_ROUTES}
-        | {"/v1/events/{event_id}", "/v1/reports"}
+        # Need a stored incident; their caching is checked in their own suites
+        # (test_comments: public for 60 s signed out, no-store signed in).
+        | {"/v1/events/{event_id}", "/v1/reports", "/v1/events/{event_id}/comments"}
         # no-store, checked in test_engagement.py and test_for_you.py
         | {"/v1/events/{event_id}/view", "/v1/feed/for-services"}
         # public: the reaction list for an hour, a share link for a minute (test_shares.py)
@@ -146,6 +152,7 @@ def test_no_account_answer_is_ever_cached(client, method, path):
         path.replace("{session_id}", "00000000-0000-4000-8000-000000000000")
         .replace("{service_id}", "00000000-0000-4000-8000-000000000000")
         .replace("{event_id}", "1")
+        .replace("{comment_id}", "1")
     )
     response = client.request(method, path, json={} if method in ("POST", "PUT") else None)
 

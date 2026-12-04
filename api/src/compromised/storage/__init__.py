@@ -304,7 +304,7 @@ def set_record_event(conn: psycopg.Connection, record_id: int, event_id: int) ->
 
 def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | None = None) -> bool:
     """Delete an event left without records. Its views, reactions, ticked steps, share links,
-    alert and team-post history and reports move to ``into`` (the event its records joined), so
+    comments, alert and team-post history and reports move to ``into`` (the event its records joined), so
     regrouping never loses them."""
     empty = conn.execute(
         "select not exists (select 1 from source_records where event_id = %s)", (event_id,)
@@ -328,6 +328,7 @@ def delete_event_if_empty(conn: psycopg.Connection, event_id: int, into: int | N
             (into, event_id),
         )
         conn.execute("update shares set event_id = %s where event_id = %s", (into, event_id))
+        conn.execute("update comments set event_id = %s where event_id = %s", (into, event_id))
         conn.execute("update reports set event_id = %s where event_id = %s", (into, event_id))
         # An alert or team post already made for the surviving incident at that level stays the
         # one on record; the other is dropped with the emptied incident (nothing is re-sent).

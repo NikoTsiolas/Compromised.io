@@ -38,6 +38,7 @@ def test_a_reader_exports_everything_stored_about_their_account(api, mail_dir):
         "reactions",
         "steps_done",
         "shares",
+        "comments",
         "email",
         "teams",
     }
