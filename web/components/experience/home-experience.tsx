@@ -17,16 +17,15 @@
 // signed-out reader's in this browser. "Done" and "Got it" are kept in this browser. The
 // incidents touching the services come from /api/for-you, which stores nothing. Never says a
 // reader is safe or hit. Every incident appears once on the page.
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ActContext, verbFor, type Act } from "@/components/experience/act";
 import { FeedCard, FeedRow } from "@/components/experience/feed-card";
 import { FixBoard } from "@/components/experience/fix-board";
 import { SectionHead } from "@/components/experience/section-head";
-import { CountInstrument, GlobeInstrument, YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
+import { GlobeInstrument, WeekStrip, YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
 import { ShareSheet } from "@/components/experience/share-sheet";
 import { readTicks, StepsSheet } from "@/components/experience/steps-sheet";
 import { Featured, Poster } from "@/components/experience/tile";
@@ -34,7 +33,7 @@ import type { PickerName } from "@/components/services/picker";
 import type { VerdictLevel } from "@/lib/api";
 import type { Service } from "@/lib/account";
 import type { FeedItem, Logo } from "@/lib/feed";
-import { BRAND } from "@/lib/brand";
+import { THEMES as SITE_THEMES } from "@/lib/nav";
 import { photoOf } from "@/lib/post";
 import { toggleWatch, useWatchlist } from "@/lib/watchlist";
 import type { LeadSteps } from "@/lib/your-home";
@@ -324,7 +323,6 @@ export function HomeExperience({
 
   // the featured incident: the reader's own most pressing open one with a picture, else the log's
   const hero = (names.length ? pickLead(items.filter((i) => photoOf(i)), handled) : undefined) ?? featured(feed, handled, catalog);
-  const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : hero.verdict && ASKS(hero.verdict.level) ? "Asks something of its customers" : "Featured") : "";
   const rows = rowsOf({ mine: items, pool, skip: hero ? [hero.id] : [] });
   const inRows = new Set([hero?.id, ...rows.flatMap((r) => r.items.map((i) => i.id))].filter(Boolean) as string[]);
   // a picture-less incident is led by its real logo: the catalog's when the API sent none
@@ -361,99 +359,116 @@ export function HomeExperience({
 
   const leadItem = current?.lead ? (items.find((i) => i.id === current.lead!.id) ?? null) : null;
 
-  // the log's own day, in UTC like its timestamps (the page's clock is read once per request)
-  const dateline = `${new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, UTC`;
+  // a second picture story for their later feature unit: the most pressing one left over
+  const second = pool
+    .filter((i) => photoOf(i) && !shown.has(i.id))
+    .sort((x, y) => ORDER[x.verdict?.level ?? "no_action"] - ORDER[y.verdict?.level ?? "no_action"] || Date.parse(y.publishedAt) - Date.parse(x.publishedAt))[0];
+  const latest = stream.filter((i) => i.id !== second?.id);
+  const wrap = "px-6 max-[359px]:px-3 lg:px-16";
 
   return (
     <ActContext.Provider value={act}>
-      <div className="flex flex-col gap-14 pb-8 sm:gap-20" data-slot="home">
-        {/* the dateline under the masthead: a rule that draws once, the date and the week in data */}
-        <div className="-mb-6 sm:-mb-10">
-          <hr className="rule-draw border-rule" />
-          <p className="data flex justify-between gap-4 py-2.5 text-[0.75rem] text-ink-2" data-slot="dateline">
-            <span>{dateline}</span>
-            <span className="max-sm:hidden">{BRAND.tagline}</span>
-          </p>
-          <hr className="border-rule" />
-        </div>
-
-        {/* the instruments: three columns divided by hairlines, no boxes */}
-        <section aria-label="At a glance" className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,2.5fr)] lg:gap-0" data-slot="widgets">
-          <div className="col-span-2 lg:order-2 lg:col-span-1 lg:border-x lg:border-rule lg:px-10">
-            <YouInstrument
-              picking={picking || firstVisit || !names.length}
-              board={board}
-              loading={loading}
-              catalog={catalog}
-              has={has}
-              toggle={toggleService}
-              onPick={() => setPicking(true)}
-              onDone={() => {
-                setPicking(false);
-                setFirstVisit(false);
-              }}
-              signedIn={signedIn}
-              error={error}
-              open={open.length}
-              lead={current?.lead ?? null}
-              leadItem={leadItem}
-              onFinished={(item) => {
-                markDone(item, true);
-                setTouched((n) => n + 1);
-              }}
-              onTick={() => setTouched((n) => n + 1)}
-              names={names}
-              started={started.filter((id) => !handled.includes(id))}
-              onContinue={setSheet}
-            />
-          </div>
-          <div className="lg:order-1 lg:pr-10">
-            <GlobeInstrument places={week.places} />
-          </div>
-          <div className="lg:order-3 lg:pl-10">
-            <CountInstrument total={week.total} mine={names.length ? (loading ? null : mineThisWeek) : null} />
-          </div>
-        </section>
-
+      <div className="flex flex-col" data-slot="home">
+        {/* their lead story: words centred left, the 2:3 picture right */}
         {hero && (
-          <section aria-label="Featured" className="border-t border-rule pt-8 sm:pt-10">
-            <Featured item={hero} note={heroNote} />
+          <section aria-label="Featured" className="pt-12 pb-6 lg:py-6">
+            <Featured item={hero} note="lead" />
           </section>
         )}
 
-        {rows.map((row) => (
-          <Row key={row.id} id={row.id} title={row.title} line={row.line} href={row.href} count={row.items.length}>
-            {row.items.map((item) => (
-              <li key={item.id} className="w-[76vw] max-w-[300px] flex-none snap-start border-rule sm:w-[280px] sm:border-r sm:pr-6 sm:last:border-r-0">
-                <Poster item={item} />
+        {/* their section navigation, centred under the lead */}
+        <nav aria-label="Sections" className="border-t border-(--ny-rule)">
+          <ul className={`${wrap} ny-ui flex flex-wrap items-center justify-center gap-x-4 gap-y-2 py-4 text-[12px] leading-[15px] text-(--ny-ink)`}>
+            {SECTIONS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:underline">
+                  {l.label}
+                </Link>
               </li>
             ))}
-          </Row>
+          </ul>
+        </nav>
+
+        {/* their one-line "Support …" strip: here the week */}
+        <div className={wrap}>
+          <WeekStrip total={week.total} places={week.places} mine={names.length ? (loading ? null : mineThisWeek) : null} />
+        </div>
+
+        {rows[0] && <Row {...rows[0]} count={rows[0].items.length} wrap={wrap} />}
+
+        {/* their full-width #F6F4EF band ("The Year's Essential Reads"): here the reader's own
+            module, the globe in the illustration's place, the picker or their services and the
+            next step in the words' place */}
+        <div className={`${wrap} mt-12`}>
+          <section id="services" aria-label="Your services" className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] items-center gap-10 bg-(--ny-band) px-6 py-10 max-[359px]:px-3 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-14" data-slot="widgets">
+            <GlobeInstrument places={week.places} />
+            <div className="mx-auto w-full max-w-[560px]">
+              <YouInstrument
+                picking={picking || firstVisit || !names.length}
+                board={board}
+                loading={loading}
+                catalog={catalog}
+                has={has}
+                toggle={toggleService}
+                onPick={() => setPicking(true)}
+                onDone={() => {
+                  setPicking(false);
+                  setFirstVisit(false);
+                }}
+                signedIn={signedIn}
+                error={error}
+                open={open.length}
+                lead={current?.lead ?? null}
+                leadItem={leadItem}
+                onFinished={(item) => {
+                  markDone(item, true);
+                  setTouched((n) => n + 1);
+                }}
+                onTick={() => setTouched((n) => n + 1)}
+                names={names}
+                started={started.filter((id) => !handled.includes(id))}
+                onContinue={setSheet}
+              />
+            </div>
+          </section>
+        </div>
+
+        {rows[1] && <Row {...rows[1]} count={rows[1].items.length} wrap={wrap} />}
+
+        {/* their later feature unit: the picture square, on the left */}
+        {second && (
+          <section aria-label="Also featured" className={`${wrap} mt-12 border-t border-(--ny-rule) pt-12`}>
+            <Featured item={second} note="feature" flip square />
+          </section>
+        )}
+
+        {rows.slice(2).map((row) => (
+          <Row key={row.id} {...row} count={row.items.length} wrap={wrap} />
         ))}
 
-        {fixes.length > 0 && <FixBoard items={fixes} />}
+        {/* their black band: here the updates to make today */}
+        {fixes.length > 0 && (
+          <div className={`${wrap} mt-12`}>
+            <FixBoard items={fixes} />
+          </div>
+        )}
 
-        {stream.length > 0 && (
-          <section aria-labelledby="feed-title">
-            <SectionHead
-              id="feed-title"
-              title="The latest"
-              line="The rest of the log, newest first, each with the thing to do about it."
-              count={`${stream.length} incidents`}
-              aside={
-                <Link href="/everything" className="inline-flex h-10 items-center gap-1.5 text-[0.875rem] font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="see-everything">
-                  The whole log
-                  <ArrowRight aria-hidden className="size-4" />
-                </Link>
-              }
-            />
-            <ol className="reading mx-auto flex w-full max-w-[1000px] flex-col" data-slot="feed">
-              {stream.map((item) => (
-                <li key={item.id} className="border-b border-rule py-9 last:border-b-0">
+        {/* their "The Latest": the rest of the log */}
+        {latest.length > 0 && (
+          <section aria-labelledby="feed-title" className={`${wrap} mt-12`}>
+            <SectionHead id="feed-title" title="The latest" line="The rest of the log, newest first." />
+            <ol className="mx-auto flex w-full max-w-[1000px] flex-col" data-slot="feed">
+              {latest.map((item) => (
+                <li key={item.id} className="border-b border-(--ny-rule) py-8 first:pt-0 last:border-b-0">
                   {photoOf(item) ? <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} /> : <FeedRow item={marked(item)} canRespond={Boolean(signedIn)} respond={respondUseful} />}
                 </li>
               ))}
             </ol>
+            <p className="mt-8 text-center">
+              <Link href="/everything" className="ny-pill" data-slot="see-everything">
+                More incidents
+              </Link>
+            </p>
           </section>
         )}
       </div>
@@ -471,41 +486,53 @@ export function HomeExperience({
   );
 }
 
+/** Their section navigation's places, as Compromised has them. */
+const SECTIONS = [{ href: "/everything", label: "The latest" }, ...SITE_THEMES.map((t) => ({ href: `/t/${t.id}`, label: t.label })), { href: "/my-services", label: "My services" }, { href: "/trends", label: "Trends" }, { href: "/terminology", label: "Terminology" }, { href: "/about", label: "About" }];
+
 const followName = (item: FeedItem) => item.victims?.[0]?.name ?? item.organization ?? null;
 
-/* ══ A sideways row of cards, under a ruled head ═════════════════════ */
-function Row({ id, title, line, href, count: n, children }: { id: string; title: string; line: string; href: string; count: number; children: ReactNode }) {
+/* ══ Their carousel row ("Today's Mix"): a ruled head, columns of 283px split by hairlines,
+   scroll-snap, and the dots under it that say (and move to) which part is showing ═══ */
+function Row({ id, title, line, items, wrap }: { id: string; title: string; line: string; href: string; items: FeedItem[]; count: number; wrap: string }) {
   const list = useRef<HTMLUListElement>(null);
   const still = useReducedMotion();
-  const page = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.8, behavior: still ? "auto" : "smooth" });
-  const arrow = "grid size-10 place-items-center rounded-[2px] border border-rule text-ink hover:border-ink";
-  const spring = still ? { duration: 0 } : ({ type: "spring", stiffness: 520, damping: 24 } as const);
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(1);
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const measure = () => {
+      setPages(Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05)));
+      setPage(Math.round(el.scrollLeft / el.clientWidth));
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [items.length]);
+  const go = (n: number) => list.current?.scrollTo({ left: n * list.current.clientWidth, behavior: still ? "auto" : "smooth" });
   return (
-    <section aria-labelledby={`row-${id}`} className="row" data-slot="row" data-row={id}>
-      <SectionHead
-        id={`row-${id}`}
-        title={title}
-        line={line}
-        count={`${n} ${n === 1 ? "incident" : "incidents"}`}
-        aside={
-          <>
-            <div className="row-arrows flex items-center gap-1.5 max-sm:hidden">
-              <motion.button type="button" whileTap={{ scale: 0.88 }} transition={spring} onClick={() => page(-1)} aria-label={`Back in ${title}`} className={arrow}>
-                <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
-              </motion.button>
-              <motion.button type="button" whileTap={{ scale: 0.88 }} transition={spring} onClick={() => page(1)} aria-label={`More in ${title}`} className={arrow}>
-                <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-              </motion.button>
-            </div>
-            <Link href={href} className="ml-1 inline-flex h-10 items-center text-[0.875rem] font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
-              See all
-            </Link>
-          </>
-        }
-      />
-      <ul ref={list} className="strip strip-in mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2" aria-label={title}>
-        {children}
+    <section aria-labelledby={`row-${id}`} className={`${wrap} row mt-12`} data-slot="row" data-row={id}>
+      <SectionHead id={`row-${id}`} title={title} line={line} />
+      <ul ref={list} className="ny-strip -mr-6 flex snap-x snap-mandatory overflow-x-auto pr-6 lg:-mr-16 lg:pr-16" aria-label={title}>
+        {items.map((item) => (
+          <li key={item.id} className="w-[78vw] max-w-[315px] flex-none snap-start border-l border-(--ny-rule) px-4 first:border-l-0 first:pl-0 sm:w-[315px]">
+            <Poster item={item} />
+          </li>
+        ))}
       </ul>
+      {pages > 1 && (
+        <div className="mt-8 flex justify-center gap-4" aria-label={`Parts of ${title}`} role="group">
+          {Array.from({ length: pages }, (_, n) => (
+            <button key={n} type="button" onClick={() => go(n)} aria-label={`Part ${n + 1} of ${pages}`} aria-current={n === page || undefined} className="grid size-6 place-items-center">
+              <span className={`size-2 rounded-full ${n === page ? "bg-(--ny-ink)" : "bg-(--ny-dot)"}`} />
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

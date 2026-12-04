@@ -184,7 +184,7 @@ test("the theme switch moves between light and dark and is remembered", async ({
   await expect(html).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   // In the dark, black (no #3D0000 desk on Home: no colour is the fill of a block).
-  expect(await grounds()).toEqual({ ground: "rgb(0, 0, 0)" });
+  expect(await grounds()).toEqual({ ground: "rgb(18, 18, 18)" });
 
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);

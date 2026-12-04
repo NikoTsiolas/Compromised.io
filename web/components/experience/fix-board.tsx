@@ -1,22 +1,21 @@
 "use client";
-// "Fix these today" on Home (the home rebuild, 2026-12-03; set in two ruled columns after The New
-// Yorker's lists): the incidents with no picture that ask
-// customers to do something, mostly an update to software people use every day (Chrome, Apple's
-// systems, Office, WordPress). Set in type as a board, not as tiles: the product's real logo, its
-// name large, one plain line and its one action. Marking one done strikes its name and stamps it
-// "Handled"; when every one is done the board says so (the owner: "fun" through finishing things,
-// "like a handled stamp on a tile", never scores). Ticks are kept in this browser, and as a
-// response on the account when signed in.
+// "Fix these today" on Home, in The New Yorker's black band (the home rebuild, 2026-12-03): their
+// full-width #000 unit with white words, here holding the incidents with no picture that ask
+// customers to update or check software lots of people use. Each row: the real mark (the
+// maker's when the product has none, or nothing), the product's name in their display face, one
+// plain line, the verdict in their rubric, the one action and "Mark done". A done row is struck
+// through and stamped; the count says how many are done (the owner: "fun" through finishing
+// things, never scores). Ticks are kept in this browser, and on the account when signed in.
 import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
 import { useAct } from "@/components/experience/act";
 import { RollingNumber } from "@/components/experience/rolling-number";
-import { SectionHead } from "@/components/experience/section-head";
-import { aboutOf, ActionButton, titleOf, VerdictWord } from "@/components/experience/tile";
+import { aboutOf, ActionButton, titleOf } from "@/components/experience/tile";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import type { FeedItem } from "@/lib/feed";
+import { VERDICT } from "@/lib/incident";
 import { cn } from "@/lib/utils";
 
 export function FixBoard({ items }: { items: FeedItem[] }) {
@@ -24,18 +23,19 @@ export function FixBoard({ items }: { items: FeedItem[] }) {
   const done = items.filter((i) => act.handled.includes(i.id)).length;
   const clear = done === items.length;
   return (
-    <section aria-labelledby="fix-title" data-slot="fix-board" data-clear={clear || undefined}>
-      <SectionHead
-        id="fix-title"
-        title="Fix these today"
-        line="Updates and checks for software lots of people use. Mark each one once you have done it, or if you do not use it."
-        count={
-          <span className="inline-flex items-baseline gap-1.5 text-ink" data-slot="fix-count" data-done={done}>
-            <RollingNumber value={done} /> of {items.length} done{clear ? ". Board clear." : ""}
-          </span>
-        }
-      />
-      <ol className="grid lg:grid-cols-2 lg:gap-x-12">
+    <section aria-labelledby="fix-title" className="bg-(--ny-dark) px-6 py-12 text-white lg:px-16 lg:py-16" data-slot="fix-board" data-clear={clear || undefined}>
+      <header className="text-center">
+        <h2 id="fix-title" className="ny-display text-[28px] leading-[32px] lg:text-[36px] lg:leading-[40px]">
+          Fix these today
+        </h2>
+        <p className="ny-text mx-auto mt-3 max-w-[52ch] text-[17px] leading-6 text-[#e5e5e5] lg:text-[21px] lg:leading-[28px]">
+          Updates and checks for software lots of people use. Mark each one once you have done it, or if you do not use it.
+        </p>
+        <p className="ny-ui mt-3 text-[12px] leading-4 text-[#a2a2a2]" data-slot="fix-count" data-done={done}>
+          <RollingNumber value={done} /> of {items.length} done{clear ? ". Board clear." : ""}
+        </p>
+      </header>
+      <ol className="mx-auto mt-10 grid max-w-[1184px] lg:grid-cols-2 lg:gap-x-16">
         {items.map((item) => (
           <FixRow key={item.id} item={item} />
         ))}
@@ -49,35 +49,31 @@ function FixRow({ item }: { item: FeedItem }) {
   const done = act.handled.includes(item.id);
   const name = item.logo?.title && item.products?.length ? item.products[0] : aboutOf(item);
   return (
-    <li className="fix-row hst-tile relative grid overflow-hidden grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-3 border-b border-rule py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-slot="fix-row" data-handled={done || undefined}>
-      {/* the real logo (the maker's when the product has none), or nothing at all: the words then
-          start at the row's edge, never beside a hole or an invented letter disc */}
-      {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} size="lg" />}
-      <div className={cn("min-w-0", !item.logo && "col-span-2 sm:col-span-2 sm:col-start-1")}>
-        <p className="serif fix-name text-[1.5rem] leading-[1.1] text-ink sm:text-[1.75rem]">{name}</p>
-        <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-[1.375rem] text-ink-2">
-          <Link href={`/events/${item.id}`} className="hover:text-ink hover:underline hover:underline-offset-4">
+    <li className="fix-row hst-tile relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 overflow-hidden border-b border-white/20 py-6" data-slot="fix-row" data-handled={done || undefined}>
+      {/* the real mark (the maker's when the product has none), or nothing: never a hole or a letter */}
+      {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} className="bg-white" />}
+      <div className={cn("min-w-0", !item.logo && "col-span-2")}>
+        {item.verdict && <span className="ny-rubric block text-[#f5f5f5]">{VERDICT[item.verdict.level].label}</span>}
+        <p className="ny-display fix-name mt-1 text-[22px] leading-[26px]">{name}</p>
+        <p className="ny-text mt-1.5 line-clamp-2 text-[17px] leading-6 text-[#e5e5e5]">
+          <Link href={`/events/${item.id}`} className="hover:underline hover:underline-offset-4">
             {titleOf(item).text}
           </Link>
         </p>
-        {item.verdict && <VerdictWord level={item.verdict.level} className="mt-2" />}
-      </div>
-      <div className="col-start-2 flex items-center gap-2 sm:col-start-3 sm:row-start-1">
-        {!done && <ActionButton item={item} />}
-        <button
-          type="button"
-          onClick={() => act.mark(item, !done)}
-          aria-pressed={done}
-          aria-label={done ? `${name}: marked done. Undo` : `Mark ${name} done`}
-          className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-[2px] px-4 text-[0.875rem] font-bold active:scale-[0.96]",
-            done ? "border border-ink text-ink" : "text-ink-2 hover:text-ink",
-          )}
-          data-slot="mark-done"
-        >
-          <Check aria-hidden className="size-4" strokeWidth={2.75} />
-          {done ? "Done" : "Mark done"}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {!done && <ActionButton item={item} />}
+          <button
+            type="button"
+            onClick={() => act.mark(item, !done)}
+            aria-pressed={done}
+            aria-label={done ? `${name}: marked done. Undo` : `Mark ${name} done`}
+            className="ny-pill min-h-9 border-white/30 bg-transparent px-3.5 text-[12px] text-white hover:border-white"
+            data-slot="mark-done"
+          >
+            <Check aria-hidden className="size-4" strokeWidth={2} />
+            {done ? "Done" : "Mark done"}
+          </button>
+        </div>
       </div>
       {done && <HandledStamp />}
     </li>

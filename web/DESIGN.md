@@ -40,25 +40,25 @@ colors:
   night-verdict-check: "#7ea6ec"
   night-verdict-clear: "#4fbf80"
 typography:
-  home-headline:
-    fontFamily: "Roboto Serif, Georgia, serif"
-    fontSize: "50px"
-    fontWeight: 600
-    lineHeight: "1.06"
-    letterSpacing: "-0.012em"
-  home-summary:
-    fontFamily: "Roboto Serif, Georgia, serif"
-    fontSize: "18px"
+  home-display:
+    fontFamily: "Cinzel, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "36px"
     fontWeight: 400
-    lineHeight: "1.5"
-  home-interface:
-    fontFamily: "Archivo, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "14px"
+    lineHeight: "40px"
+  home-text:
+    fontFamily: "EB Garamond, Times New Roman, serif"
+    fontSize: "22px"
+    fontWeight: 400
+    lineHeight: "28px"
+  home-byline:
+    fontFamily: "Josefin Sans, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "15px"
     fontWeight: 600
-  home-data:
-    fontFamily: "Martian Mono, ui-monospace, monospace"
+  home-ui:
+    fontFamily: "Inter, Helvetica Neue, Helvetica, Arial, sans-serif"
     fontSize: "12px"
-    fontWeight: 400
+    fontWeight: 500
+    letterSpacing: "-0.15px"
   page-title:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
     fontSize: "38px"
@@ -205,36 +205,62 @@ components:
 
 # Design System: Compromised
 
-## Home: the log set like a magazine (2026-12-03, branch claude/home-rebuild)
+## Home: copied from The New Yorker's web home (2026-12-03, branch claude/home-rebuild)
 
-Written from the built Home. Not yet picked by the owner. Where this and the older sections
-below disagree, this describes Home; the colour scheme in `app/globals.css` holds site-wide.
+The owner, 2026-12-03: "copy it one for one color and all then we'll modify … just copy the link
+i gave you" (Mobbin: The New Yorker web). Values below were measured from newyorker.com's own
+computed styles in Chromium at 1440x900 and 390x844 on 2026-12-03 (raw dumps:
+`.scratch/v1/home-rebuild/newyorker/measure.json`, `measure2.json`, outside git). They are the
+source of the `--ny-*` tokens in `app/globals.css` (`.tny`). The owner's four-colour scheme is set
+aside for this build. Not copied: their name, logo, words, pictures and licensed typefaces.
 
-- **Reference.** The New Yorker's web pages (the owner: "take heavy inspo … make it a bit
-  techier … use a diff google font"): masthead, ruled section heads, hairline columns, pictures
-  at real size, one red. Structure kept from his earlier asks: header instruments with the globe,
-  one featured incident with one action, sideways themed rows, a single-column feed that settles
-  right on scroll, one action per post.
-- **Ground.** Light by default (white, black ink); dark keeps black with #3D0000 hairlines. The
-  menu sits on the page's ground behind one hairline. No boxes, panels, gradients, glow or glass.
-- **Type.** Roboto Serif (`.serif`: opsz auto, wdth 92, weight 600, -0.012em) for headlines and
-  section titles, (`.serif-text`, 400) for summaries; Archivo for the interface; Martian Mono
-  (`.data`: wdth 87.5, tabular) for dates, times, counts and identifiers only, never in capitals.
-  All three by next/font in `components/experience/home-frame.tsx`.
-- **Structure.** Masthead (lockup centred, search right) → mono dateline between rules →
-  instruments in three hairline-divided columns (globe with its places, the reader's area, the
-  week's count) → featured 7/5 with a vertical rule → rows under centred ruled heads (count at the
-  left in mono, arrows and See all at the right), 280px columns split by hairlines → Fix these
-  today in two ruled columns → The latest, picture 2/5 left and words 3/5 right.
-- **Posts.** Headline, then summary, then the byline: logo (or nothing, never a letter disc),
-  what it is about, the verdict word, the time in mono. Nothing above a headline; no words on a
-  picture. Buttons are square-cornered: #950101 filled when the incident asks something of
-  customers, ink otherwise.
-- **Motion.** Entrance once, done by ~0.8s (rule draws, parts rise 8px, the featured picture
-  unmasks, headline words rise in their lines at full ink). Cards: picture eases up 3.5%, action
-  opens under the byline, neighbours' pictures go grey. Spring row arrows; rows slide in and the
-  feed arrives at its place by scroll position; featured parallax ±5%. Reduced motion removes
-  durations, delays and hover movement. Only the globe loops.
+| Role | Theirs (measured) | Ours |
+|---|---|---|
+| Ground | `#FFFFFF` | `--ny-bg #ffffff` |
+| Ink | `#000000` | `--ny-ink` |
+| Dek | `#333333` | `--ny-dek` |
+| Byline | `#121212` | `--ny-byline` |
+| Hairline | 1px `#E5E5E5` (most rules); 1px `#333333` (a few) | `--ny-rule`, `--ny-rule-strong` |
+| Rubric | `#DB3334` | `--ny-rubric` (the verdict word) |
+| Masthead button | `#0879BF`, white 12px/500, 23px tall, 3px corners | `--ny-cta` ("Choose services") |
+| Promo band | `#F6F4EF` | `--ny-band` (the reader's own module) |
+| Dark band | `#000000`, white words | `--ny-dark` (Fix these today) |
+| Footer | `#121212`; links `#A2A2A2` 14/24 500 | `--ny-footer`, `--ny-footer-link` |
+| Carousel dots | 8px, `#000` current, `#E5E5E5` others | `--ny-dot` |
+
+| Text | Their face (licensed) | Size / line / weight (1440) | Phone | Our stand-in (Google Fonts) |
+|---|---|---|---|---|
+| Lead headline | Irvin Heading Pro | 36/40 400, caps by design | 28/32 | Cinzel 400, uppercase |
+| Section head | Irvin Heading Pro | 28/32 400, centred | 24/28 | Cinzel |
+| Rubric | Irvin Text | 12/16, `#DB3334` | same | Cinzel 12/16 uppercase |
+| Card headline | TNY Adobe Caslon Pro | 22/28 400 | same | EB Garamond 400 |
+| Lead dek | TNY Adobe Caslon Pro | 21/28, `#333` | 19/26 | EB Garamond |
+| Card dek | TNY Adobe Caslon Pro | 17/24, `#333` | same | EB Garamond |
+| Byline | Neutraface New Yorker | 15/17 600, `#121212` | same | Josefin Sans 600 |
+| Navigation, masthead links | Graphik | 12/15 500, -0.15px | same | Inter 500 |
+
+Font matches were made against crops of their own rendered text at these sizes:
+`.scratch/v1/home-rebuild/newyorker/font-match.png` (Forum, Marcellus, Italiana, Bodoni Moda and
+Libre Caslon Display tried for Irvin; Libre Caslon Text and Crimson Pro for Caslon; Jost, Outfit
+and League Spartan for Neutraface; Hanken Grotesk, Figtree and Public Sans for Graphik).
+
+Layout measured at 1440: side margins 64px (24px at 390); masthead 64px (56px on phones), mark
+centred, links and button at the right, one hairline under it; lead: words centred in a 500px
+column in the left half, 488x732 (2:3) picture in the right half, 24px above; section navigation
+centred under the lead between hairlines; carousel columns 283px with 32px gutters split by
+vertical hairlines, 4:3 pictures (283x212), the row running off the window's right edge, dots
+under it; feature unit: words centred left, a 584px square picture right (or flipped); full-width
+`#F6F4EF` and `#000` bands inside the margins; footer `#121212` with the mark centred over
+columns of links.
+
+Slots: lead = the featured incident (the verdict as rubric, the first step as dek, what it is about
+as the bold byline, the one action in their "Listen" pill); "Support …" strip = this week's count
+with a small globe; "Today's Mix" and "The Lede" carousels = the themed rows; the `#F6F4EF` band =
+the reader's module (the globe as illustration, the picker or their services and next step as the
+words); feature unit = a second pictured incident; the black band = Fix these today; "The Latest"
+= the rest of the log. Motion: theirs is near none (hover underlines, carousel dots); ours keeps
+the handled stamp, rolling counts, smooth carousel paging and the slowly turning globe, all off
+under reduced motion. No dark theme on theirs; ours is a plain inversion on `#121212`.
 
 ## Overview
 

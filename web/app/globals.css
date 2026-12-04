@@ -493,91 +493,68 @@ body { background: var(--c-shell); }
 }
 
 
-/* ══ Home: the log, set like a magazine (the home rebuild, 2026-12-03) ═════════════════════════
-   After the owner's main reference, The New Yorker's web pages ("take heavy inspo … make it a bit
-   techier … use a diff google font"): black ink on a white ground, a centred masthead, sections
-   headed by a centred serif title between hairlines, columns divided by vertical hairlines,
-   pictures at real size beside or above their words, generous space, one red. Techier through
-   restraint: a monospace face for data only (dates, times, counts, identifiers), tabular
-   figures, the globe and the counts as instruments. Faces (next/font, in home-frame.tsx): Roboto
-   Serif for headlines and summaries, Archivo for the interface, Martian Mono for data. In the
-   dark: black, white ink, and #3D0000 for the rules. No boxes, gradients, glow or glass; every
-   entrance plays once; reduced motion zeroes them (the rule near the top). */
-.home-page { background: var(--c-bg); font-family: var(--font-home-sans, inherit), "Helvetica Neue", Helvetica, Arial, sans-serif; }
-.dark .home-page { --c-rule: #3d0000; }
-.home-page ::selection { background: #950101; color: #fff; }
-
-.serif {
-  font-family: var(--font-home-serif), Georgia, "Times New Roman", serif;
-  font-optical-sizing: auto;
-  font-variation-settings: "wdth" 92;
-  font-weight: 600;
-  letter-spacing: -0.012em;
+/* ══ Home, copied from The New Yorker's web home (the home rebuild, 2026-12-03) ════════════════
+   The owner: "copy it one for one color and all then we'll modify … just copy the link i gave
+   you". Values measured from newyorker.com's own computed styles at 1440 and 390 on 2026-12-03
+   (.scratch/v1/home-rebuild/newyorker/measure*.json); listed in web/DESIGN.md. Their typefaces
+   are licensed and not copied: the closest Google Fonts stand in (home-frame.tsx): Cinzel for
+   Irvin Heading, EB Garamond for Adobe Caslon, Josefin Sans for Neutraface, Inter for Graphik.
+   Their name, logo, words and pictures are not copied; the masthead is Compromised's own mark.
+   They have no dark theme; the dark one here is a plain inversion. */
+.tny {
+  --ny-bg: #ffffff;
+  --ny-ink: #000000;
+  --ny-dek: #333333;
+  --ny-byline: #121212;
+  --ny-rule: #e5e5e5;
+  --ny-rule-strong: #333333;
+  --ny-rubric: #db3334;
+  --ny-cta: #0879bf;
+  --ny-band: #f6f4ef;
+  --ny-dark: #000000;
+  --ny-dark-ink: #ffffff;
+  --ny-footer: #121212;
+  --ny-footer-link: #a2a2a2;
+  --ny-dot: #e5e5e5;
+  background: var(--ny-bg);
+  color: var(--ny-ink);
+  font-family: var(--font-ny-text), "Times New Roman", Times, serif;
 }
-.serif-text {
-  font-family: var(--font-home-serif), Georgia, "Times New Roman", serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
+.dark .tny {
+  --ny-bg: #121212;
+  --ny-ink: #ffffff;
+  --ny-dek: #cccccc;
+  --ny-byline: #ededed;
+  --ny-rule: #333333;
+  --ny-rule-strong: #cccccc;
+  --ny-band: #1e1e1e;
+  --ny-dark: #000000;
+  --ny-footer: #000000;
+  --ny-dot: #333333;
 }
-.data {
-  font-family: var(--font-home-mono), ui-monospace, Menlo, monospace;
-  font-variation-settings: "wdth" 87.5;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-/* the old names, kept for the parts that use them: display is the serif, counts are data */
-.display { font-family: var(--font-home-serif), Georgia, serif; font-optical-sizing: auto; font-variation-settings: "wdth" 92; font-weight: 600; letter-spacing: -0.012em; }
-.display-wide { font-family: var(--font-home-mono), ui-monospace, monospace; font-variation-settings: "wdth" 87.5; font-weight: 400; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-.label { font-family: var(--font-home-sans), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600; }
 
-/* A headline link: a hairline underline fades in under the pointer or on focus. */
-.draw { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; text-decoration-color: transparent; transition: text-decoration-color 320ms var(--ease-out); }
-a:hover > .draw, a:focus-visible > .draw, .card:hover .draw, .card:focus-within .draw { text-decoration-color: currentColor; }
+/* Irvin Heading's place: section heads 28/32, lead headlines 36/40 (28/32 on phones) */
+.ny-display { font-family: var(--font-ny-display), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+/* Adobe Caslon's: headlines 22/28, decks 17/24 and 21/28 in #333 */
+.ny-text { font-family: var(--font-ny-text), "Times New Roman", Times, serif; font-weight: 400; }
+/* Neutraface's: bylines 15px 600 #121212 */
+.ny-byline { font-family: var(--font-ny-byline), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600; font-size: 15px; line-height: 17px; color: var(--ny-byline); }
+/* Graphik's: navigation 12px 500 -0.15px; footer links 14/24 500 */
+.ny-ui { font-family: var(--font-ny-ui), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 500; letter-spacing: -0.15px; }
+/* Irvin Text's: the rubric, 12/16 in #DB3334 */
+.ny-rubric { font-family: var(--font-ny-display), Georgia, serif; font-size: 12px; line-height: 16px; color: var(--ny-rubric); text-transform: uppercase; }
 
-/* ── Entrance, once on load, done by about 0.8s. Every part is readable from its first frame:
-   the entrance only moves things a few pixels into place (no fade, no clip), so a stalled clock,
-   a background tab or a page whose scripts have not arrived still shows every word (the lead,
-   2026-12-03: content was blank for seconds on a slow load). ── */
-@keyframes home-rise { from { translate: 0 10px; } }
-@keyframes home-rule { from { scale: 0.2 1; } }
-@keyframes home-settle { from { scale: 1.035; } }
-@keyframes home-word { from { translate: 0 0.32em; } }
-.enter { animation: home-rise 460ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
-.rule-draw { transform-origin: 50% 50%; animation: home-rule 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.unmask { animation: home-settle 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.words .word { display: inline-block; }
-.words .word > span { display: inline-block; animation: home-word 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(80ms + min(var(--w, 0), 8) * 28ms); }
+.ny-link:hover .ny-hed, .ny-link:focus-visible .ny-hed { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ny-strip { scrollbar-width: none; overscroll-behavior-x: contain; }
+.ny-strip::-webkit-scrollbar { display: none; }
 
-/* ── Cards in a sideways row ── */
-.strip { scrollbar-width: none; overscroll-behavior-x: contain; }
-.strip::-webkit-scrollbar { display: none; }
-.card img { transition: scale 600ms var(--ease-out), filter 280ms var(--ease-out); }
-.card-act { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 280ms var(--ease-out), opacity 200ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .card-act, .card:focus-within .card-act { grid-template-rows: 1fr; opacity: 1; }
-  /* the neighbours' pictures step back while one is chosen; their words stay at full ink */
-  .strip:has(.card:hover) .card:not(:hover):not(:focus-within) img { filter: grayscale(1) brightness(0.9); }
-  .row-arrows { opacity: 0; transition: opacity 200ms var(--ease-out); }
-  .row:hover .row-arrows, .row:focus-within .row-arrows { opacity: 1; }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card:hover img, .card:focus-within img { scale: 1.035; }
-}
-@media not ((hover: hover) and (pointer: fine)) { .card-act { grid-template-rows: 1fr; opacity: 1; } }
-.card:focus-within .card-act { grid-template-rows: 1fr; opacity: 1; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .strip-in { animation: strip-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  }
-}
-@keyframes strip-in { from { translate: 40px 0; } }
+/* the one action: their "Listen" pill (white, a hairline ring, 48px) */
+.ny-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--ny-rule); background: var(--ny-bg); color: var(--ny-ink); font-family: var(--font-ny-ui), sans-serif; font-weight: 500; font-size: 13px; letter-spacing: -0.15px; transition: border-color 140ms ease; }
+.ny-pill:hover { border-color: var(--ny-ink); }
+.ny-pill[data-asks] { border-color: var(--ny-rubric); }
 
-.parallax { will-change: transform; }
+/* The fix board's handled row: struck through */
+.fix-row[data-handled] .fix-name { text-decoration: line-through; text-decoration-thickness: 2px; }
 
-/* The fix board: a handled fix is struck through in the accent, in ink otherwise unchanged. */
-.fix-row[data-handled] .fix-name { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--c-action); }
-:root.dark .fix-row[data-handled] .fix-name { text-decoration-color: var(--c-red); }
-
-/* The picker's chosen logo: a ring in ink that lands. */
 @keyframes ring-land { from { scale: 1.25; opacity: 0; } }
 .pick-ring { animation: ring-land 320ms var(--ease-out) both; }

@@ -37,7 +37,7 @@ test("a first visit: the middle widget is the picker, and the rest fills in as l
   await expect(you).toHaveAttribute("data-mode", "picker");
   await expect(you.locator("[data-slot=next-step]")).toBeVisible();
   // the reader's own most pressing incident becomes the featured one
-  await expect(page.locator("[data-slot=hero-note]")).toContainText("you use 1Password");
+  await expect(page.locator("[data-slot=hero-note]")).toContainText(/you use 1Password/i);
 
   await you.locator("[data-slot=picker-done]").click();
   await expect(you).toHaveAttribute("data-mode", "board");
@@ -176,36 +176,13 @@ test("below the rows, one column after The Latest: the picture beside the words,
   expect(below.filter((h) => above.includes(h))).toEqual([]);
 });
 
-test("on a wide screen the feed arrives at its reading place from the left as it scrolls in, by scroll position alone", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const feed = page.locator("[data-slot=feed]");
-  const shift = () => feed.evaluate((el) => parseFloat(getComputedStyle(el).translate) || 0);
-  await feed.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 40));
-  await page.waitForTimeout(300);
-  const entering = await shift();
-  await feed.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100));
-  await page.waitForTimeout(300);
-  expect(await shift()).toBe(0);
-  expect(entering).toBeLessThan(0);
-  // settled, nothing runs past the page's edge
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
-});
-
 test.describe("under reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("the feed is simply in its reading place", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const feed = page.locator("[data-slot=feed]");
-    await expect(feed).toBeAttached();
-    expect(["none", "0px"]).toContain(await feed.evaluate((el) => getComputedStyle(el).translate));
-  });
-
   test("the week's globe stands still", async ({ page }) => {
     await page.goto("/");
-    const globe = page.locator("[data-slot=week-globe]:visible");
+    const globe = page.locator("[data-slot=globe-box] [data-slot=week-globe]:visible");
+    await globe.scrollIntoViewIfNeeded();
     await expect(globe).toBeVisible();
     const first = await globe.evaluate((el: HTMLCanvasElement) => el.toDataURL());
     await page.waitForTimeout(1200);
@@ -215,7 +192,8 @@ test.describe("under reduced motion", () => {
 
 test("the globe turns slowly otherwise, the only thing on the page that loops", async ({ page }) => {
   await page.goto("/");
-  const globe = page.locator("[data-slot=week-globe]:visible");
+  const globe = page.locator("[data-slot=globe-box] [data-slot=week-globe]:visible");
+  await globe.scrollIntoViewIfNeeded();
   await expect(globe).toBeVisible();
   const first = await globe.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   await page.waitForTimeout(1500);

@@ -1,10 +1,15 @@
-// Home's frame (the home rebuild, 2026-12-03, after The New Yorker's web pages): the menu at the
-// left on the page's own ground behind one hairline, the lockup centred over the content as a
-// masthead, the content on one centred measure of 1280px. No panels, no inset sheet. Fewer places show at once than the site menu's
-// twelve: four, with the themes and the rest folded under "More" (Hick's law). Phones keep the
-// site's bottom bar and its Menu sheet.
-import { BookOpenText, ChartNoAxesColumn, ChevronRight, House, Info, ListChecks, Newspaper, Search, UsersRound, type LucideIcon } from "lucide-react";
-import { Archivo, Martian_Mono, Roboto_Serif } from "next/font/google";
+// Home's frame, copied from The New Yorker's web home (the home rebuild, 2026-12-03; the owner:
+// "copy it one for one color and all then we'll modify"). Their masthead: 64px, the mark centred,
+// at the right two text links, a filled #0879BF button and search, one #E5E5E5 hairline under it.
+// No side menu: their navigation is the centred row of sections under the lead story
+// (home-experience.tsx), and on phones the site's bottom bar stays. Their footer: #121212, the
+// mark, columns of #A2A2A2 links. The mark is Compromised's own, never theirs.
+//
+// Faces: theirs are licensed (Irvin Heading, Adobe Caslon, Neutraface, Graphik), so the closest
+// Google Fonts stand in, chosen against crops of their own rendered text at the measured sizes
+// (.scratch/v1/home-rebuild/newyorker/font-match.png).
+import { Cinzel, EB_Garamond, Inter, Josefin_Sans } from "next/font/google";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -14,121 +19,101 @@ import { PhoneMenu } from "@/components/shell/phone-menu";
 import { Profile } from "@/components/shell/profile";
 import { Brand } from "@/components/site/brand";
 import { SearchField } from "@/components/site/search-field";
-import { SiteFooter } from "@/components/site/site-footer";
+import { BRAND } from "@/lib/brand";
 import { THEMES } from "@/lib/nav";
-import { cn } from "@/lib/utils";
 
-// Home's three faces (the home rebuild, 2026-12-03, after the owner's "use a diff google font.
-// search for optimal"): chosen by setting this app's own headlines, summaries and data in five
-// pairings at 1440 and 390 in both themes (.scratch/v1/home-rebuild/fonts-*.png). Roboto Serif for
-// headlines and summaries (made for screens, optical sizes up to 144 and a width axis: a serif
-// with an engineer's build, not a book face); Archivo for the interface; Martian Mono for data
-// only (dates, times, counts, identifiers). Self-hosted by next/font with metric-matched fallbacks.
-const serif = Roboto_Serif({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-home-serif", display: "swap" });
-const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-home-sans", display: "swap" });
-const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-home-mono", display: "swap" });
+const display = Cinzel({ subsets: ["latin"], weight: ["400"], variable: "--font-ny-display", display: "swap" });
+const text = EB_Garamond({ subsets: ["latin"], weight: ["400"], style: ["normal", "italic"], variable: "--font-ny-text", display: "swap" });
+const byline = Josefin_Sans({ subsets: ["latin"], weight: ["600"], variable: "--font-ny-byline", display: "swap" });
+const ui = Inter({ subsets: ["latin"], weight: ["500"], variable: "--font-ny-ui", display: "swap" });
 
-const MAIN: { href: string; label: string; Icon: LucideIcon; on?: boolean }[] = [
-  { href: "/", label: "Home", Icon: House, on: true },
-  { href: "/everything", label: "Everything", Icon: Newspaper },
-  { href: "/my-services", label: "My services", Icon: ListChecks },
-  { href: "/trends", label: "Trends", Icon: ChartNoAxesColumn },
+const FOOTER: { title: string; links: { href: string; label: string }[] }[] = [
+  { title: "Sections", links: [{ href: "/everything", label: "Everything" }, ...THEMES.map((t) => ({ href: `/t/${t.id}`, label: t.label }))] },
+  {
+    title: "More",
+    links: [
+      { href: "/trends", label: "Trends" },
+      { href: "/terminology", label: "Terminology" },
+      { href: "/how-we-score", label: "How we score" },
+      { href: "/teams", label: "Teams" },
+    ],
+  },
+  {
+    title: "You",
+    links: [
+      { href: "/my-services", label: "My services" },
+      { href: "/sign-in", label: "Sign in" },
+      { href: "/about", label: "About" },
+    ],
+  },
 ];
-
-const MORE: { href: string; label: string; Icon: LucideIcon }[] = [
-  { href: "/teams", label: "Teams", Icon: UsersRound },
-  { href: "/terminology", label: "Terminology", Icon: BookOpenText },
-  { href: "/about", label: "About", Icon: Info },
-];
-
-const row = (on = false) =>
-  cn(
-    "relative flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] leading-5 transition-colors duration-(--motion-fast)",
-    on ? "font-bold text-ink [&>svg]:text-(--c-red)" : "text-ink-2 hover:text-ink",
-  );
 
 export function HomeFrame({ status, children }: { status?: ReactNode; children: ReactNode }) {
   return (
-    <div className={`${serif.variable} ${sans.variable} ${mono.variable} home-page min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:border-l-0`} data-slot="home-frame">
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-[0.9375rem] font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
+    <div className={`${display.variable} ${text.variable} ${byline.variable} ${ui.variable} tny min-h-dvh`} data-slot="home-frame">
+      <a href="#main" className="ny-ui sr-only z-50 bg-(--ny-ink) px-4 py-2 text-[12px] text-(--ny-bg) focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to the page
       </a>
-      <nav aria-label="Menu" className="sticky top-0 flex h-dvh flex-col gap-8 overflow-y-auto border-r border-rule pt-[30px] pb-5 pl-5 pr-3 max-lg:hidden" data-slot="side-menu">
-        <span aria-hidden className="h-8" />
-        <ul className="flex flex-col gap-0.5">
-          {MAIN.map(({ href, label, Icon, on }) => (
-            <li key={href}>
-              <Link href={href} aria-current={on ? "page" : undefined} className={row(on)}>
-                <Icon aria-hidden className="size-[18px] flex-none" strokeWidth={1.75} />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <details className="group" data-slot="menu-more">
-          <summary className={cn(row(), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-            <ChevronRight aria-hidden className="size-[18px] flex-none transition-transform duration-(--motion-base) group-open:rotate-90" strokeWidth={1.75} />
-            More
-          </summary>
-          <p id="more-themes" className="mt-3 px-2.5 text-[0.75rem] leading-4 font-bold text-ink-3">
-            Themes
-          </p>
-          <ul aria-labelledby="more-themes" className="mt-1 flex flex-col gap-0.5">
-            {THEMES.map((t) => (
-              <li key={t.id}>
-                <Link href={`/t/${t.id}`} className={cn(row(), "pl-[42px]")}>
-                  {t.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ul className="mt-3 flex flex-col gap-0.5">
-            {MORE.map(({ href, label, Icon }) => (
-              <li key={href}>
-                <Link href={href} className={row()}>
-                  <Icon aria-hidden className="size-[18px] flex-none" strokeWidth={1.75} />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
-        <div className="mt-auto flex flex-col gap-2">
-          <Profile current="home" />
-          <div className="px-2.5">
-            <ThemeSwitch />
-          </div>
-        </div>
-      </nav>
-      <div className="flex min-h-dvh min-w-0 flex-col">
-        {/* the masthead: the lockup centred over the content, search across from it, a rule
-            under it that draws once (after The New Yorker's web masthead) */}
-        <header className="mx-auto grid w-full max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pt-5 sm:px-8 lg:px-12 lg:pt-7" data-slot="top-bar">
+      <header className="sticky top-0 z-30 border-b border-(--ny-rule) bg-(--ny-bg)" data-slot="top-bar">
+        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 px-6 max-[359px]:px-3 lg:h-16 lg:px-8">
           <h1 className="sr-only">Home</h1>
-          <span />
-          <Brand className="scale-110 justify-self-center sm:scale-125" />
-          <div className="flex items-center gap-2 justify-self-end">
-            <div className="hidden md:block">
+          {/* on phones search sits at the left, where their menu button is */}
+          <Link href="/search" aria-label="Search" title="Search" className="-ml-1.5 grid size-8 place-items-center justify-self-start md:invisible">
+            <Search aria-hidden className="size-[18px]" strokeWidth={1.5} />
+          </Link>
+          <Brand className="justify-self-center lg:scale-[1.15]" />
+          <nav aria-label="Account" className="ny-ui flex items-center gap-4 justify-self-end text-[12px] leading-[15px] text-(--ny-ink)">
+            <Link href="/my-services" className="hover:underline max-lg:hidden">
+              My services
+            </Link>
+            <Link href="/sign-in" className="hover:underline max-lg:hidden">
+              Sign in
+            </Link>
+            <a href="#services" className="inline-flex h-[23px] items-center rounded-[3px] bg-(--ny-cta) px-2 text-[12px] whitespace-nowrap text-white max-[479px]:hidden" data-slot="masthead-cta">
+              Choose services
+            </a>
+            <a href="#services" className="inline-flex h-[23px] items-center rounded-[3px] bg-(--ny-cta) px-2 text-[12px] whitespace-nowrap text-white max-[359px]:hidden min-[480px]:hidden">
+              Choose
+            </a>
+            <div className="hidden md:block lg:ml-2">
               <SearchField />
             </div>
-            <Link
-              href="/search"
-              aria-label="Search"
-              title="Search"
-              className="grid size-10 place-items-center rounded-full text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink md:hidden"
-            >
-              <Search aria-hidden className="size-[18px]" strokeWidth={1.75} />
-            </Link>
+          </nav>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
+      <footer className="mt-16 bg-(--ny-footer) text-white" data-slot="ny-footer">
+        <div className="px-6 pt-12 pb-28 lg:px-16 lg:pb-12">
+          {/* the mark's version for a dark ground */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- the site's own small SVG mark */}
+          <div className="flex flex-col items-center border-b border-white/20 pb-8 text-center">
+            <img src="/brand/logo-dark.svg" alt={BRAND.name} width={150} height={26} className="h-[30px] w-auto" />
+            <p className="ny-text mt-2 text-[15px] leading-6 text-(--ny-footer-link)">{BRAND.tagline}</p>
           </div>
-        </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] flex-1 overflow-x-clip px-5 pt-3 pb-16 outline-none sm:px-8 lg:px-12">
-          {children}
-        </main>
-        <SiteFooter status={status} />
-      </div>
+          <div className="mt-10 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-8 max-[359px]:grid-cols-[minmax(0,1fr)] sm:grid-cols-3 lg:grid-cols-4">
+            {FOOTER.map((col) => (
+              <div key={col.title}>
+                <p className="ny-ui text-[14px] leading-6 text-white">{col.title}</p>
+                <ul className="mt-2">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="ny-ui text-[14px] leading-6 text-(--ny-footer-link) hover:text-white">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="flex flex-col gap-4">
+              <ThemeSwitch />
+              <div className="ny-ui min-w-0 text-[12px] leading-5 text-(--ny-footer-link) [&_*]:text-(--ny-footer-link) [&_p]:flex-wrap">{status}</div>
+            </div>
+          </div>
+        </div>
+      </footer>
       <BottomTabBar current="home" menu={<PhoneMenu current="home" profile={<Profile current="home" />} />} />
     </div>
   );
