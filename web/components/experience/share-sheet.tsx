@@ -2,7 +2,9 @@
 // Share from a story card (the Home prototype, 2026-12-03): the incident's share card (a picture
 // with its brand tile, its verdict and three things to do, app/share-card/[id]) to save or send,
 // and the incident's own link to copy. Neither says which services the sender uses.
-import { Check, Download, Link2, Share2 } from "lucide-react";
+import { Download, Share2 } from "lucide-react";
+
+import { CopyIcon } from "@/components/bencho-pro/copy-icon";
 import { useEffect, useRef, useState } from "react";
 
 import { copyWithSelection } from "@/components/feed/post-actions";
@@ -59,8 +61,8 @@ export function ShareSheet({ item, onClose }: { item: FeedItem | null; onClose: 
             <Download aria-hidden className="size-4" />
             Save the card
           </a>
-          <button type="button" onClick={copy} className={`${button} border border-rule text-ink hover:border-ink-3`} data-slot="copy-link">
-            {copied ? <Check aria-hidden className="size-4" /> : <Link2 aria-hidden className="size-4" />}
+          <button type="button" onClick={copy} className={`${button} border border-rule text-ink hover:border-ink-3`} data-slot="copy-link" data-copied={copied || undefined}>
+            <CopyIcon className="size-4 flex-none" />
             {copied ? "Copied" : "Copy link"}
           </button>
           {canShare && (

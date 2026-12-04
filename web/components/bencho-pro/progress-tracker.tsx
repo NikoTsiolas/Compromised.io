@@ -16,6 +16,8 @@ import { ChevronDown, Clock3, ExternalLink, Info, Users } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 
 import "./progress-tracker.css";
+import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
+import { RollingNumber } from "@/components/experience/rolling-number";
 
 /* ══ Progress tracker ═════════════════════════════════════
    A count, a bar, and the tasks. Tick one and four things happen as
@@ -64,8 +66,6 @@ const SPARKS = Array.from({ length: 10 }, (_, k) => {
     t: Math.round(700 + r(7) * 300),
   };
 });
-/* the spray: eight dots, evenly round the circle */
-const DOTS = Array.from({ length: 8 }, (_, k) => (k / 8) * Math.PI * 2 + Math.PI / 8);
 
 function Roll({ value, up }: { value: string; up: boolean }) {
   return (
@@ -109,7 +109,6 @@ export function ProgressTracker({
   /* animation only for what the reader changes here, never for saved state */
   const [live, setLive] = useState(false);
   const [fresh, setFresh] = useState<string[]>([]);
-  const [sprays, setSprays] = useState(0);
   const [up, setUp] = useState(true);
   const [burst, setBurst] = useState<{ k: number; at: number } | null>(null);
 
@@ -125,7 +124,6 @@ export function ProgressTracker({
     setUp(tick);
     const next = tick ? n + ids.filter((id) => !done.includes(id)).length : n - ids.filter((id) => done.includes(id)).length;
     if (tick) setBurst((b) => ({ k: (b?.k ?? 0) + 1, at: next / total }));
-    if (tick && next === total) setSprays((c) => c + 1);
     onToggle(ids, tick);
   };
 
@@ -146,6 +144,14 @@ export function ProgressTracker({
             <path d="M3.5 8.4 6.6 11.3 12.5 4.9" pathLength={1} />
           </svg>
         </span>
+        {/* every step done: Home's handled stamp, landing only as the reader finishes (live);
+            saved, it is simply there. It says the steps were marked done, never that anyone is
+            safe (2026-12-04; it replaces the dots that sprayed on the finish) */}
+        {all && (
+          <span className="prt-stamp relative size-16 flex-none" data-still={!live || undefined}>
+            <HandledStamp />
+          </span>
+        )}
       </div>
       )}
       {total > 0 && (
@@ -191,7 +197,7 @@ export function ProgressTracker({
       </div>
       )}
       <ol className="prt-list" aria-label="Steps">
-        {tasks.map((step, i) => {
+        {tasks.map((step) => {
           const checked = done.includes(step.id);
           return (
             <li key={step.id} data-step={step.id}>
@@ -211,13 +217,6 @@ export function ProgressTracker({
                 <span className="prt-label">
                   <span>{step.title}</span>
                 </span>
-                {sprays > 0 && (
-                  <span key={sprays} className="prt-spray" aria-hidden="true" style={{ "--prt-wait": `${i * 70}ms` } as CSSProperties}>
-                    {DOTS.map((a, k) => (
-                      <i key={k} style={{ "--x": `${Math.cos(a) * 21}px`, "--y": `${Math.sin(a) * 21}px` } as CSSProperties} />
-                    ))}
-                  </span>
-                )}
               </button>
               <div className="prt-more">
                 <p className="prt-meta">
@@ -228,7 +227,7 @@ export function ProgressTracker({
                   {step.people > 0 && (
                     <span className="prt-chip" data-slot="done-by">
                       <Users aria-hidden className="size-3.5" strokeWidth={2} />
-                      {step.people.toLocaleString("en-GB")} {step.people === 1 ? "person has" : "people have"} done this
+                      <RollingNumber value={step.people} /> {step.people === 1 ? "person has" : "people have"} done this
                     </span>
                   )}
                 </p>

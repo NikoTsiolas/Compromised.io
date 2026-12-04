@@ -170,7 +170,9 @@ test("signed in, a tick is kept on the account and counted for everyone; reactio
   const saved = first.waitForResponse((r) => new URL(r.url()).pathname === "/api/engage" && r.ok());
   await step.getByRole("checkbox").click();
   await saved;
-  await expect(step.locator("[data-slot=done-by]")).toHaveText("1 person has done this");
+  // the count rolls when it changes (2026-12-04); its number is read from the screen-reader text
+  await expect(step.locator("[data-slot=done-by]")).toContainText("person has done this");
+  await expect(step.locator("[data-slot=done-by] [data-slot=rolling-number] .sr-only")).toHaveText("1");
   const useful = first.locator("[data-slot=reactions]").getByRole("button", { name: /^Useful/ });
   const reacted = first.waitForResponse((r) => new URL(r.url()).pathname === "/api/engage" && r.ok());
   await useful.click();
@@ -187,7 +189,9 @@ test("signed in, a tick is kept on the account and counted for everyone; reactio
   // Another reader, signed out, sees the counts but cannot react.
   const other = await reader(browser);
   await open(other, ADOBE);
-  await expect(section(other, "event-do").locator("[data-slot=done-by]").first()).toHaveText("1 person has done this");
+  const theirs = section(other, "event-do").locator("[data-slot=done-by]").first();
+  await expect(theirs).toContainText("person has done this");
+  await expect(theirs.locator("[data-slot=rolling-number] .sr-only")).toHaveText("1");
   await expect(other.locator("[data-slot=reactions] [data-reaction=useful]")).toHaveText(/Useful\s*1$/);
   await expect(other.locator("[data-slot=reactions]").getByRole("button")).toHaveCount(0);
   await expect(other.locator("[data-slot=reactions]")).toContainText("Sign in to react");
@@ -405,4 +409,29 @@ test("the top picture fills its frame, never small inside empty bands", async ({
   expect(Math.abs(pic.height - frame.height)).toBeLessThan(2);
   // no padding inside the frame
   expect(await img.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("0px");
+});
+
+// The lead's brief of 2026-12-04 (Bencho's stamp, quietly): marking every step done stamps
+// "Handled" beside the count; ticks saved from an earlier visit show it without the landing.
+test("every step done stamps Handled beside the count, landing only as the reader finishes", async ({ page }) => {
+  await open(page, ONEPASSWORD);
+  const tracker = section(page, "event-do").locator("[data-slot=tracker]");
+  await expect(tracker.locator("[data-slot=handled-stamp]")).toHaveCount(0);
+  await tracker.getByRole("button", { name: "Mark all as done" }).click();
+  await expect(tracker.locator("[data-slot=handled-stamp]")).toBeVisible();
+  await expect(tracker.locator(".prt-stamp")).not.toHaveAttribute("data-still");
+  await page.reload();
+  const saved = section(page, "event-do").locator("[data-slot=tracker]");
+  await expect(saved.locator("[data-slot=handled-stamp]")).toBeVisible();
+  await expect(saved.locator(".prt-stamp")).toHaveAttribute("data-still", "true");
+});
+
+// Copying the link draws the copy icon's check (Bencho's copy-field), and says so in words.
+test("Copy link answers with the check and the word Copied", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, ONEPASSWORD);
+  const button = page.locator("[data-section=event-share] [data-slot=copy-link]");
+  await button.click();
+  await expect(button).toHaveAttribute("data-copied", "true");
+  await expect(button).toHaveText("Copied");
 });
