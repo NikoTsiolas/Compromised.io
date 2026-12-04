@@ -385,3 +385,24 @@ for (const theme of ["light", "dark"] as const) {
     expect(ground).toBe(theme === "dark" ? "rgb(27, 30, 36)" : "rgb(239, 237, 233)");
   });
 }
+
+// The lead's report of 2026-12-04 (BRED on Home at 800 wide): a picture smaller than its frame,
+// or of another shape, was shown small inside the frame with empty bands on every side. The
+// picture at the top fills its frame: the frame takes the picture's own shape between 1.5:1 and
+// 2.1:1, and a small source is enlarged and cropped from the centre. Adobe's suite picture is a
+// 4x3 PNG four pixels wide: small and squarer than the frame.
+test("the top picture fills its frame, never small inside empty bands", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, ADOBE);
+  const img = page.locator("[data-slot=anchor] img.post-pic-img");
+  await expect(img).toHaveAttribute("data-loaded", "true");
+  await expect(img).toHaveAttribute("data-fit", "cover");
+  const frame = (await page.locator("[data-slot=anchor] .post-pic").boundingBox())!;
+  expect(frame.width / frame.height).toBeGreaterThan(1.49);
+  expect(frame.width / frame.height).toBeLessThan(1.51);
+  const pic = (await img.boundingBox())!;
+  expect(Math.abs(pic.width - frame.width)).toBeLessThan(2);
+  expect(Math.abs(pic.height - frame.height)).toBeLessThan(2);
+  // no padding inside the frame
+  expect(await img.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("0px");
+});

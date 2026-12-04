@@ -43,8 +43,10 @@ export function PostPicture({
   size?: "large" | "small";
   /** Credit the photo under it ("Image: publisher"), only while a photo shows. */
   caption?: boolean;
-  /** Show a photo whole unless it nearly fits the frame already (the incident page's anchor: a
-   * publisher's wide graphic, often a logo, is never cut mid-word there). */
+  /** The frame takes the photo's own shape, held between 1.5:1 and 2.1:1, and the photo fills it
+   * (the incident page's picture, Home's lead and Latest, 2026-12-04): a publisher's wordmark is
+   * not sliced by a frame of another shape, and the photo is never letterboxed in a larger frame;
+   * beyond that range, and for a small source, it is cropped from the centre. */
   whole?: boolean;
   /** Always fill the frame (Home's posters and featured picture, 2026-12-03: a 16:9 photo in a
    * 4:5 poster is cropped, never letterboxed); only a picture far too small is shown whole. */
@@ -66,8 +68,20 @@ export function PostPicture({
   // 500x200 logo read as "AP" in the featured frame). An ordinary photo still covers: the finish
   // review found a looser shape test shrank 16:9 photos in 4:3 thumbnails.
   const [fit, setFit] = useState<"cover" | "contain">("cover");
+  const [ratio, setRatio] = useState<number | null>(null);
   const img = useRef<HTMLImageElement>(null);
   const judge = (el: HTMLImageElement) => {
+    if (whole) {
+      // fill the frame, never inside bands: the frame follows the photo's shape within limits
+      const own = el.naturalWidth / Math.max(1, el.naturalHeight);
+      const box = el.parentElement!;
+      const frame = box.clientWidth / Math.max(1, box.clientHeight);
+      // within 10% of the frame, a centre crop takes almost nothing: keep the frame, so nothing
+      // below it moves; further off, the frame follows the photo
+      if (Math.abs(Math.log(own / frame)) > Math.log(1.1)) setRatio(Math.min(2.1, Math.max(1.5, own)));
+      setFit("cover");
+      return;
+    }
     const box = el.parentElement!;
     const frame = box.clientWidth / Math.max(1, box.clientHeight);
     const own = el.naturalWidth / Math.max(1, el.naturalHeight);
@@ -75,7 +89,7 @@ export function PostPicture({
     // times wider or taller, as a 500x200 logo is; a 16:9 or 1.91:1 photo is at most 1.43 off
     // any of our frames, so photos still cover).
     const small = el.naturalWidth < box.clientWidth * (cover ? 0.35 : 0.6);
-    const farShape = Math.abs(Math.log(own / frame)) > Math.log(whole ? 1.1 : 1.5);
+    const farShape = Math.abs(Math.log(own / frame)) > Math.log(1.5);
     setFit(small || (farShape && !cover) ? "contain" : "cover");
   };
   // An image that settled before React attached its handlers never fires load or error again.
@@ -113,7 +127,11 @@ export function PostPicture({
     </span>
   );
   const inner = (
-    <div className={cn("post-pic relative overflow-hidden bg-pic", className)} data-media={showPhoto ? "photo" : "tile"}>
+    <div
+      className={cn("post-pic relative overflow-hidden bg-pic", className)}
+      data-media={showPhoto ? "photo" : "tile"}
+      style={whole && showPhoto && ratio ? { aspectRatio: String(ratio) } : undefined}
+    >
       {/* the tile is always underneath, so a photo still on its way (or one that never comes)
           leaves it showing, never an empty box: the quiet picture ground with the organisation's
           real logo in ink, or its name over the kind's mark, and the verdict only as a thin edge
