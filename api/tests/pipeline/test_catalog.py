@@ -188,3 +188,14 @@ def test_every_everyday_service_has_a_logo_address():
         "Vodafone",
     ):
         assert wanted in names, wanted
+
+
+def test_the_picker_s_first_screen_is_48_everyday_services_one_per_logo():
+    raw = raw_catalog()
+    first = raw["picker_first"]
+    by_key = {e["key"]: e for e in raw["organizations"]}
+    assert len(first) == len(set(first)) == 48
+    for key in first:
+        e = by_key[key]
+        assert e["people_use"] and e.get("everyday", True) and e["domain"], key
+    assert len({by_key[k]["domain"] for k in first}) == 48
