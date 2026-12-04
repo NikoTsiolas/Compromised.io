@@ -44,9 +44,9 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
               Meanwhile, the newest incidents
             </h2>
             <ul aria-label="Newest incidents" className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-              {items.slice(0, 6).map((item) => (
+              {items.slice(0, 6).map((item, i) => (
                 <li key={item.id} className="flex min-w-0">
-                  <PostCard item={item} now={now} scope="newest" />
+                  <PostCard item={item} now={now} scope="newest" eager={i < 3} />
                 </li>
               ))}
             </ul>
@@ -90,9 +90,9 @@ export function MyServicesView({ items, now }: { items: FeedItem[]; now?: Date }
         </p>
       ) : (
         <ul aria-label="Incidents you watch" className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {shown.map((item) => (
+          {shown.map((item, i) => (
             <li key={item.id} className="flex min-w-0">
-              <PostCard item={item} now={now} scope="mine" />
+              <PostCard item={item} now={now} scope="mine" eager={i < 3} />
             </li>
           ))}
         </ul>

@@ -216,7 +216,7 @@ export function Poster({ item }: { item: FeedItem }) {
   const id = `card-${item.id}-headline`;
   return (
     <article aria-labelledby={id} className="qz-story flex flex-col" data-slot="story-tile">
-      <Picture item={item} className="aspect-[358/214] w-full rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
+      <Picture item={item} eager className="aspect-[358/214] w-full rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
       {item.verdict && <VerdictWord level={item.verdict.level} className="mt-4" />}
       <h3 id={id} className="qz-head qz-card qz-hed mt-[11px] text-[19px] leading-[25px] font-semibold text-(--qz-ink) sm:text-[21px] sm:leading-[27px]">
         <Link href={`/events/${item.id}`}>{title.text}</Link>

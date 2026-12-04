@@ -343,11 +343,10 @@
 
 
 /* ══ Posts (#23) ══════════════════════════════════════════════════════════════
-   A picture waits, unseen, until it has loaded, then fades in over its reserved box; without
-   script it shows at once (the noscript rule in app/layout.tsx covers .event-img only, so this
-   one is opt-in by data-loaded and starts visible when nothing will set it). */
-.post-pic-img { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
-.post-pic-img[data-loaded] { opacity: 1; }
+   A picture shows the moment its bytes arrive, over its reserved ground (2026-12-03, night: hiding
+   it until script marked it loaded kept loaded pictures invisible for 0.6 to 1.1s after they had
+   arrived). data-loaded is still set, for the fit judgement and the tests. */
+.post-pic-img { opacity: 1; }
 /* An organisation's Brandfetch logo on a post's light tile (#20, #23): wordmarks and square
    symbols drawn at the same weight (an equal area, 18% of the tile's width squared), never
    stretched or cropped, and faded in once loaded so nothing jumps. */
@@ -366,16 +365,12 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  opacity: 0;
-  transition: opacity var(--motion-base) var(--ease-out);
 }
-.post-pic-logo[data-loaded] { opacity: 1; }
 /* the brand's square icon, when it has no full logo: an app icon's corners, a step smaller */
 .post-pic-logo[data-shape="icon"] { width: var(--logo-icon, 20cqw); height: var(--logo-icon, 20cqw); border-radius: 22%; }
 /* the organisation's name under its logo, only where the tile is large enough to hold both */
 .post-pic-name { display: none; }
 @container (min-width: 240px) and (min-height: 150px) { .post-pic-name { display: block; } }
-@media (scripting: none) { .post-pic-img { opacity: 1; } }
 
 /* A theme's row: a scroller with no visible bar; the buttons and a swipe move it. */
 .theme-track { scrollbar-width: none; overscroll-behavior-x: contain; }
