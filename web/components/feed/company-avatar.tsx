@@ -50,7 +50,7 @@ export function CompanyAvatar({
       data-tile={tintFor(organization)}
       className={cn(
         // with no letter to fall back on, no disc either: a logo that fails leaves only space
-        noLetter ? "grid flex-none place-items-center overflow-hidden rounded-full" : "event-tile grid flex-none place-items-center overflow-hidden rounded-full",
+        noLetter ? cn("grid flex-none place-items-center overflow-hidden rounded-full", !logo && "bg-pic") : "event-tile grid flex-none place-items-center overflow-hidden rounded-full",
         box,
         className,
       )}
@@ -63,7 +63,7 @@ export function CompanyAvatar({
           className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : size === "lg" ? "size-[26px]" : "size-[18px]")}
           fallback={noLetter ? null : letter}
         />
-      ) : (
+      ) : noLetter ? null : (
         letter
       )}
     </span>

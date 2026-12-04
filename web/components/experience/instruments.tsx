@@ -9,9 +9,9 @@
 //     step, ticked in place;
 //   - one count, set large: incidents logged this week, and where, most first.
 // Never says a reader is safe or hit: verdicts are about customers in general.
-import { ArrowRight, Check, Plus, Search, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+
 
 import { CheckKey } from "@/components/bencho-pro/check-key";
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
@@ -20,6 +20,7 @@ import { RollingNumber } from "@/components/experience/rolling-number";
 import { useIncidentSteps, useTicks } from "@/components/experience/steps-sheet";
 import { aboutOf, titleOf } from "@/components/experience/tile";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
+import { PickGrid } from "@/components/services/pick-grid";
 import type { PickerName } from "@/components/services/picker";
 import type { Service } from "@/lib/account";
 import type { VerdictLevel } from "@/lib/api";
@@ -128,18 +129,6 @@ type YouProps = {
 };
 
 export function YouInstrument(p: YouProps) {
-  const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const offered = useMemo(
-    () => (q ? p.catalog.filter((c) => c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q))) : p.catalog.filter((c) => c.logo)).slice(0, SHOWN),
-    [p.catalog, q],
-  );
-  const known = q && p.catalog.some((c) => c.name.toLowerCase() === q || c.aliases.some((a) => a.toLowerCase() === q));
-  const add = () => {
-    if (p.signedIn) p.toggle({ name: query.trim() });
-    else watch(query.trim());
-    setQuery("");
-  };
 
   return (
     <section aria-labelledby="you-title" className="flex min-w-0 flex-col" data-slot="you-box" data-mode={p.picking ? "picker" : "board"}>
@@ -158,53 +147,22 @@ export function YouInstrument(p: YouProps) {
           <p className="mt-3 text-[19px] leading-[26px] text-(--qz-text) lg:text-[21px] lg:leading-[28px]">
             Tap the apps, shops and banks you use. {p.signedIn ? "Kept on your account." : "Kept in this browser, no account needed."}
           </p>
-          <label className="mt-5 flex h-11 items-center gap-2.5 border-b border-(--qz-rule) bg-transparent focus-within:border-(--qz-ink)">
-            <Search aria-hidden className="size-[18px] flex-none text-(--qz-text)" strokeWidth={1.75} />
-            <span className="sr-only">Find a company or app</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && q && !known) {
-                  e.preventDefault();
-                  add();
-                }
+          <div className="mt-5">
+            <PickGrid
+              names={p.catalog}
+              has={p.has}
+              onToggle={p.toggle}
+              onAdd={(name) => (p.signedIn ? p.toggle({ name }) : watch(name))}
+              label="Find a company or app"
+              limit={SHOWN}
+              onlyMarked
+              columns="grid-cols-4 sm:grid-cols-8"
+              mark={(name) => {
+                const row = p.board.find((r) => same(r.name, name));
+                return row?.level ? <VerdictMark level={row.level} /> : undefined;
               }}
-              placeholder="Search, or type a name"
-              maxLength={100}
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-(--qz-ink) outline-none placeholder:text-(--qz-text)"
             />
-            {q && (
-              <button type="button" onClick={() => setQuery("")} aria-label="Clear the search" className="grid size-8 place-items-center rounded-full text-(--qz-text) hover:text-ink">
-                <X aria-hidden className="size-4" />
-              </button>
-            )}
-          </label>
-          <ul className="mt-4 grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8" aria-label="Companies and apps">
-            {offered.map((c) => {
-              const on = p.has(c.name);
-              const row = p.board.find((r) => same(r.name, c.name));
-              return (
-                <li key={c.key}>
-                  <button type="button" aria-pressed={on} onClick={() => p.toggle({ name: c.name, key: c.catalogKey })} className="group flex w-full min-w-0 flex-col items-center gap-2 rounded-[10px] py-1 active:scale-[0.95]" data-slot="pick">
-                    <span className="relative transition-[translate] duration-300 ease-(--ease-out) group-hover:-translate-y-1">
-                      <CompanyAvatar noLetter organization={c.name} logo={c.logo} size="lg" />
-                      {on && <span aria-hidden className="pick-ring absolute -inset-[5px] rounded-full border-2 border-(--qz-ink)" />}
-                      {on && (row?.level ? <VerdictMark level={row.level} /> : <span aria-hidden className="absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-(--qz-ink) text-(--qz-bg) ring-2 ring-(--qz-bg)"><Check className="size-[11px]" strokeWidth={3} /></span>)}
-                    </span>
-                    <span className={cn("line-clamp-1 w-full text-center text-[12px] leading-4", on ? "text-(--qz-ink) underline" : "text-(--qz-text)")}>{c.name}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {q && !known && (
-            <button type="button" onClick={add} className="mt-3 inline-flex items-center gap-1.5 self-start text-[12px] leading-5 font-medium text-ink underline decoration-(--qz-rule) underline-offset-4" data-slot="add-typed">
-              <Plus aria-hidden className="size-3.5" />
-              Add &ldquo;{query.trim()}&rdquo;
-            </button>
-          )}
+          </div>
         </>
       ) : (
         <>
