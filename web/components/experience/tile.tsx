@@ -35,10 +35,22 @@ export function aboutOf(item: FeedItem): string {
   return item.victims?.[0]?.name ?? item.organization ?? item.products?.[0] ?? item.vendor ?? item.publisher;
 }
 
-/** The grey plain summary under a headline, when there is one different from the headline. */
-export function summaryOf(item: FeedItem): string | null {
-  const what = answer(item).what?.text ?? null;
-  return what && what !== titleOf(item).text ? what : null;
+/** The grey plain summary under a headline, when there is one different from the headline: on
+ * Home one or two whole sentences (the lead's review, 2026-12-03), cut at a sentence's end, or at
+ * a word's when even the first sentence runs long; never mid-word. */
+export function summaryOf(item: FeedItem, max = 150): string | null {
+  const what = answer(item).what?.text?.trim() ?? null;
+  if (!what || what === titleOf(item).text) return null;
+  const sentences = what.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((x) => x.trim()) ?? [what];
+  let out = "";
+  for (const s of sentences) {
+    if (!out) out = s;
+    else if (out.length + 1 + s.length <= max) out += ` ${s}`;
+    else break;
+  }
+  if (out.length <= max + 30) return out;
+  const cut = out.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
 /** Kept for parts that import it. */
@@ -68,10 +80,30 @@ export function VerdictWord({ level, className }: { level: VerdictLevel; classNa
 }
 export const Chip = VerdictWord;
 
-/** The action's words: the first step when the incident has one, else the verb's own label. */
+/** The action's short label on Home (at most three or four words, the lead's review of the
+ * concept, 2026-12-03), from its kind and its first step's own words; the whole step stays the
+ * accessible name and is shown on the incident page. */
+export function shortAction(item: FeedItem, followed: boolean): string {
+  const verb = verbFor(item, followed);
+  const step = item.firstStep ?? "";
+  if (verb.kind === "follow") return followed ? "Following" : "Follow";
+  if (verb.kind === "ack") return "Got it";
+  if (verb.kind === "read") return "Read it";
+  if (verb.kind === "share") return "Share";
+  if (/^update|install|restart/i.test(step)) return "Update now";
+  if (/password|passkey/i.test(step)) return "Change password";
+  if (/statement|bank|card|payment/i.test(step)) return "Check statements";
+  if (/scam|phish|link|message|email/i.test(step)) return "Watch for scams";
+  if (/notice|letter/i.test(step)) return "Watch for a notice";
+  if (/two-factor|2fa|sign-in|login/i.test(step)) return "Secure sign-in";
+  return "Check it";
+}
+
+/** The action's words: the short label, with the whole first step as its accessible name. */
 function actionLabel(item: FeedItem, followed: boolean) {
   const verb = verbFor(item, followed);
-  return { verb, label: verb.kind === "steps" && item.firstStep && verb.label !== "Update now" ? item.firstStep : verb.label };
+  const full = verb.kind === "steps" && item.firstStep ? item.firstStep : verb.label;
+  return { verb, label: shortAction(item, followed), full };
 }
 
 /** The label with its arrow, the last word and the arrow kept on one line. */
@@ -94,8 +126,8 @@ function Tail({ text }: { text: string }) {
 export function ActionLink({ item, className }: { item: FeedItem; className?: string }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
-  const { verb, label } = actionLabel(item, act.followed(item));
-  const cls = cn("relative z-[1] inline text-left text-[14px] leading-[18px] font-semibold text-(--qz-ink) underline decoration-1 underline-offset-[3px]", className);
+  const { verb, label, full } = actionLabel(item, act.followed(item));
+  const cls = cn("relative z-[1] inline whitespace-nowrap text-left text-[14px] leading-[18px] font-semibold text-(--qz-ink) underline decoration-1 underline-offset-[3px]", className);
   if (done)
     return (
       <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-done="">
@@ -104,12 +136,12 @@ export function ActionLink({ item, className }: { item: FeedItem; className?: st
     );
   if (verb.kind === "read")
     return (
-      <Link href={`/events/${item.id}`} className={cls} data-slot="action">
+      <Link href={`/events/${item.id}`} className={cls} aria-label={full} data-slot="action">
         <Tail text={label} />
       </Link>
     );
   return (
-    <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-verb={verb.kind}>
+    <button type="button" onClick={() => act.run(item)} className={cls} aria-label={full} data-slot="action" data-verb={verb.kind}>
       <Tail text={label} />
     </button>
   );
@@ -119,8 +151,8 @@ export function ActionLink({ item, className }: { item: FeedItem; className?: st
 export function ActionButton({ item, className }: { item: FeedItem; size?: "md" | "lg"; className?: string }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
-  const { verb, label } = actionLabel(item, act.followed(item));
-  const cls = cn("relative z-[1] inline-flex max-w-full items-center justify-center gap-1.5 self-start rounded-[6px] px-[17px] py-[13px] text-left text-[13.5px] leading-none font-semibold", done ? "border border-(--qz-ink) text-(--qz-ink)" : "bg-[#0e1117] text-white", className);
+  const { verb, label, full } = actionLabel(item, act.followed(item));
+  const cls = cn("relative z-[1] inline-flex max-w-full items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-[6px] px-[17px] py-[13px] text-left text-[13.5px] leading-none font-semibold", done ? "border border-(--qz-ink) text-(--qz-ink)" : "bg-[#0e1117] text-white", className);
   if (done)
     return (
       <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-done="">
@@ -129,13 +161,13 @@ export function ActionButton({ item, className }: { item: FeedItem; size?: "md" 
     );
   if (verb.kind === "read")
     return (
-      <Link href={`/events/${item.id}`} className={cls} data-slot="action">
+      <Link href={`/events/${item.id}`} className={cls} aria-label={full} data-slot="action">
         {label}
       </Link>
     );
   return (
-    <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-verb={verb.kind}>
-      <span className="line-clamp-2">{label}</span>
+    <button type="button" onClick={() => act.run(item)} className={cls} aria-label={full} data-slot="action" data-verb={verb.kind}>
+      {label}
     </button>
   );
 }
@@ -178,7 +210,7 @@ export function Featured({ item }: { item: FeedItem; note?: string }) {
           <Link href={`/events/${item.id}`}>{title.text}</Link>
         </h2>
         {summary && (
-          <p className="mt-4 text-[17px] leading-[24px] text-(--qz-text) lg:mt-[38px] lg:max-w-[446px] lg:text-[20px] lg:leading-[27px]" data-slot="hero-what">
+          <p className="mt-4 line-clamp-2 text-[17px] leading-[24px] text-(--qz-text) lg:mt-[38px] lg:max-w-[446px] lg:text-[20px] lg:leading-[27px]" data-slot="hero-what">
             {summary}
           </p>
         )}
@@ -207,7 +239,7 @@ export function Poster({ item }: { item: FeedItem }) {
         <Link href={`/events/${item.id}`}>{title.text}</Link>
       </h3>
       {summary && (
-        <p className="mt-[9px] line-clamp-3 text-[14px] leading-5 text-(--qz-text)" data-slot="dek">
+        <p className="mt-[9px] line-clamp-2 text-[14px] leading-5 text-(--qz-text)" data-slot="dek">
           {summary}
         </p>
       )}

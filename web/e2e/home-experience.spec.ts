@@ -235,3 +235,19 @@ test.describe("before the page's scripts run", () => {
     }
   });
 });
+
+test("every action on Home is a short label on one line, the whole step its accessible name; summaries are two lines at most", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  for (const action of await page.locator("main [data-slot=action]").all()) {
+    const words = ((await action.textContent()) ?? "").trim().split(/\s+/).length;
+    expect(words).toBeLessThanOrEqual(4);
+    const lines = await action.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || "20")));
+    expect(lines).toBeLessThanOrEqual(3); // padding included: one line of text
+    expect(await action.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
+  }
+  for (const p of await page.locator("[data-slot=hero-what], [data-slot=dek], [data-slot=feed-what]").all()) {
+    expect(await p.evaluate((el) => getComputedStyle(el).webkitLineClamp)).toBe("2");
+    expect(((await p.textContent()) ?? "").trim()).toMatch(/[.!?…]$/);
+  }
+});

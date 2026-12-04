@@ -95,7 +95,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
           <Link href={`/events/${item.id}`}>{title.text}</Link>
         </h3>
         {summary && (
-          <p className="mt-[18px] line-clamp-3 text-[15px] leading-[22px] text-(--qz-text) lg:text-[17px] lg:leading-[25px]" data-slot="feed-what">
+          <p className="mt-[18px] line-clamp-2 text-[15px] leading-[22px] text-(--qz-text) lg:text-[17px] lg:leading-[25px]" data-slot="feed-what">
             {summary}
           </p>
         )}

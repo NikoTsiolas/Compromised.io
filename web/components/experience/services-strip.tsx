@@ -15,6 +15,16 @@ import { CompanyAvatar } from "@/components/feed/company-avatar";
 import type { PickerName } from "@/components/services/picker";
 import { VERDICT } from "@/lib/incident";
 
+/** A service's logo on a 20px neutral square with 5px corners; with no logo, or one that fails
+ * to load, the same square empty, so every service in the strip has the same shape. */
+function Mark({ logo, name }: { logo: BoardRow["logo"]; name: string }) {
+  return (
+    <span aria-hidden className="grid size-5 flex-none place-items-center overflow-hidden rounded-[5px] bg-(--qz-pic)">
+      {logo && <CompanyAvatar noLetter organization={name} logo={logo} size="sm" className="size-5 rounded-[5px]" />}
+    </span>
+  );
+}
+
 const WORD = (level: BoardRow["level"]) => (level && level !== "no_action" ? VERDICT[level].label : "Nothing new");
 
 export function ServicesStrip({
@@ -44,7 +54,7 @@ export function ServicesStrip({
         ) : (
           board.map((row) => (
             <li key={row.name} className={`${item} ${added.includes(row.name) ? "qz-settle" : ""}`} data-slot="strip-service" data-level={row.level ?? "none"}>
-              {row.logo && <CompanyAvatar noLetter organization={row.name} logo={row.logo} size="sm" className="size-[20px]" />}
+              <Mark logo={row.logo} name={row.name} />
               {row.href ? (
                 <Link href={row.href} className="font-semibold text-(--qz-ink) hover:underline">
                   {row.name}
@@ -59,7 +69,7 @@ export function ServicesStrip({
         )}
         {(first ? offered.slice(0, 10) : []).map((c) => (
           <li key={c.key} className={item}>
-            <CompanyAvatar noLetter organization={c.name} logo={c.logo} size="sm" className="size-[20px]" />
+            <Mark logo={c.logo} name={c.name} />
             <span className="font-semibold text-(--qz-ink)">{c.name}</span>
             <button type="button" onClick={() => {
                 setAdded((list) => [...list, c.name]);
