@@ -268,3 +268,42 @@ test("the fix board: marking an update done strikes it, stamps it and counts it"
   await expect(counted).toHaveAttribute("data-done", "1");
   await expect(counted.locator(".sr-only")).toHaveText("1");
 });
+
+test.describe("before the page's scripts run", () => {
+  test("the first screen's words are readable in the server's page, even with every entrance frozen at its first frame", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // no bundle loads, so React never hydrates: what a reader sees on a slow connection before
+    // the scripts arrive (the server's own small inline scripts still place streamed sections)
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+    await page.goto("/");
+    await page.locator("[data-slot=hero]").waitFor({ state: "attached" });
+    // freeze every animation at its start: what a stalled clock or a background tab would show
+    // (scroll-driven ones run on position, not on a clock, and are left alone)
+    await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.timeline instanceof DocumentTimeline)
+        .forEach((a) => {
+          a.pause();
+          a.currentTime = 0;
+        }),
+    );
+    for (const selector of ["#you-title", "[data-slot=hero] h2", "[data-slot=week-count]", "[data-slot=hero-what]"]) {
+      const el = page.locator(selector).first();
+      await expect(el).toBeVisible();
+      const seen = await el.evaluate((node) => {
+        const parts = [node, ...Array.from(node.querySelectorAll("*"))] as HTMLElement[];
+        const faded = parts.some((p) => Number(getComputedStyle(p).opacity) < 1);
+        // every word is where it reads: the point at its middle belongs to it, nothing clipped away
+        const words = Array.from(node.querySelectorAll(".word > span")) as HTMLElement[];
+        const hidden = words.filter((w) => {
+          const r = w.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !hit || !(hit === w || w.contains(hit));
+        });
+        return { faded, hidden: hidden.length };
+      });
+      expect(seen, selector).toEqual({ faded: false, hidden: 0 });
+    }
+  });
+});

@@ -50,9 +50,10 @@ function FixRow({ item }: { item: FeedItem }) {
   const name = item.logo?.title && item.products?.length ? item.products[0] : aboutOf(item);
   return (
     <li className="fix-row hst-tile relative grid overflow-hidden grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-3 border-b border-rule py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-slot="fix-row" data-handled={done || undefined}>
-      {/* the real logo, or nothing: never an invented letter disc */}
-      {item.logo ? <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} size="lg" /> : <span aria-hidden className="size-14" />}
-      <div className="min-w-0">
+      {/* the real logo (the maker's when the product has none), or nothing at all: the words then
+          start at the row's edge, never beside a hole or an invented letter disc */}
+      {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} size="lg" />}
+      <div className={cn("min-w-0", !item.logo && "col-span-2 sm:col-span-2 sm:col-start-1")}>
         <p className="serif fix-name text-[1.5rem] leading-[1.1] text-ink sm:text-[1.75rem]">{name}</p>
         <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-[1.375rem] text-ink-2">
           <Link href={`/events/${item.id}`} className="hover:text-ink hover:underline hover:underline-offset-4">

@@ -16,8 +16,8 @@ import type { PickerName } from "@/components/services/picker";
 import { accountApi, currentSession, type Account, type Service } from "@/lib/account";
 import { getCatalogNames, getPlaces, listEvents, type EventPage } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
-import { DEFAULT_TAB, toFeedItem } from "@/lib/feed";
-import { resolveLogo, withLogo } from "@/lib/logos";
+import { DEFAULT_TAB, toFeedItem, type FeedItem } from "@/lib/feed";
+import { resolveLogo, withLogo, WRONG_AT_BRANDFETCH } from "@/lib/logos";
 import { leadSteps, pickLead } from "@/lib/your-home";
 
 export const metadata: Metadata = {
@@ -97,6 +97,29 @@ async function pickerNames(): Promise<PickerName[]> {
   }));
 }
 
+/** Each maker's own web address as the log itself gives it: the domain of an incident whose
+ * vendor is that maker and whose domain carries the maker's name ("microsoft.com" for
+ * Microsoft). Never guessed. */
+function makerDomains(items: FeedItem[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const i of items) {
+    const v = i.vendor;
+    const d = i.domain?.toLowerCase();
+    if (!v || !d || WRONG_AT_BRANDFETCH.has(d)) continue;
+    if (d.split(".")[0] === v.toLowerCase().replace(/[^a-z0-9]/g, "")) out.set(v, d);
+  }
+  return out;
+}
+
+/** A product with no logo of its own (Brandfetch draws Office and Windows wrongly, so none is
+ * asked for) wears its maker's mark, so a row on Home never has a hole where a logo goes. */
+function withMakerLogo(item: FeedItem, makers: Map<string, string>): FeedItem {
+  if (item.logo || !item.vendor) return item;
+  const domain = makers.get(item.vendor);
+  const logo = domain ? resolveLogo(null, domain, item.vendor) : null;
+  return logo ? { ...item, logo } : item;
+}
+
 async function FirstPage() {
   await connection();
   const [page, mine, catalog, places, ...rows] = await Promise.all([
@@ -106,7 +129,9 @@ async function FirstPage() {
     orNull(getPlaces(7)),
     ...ROW_TABS.map((tab) => orNull(listEvents(tab, undefined, 12))),
   ]);
-  const asItems = (p: EventPage | null) => (p?.events ?? []).map(toFeedItem).map(withLogo);
+  const raw = [page, ...rows].flatMap((p) => (p?.events ?? []).map(toFeedItem));
+  const makers = makerDomains(raw);
+  const asItems = (p: EventPage | null) => (p?.events ?? []).map(toFeedItem).map(withLogo).map((i) => withMakerLogo(i, makers));
   if (!page) {
     return <p className="py-12 text-[0.9375rem] text-ink-2">Incidents could not be loaded. Please try again in a minute.</p>;
   }

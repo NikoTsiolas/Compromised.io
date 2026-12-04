@@ -534,19 +534,19 @@ body { background: var(--c-shell); }
 .draw { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; text-decoration-color: transparent; transition: text-decoration-color 320ms var(--ease-out); }
 a:hover > .draw, a:focus-visible > .draw, .card:hover .draw, .card:focus-within .draw { text-decoration-color: currentColor; }
 
-/* ── Entrance, once on load, done by about 0.8s: the masthead rule draws, the instruments
-   rise 8px, the featured picture unmasks, its headline's words rise inside their own lines at
-   full ink (never half-visible), then its action. ── */
-@keyframes home-rise { from { translate: 0 8px; } }
-@keyframes home-fade { from { opacity: 0; } }
-@keyframes home-rule { from { scale: 0 1; } }
-@keyframes home-unmask { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes home-word { from { translate: 0 105%; } }
-.enter { animation: home-rise 420ms var(--ease-out) both, home-fade 220ms linear both; animation-delay: calc(var(--i, 0) * 60ms + 40ms); }
+/* ── Entrance, once on load, done by about 0.8s. Every part is readable from its first frame:
+   the entrance only moves things a few pixels into place (no fade, no clip), so a stalled clock,
+   a background tab or a page whose scripts have not arrived still shows every word (the lead,
+   2026-12-03: content was blank for seconds on a slow load). ── */
+@keyframes home-rise { from { translate: 0 10px; } }
+@keyframes home-rule { from { scale: 0.2 1; } }
+@keyframes home-settle { from { scale: 1.035; } }
+@keyframes home-word { from { translate: 0 0.32em; } }
+.enter { animation: home-rise 460ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .rule-draw { transform-origin: 50% 50%; animation: home-rule 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.unmask { animation: home-unmask 720ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 80ms; }
-.words .word { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; vertical-align: top; padding-bottom: 0.06em; }
-.words .word > span { display: inline-block; animation: home-word 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(160ms + min(var(--w, 0), 8) * 28ms); }
+.unmask { animation: home-settle 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.words .word { display: inline-block; }
+.words .word > span { display: inline-block; animation: home-word 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(80ms + min(var(--w, 0), 8) * 28ms); }
 
 /* ── Cards in a sideways row ── */
 .strip { scrollbar-width: none; overscroll-behavior-x: contain; }

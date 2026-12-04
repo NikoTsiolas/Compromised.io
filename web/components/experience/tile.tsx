@@ -145,7 +145,7 @@ export function Poster({ item }: { item: FeedItem }) {
   return (
     <article aria-labelledby={id} className="card group relative flex h-full flex-col gap-3" data-slot="story-tile" data-handled={done || undefined}>
       <div className="hst-tile relative aspect-[4/3] overflow-hidden bg-pic" data-handled={done || undefined}>
-        <PostPicture item={item} morph cover className="absolute inset-0 h-full rounded-none" />
+        <PostPicture item={item} morph cover photoFirst className="absolute inset-0 h-full rounded-none" />
         {done && <HandledStamp />}
       </div>
       <h3 id={id} className="serif line-clamp-4 text-[1.3125rem] leading-[1.18] text-ink">
@@ -191,7 +191,7 @@ export function Featured({ item, note }: { item: FeedItem; note: string }) {
       <div className="md:border-r md:border-rule md:pr-8">
         <div className="unmask hst-tile relative aspect-[4/3] overflow-hidden bg-pic md:aspect-auto md:h-full md:min-h-[420px]" data-handled={done || undefined}>
           <motion.div style={{ y }} className="parallax absolute -inset-y-[6%] inset-x-0">
-            <PostPicture item={item} eager morph cover className="h-full rounded-none" />
+            <PostPicture item={item} eager morph cover photoFirst className="h-full rounded-none" />
           </motion.div>
           {done && <HandledStamp />}
         </div>

@@ -114,7 +114,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
   return (
     <article aria-labelledby={id} className="card relative grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-7" data-slot="feed-card" data-handled={done || undefined}>
       <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className="hst-tile relative block aspect-[4/3] self-start overflow-hidden bg-pic" data-handled={done || undefined}>
-        <PostPicture item={item} morph cover className="absolute inset-0 h-full rounded-none" />
+        <PostPicture item={item} morph cover photoFirst className="absolute inset-0 h-full rounded-none" />
         {done && <HandledStamp />}
       </Link>
       <Body item={item} id={id} canRespond={canRespond} respond={respond} />

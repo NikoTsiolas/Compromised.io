@@ -31,6 +31,7 @@ export function PostPicture({
   caption = false,
   whole = false,
   cover = false,
+  photoFirst = false,
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -48,6 +49,11 @@ export function PostPicture({
   /** Always fill the frame (Home's posters and featured picture, 2026-12-03: a 16:9 photo in a
    * 4:5 poster is cropped, never letterboxed); only a picture far too small is shown whole. */
   cover?: boolean;
+  /** Home (2026-12-03): while a photo is on its way only the plain picture ground shows, and the
+   * logo tile (with its logo request) is drawn only if there is no photo or it fails; so the
+   * entrance never flashes a tile before the photo, and no unseen logo is fetched (the hidden
+   * tiles' light logos were Home's four 404s). */
+  photoFirst?: boolean;
 }) {
   const photo = photoOf(item);
   // which logo file suits the ground: read from the page itself (the server assumes the site's
@@ -114,6 +120,9 @@ export function PostPicture({
           along the top, never a fill (the owner's colour scheme, 2026-12-03). Under a picture that
           has arrived the tile is hidden, so a transparent logo picture never shows its words
           through (the baseline audit's US Air Force card). */}
+      {photoFirst && showPhoto ? (
+        <span aria-hidden className="absolute inset-0 bg-pic" />
+      ) : (
       <span
         className="post-pic-tile absolute inset-0 grid place-items-center bg-pic p-[10%]"
         data-slot="tile"
@@ -147,6 +156,7 @@ export function PostPicture({
           </span>
         )}
       </span>
+      )}
       {showPhoto && (
         // eslint-disable-next-line @next/next/no-img-element -- the publisher's picture, as sent
         <img
