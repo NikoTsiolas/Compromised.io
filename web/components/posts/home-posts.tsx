@@ -57,7 +57,7 @@ export function FeaturedPost({ item, now }: { item: FeedItem; now?: Date }) {
           followed; the strip grows with its headline. */}
       <div className="relative overflow-hidden rounded-[20px]">
         <PostPicture item={item} morph eager className="aspect-[16/10] rounded-none" />
-        <div className="bg-[#15171c] px-5 py-4 sm:px-7 sm:py-5">
+        <div className="bg-black px-5 py-4 sm:px-7 sm:py-5">
           <h2 id={id} className="text-[1.375rem] leading-[1.75rem] font-bold tracking-[-0.02em] text-balance text-white sm:text-[1.75rem] sm:leading-[2.125rem] xl:text-[2rem] xl:leading-[2.375rem]">
             {href ? (
               <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">

@@ -5,61 +5,60 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ══ Compromised design tokens ═══════════════════════════════════════════════
-   Desk and sheet (option C, the owner's choice on 2026-12-02, the default for every visitor):
-   the menu and header on a blue-grey desk, the content on a near-white sheet laid over it, with
-   a dark theme behind the toggle. Colour does work, never decoration: one deep-blue ramp for
-   counts (the calendar's days, the globe's places, the chart's spike months) and one red kept
-   for attacker claims, live state and failing sources only. Contrast ratios are
-   measured and listed in docs/design/checkpoint/README.md.
+   The colour scheme the owner set on 2026-12-03 ("get rid of the fucking purple and orange …
+   this is the color scheme"): black #000000, #3D0000, #950101 and red #FF0000, with white and
+   plain untinted greys as the neutrals. No other hue anywhere. The lead's picks under it, kept in
+   these tokens so they are easy to change: a white page with black ink and red accents by
+   default; the dark theme on black with #3D0000 for the desk; #FF0000 only for marks and large
+   shapes (it is 4.00:1 on white, too low for text), #950101 for text, links and filled buttons
+   with white words; "done" is black (white in the dark), never a hue. Verdicts are told apart by
+   icon, label and weight as well as these reds (DESIGN.md, the hue table). No colour is the fill
+   of a card, tile or block. Contrast measured by scripts/contrast.mjs.
    shadcn's own variables are mapped onto these, so every primitive follows. */
 :root {
-  /* Re-decided on 2026-12-02 (C): the sheet #F8F9FB under near-black ink #15171C, a cool
-     #EBEFF2 for anything held or pressed, and red #C81F1F (5.43:1 on the sheet, 4.63:1 on the
-     desk) for attacker claims and failures (a failing source) and nothing else, so a claim never
-     shares its colour with a count (#23). */
-  --c-bg: #f8f9fb;
-  --c-surface: #ebeff2;
-  --c-ink: #15171c;
-  --c-ink-2: #3e434b;
-  --c-ink-3: #5e646d;
-  --c-rule: #dce0e4;
-  --c-rule-strong: #15171c;
-  --c-accent: #c81f1f;
-  --c-accent-soft: #fef5f4;
-  --c-focus: #15171c;
-  /* The ground's relations: the menu's ground (shell), anything lifted off the page (the menu's
-     current place, fields, pills, popovers: raised) and a picture's waiting ground (pic). */
-  --c-shell: #e2e8ee;
-  --c-raised: #fbfcfd;
-  --c-pic: #ebeff2;
-  /* The verdict's three hues (v1 layouts, #29): only in its small solid mark and the rule above
-     it, never behind text. "Not enough known yet" stays in ink. Measured in scripts/contrast.mjs. */
-  --c-verdict-act: #b45309;
-  --c-verdict-check: #6d3fc4;
-  --c-verdict-clear: #1f7a46;
-  /* a step done: a teal no verdict uses (the round 2 audit) */
-  --c-done: #0f766e;
-  /* evidence, how sure a report is: the counts' deep blue (C), its own hue so it never reads as a
-     verdict (round 4 audit: "Worth checking" moved to violet to leave blue to evidence) */
-  --c-evidence: #3456a3;
-  --c-evidence-lo: #678ccf;
-  /* a picture-less post's solid ground, the verdict's hue at its deep end (both themes) */
-  --c-tile-act: #a14a07;
-  --c-tile-check: #5b33a8;
-  --c-tile-clear: #1b6b3e;
-  --c-tile-none: #262b35;
+  --c-bg: #ffffff;
+  --c-surface: #f2f2f2;
+  --c-ink: #000000;
+  --c-ink-2: #333333;
+  --c-ink-3: #5c5c5c;
+  --c-rule: #e0e0e0;
+  --c-rule-strong: #000000;
+  /* attacker claims and failures, as text */
+  --c-accent: #950101;
+  --c-accent-soft: #f2f2f2;
+  --c-focus: #000000;
+  /* the desk (menu and header), anything lifted off the page, and a picture's waiting ground */
+  --c-shell: #f2f2f2;
+  --c-raised: #ffffff;
+  --c-pic: #ededed;
+  /* the brand red, for marks and large shapes only */
+  --c-red: #ff0000;
+  /* a filled primary button: white words on #950101 in both themes (9.37:1) */
+  --c-action: #950101;
+  /* verdicts: Act now a filled #950101 mark, Worth checking an outlined one, No action needed
+     an outlined black one, Not enough known yet a dashed grey one; each with its own icon */
+  --c-verdict-act: #950101;
+  --c-verdict-check: #950101;
+  --c-verdict-clear: #000000;
+  /* a step done: black, never a hue */
+  --c-done: #000000;
+  /* how sure the reports are: black, to a grey for the low end */
+  --c-evidence: #000000;
+  --c-evidence-lo: #a3a3a3;
+  /* no picture: the quiet picture ground (no colour is the fill of a tile) */
+  --c-tile-act: #ededed;
+  --c-tile-check: #ededed;
+  --c-tile-clear: #ededed;
+  --c-tile-none: #ededed;
 
-  /* The incident log's day ramp (#18): one deep-blue hue (C, replacing teal), light to dark, for
-     1, 2, 3 and 4 or more incidents: one hue, monotone lightness, far from the red that marks
-     attacker claims and live state. "None recorded" (--c-heat-0) is a cool grey fill outside
-     the ramp; days with no data (before tracking began, or still to come in the year) are a
-     fainter empty cell in --c-heat-untracked. Measured in scripts/contrast.mjs. */
-  --c-heat-0: #e3e7eb;
-  --c-heat-1: #a9bfe5;
-  --c-heat-2: #678ccf;
-  --c-heat-3: #3456a3;
-  --c-heat-4: #1d3168;
-  --c-heat-untracked: #f1f4f6;
+  /* counts on Trends (the calendar's days, the globe's places): one grey ramp, light to black,
+     for 1, 2, 3 and 4 or more; "none recorded" a pale grey, untracked days fainter */
+  --c-heat-0: #f2f2f2;
+  --c-heat-1: #c7c7c7;
+  --c-heat-2: #8f8f8f;
+  --c-heat-3: #525252;
+  --c-heat-4: #000000;
+  --c-heat-untracked: #fafafa;
 
   /* Motion: one small set of durations and one curve for every interaction. */
   --motion-fast: 140ms; /* hover, focus, colour */
@@ -89,37 +88,38 @@
 }
 
 .dark {
-  /* Near-black #09090B with the white of the mark's dark variant as ink (softened to #F5F5F4);
-     red lifted to #ef5a55 for text (5.9:1 on the ground). */
-  --c-bg: #09090b;
-  --c-surface: #18181b;
-  --c-ink: #f5f5f4;
-  --c-ink-2: #c7c7c4;
-  --c-ink-3: #9c9c98;
-  --c-rule: #2a2a2d;
-  --c-rule-strong: #f5f5f4;
-  --c-accent: #ef5a55;
-  --c-accent-soft: #2a1312;
-  --c-focus: #f5f5f4;
-  --c-shell: #18181b;
-  --c-raised: #232327;
-  --c-pic: #18181b;
-  --c-verdict-act: #f59e0b;
-  --c-verdict-check: #b39af7;
-  --c-verdict-clear: #4fbf80;
-  --c-done: #2dd4bf;
-  --c-evidence: #7e9fd9;
-  --c-evidence-lo: #5171ab;
-  --c-tile-none: #343b4a;
-
-  /* Dark: the ramp's anchor flips, more is lighter: 2.42, 4.63, 8.08 and 13.23:1 (measured on
-     #111; on the brand's #09090B each is a touch higher). */
-  --c-heat-0: #27272b;
-  --c-heat-1: #2e4774;
-  --c-heat-2: #5171ab;
-  --c-heat-3: #7e9fd9;
-  --c-heat-4: #c0d2f1;
-  --c-heat-untracked: #141417;
+  /* black with white ink; #3D0000 for the desk (menu and header); cards stay neutral near-black */
+  --c-bg: #000000;
+  --c-surface: #141414;
+  --c-ink: #ffffff;
+  --c-ink-2: #cccccc;
+  --c-ink-3: #a3a3a3;
+  --c-rule: #2b2b2b;
+  --c-rule-strong: #ffffff;
+  --c-accent: #ff0000;
+  --c-accent-soft: #141414;
+  --c-focus: #ffffff;
+  --c-shell: #3d0000;
+  --c-raised: #0f0f0f;
+  --c-pic: #1a1a1a;
+  --c-red: #ff0000;
+  --c-action: #950101;
+  --c-verdict-act: #ff0000;
+  --c-verdict-check: #ff0000;
+  --c-verdict-clear: #ffffff;
+  --c-done: #ffffff;
+  --c-evidence: #ffffff;
+  --c-evidence-lo: #6b6b6b;
+  --c-tile-act: #1a1a1a;
+  --c-tile-check: #1a1a1a;
+  --c-tile-clear: #1a1a1a;
+  --c-tile-none: #1a1a1a;
+  --c-heat-0: #1a1a1a;
+  --c-heat-1: #4d4d4d;
+  --c-heat-2: #808080;
+  --c-heat-3: #b3b3b3;
+  --c-heat-4: #ffffff;
+  --c-heat-untracked: #0d0d0d;
 }
 
 @theme inline {
@@ -213,18 +213,18 @@
    step off the page in light and dark, with a hairline inside the edge. Light: cooled on
    2026-12-02 to sit on the blue-grey sheet (C), a step below it like a picture's ground. */
 :root {
-  --tile-1: #eceef0; /* stone */
-  --tile-2: #e7ede9; /* sage */
-  --tile-3: #e5eaf0; /* slate */
-  --tile-4: #efece6; /* sand */
-  --tile-5: #eee8e6; /* clay */
+  --tile-1: #efefef;
+  --tile-2: #ebebeb;
+  --tile-3: #e7e7e7;
+  --tile-4: #e3e3e3;
+  --tile-5: #dfdfdf;
 }
 .dark {
-  --tile-1: #1f1e1c;
-  --tile-2: #1c1f1c;
-  --tile-3: #1c1e22;
-  --tile-4: #221f1a;
-  --tile-5: #231d1c;
+  --tile-1: #1c1c1c;
+  --tile-2: #1f1f1f;
+  --tile-3: #222222;
+  --tile-4: #252525;
+  --tile-5: #282828;
 }
 .event-tile { background: var(--tile-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent); }
 .event-tile[data-tile="2"] { background: var(--tile-2); }
@@ -425,7 +425,16 @@ body { background: var(--c-shell); }
 [data-level="act_now"] { --verdict: var(--c-verdict-act); }
 [data-level="worth_checking"] { --verdict: var(--c-verdict-check); }
 [data-level="no_action"] { --verdict: var(--c-verdict-clear); }
-.verdict-mark { background: var(--verdict); }
+/* Act now: a filled mark; Worth checking: the same red as an outline; No action needed: an
+   outlined mark in ink. Never hue alone: each level has its own icon and label too. */
+.verdict-mark { background: var(--verdict); color: var(--c-bg); }
+[data-level="act_now"] .verdict-mark, .verdict-mark[data-level="act_now"] { background: var(--c-verdict-act); color: #fff; }
+[data-level="worth_checking"] .verdict-mark, .verdict-mark[data-level="worth_checking"],
+[data-level="no_action"] .verdict-mark, .verdict-mark[data-level="no_action"] {
+  background: var(--c-raised);
+  color: var(--verdict);
+  box-shadow: inset 0 0 0 1.5px var(--verdict);
+}
 
 /* Below 1024px a focused control scrolls clear of the floating tab bar. */
 @media (max-width: 1023.98px) { html { scroll-padding-bottom: 96px; } }

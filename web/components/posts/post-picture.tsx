@@ -6,6 +6,7 @@
 // light surface, else its name (or the kind of event) over a motif for that kind (#23, the owner,
 // 2026-12-02: never a blank box), so a photo and a mark never look like the same kind of thing. An attacker
 // claim never shows a photo (a tracker's images are leak-site screenshots).
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 import { LogoMark } from "@/components/feed/logo-mark";
@@ -15,13 +16,6 @@ import type { FeedItem } from "@/lib/feed";
 import { organisationInvolved, photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
-/** A picture-less post's solid ground: the verdict's hue at its deep end, ink with no verdict. */
-const GROUND: Record<string, string> = {
-  act_now: "var(--c-tile-act, #a14a07)",
-  worth_checking: "var(--c-tile-check, #5b33a8)",
-  no_action: "var(--c-tile-clear, #1b6b3e)",
-  none: "var(--c-tile-none, #262b35)",
-};
 
 export function PostPicture({
   item,
@@ -31,7 +25,6 @@ export function PostPicture({
   size = "large",
   caption = false,
   whole = false,
-  ground = "verdict",
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -46,13 +39,9 @@ export function PostPicture({
   /** Show a photo whole unless it nearly fits the frame already (the incident page's anchor: a
    * publisher's wide graphic, often a logo, is never cut mid-word there). */
   whole?: boolean;
-  /** "verdict": the solid ground in the verdict's hue (the incident page and older lists).
-   * "neutral": Home's quiet surface from the page's own tokens, the logo or name in ink, and the
-   * verdict only as a thin edge along the top (the owner, 2026-12-03, on Home's orange block:
-   * "do you seriously think this looks good"). */
-  ground?: "verdict" | "neutral";
 }) {
   const photo = photoOf(item);
+  const { resolvedTheme } = useTheme();
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A publisher's picture too small for its frame (a logo graphic, a small banner) is shown whole
@@ -95,7 +84,7 @@ export function PostPicture({
   const name = (
     <span
       className={cn(
-        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-white",
+        "relative line-clamp-3 text-center font-bold tracking-[-0.01em] text-balance text-ink",
         size === "large" ? "text-[1.375rem] leading-[1.75rem]" : "text-[0.8125rem] leading-[1rem]",
       )}
     >
@@ -105,96 +94,45 @@ export function PostPicture({
   const inner = (
     <div className={cn("post-pic relative overflow-hidden bg-pic", className)} data-media={showPhoto ? "photo" : "tile"}>
       {/* the tile is always underneath, so a photo still on its way (or one that never comes)
-          leaves it showing, never an empty box. A solid ground in the verdict's hue (ink with no
-          verdict), never a pale wash (round 4 audit, the owner: solid, deliberate colour), with
-          the maker's mark large in its light version, or the kind of incident's mark and name. */}
-      {ground === "neutral" ? (
-        <span
-          className="post-pic-tile absolute inset-0 grid place-items-center bg-pic p-[10%]"
-          data-slot="tile"
-          data-ground="neutral"
-          data-tile={logo ? "logo" : "motif"}
-          data-level={item.verdict?.level}
-          aria-hidden={showPhoto ? true : undefined}
-          style={showPhoto && loaded ? { visibility: "hidden" } : undefined}
-        >
-          {/* the verdict as a thin edge, never a fill */}
-          {item.verdict && <span aria-hidden className="verdict absolute inset-x-0 top-0 h-[3px] bg-(--verdict)" data-level={item.verdict.level} />}
-          {logo ? (
-            <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[6cqh]">
-              {/* the logo for a light surface, and for a dark one in the dark theme */}
-              <span className="contents dark:hidden">
-                <LogoMark
-                  logo={logo}
-                  use="surface"
-                  label={!showPhoto}
-                  className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
-                  imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}
-                  fallback={name}
-                />
-              </span>
-              <span className="hidden dark:contents">
-                <LogoMark
-                  logo={logo}
-                  use="tile"
-                  label={!showPhoto}
-                  className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
-                  imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}
-                  fallback={name}
-                />
-              </span>
-              {item.organization && (
-                <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3">
-                  {item.organization}
-                </span>
-              )}
-            </span>
-          ) : (
-            <span className="flex max-w-full flex-col items-center justify-center gap-[5cqh]">
-              <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} className="text-ink-3" />
-              <span className={cn("relative line-clamp-3 text-center font-bold tracking-[-0.015em] text-balance text-ink", size === "large" ? "text-[1.5rem] leading-[1.875rem]" : "text-[0.8125rem] leading-[1rem]")}>
-                {(involved ? item.organization : null) ?? kind ?? "Security incident"}
-              </span>
-            </span>
-          )}
-        </span>
-      ) : (
+          leaves it showing, never an empty box: the quiet picture ground with the organisation's
+          real logo in ink, or its name over the kind's mark, and the verdict only as a thin edge
+          along the top, never a fill (the owner's colour scheme, 2026-12-03). Under a picture that
+          has arrived the tile is hidden, so a transparent logo picture never shows its words
+          through (the baseline audit's US Air Force card). */}
       <span
-        className="post-pic-tile tile-ground absolute inset-0 grid place-items-center p-[8%]"
+        className="post-pic-tile absolute inset-0 grid place-items-center bg-pic p-[10%]"
         data-slot="tile"
+        data-ground="neutral"
         data-tile={logo ? "logo" : "motif"}
         data-level={item.verdict?.level}
         aria-hidden={showPhoto ? true : undefined}
-        // the ground set here too, with its value as the fallback, so the tile is never the pale
-        // panel even where the stylesheet's tokens are missing (a stale dev server, 2026-12-03)
-        // under a picture that has arrived the tile is gone, so a transparent logo picture never
-        // shows the tile's words through it (the baseline audit's US Air Force card)
-        style={{ background: GROUND[item.verdict?.level ?? ""] ?? GROUND.none, color: "#fff", ...(showPhoto && loaded ? { visibility: "hidden" } : {}) }}
+        style={showPhoto && loaded ? { visibility: "hidden" } : undefined}
       >
+        {item.verdict && <span aria-hidden className="verdict absolute inset-x-0 top-0 h-[3px] bg-(--verdict)" data-level={item.verdict.level} />}
         {logo ? (
-          <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[5cqh]">
+          <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[6cqh]">
+            {/* the logo's dark version on the light theme's ground, its light version on the dark */}
             <LogoMark
               logo={logo}
-              use="tile"
+              use={resolvedTheme === "dark" ? "tile" : "surface"}
               label={!showPhoto}
-              className={cn("w-auto fill-white", size === "large" ? "h-[30cqh] max-h-24 max-w-[50cqw]" : "h-[40cqh] max-w-[64cqw]")}
-              imageClassName="post-pic-logo max-h-full max-w-full object-contain"
+              className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
+              imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}
               fallback={name}
             />
             {item.organization && (
-              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-white/85">
+              <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3">
                 {item.organization}
               </span>
             )}
           </span>
         ) : (
           <span className="flex max-w-full flex-col items-center justify-center gap-[5cqh]">
-            <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} />
+            <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} className="text-ink-3" />
             {name}
           </span>
         )}
       </span>
-      )}
       {showPhoto && (
         // eslint-disable-next-line @next/next/no-img-element -- the publisher's picture, as sent
         <img

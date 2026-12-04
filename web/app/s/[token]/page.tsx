@@ -116,7 +116,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[token]">, "params">) {
             </p>
             {item?.trust && (
               <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[0.875rem] leading-5 text-ink-2" data-slot="shared-sure">
-                <span aria-hidden className="size-2.5 rounded-[3px] bg-[var(--c-evidence,#3456a3)]" />
+                <span aria-hidden className="size-2.5 rounded-[3px] bg-[var(--c-evidence,#000000)]" />
                 <span>
                   How sure: <span className="font-medium text-ink">{item.trust.label}</span>, {item.trust.score} of 100
                 </span>

@@ -214,9 +214,9 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 - **Claim Red Soft** (claim-red-soft): the faint tint behind a claim where one needs a ground.
 
 ### Secondary
-- **Count Blue ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): one deep blue, light to dark, for 1, 2, 3 and 4 or more; it replaced teal with C. Used on Trends only (the calendar's days, the globe's places, the chart's spike months, the companies-hit bars). Two incidents clear the sheet at 3.20:1; the ramp's ends sit 6.66:1 apart. The dark theme flips the ramp so more is lighter (night-count-*).
+- **Count ramp** (count-1 to count-4, with count-0 for "none recorded" and count-untracked for days with no data): since 2026-12-03 one plain grey ramp, light to black (white in the dark), for 1, 2, 3 and 4 or more; no hue.
 
-- **Verdict hues** (verdict-act, verdict-check, verdict-clear, with night-verdict-* for the dark theme): amber for Act now, blue for Worth checking, green for No action needed (v1 layouts, #29, 2026-12-02). Only in the verdict's small solid mark and the 3px rule above it, never behind text and never as a card's edge; "Not enough known yet" stays in ink with a dashed outlined mark. 4.77:1, 6.16:1 and 5.07:1 against the sheet, as the rule and as the mark's fill under its sheet-coloured icon.
+- **Verdict colours** (verdict-act, verdict-check, verdict-clear): since 2026-12-03 the owner's scheme: Act now a filled red mark, Worth checking a red outline, No action needed an ink outline, Not enough known yet a dashed grey mark, each with its own icon and label (see the colour scheme below). Only in the mark, the chip and the 3px rule, never as a fill.
 
 ### Neutral
 - **Sheet** (sheet): the ground of everything a reader reads: the page's content and the footer, laid on the desk with a 20px rounded top-left corner beside the menu (both top corners on phones, where the sheet runs full width under the header).
@@ -233,32 +233,24 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 ### Named Rules
 **The Desk-and-Sheet Rule.** There are two grounds and only two: the desk (menu, header) and the sheet (everything read). The sheet is the layout's ground, not a card: it carries no border or shadow, nothing inside it is boxed to imitate it, and no third tinted panel is laid on it. A control that must lift (a field, a popover, the tab bar) takes the raised fill, never a mix of ink over the page, which reads as dull grey on a tint.
 
-**The One-Hue-Per-Job Rule.** Cool near-neutrals do the work. Deep blue counts on Trends and nowhere else; the three verdict hues mark a verdict and nothing else; no further hue enters without the owner.
+**The One-Hue-Per-Job Rule.** Plain greys do the work. Since 2026-12-03 the only colours are the owner's black, `#3D0000`, `#950101` and red (below); Trends counts in a grey ramp; no further colour enters without the owner.
 
-**The hue table (2026-12-03, round 4 audit).** The owner asked for "more hierarchy of colors… not colors and just white black"; the audit found one non-grey hue above the fold, so evidence and done took visible hues back. One meaning per hue, light / dark, all measured by `web/scripts/contrast.mjs`:
+**The colour scheme (set by the owner, 2026-12-03).** "get rid of the fucking purple and orange … this is the color scheme": black `#000000`, `#3D0000`, `#950101` and red `#FF0000`, with white and plain untinted greys as neutrals. No other hue anywhere. This replaces the hue table of the round 4 audit (orange, violet, green, deep blue, teal), which stays in the history in `docs/wiki/design-direction.md`. The lead's picks under it, not yet confirmed by the owner and kept in the tokens of `app/globals.css` so they are easy to change:
 
-| Hue | Token | Light | Dark | Means, and only this |
-|---|---|---|---|---|
-| Orange | `--c-verdict-act` | #b45309 | #f59e0b | Act now |
-| Violet | `--c-verdict-check` | #6d3fc4 | #b39af7 | Worth checking (moved off blue on 2026-12-03) |
-| Green | `--c-verdict-clear` | #1f7a46 | #4fbf80 | No action needed |
-| Ink, dashed mark | `--c-ink-3` | | | Not enough known yet |
-| Deep blue | `--c-evidence`, `--c-evidence-lo`, `--c-heat-*` | #3456a3 / #678ccf | #7e9fd9 / #5171ab | Evidence and counts: the how-sure gauge's ramp, the timeline's dots, Trends' counts |
-| Teal | `--c-done` | #0f766e | #2dd4bf | A step done: the tracker's rail, rings, fill and ticks |
-| Red | `--c-red-ink` | | | Attacker claims and failures |
+| Colour | Light theme | Dark theme | Used for, and only this |
+|---|---|---|---|
+| White `#ffffff` | The page, raised cards | Ink | Grounds, and words on black or `#950101` |
+| Greys (untinted) | Desk `#f2f2f2`, rules `#e0e0e0`, picture ground `#ededed`, ink-2 `#333333`, ink-3 `#5c5c5c` | Cards `#0f0f0f`, surfaces `#141414`, picture ground `#1a1a1a`, rules `#2b2b2b`, ink-2 `#cccccc`, ink-3 `#a3a3a3` | Neutrals; Trends' count ramp |
+| Black `#000000` | Ink; "done" (a black tick); evidence; No action needed's outline | The page | Words, done, evidence |
+| `#3D0000` | Not used | The desk (menu and header) | The dark desk only; red words never sit on it (4.38:1) |
+| `#950101` | Red words, links, filled buttons, Act now's filled mark and Worth checking's outline | Filled buttons only (white words 9.20:1); never words on black (2.28:1) | Asking something of the reader; attacker claims |
+| Red `#FF0000` | Marks and large shapes only (4.00:1 on white, too low for words) | Red words (5.25:1 on black), Act now's mark and Worth checking's outline | The brand mark, globe marks, the dark theme's red |
 
-**Where a hue may appear, and fills (2026-12-03, Home prototype round 2).** The owner on Home's featured block filled with the Act now orange: "do you seriously think this looks good. the orange?" A verdict hue appears only in small parts: the verdict chip or mark, a thin rule or edge (3px), and the primary action button. It is never the fill of a card, tile, poster, block or widget, and never a pale tint of itself. A picture-less incident sits on the picture ground (`--c-pic`, a neutral from the page's own tokens) with the organisation's real logo in ink at a good size, or its name set in ink 24px bold over the kind's mark when no logo exists, and the verdict as a 3px edge along the top (`PostPicture ground="neutral"`). On Home the featured slot shows only an incident with a real picture; with none, the first row leads.
+**Verdicts by shape, not hue alone.** Act now: a filled red mark, the triangle icon, bold label. Worth checking: the same red as an outline, the magnifier icon, bold label. No action needed: an outlined ink mark, the check icon, medium label. Not enough known yet: a dashed grey mark, the clock icon, medium label. Measured pairs (light / dark): white on the Act now mark 9.20 / 4.00:1 (an icon, needs 3:1); Worth checking's words on the card 9.20 / 4.79:1; No action needed's words 21.00 / 19.17:1; white on a filled button 9.20:1 in both. `node scripts/contrast.mjs` checks every pair.
 
-| Where | Hue allowed as |
-|---|---|
-| Chip or mark | Solid fill of the small chip (white words) or mark |
-| Rule or edge | 3px line: a tile's top edge, the featured slot's edge between picture and words |
-| Primary action button | Solid fill, white words |
-| Card, tile, poster, block, widget | Never; neutral surface only |
+**Where colour may appear, and fills (2026-12-03).** The owner on Home's orange featured block: "do you seriously think this looks good. the orange?" Colour appears only in small parts: the verdict chip or mark, a thin rule or edge (3px), and the primary action button. It is never the fill of a card, tile, poster, block or widget, in red either. A picture-less incident sits on the picture ground with the organisation's real logo in ink at a good size, or its name over the kind's mark when no logo exists, and the verdict as a 3px edge along the top (`PostPicture`, on every page). On Home the featured slot shows only an incident with a real picture; with none, the first row leads.
 
-The incident page and the older lists (Everything, themes, search, share pages) still draw the solid verdict tile (`--c-tile-*`, `ground="verdict"`); they move to the neutral surface in a later round.
-
-**The Colour-Means-One-Thing Rule** (2026-12-02, after the owner's "i dont know where to look... not colors and just white black"). Every colour on the incident page answers one question: the verdict hue (amber, blue, green) is how much an incident asks of customers, and marks the verdict, the place on the globe, and each kind of data by the verdict it leads to under the API's rules (passwords and cards amber, personal details blue, company files ink); evidence blue is how sure the reports are (the score gauge's ticks, the timeline's dots, How sure's mark); done green is a step done (the tracker's bar and ticked circles, What to do's mark); red is an attacker claim. Each section heading carries a 32px solid square mark in its colour. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
+**The Colour-Means-One-Thing Rule** (2026-12-02; colours replaced 2026-12-03). Every colour on the incident page answers one question: red (`#950101`, `#FF0000` in the dark) is how much an incident asks of customers, together with the mark's shape and icon, and marks attacker claims; black is how sure the reports are (the gauge, the timeline's dots) and a step done; greys are everything else. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
 
 **The Verdict Rule.** The owner turned down the mocks' tinted verdict band on 2026-12-02 ("no ai vibe coded shit like the background hue colros"). A status is carried by type size and weight, the word itself, a small solid mark and a full-width rule in its hue; no panel, tile or card is filled with a pale tint of a status colour, and no coloured edge runs down one side of a box.
 

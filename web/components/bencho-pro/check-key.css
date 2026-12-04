@@ -1,7 +1,7 @@
 /* ══ Check key (check-key.tsx) ═══════════════════════════════════
    From the Bencho "Check key" block (Pro licence, see README.md). */
 .ckey {
-  --ckey-fill: var(--c-done, #0f766e);
+  --ckey-fill: var(--c-done, #000000);
   --ckey-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ckey-pop: cubic-bezier(0.24, 1.34, 0.38, 1);
   position: relative;
@@ -11,7 +11,7 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1.5px solid var(--c-rule-strong, #15171c);
+  border: 1.5px solid var(--c-rule-strong, #000000);
   border-radius: 12px;
   overflow: hidden;
   background: transparent;

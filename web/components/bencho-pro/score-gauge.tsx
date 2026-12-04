@@ -35,7 +35,7 @@ const N = 41, W = 288, H = 160, CX = W / 2, CY = 150, R = 134;
    "Worth checking" is violet. */
 // with the values as fallbacks, so a stylesheet without the tokens (a stale development server's
 // on 2026-12-03) still draws the ticks rather than nothing
-const hue = (t: number) => `color-mix(in srgb, var(--c-evidence-lo, #678ccf) ${Math.round((1 - t) * 100)}%, var(--c-evidence, #3456a3))`;
+const hue = (t: number) => `color-mix(in srgb, var(--c-evidence-lo, #a3a3a3) ${Math.round((1 - t) * 100)}%, var(--c-evidence, #000000))`;
 const BASE = 10, LIT = 15, LENS = 9;
 
 export function ScoreGauge({ score, band }: { score: number; band: string }) {

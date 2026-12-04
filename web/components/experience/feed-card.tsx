@@ -46,10 +46,10 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
   return (
     <article aria-labelledby={id} className="overflow-hidden rounded-[22px] border border-rule bg-raised" data-slot="feed-card" data-handled={done || undefined}>
       <div className="hst-tile relative" data-handled={done || undefined}>
-        <PostPicture item={item} ground="neutral" className="aspect-[4/3] rounded-none sm:aspect-[16/10]" />
+        <PostPicture item={item} className="aspect-[4/3] rounded-none sm:aspect-[16/10]" />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className="inline-flex h-6 max-w-full items-center truncate rounded-full bg-[#15171c]/85 px-2.5 text-[0.75rem] leading-4 font-bold text-white" data-slot="feed-source">
+            <span className="inline-flex h-6 max-w-full items-center truncate rounded-full bg-black/85 px-2.5 text-[0.75rem] leading-4 font-bold text-white" data-slot="feed-source">
               {item.publisher}
             </span>
             {item.verdict && <Chip level={item.verdict.level} />}
@@ -57,7 +57,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
           <ActionButton item={item} className="max-w-[55%] flex-none shadow-[0_1px_3px_rgb(0_0_0/0.25)]" />
         </div>
         {/* a solid ink band, not a fade: the headline reads over any picture */}
-        <div className="absolute inset-x-0 bottom-0 bg-[#15171c]/85 px-4 pt-3 pb-3.5 sm:px-6 sm:pb-4">
+        <div className="absolute inset-x-0 bottom-0 bg-black/85 px-4 pt-3 pb-3.5 sm:px-6 sm:pb-4">
           <p className="text-[0.75rem] leading-4 text-white/75">
             <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
             {item.because?.[0] && <> · You use {item.because[0].name}</>}

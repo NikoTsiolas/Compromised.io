@@ -63,7 +63,8 @@ test("no card, tile, block or widget on Home is filled with a verdict's colour",
   expect(grounds.length).toBeGreaterThan(0);
   expect(grounds.every((g) => g === "neutral")).toBe(true);
   // and no large box takes a verdict tile colour as its background (chips and buttons may)
-  const hues = ["rgb(161, 74, 7)", "rgb(91, 51, 168)", "rgb(27, 107, 62)", "rgb(38, 43, 53)"];
+  // the owner's reds as a large fill (chips and buttons are smaller than this)
+  const hues = ["rgb(149, 1, 1)", "rgb(255, 0, 0)", "rgb(61, 0, 0)"];
   const filled = await page.evaluate((hues) => {
     const out: string[] = [];
     for (const el of Array.from(document.querySelectorAll("main *"))) {

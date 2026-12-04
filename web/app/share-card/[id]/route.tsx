@@ -17,7 +17,9 @@ import { BRAND } from "@/lib/brand";
 import { resolveLogo } from "@/lib/logos";
 
 const size = { width: 1200, height: 630 };
-const GROUND: Record<string, string> = { act_now: "#a14a07", worth_checking: "#5b33a8", no_action: "#1b6b3e", none: "#262b35" };
+// the owner's scheme (2026-12-03): black, #3D0000, #950101 and red, with white and greys; the
+// verdict told apart by its word and its chip's shape, not by hue alone
+const ACTION = "#950101";
 const LABEL: Record<VerdictLevel, string> = {
   act_now: "Act now",
   worth_checking: "Worth checking",
@@ -34,7 +36,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const org = event.affected_organization && event.affected_organization !== "unknown" ? event.affected_organization : null;
   const mark = resolveLogo(event.logo_key, null, org)?.path ?? null;
   const level = event.verdict?.level ?? null;
-  const ground = GROUND[level ?? "none"] ?? GROUND.none;
+  const asks = level === "act_now" || level === "worth_checking";
   const words = event.plain_summary ?? event.headline ?? event.title;
   const steps = (event.guidance?.steps ?? []).filter((s) => !isNote(s)).slice(0, 3).map((s) => s.title);
   const logo = `data:image/svg+xml;base64,${(await readFile(path.join(process.cwd(), "public", BRAND.logo.light))).toString("base64")}`;
@@ -43,8 +45,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#f8f9fb", color: "#15171c", fontFamily: "sans-serif" }}>
-        <div style={{ width: 400, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 48, background: ground, color: "#ffffff" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#ffffff", color: "#000000", fontFamily: "sans-serif" }}>
+        <div style={{ width: 400, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 48, background: "#000000", color: "#ffffff" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
             {mark ? (
               <svg viewBox="0 0 24 24" width={120} height={120} fill="#ffffff">
@@ -55,7 +57,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ fontSize: 22, opacity: 0.85 }}>For its customers in general</div>
-            <div style={{ display: "flex", alignSelf: "flex-start", padding: "10px 20px", borderRadius: 999, background: "#ffffff", color: ground, fontSize: 30, fontWeight: 700 }}>
+            <div style={{ display: "flex", alignSelf: "flex-start", padding: "10px 20px", borderRadius: 999, background: asks && level === "act_now" ? ACTION : "#000000", color: "#ffffff", border: `3px solid ${asks ? (level === "act_now" ? ACTION : "#ff0000") : "#ffffff"}`, fontSize: 30, fontWeight: 700 }}>
               {level ? LABEL[level] : "Not yet assessed"}
             </div>
           </div>
@@ -65,10 +67,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             <div style={{ fontSize: words.length > 140 ? 30 : 36, fontWeight: 700, lineHeight: 1.25 }}>{words.length > 220 ? `${words.slice(0, 217)}…` : words}</div>
             {steps.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <div style={{ fontSize: 22, fontWeight: 700, color: "#3e434b" }}>{steps.length === 1 ? "One thing to do" : `${steps.length === 2 ? "Two" : "Three"} things to do`}</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#333333" }}>{steps.length === 1 ? "One thing to do" : `${steps.length === 2 ? "Two" : "Three"} things to do`}</div>
                 {steps.map((s, i) => (
                   <div key={i} style={{ display: "flex", gap: 16, fontSize: 25, lineHeight: 1.3 }}>
-                    <div style={{ width: 36, height: 36, flex: "none", borderRadius: 10, background: "#0f766e", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700 }}>{i + 1}</div>
+                    <div style={{ width: 36, height: 36, flex: "none", borderRadius: 10, background: "#000000", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700 }}>{i + 1}</div>
                     <div style={{ display: "flex", flex: 1 }}>{s}</div>
                   </div>
                 ))}

@@ -20,15 +20,6 @@ import { VERDICT } from "@/lib/incident";
 import { photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
-/** The verdict's solid ground: the deep end of its hue, white words on it (DESIGN.md tile tokens). */
-export const GROUND: Record<VerdictLevel | "none", string> = {
-  act_now: "var(--c-tile-act, #a14a07)",
-  worth_checking: "var(--c-tile-check, #5b33a8)",
-  no_action: "var(--c-tile-clear, #1b6b3e)",
-  not_enough_known: "var(--c-tile-none, #262b35)",
-  none: "var(--c-tile-none, #262b35)",
-};
-
 /** The site's own plain words for a post when it has them (AI ones labelled), else the headline. */
 export function titleOf(item: FeedItem): { text: string; ai: boolean } {
   if (item.release) return { text: item.release.summary, ai: false };
@@ -36,28 +27,35 @@ export function titleOf(item: FeedItem): { text: string; ai: boolean } {
   return { text: item.headline, ai: false };
 }
 
+/** A verdict as a small chip, told apart by shape, icon, label and weight, never by hue alone
+ * (the owner's colour scheme, 2026-12-03): Act now filled #950101 with white words; Worth
+ * checking outlined in the same red; No action needed outlined in ink; Not enough known yet
+ * dashed grey. On a picture each sits on the page's own ground, so it reads over any photo. */
+const CHIP: Record<VerdictLevel, string> = {
+  act_now: "bg-(--c-action) text-white font-bold",
+  worth_checking: "bg-raised text-(--c-verdict-check) font-bold shadow-[inset_0_0_0_1.5px_var(--c-verdict-check)]",
+  no_action: "bg-raised text-ink font-medium shadow-[inset_0_0_0_1.5px_var(--c-ink)]",
+  not_enough_known: "bg-raised text-ink-2 font-medium border border-dashed border-ink-3",
+};
+
 export function Chip({ level, className }: { level: VerdictLevel; className?: string }) {
   const v = VERDICT[level];
   const Icon = v.icon;
   return (
-    <span
-      className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[0.75rem] leading-4 font-bold text-white", className)}
-      style={{ background: GROUND[level] }}
-      data-slot="verdict-chip"
-      data-level={level}
-    >
+    <span className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[0.75rem] leading-4", CHIP[level], className)} data-slot="verdict-chip" data-level={level}>
       <Icon aria-hidden className="size-3.5" strokeWidth={2.5} />
       {v.label}
     </span>
   );
 }
 
-/** The one thing to do with a post, as a filled button in its verdict's colour. */
+/** The one thing to do with a post: a filled #950101 button when the incident asks something of
+ * customers, a black one otherwise; done is a black tick (white in the dark), never a hue. */
 export function ActionButton({ item, size = "md", className }: { item: FeedItem; size?: "md" | "lg"; className?: string }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
   const verb = verbFor(item, act.followed(item));
-  const ground = GROUND[item.verdict?.level ?? "none"];
+  const asks = item.verdict?.level === "act_now" || item.verdict?.level === "worth_checking";
   const base = cn(
     "act-btn inline-flex min-w-0 items-center justify-center gap-2 rounded-full font-bold transition-[scale,background-color] duration-(--motion-fast) active:scale-[0.98]",
     size === "lg" ? "h-12 px-6 text-[0.9375rem]" : "h-10 px-4 text-[0.875rem]",
@@ -65,7 +63,7 @@ export function ActionButton({ item, size = "md", className }: { item: FeedItem;
   );
   if (done)
     return (
-      <button type="button" onClick={() => act.run(item)} className={cn(base, "bg-(--c-done) text-white")} data-slot="action" data-done="">
+      <button type="button" onClick={() => act.run(item)} className={cn(base, "border-[1.5px] border-ink bg-raised text-ink")} data-slot="action" data-done="">
         <Check aria-hidden className="size-4" strokeWidth={2.75} />
         Done
       </button>
@@ -82,8 +80,7 @@ export function ActionButton({ item, size = "md", className }: { item: FeedItem;
     <button
       type="button"
       onClick={() => act.run(item)}
-      className={cn(base, verb.label === "Following" ? "border border-rule bg-raised text-ink" : "text-white")}
-      style={verb.label === "Following" ? undefined : { background: ground }}
+      className={cn(base, verb.label === "Following" ? "border border-rule bg-raised text-ink" : asks ? "bg-(--c-action) text-white" : "bg-ink text-background")}
       data-slot="action"
       data-verb={verb.kind}
     >
@@ -103,7 +100,7 @@ export function StoryTile({ item }: { item: FeedItem }) {
   return (
     <article aria-labelledby={id} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-rule bg-raised" data-slot="story-tile" data-handled={done || undefined}>
       <div className={cn("hst-tile relative", done && "opacity-80")} data-handled={done || undefined}>
-        <PostPicture item={item} ground="neutral" className="aspect-[4/3] rounded-none" />
+        <PostPicture item={item} className="aspect-[4/3] rounded-none" />
         {item.verdict && <Chip level={item.verdict.level} className="absolute top-3 left-3" />}
         {item.logo && photoOf(item) && (
           <span className="absolute bottom-3 left-3 rounded-full bg-white p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
@@ -156,7 +153,7 @@ export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
   return (
     <article aria-labelledby={`hero-${item.id}-headline`} className="grid overflow-hidden rounded-[22px] border border-rule bg-raised md:grid-cols-[7fr_5fr]" data-slot="hero">
       <div className="hst-tile relative" data-handled={done || undefined}>
-        <PostPicture item={item} eager morph ground="neutral" className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
+        <PostPicture item={item} eager morph className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
         {done && <HandledStamp />}
       </div>
       <div className="verdict relative flex flex-col gap-3 p-6 sm:p-8" data-level={item.verdict?.level}>

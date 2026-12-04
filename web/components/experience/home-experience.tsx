@@ -479,7 +479,7 @@ function WeekWidget({ week, mine }: { week: { total: number; places: WeekPlace[]
         <p className="text-[2.5rem] leading-none font-bold tracking-[-0.03em] text-ink" data-slot="week-count">
           <RollingNumber value={week.total} />
         </p>
-        <div style={{ ["--glb-mark" as string]: "var(--c-verdict-act, #b45309)" }} className="-my-2 -mr-2 flex-none">
+        <div style={{ ["--glb-mark" as string]: "var(--c-red, #ff0000)" }} className="-my-2 -mr-2 flex-none">
           <span className="sm:hidden">
             <WeekGlobe size={84} places={week.places} label={label} />
           </span>

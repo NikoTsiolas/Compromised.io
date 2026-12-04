@@ -304,8 +304,8 @@ test("with no photo, the organisation's logo stands whole on its tile; with no o
   await expect(tile).toHaveAttribute("data-tile", "motif");
   await expect(tile).toHaveText("Research");
   await expect(tile.locator("svg[data-motif=reading]")).toBeAttached();
-  // on a solid ground (ink, with no verdict), never a pale grey panel (round 4 audit)
-  await expect(tile).toHaveCSS("background-color", "rgb(38, 43, 53)");
+  // on the quiet picture ground, never a colour fill (the owner's colour scheme, 2026-12-03)
+  await expect(tile).toHaveCSS("background-color", "rgb(237, 237, 237)");
   const drawn = await tile.locator("svg[data-motif]").innerHTML();
   await page.reload();
   expect(await card.locator("[data-slot=tile] svg[data-motif]").innerHTML()).toBe(drawn);
@@ -350,10 +350,12 @@ test("saved ticks are drawn as they are, without replaying the tracker's motion"
 });
 
 // Round 4 regressions (2026-12-03): the gauge drawn with no ticks, and the picture-less tile
-// drawn as a pale panel, when the colour tokens did not resolve. Both now carry their colour
-// with a fallback; these check what is painted, in light and in dark.
+// drawn with nothing on it, when the colour tokens did not resolve. Both carry their colour with a
+// fallback; these check what is painted, in light and in dark. Since the owner's colour scheme
+// (2026-12-03) the lit ticks are black (white in the dark) and the tile is the quiet picture
+// ground, never a colour fill.
 for (const theme of ["light", "dark"] as const) {
-  test(`the gauge's lit ticks and a picture-less tile are painted in colour (${theme})`, async ({ page }) => {
+  test(`the gauge's lit ticks stand out and a picture-less tile is the quiet picture ground (${theme})`, async ({ page }) => {
     await open(page, ONEPASSWORD);
     await page.evaluate((t) => document.documentElement.classList.replace(t === "dark" ? "light" : "dark", t), theme);
     const paint = (sel: string, prop: "stroke" | "backgroundColor") =>
@@ -364,13 +366,11 @@ for (const theme of ["light", "dark"] as const) {
     expect(lit).not.toBe(rest);
     expect(await page.locator(".gag-tick[data-on]").count()).toBeGreaterThan(10);
 
-    // a card with no photo on Everything: a solid deep ground, never the pale panel
+    // a card with no photo on Everything: the picture ground, a plain grey with no hue
     await page.goto("/everything");
     await page.evaluate((t) => document.documentElement.classList.replace(t === "dark" ? "light" : "dark", t), theme);
     const tile = page.locator("[data-slot=tile]").first();
     const ground = await tile.evaluate((e) => getComputedStyle(e).backgroundColor);
-    const [r, g, b] = ground.match(/\d+/g)!.map(Number);
-    // dark enough for white marks: no channel above 180 (the pale panel is about 235)
-    expect(Math.max(r, g, b)).toBeLessThan(180);
+    expect(ground).toBe(theme === "dark" ? "rgb(26, 26, 26)" : "rgb(237, 237, 237)");
   });
 }
