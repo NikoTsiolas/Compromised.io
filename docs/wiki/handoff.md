@@ -53,6 +53,14 @@ picture at about 800 wide, and the copy button showing nothing when the clipboar
 `claude/logos-coverage` had not reported. See the dated entries at the end of
 `docs/wiki/working-agreements.md`.
 
+## State at the end of the night of 2026-12-04
+All of the overnight plan is merged into `mvp` (`e779d66` plus docs): picture fixes, Bencho motion
+at three actions, the UX pass, the frame-height and refused-copy fixes, and logo coverage. In
+progress and not merged: `claude/picker-order` (the picker's first screen repeats three makers'
+logos). Not done by anyone: walking the signed-in journeys by eye; seeing "Copied" by eye in a
+browser that allows copying; reviewing the 586 logos one by one. `claude/comments-api` and
+`claude/vibecode-guard` are as described below.
+
 ## State of the branches on 2026-12-03 (commits as of writing)
 - `mvp@79718d6`: version 1 as merged that day, the agent hooks, the sign-in fix, the
   organisation-name fix, and docs. The site on `mvp` still has the old look.
