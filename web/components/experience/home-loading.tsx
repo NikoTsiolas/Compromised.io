@@ -28,7 +28,7 @@ export function HomeLoading() {
           <Bar className="h-16 w-24 rounded-[4px]" />
         </div>
       </div>
-      <Bar className="-mt-4 h-[min(68vh,600px)] min-h-[440px] rounded-[6px] sm:-mt-10 lg:mr-12" />
+      <Bar className="-mt-4 h-[min(60vh,540px)] min-h-[440px] rounded-[6px] sm:-mt-10 lg:mr-12" />
     </div>
   );
 }

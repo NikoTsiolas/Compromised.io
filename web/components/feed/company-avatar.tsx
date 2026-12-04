@@ -15,11 +15,14 @@ export function CompanyAvatar({
   logo,
   size = "md",
   className,
+  noLetter = false,
 }: {
   organization: string | null | undefined;
   logo: Logo | null | undefined;
   size?: "sm" | "md" | "lg";
   className?: string;
+  /** Home (2026-12-03): a logo that fails to load leaves the quiet disc, never a letter. */
+  noLetter?: boolean;
 }) {
   const box = size === "sm" ? "size-[26px]" : size === "lg" ? "size-14" : "size-10";
   if (!organization) {
@@ -57,7 +60,7 @@ export function CompanyAvatar({
           use="mark"
           label={false}
           className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : size === "lg" ? "size-[26px]" : "size-[18px]")}
-          fallback={letter}
+          fallback={noLetter ? null : letter}
         />
       ) : (
         letter

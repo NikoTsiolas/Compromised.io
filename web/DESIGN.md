@@ -203,13 +203,13 @@ and the older sections below disagree, this one describes Home; the colour schem
   semi-condensed (`font-stretch` 78%, weight 780, tracking -0.03em) for headlines and section
   titles; `.display-wide` (118%, 800, tabular) for counts; `.label` (100%, 600) for the line that
   names what a post is about. Body stays the Helvetica Neue stack. Sizes: featured headline
-  clamp(2.375rem, 4.6vw, 4.75rem)/0.95; section titles 2.5-3.25rem; week count 5rem; poster
+  clamp(2.25rem, 4vw, 4.25rem)/0.95; section titles 2.5-3.25rem; week count 5rem; poster
   titles 1.5rem/1.08; feed titles 2.125rem; picture-less rows 1.3125rem; body 1rem/1.5; meta
   0.8125rem.
 - **Pictures.** Only real publisher pictures, filling their frame (`PostPicture cover`), 6px
   corners, no border, held dark at rest (`.dim img`: brightness .56) so white words read without a
   scrim, lit to .66 under the pointer or focus. Posters are 4:5 at 268px; the featured picture is
-  the content's full width at min(68vh, 600px). The featured incident and the rows never hold an
+  the content's full width at min(60vh, 540px). The featured incident and the rows never hold an
   incident without a picture; picture-less incidents are typographic rows (the real logo or
   nothing, never a letter disc).
 - **Reds.** #950101: the one filled action button (white words) and the pressed state goes to

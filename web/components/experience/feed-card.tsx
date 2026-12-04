@@ -94,7 +94,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
         </div>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-4 sm:p-6">
           <p className="label flex items-center gap-2 text-[0.9375rem] leading-5 text-white" data-slot="about">
-            {item.logo && <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" className="ring-1 ring-white/30" />}
+            {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} size="sm" className="ring-1 ring-white/30" />}
             <span className="truncate">{aboutLine(item, title.text)}</span>
             {item.verdict && <VerdictWord level={item.verdict.level} onPicture className="ml-2" />}
           </p>
@@ -125,7 +125,7 @@ export function FeedRow({ item }: { item: FeedItem }) {
   const id = `row-${item.id}-headline`;
   return (
     <article aria-labelledby={id} className="hst-tile relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]" data-slot="feed-row" data-handled={done || undefined}>
-      {item.logo ? <CompanyAvatar organization={item.logo.title} logo={item.logo} /> : <span aria-hidden className="size-10" />}
+      {item.logo ? <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} /> : <span aria-hidden className="size-10" />}
       <div className="min-w-0">
         <p className="label flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem] leading-5 text-ink" data-slot="about">
           {aboutOf(item)}

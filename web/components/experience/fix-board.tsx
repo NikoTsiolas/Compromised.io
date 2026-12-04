@@ -53,7 +53,7 @@ function FixRow({ item }: { item: FeedItem }) {
   return (
     <li className="fix-row hst-tile relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-3 border-b border-rule py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-slot="fix-row" data-handled={done || undefined}>
       {/* the real logo, or nothing: never an invented letter disc */}
-      {item.logo ? <CompanyAvatar organization={item.logo.title} logo={item.logo} size="lg" /> : <span aria-hidden className="size-14" />}
+      {item.logo ? <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} size="lg" /> : <span aria-hidden className="size-14" />}
       <div className="min-w-0">
         <p className="display fix-name text-[1.75rem] leading-[1.05] text-ink sm:text-[2.25rem]">{name}</p>
         <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-[1.375rem] text-ink-2">

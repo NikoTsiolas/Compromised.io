@@ -194,7 +194,7 @@ export function YouInstrument(p: YouProps) {
                 <li key={c.key}>
                   <button type="button" aria-pressed={on} onClick={() => p.toggle({ name: c.name, key: c.catalogKey })} className="group flex w-full min-w-0 flex-col items-center gap-2 rounded-[10px] py-1 active:scale-[0.95]" data-slot="pick">
                     <span className="relative transition-[translate] duration-300 ease-(--ease-out) group-hover:-translate-y-1">
-                      <CompanyAvatar organization={c.name} logo={c.logo} size="lg" />
+                      <CompanyAvatar noLetter organization={c.name} logo={c.logo} size="lg" />
                       {on && <span aria-hidden className="pick-ring absolute -inset-[5px] rounded-full border-2 border-ink" />}
                       {on && (row?.level ? <VerdictMark level={row.level} /> : <span aria-hidden className="absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-ink text-background ring-2 ring-(--c-bg)"><Check className="size-[11px]" strokeWidth={3} /></span>)}
                     </span>
@@ -253,7 +253,7 @@ function ServiceMark({ row }: { row: BoardRow }) {
   const inner = (
     <>
       <span className="relative">
-        <CompanyAvatar organization={row.name} logo={row.logo} size="lg" />
+        <CompanyAvatar noLetter organization={row.name} logo={row.logo} size="lg" />
         <VerdictMark level={row.level} />
       </span>
       <span className="line-clamp-1 w-16 text-center text-[0.75rem] leading-4 text-ink-2">{row.name}</span>

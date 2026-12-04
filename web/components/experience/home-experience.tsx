@@ -401,7 +401,7 @@ export function HomeExperience({
         </section>
 
         {hero && (
-          <div className="-mt-4 lg:mr-12 sm:-mt-10">
+          <div className="-mt-6 sm:-mt-14 lg:mr-12">
             <Featured item={hero} note={heroNote} />
           </div>
         )}

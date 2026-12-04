@@ -156,7 +156,7 @@ export function Poster({ item }: { item: FeedItem }) {
         </div>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4">
           <p className="label flex items-center gap-2 text-[0.875rem] leading-5 text-white" data-slot="about">
-            {item.logo && <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" className="ring-1 ring-white/30" />}
+            {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} size="sm" className="ring-1 ring-white/30" />}
             <span className="truncate">{aboutLine(item, title.text)}</span>
           </p>
           <h3 id={id} className="display line-clamp-4 text-[1.5rem] leading-[1.08] text-balance text-white">
@@ -199,19 +199,19 @@ export function Featured({ item, note }: { item: FeedItem; note: string }) {
   const y = useTransform(scrollYProgress, [0, 1], still ? ["0%", "0%"] : ["-6%", "6%"]);
   return (
     <article ref={ref} aria-labelledby={`hero-${item.id}-headline`} className="relative isolate overflow-hidden rounded-[6px]" data-slot="hero">
-      <div className="unmask hst-tile dim dim-strong relative h-[min(68vh,600px)] min-h-[440px] overflow-hidden rounded-[6px] bg-pic max-sm:h-[560px]" data-handled={done || undefined}>
+      <div className="unmask hst-tile dim dim-strong relative h-[min(60vh,540px)] min-h-[440px] overflow-hidden rounded-[6px] bg-pic max-sm:h-[560px]" data-handled={done || undefined}>
         <motion.div style={{ y }} className="parallax absolute -inset-y-[8%] inset-x-0">
           <PostPicture item={item} eager morph cover className="h-full rounded-none" />
         </motion.div>
         {done && <HandledStamp />}
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 p-6 sm:p-10 lg:max-w-[min(64%,860px)] lg:p-12">
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-4 p-6 sm:p-10 lg:max-w-[min(80%,1000px)] lg:p-10">
         <p className="enter label flex flex-wrap items-center gap-x-3 gap-y-2 text-[1rem] leading-5 text-white" style={{ ["--i" as string]: 3 }} data-slot="hero-note">
-          {item.logo && <CompanyAvatar organization={item.logo.title} logo={item.logo} className="ring-1 ring-white/30" />}
+          {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} className="ring-1 ring-white/30" />}
           <span className="text-[1.125rem] font-bold">{aboutOf(item)}</span>
           <span className="text-white/70">{note}</span>
         </p>
-        <h2 id={`hero-${item.id}-headline`} className="display text-[clamp(2.375rem,4.6vw,4.75rem)] leading-[0.95] text-balance text-white">
+        <h2 id={`hero-${item.id}-headline`} className="display text-[clamp(2.25rem,4vw,4.25rem)] leading-[0.95] text-balance text-white">
           <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-2 hover:underline-offset-[0.12em]">
             <Words text={title.text} />
           </Link>
