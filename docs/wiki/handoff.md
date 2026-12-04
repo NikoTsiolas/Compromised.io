@@ -46,6 +46,13 @@ To continue: read each branch's commits and that progress file, run the branch a
 `compromised_preview`, look at the pages yourself at 1440 and 390, then merge what is green and
 sound and record it in `docs/wiki/working-agreements.md`.
 
+## Progress during the night of 2026-12-04
+Merged into `mvp` (now `de91af9` plus docs): the picture fixes, the Bencho step and the UX pass
+from `claude/design-followups`. Open with that session: the lead picture's frame taller than the
+picture at about 800 wide, and the copy button showing nothing when the clipboard is refused.
+`claude/logos-coverage` had not reported. See the dated entries at the end of
+`docs/wiki/working-agreements.md`.
+
 ## State of the branches on 2026-12-03 (commits as of writing)
 - `mvp@79718d6`: version 1 as merged that day, the agent hooks, the sign-in fix, the
   organisation-name fix, and docs. The site on `mvp` still has the old look.
