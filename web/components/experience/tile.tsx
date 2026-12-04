@@ -1,15 +1,15 @@
 "use client";
-// Home's stories, copied slot for slot from The New Yorker's web home (the home rebuild,
-// 2026-12-03; the owner: "copy it one for one color and all then we'll modify"). Their units and
-// our content in them:
-//   - the lead ("focus unit"): words centred in the left half (hed 36/40 in their display face,
-//     dek 21/28 #333 ending in the bold byline), a 2:3 picture in the right half, their round
-//     "Listen" pill under the dek: here the one action;
-//   - a column card ("smart item"): a 4:3 picture, the rubric in #DB3334 (here the verdict), the
-//     hed 22/28, the dek 17/24 #333 (here the first step, else the plain summary), the byline
-//     15px 600 (here what it is about and when), then the one action as a small pill.
-// Words never sit on a picture. Never says a reader is safe or hit: verdicts are about customers.
-import { Check, Share2 } from "lucide-react";
+// Home's story pieces, as Figma concept A draws them (picked by the owner 2026-12-03):
+//   - the verdict pill: dark, rounded, a small mark and the word (red square for Act now, an ink
+//     square for Worth checking, an outlined grey one for Not enough known yet);
+//   - the one action as an underlined link with an arrow (lead and "Also this week"), or as a dark
+//     button ("Latest");
+//   - the lead: pill, a very large headline, the grey plain summary, the action link with the
+//     source and date beside it, one rounded picture on the right;
+//   - the "Also this week" card: picture on top, pill, headline, summary, action link, source.
+// Headlines are the stored plain summary when there is one, else the publisher's own headline;
+// never invented. Never tells a reader they are safe or hit.
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 
@@ -20,7 +20,7 @@ import { PostPicture } from "@/components/posts/post-picture";
 import type { VerdictLevel } from "@/lib/api";
 import type { FeedItem } from "@/lib/feed";
 import { VERDICT } from "@/lib/incident";
-import { answer } from "@/lib/post";
+import { answer, photoOf } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
 /** The site's own plain words for a post when it has them, else the publisher's headline. */
@@ -35,12 +35,10 @@ export function aboutOf(item: FeedItem): string {
   return item.victims?.[0]?.name ?? item.organization ?? item.products?.[0] ?? item.vendor ?? item.publisher;
 }
 
-/** The dek: the first step when there is one ("what to do"), else the plain summary. */
-export function dekOf(item: FeedItem): string | null {
-  const title = titleOf(item).text;
-  if (item.firstStep) return `What to do: ${item.firstStep.replace(/\.$/, "")}.`;
+/** The grey plain summary under a headline, when there is one different from the headline. */
+export function summaryOf(item: FeedItem): string | null {
   const what = answer(item).what?.text ?? null;
-  return what && what !== title ? what : null;
+  return what && what !== titleOf(item).text ? what : null;
 }
 
 /** Kept for parts that import it. */
@@ -48,140 +46,176 @@ export function Words({ text }: { text: string }) {
   return <Fragment>{text}</Fragment>;
 }
 
-/** The verdict in their rubric's place and colour (#DB3334), as a word, never hue alone. */
+/** A verdict's small mark: a red square (Act now), an ink square (Worth checking), an outlined
+ * grey square (Not enough known yet), an ink tick (No action needed). On the pill it is drawn
+ * light; in the strip, on the ground. */
+export function VerdictMark({ level, onPill = false }: { level: VerdictLevel | null; onPill?: boolean }) {
+  if (level === "act_now") return <span aria-hidden className={cn("size-2 flex-none rounded-[2px]", onPill ? "bg-(--qz-act)" : "bg-(--qz-act-ground)")} />;
+  if (level === "worth_checking") return <span aria-hidden className={cn("size-2 flex-none rounded-[2px]", onPill ? "bg-white" : "bg-(--qz-ink)")} />;
+  if (level === "not_enough_known") return <span aria-hidden className={cn("size-2 flex-none rounded-[2px] border-[1.5px]", onPill ? "border-(--qz-outline-pill)" : "border-(--qz-outline)")} />;
+  // "Nothing new" and No action needed carry no mark, as drawn
+  return null;
+}
+
+/** The verdict as the concept's dark pill: the mark and the word, never hue alone. */
 export function VerdictWord({ level, className }: { level: VerdictLevel; className?: string }) {
-  const v = VERDICT[level];
   return (
-    <span className={cn("ny-rubric block", level === "not_enough_known" && "text-(--ny-dek)", className)} data-slot="verdict-chip" data-level={level}>
-      {v.label}
+    <span className={cn("inline-flex h-6 items-center gap-[7px] self-start rounded-[12px] bg-[#0e1117] pr-[11px] pl-[9px] text-[11.5px] leading-none font-semibold text-white", className)} data-slot="verdict-chip" data-level={level}>
+      <VerdictMark level={level} onPill />
+      {VERDICT[level].label}
     </span>
   );
 }
-
-/** Kept for the parts that still import the chip by its old name. */
 export const Chip = VerdictWord;
 
-/** Their byline's place: what the incident is about and when. */
-export function Byline({ item, className }: { item: FeedItem; className?: string }) {
-  const because = item.because?.[0];
+/** The action's words: the first step when the incident has one, else the verb's own label. */
+function actionLabel(item: FeedItem, followed: boolean) {
+  const verb = verbFor(item, followed);
+  return { verb, label: verb.kind === "steps" && item.firstStep && verb.label !== "Update now" ? item.firstStep : verb.label };
+}
+
+/** The label with its arrow, the last word and the arrow kept on one line. */
+function Tail({ text }: { text: string }) {
+  const words = text.split(" ");
+  const last = words.pop();
   return (
-    <p className={cn("ny-byline", className)} data-slot="about">
-      {because ? `You use ${because.name}` : aboutOf(item)}
-      <span className="ny-ui ml-2 text-[12px] text-(--ny-dek)">
-        <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
+    <>
+      {words.length > 0 && `${words.join(" ")} `}
+      <span className="whitespace-nowrap">
+        {last}
+        {"\u00a0"}
+        <ArrowRight aria-hidden className="inline size-4 align-[-3px]" strokeWidth={2} />
       </span>
-    </p>
+    </>
   );
 }
 
-/** The one thing to do with a post, in their "Listen" pill: white, a hairline ring (the rubric's
- * red when the incident asks something of customers), the verb with its icon. */
-export function ActionButton({ item, size = "md", className }: { item: FeedItem; size?: "md" | "lg"; className?: string }) {
+/** The one action as the concept's underlined link with an arrow. */
+export function ActionLink({ item, className }: { item: FeedItem; className?: string }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
-  const verb = verbFor(item, act.followed(item));
-  const asks = item.verdict?.level === "act_now" || item.verdict?.level === "worth_checking";
-  const cls = cn("ny-pill relative z-[1] max-w-full", size === "md" && "min-h-9 px-3.5 text-[12px]", className);
+  const { verb, label } = actionLabel(item, act.followed(item));
+  const cls = cn("relative z-[1] inline text-left text-[14px] leading-[18px] font-semibold text-(--qz-ink) underline decoration-1 underline-offset-[3px]", className);
   if (done)
     return (
       <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-done="">
-        <Check aria-hidden className="size-4 flex-none" strokeWidth={2} />
-        Done
+        <Check aria-hidden className="qz-tick inline size-4 align-[-3px]" strokeWidth={2.5} /> Done
       </button>
     );
   if (verb.kind === "read")
     return (
       <Link href={`/events/${item.id}`} className={cls} data-slot="action">
-        <verb.Icon aria-hidden className="size-4 flex-none" strokeWidth={1.75} />
-        {verb.label}
+        <Tail text={label} />
       </Link>
     );
-  const label = verb.kind === "steps" && verb.label !== "Update now" && item.firstStep && size === "lg" ? item.firstStep : verb.label;
   return (
-    <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-verb={verb.kind} data-asks={asks || undefined}>
-      <verb.Icon aria-hidden className="size-4 flex-none" strokeWidth={1.75} />
-      <span className="line-clamp-2 text-left">{label}</span>
+    <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-verb={verb.kind}>
+      <Tail text={label} />
     </button>
   );
 }
 
-/** A column card (their "smart item"). */
-export function Poster({ item }: { item: FeedItem }) {
+/** The one action as the concept's dark button ("Latest" rows). */
+export function ActionButton({ item, className }: { item: FeedItem; size?: "md" | "lg"; className?: string }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
-  const title = titleOf(item);
-  const dek = dekOf(item);
-  const id = `card-${item.id}-headline`;
-  return (
-    <article aria-labelledby={id} className="card relative flex h-full flex-col" data-slot="story-tile" data-handled={done || undefined}>
-      <Link href={`/events/${item.id}`} className="ny-link flex flex-col">
-        <span className="hst-tile relative block aspect-[4/3] overflow-hidden bg-(--ny-rule)" data-handled={done || undefined}>
-          <PostPicture item={item} morph cover photoFirst className="absolute inset-0 h-full rounded-none" />
-          {done && <HandledStamp />}
-        </span>
-        {item.verdict && <VerdictWord level={item.verdict.level} className="mt-4" />}
-        <h3 id={id} className={cn("ny-text ny-hed text-[22px] leading-[28px] text-(--ny-ink)", item.verdict ? "mt-1" : "mt-4")}>
-          {title.text}
-        </h3>
+  const { verb, label } = actionLabel(item, act.followed(item));
+  const cls = cn("relative z-[1] inline-flex max-w-full items-center justify-center gap-1.5 self-start rounded-[6px] px-[17px] py-[13px] text-left text-[13.5px] leading-none font-semibold", done ? "border border-(--qz-ink) text-(--qz-ink)" : "bg-[#0e1117] text-white", className);
+  if (done)
+    return (
+      <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-done="">
+        <Check aria-hidden className="qz-tick size-4" strokeWidth={2.5} /> Done
+      </button>
+    );
+  if (verb.kind === "read")
+    return (
+      <Link href={`/events/${item.id}`} className={cls} data-slot="action">
+        {label}
       </Link>
-      {dek && (
-        <p className="ny-text mt-2 line-clamp-4 text-[17px] leading-[24px] text-(--ny-dek)" data-slot="dek">
-          {dek}
+    );
+  return (
+    <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-verb={verb.kind}>
+      <span className="line-clamp-2">{label}</span>
+    </button>
+  );
+}
+
+/** "Source · date · Image: publisher": the meta line beside or under an action. */
+export function Source({ item, image = false, lead = false, className }: { item: FeedItem; image?: boolean; lead?: boolean; className?: string }) {
+  const outlets = [...new Set(item.sources.map((s) => s.publisher))];
+  const shown = outlets.slice(0, 2).join(", ");
+  return (
+    <span className={cn("text-[13px] leading-[18px] text-(--qz-meta)", className)} data-slot="source-line">
+      {lead && <span className="mx-[10px]">·</span>}
+      {shown || item.publisher} · <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
+      {image && photoOf(item)?.publisher ? ` · Image: ${photoOf(item)!.publisher}` : ""}
+    </span>
+  );
+}
+
+/** The rounded picture, filling its frame; the real logo large on the neutral area when the
+ * incident has no picture (PostPicture's own tile). */
+function Picture({ item, className, eager = false }: { item: FeedItem; className: string; eager?: boolean }) {
+  const done = useAct().handled.includes(item.id);
+  return (
+    <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("qz-pic hst-tile relative block overflow-hidden bg-(--qz-pic)", className)} data-handled={done || undefined}>
+      <PostPicture item={item} eager={eager} morph cover photoFirst className="absolute inset-0 h-full rounded-none bg-(--qz-pic)" />
+      {done && <HandledStamp />}
+    </Link>
+  );
+}
+export { Picture };
+
+/** The lead story. */
+export function Featured({ item }: { item: FeedItem; note?: string }) {
+  const title = titleOf(item);
+  const summary = summaryOf(item);
+  return (
+    <article aria-labelledby={`hero-${item.id}-headline`} className="qz-story grid gap-[22px] lg:grid-cols-[576px_543px] lg:gap-[39px]" data-slot="hero">
+      <div className="flex min-w-0 flex-col max-lg:order-1">
+        {item.verdict && <VerdictWord level={item.verdict.level} />}
+        <h2 id={`hero-${item.id}-headline`} className="qz-head qz-lead qz-hed mt-[22px] text-[34px] leading-[37px] font-semibold text-(--qz-ink) lg:text-[54px] lg:leading-[56px]">
+          <Link href={`/events/${item.id}`}>{title.text}</Link>
+        </h2>
+        {summary && (
+          <p className="mt-4 text-[17px] leading-[24px] text-(--qz-text) lg:mt-[38px] lg:max-w-[446px] lg:text-[20px] lg:leading-[27px]" data-slot="hero-what">
+            {summary}
+          </p>
+        )}
+        <p className="mt-5 lg:mt-[28px]" data-slot="hero-note">
+          <ActionLink item={item} />
+          <Source item={item} image lead className="max-lg:hidden" />
+          <Source item={item} image className="block lg:hidden" />
+          {item.because?.[0] && <span className="sr-only">You use {item.because[0].name}</span>}
         </p>
-      )}
-      <Byline item={item} className="mt-2" />
-      <div className="mt-3 flex items-center gap-1">
-        <ActionButton item={item} />
-        <button type="button" onClick={() => act.share(item)} aria-label="Share" title="Share" className="relative z-[1] grid size-9 place-items-center rounded-full text-(--ny-dek) hover:text-(--ny-ink)" data-slot="share">
-          <Share2 aria-hidden className="size-4" strokeWidth={1.5} />
-        </button>
       </div>
+      <Picture item={item} eager className="aspect-[543/361] w-full rounded-[12px] max-lg:order-2 lg:mt-[53px] lg:rounded-[14px]" />
     </article>
   );
 }
 
-/** Their lead story ("focus unit"): the words centred in one half, the picture in the other.
- * `flip` puts the picture on the left; `square` uses their feature unit's square picture instead
- * of the lead's 2:3; `dark` sets it in their black band. */
-export function Featured({ item, note, flip = false, square = false, dark = false }: { item: FeedItem; note: string; flip?: boolean; square?: boolean; dark?: boolean }) {
+/** A card in "Also this week". */
+export function Poster({ item }: { item: FeedItem }) {
   const title = titleOf(item);
-  const dek = dekOf(item);
-  const act = useAct();
-  const done = act.handled.includes(item.id);
+  const summary = summaryOf(item);
+  const id = `card-${item.id}-headline`;
   return (
-    <article aria-labelledby={`hero-${item.id}-headline`} className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-2 lg:gap-0" data-slot={note === "lead" ? "hero" : "feature"}>
-      <div className={cn("flex min-w-0 justify-center px-6 max-[359px]:px-3 lg:px-10", flip && "lg:order-2")}>
-        <div className="flex w-full max-w-[500px] flex-col items-center text-center">
-          {item.verdict && <VerdictWord level={item.verdict.level} className={cn("mb-2", dark && "text-[#f5f5f5]")} />}
-          <h2 id={`hero-${item.id}-headline`} className={cn("ny-display text-[28px] leading-[32px] lg:text-[36px] lg:leading-[40px]", dark ? "text-white" : "text-(--ny-ink)")}>
-            <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-              {title.text}
-            </Link>
-          </h2>
-          {dek && (
-            <p className={cn("ny-text mt-4 text-[19px] leading-[26px] lg:text-[21px] lg:leading-[28px]", dark ? "text-[#e5e5e5]" : "text-(--ny-dek)")} data-slot={note === "lead" ? "hero-what" : "feature-what"}>
-              {dek}{" "}
-              <span className={cn("ny-byline text-[17px] lg:text-[19px]", dark && "text-white")}>{aboutOf(item)}</span>
-            </p>
-          )}
-          <p className={cn("ny-ui mt-2 text-[12px] leading-4", dark ? "text-[#a2a2a2]" : "text-(--ny-dek)")} data-slot={note === "lead" ? "hero-note" : "feature-note"}>
-            {item.because?.[0] ? `You use ${item.because[0].name}` : "Reported by " + item.publisher} · <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <ActionButton item={item} size="lg" />
-            <button type="button" onClick={() => act.share(item)} className={cn("ny-pill", dark && "border-white/30 bg-transparent text-white")} data-slot="share">
-              <Share2 aria-hidden className="size-4" strokeWidth={1.5} />
-              Share
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className={cn("flex min-w-0 justify-center px-6 max-[359px]:px-3 lg:px-0", flip && "lg:order-1")}>
-        <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("hst-tile relative block w-full overflow-hidden bg-(--ny-rule)", square ? "aspect-square max-w-[584px]" : "aspect-[2/3] max-w-[488px]")} data-handled={done || undefined}>
-          <PostPicture item={item} eager morph cover photoFirst className="absolute inset-0 h-full rounded-none" />
-          {done && <HandledStamp />}
-        </Link>
-      </div>
+    <article aria-labelledby={id} className="qz-story flex flex-col" data-slot="story-tile">
+      <Picture item={item} className="aspect-[358/214] w-full rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
+      {item.verdict && <VerdictWord level={item.verdict.level} className="mt-4" />}
+      <h3 id={id} className="qz-head qz-card qz-hed mt-[11px] text-[19px] leading-[25px] font-semibold text-(--qz-ink) sm:text-[21px] sm:leading-[27px]">
+        <Link href={`/events/${item.id}`}>{title.text}</Link>
+      </h3>
+      {summary && (
+        <p className="mt-[9px] line-clamp-3 text-[14px] leading-5 text-(--qz-text)" data-slot="dek">
+          {summary}
+        </p>
+      )}
+      <p className="mt-3">
+        <ActionLink item={item} className="text-[13px]" />
+        <Source item={item} lead className="max-sm:hidden" />
+        <Source item={item} className="mt-1 block sm:hidden" />
+      </p>
     </article>
   );
 }

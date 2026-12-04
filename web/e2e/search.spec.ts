@@ -16,7 +16,9 @@ const results = (page: Page) => page.getByRole("region", { name: "Search results
 const headlines = (page: Page) => results(page).locator("[data-slot=result-headline]");
 
 test("the header search opens the results for the query, with a count", async ({ page }) => {
-  await page.goto("/");
+  // the site header's search field (Home's top bar has a search icon instead, as Figma concept A
+  // draws it, 2026-12-03)
+  await page.goto("/everything");
   await page.getByRole("button", { name: "Open search" }).click();
   await page.getByRole("searchbox", { name: "Search" }).fill("1Password");
   await page.keyboard.press("Enter");

@@ -1,33 +1,47 @@
 "use client";
-// Home's single column, copied from The New Yorker's "The Latest" list (the home rebuild,
-// 2026-12-03): a 4:3 picture at the left (283px at 1440), and beside it the rubric (here the
-// verdict), the headline in their display face, the dek in their text face (here the first step,
-// else the plain summary), the byline (here what it is about and when). Under it the one action in
-// their pill and the responses as small text. An incident with no picture keeps the same text
-// column with no picture and no placeholder.
-import { BookmarkCheck, Share2, ThumbsUp } from "lucide-react";
+// A "Latest" row on Home, as Figma concept A draws it: the words on the left (pill, a 36px
+// headline, the grey plain summary, the real logo with "Name · Reported by … · date" and the
+// outlets line, the one action as a dark button, then Useful, comments, Mark done and Share along
+// the bottom) and a large rounded picture on the right; with no picture, the real logo large on
+// the neutral area (the picture component's own tile). Counts are the API's real numbers, zero
+// included. Comments are a count only until the comments API is merged (no thread, nothing to
+// open yet).
+import { CheckCircle2, MessageCircle, Share, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
 import { useAct } from "@/components/experience/act";
 import { RollingNumber } from "@/components/experience/rolling-number";
-import { ActionButton, Byline, dekOf, titleOf, VerdictWord } from "@/components/experience/tile";
-import { PostPicture } from "@/components/posts/post-picture";
+import { aboutOf, ActionButton, Picture, summaryOf, titleOf, VerdictWord } from "@/components/experience/tile";
+import { CompanyAvatar } from "@/components/feed/company-avatar";
+import { ItemDate } from "@/components/feed/item-date";
 import type { FeedItem } from "@/lib/feed";
+import { photoOf } from "@/lib/post";
 import { cn } from "@/lib/utils";
-
-const quiet = "ny-ui inline-flex h-9 items-center gap-1.5 px-2 text-[12px] text-(--ny-dek) hover:text-(--ny-ink) pointer-coarse:h-11";
 
 type Respond = (item: FeedItem, on: boolean) => Promise<number | null>;
 
-function Actions({ item, canRespond, respond }: { item: FeedItem; canRespond: boolean; respond: Respond }) {
+const quiet = "inline-flex h-9 items-center gap-[7px] text-[12.5px] font-medium text-(--qz-text) hover:text-(--qz-ink) sm:text-[13.5px] pointer-coarse:h-11 [&>svg]:size-[17px] [&>svg]:text-(--qz-label) sm:[&>svg]:size-[19px]";
+
+/** The second line under the byline: how many outlets, who confirmed it, whether attackers are
+ * already using it, and whose picture it is; each from the incident's own data. */
+function outletsLine(item: FeedItem): string {
+  const outlets = new Set(item.sources.map((s) => s.publisher)).size;
+  const parts: string[] = [];
+  if (outlets > 1) parts.push(`${outlets} outlets`);
+  else if (item.sources[0]?.publisher) parts.push(`Listed by ${item.sources[0].publisher}`);
+  if (item.trust?.status === "confirmed") parts.push(`confirmed by ${aboutOf(item)}`);
+  if (item.live || item.tabs?.includes("under-attack")) parts.push("attackers are already using it");
+  const pic = photoOf(item);
+  if (pic?.publisher) parts.push(`Image: ${pic.publisher}`);
+  return parts.join(" · ");
+}
+
+function Reactions({ item, canRespond, respond }: { item: FeedItem; canRespond: boolean; respond: Respond }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
   const [useful, setUseful] = useState({ n: item.reactions?.useful ?? 0, mine: false });
   const [hint, setHint] = useState(false);
-  // the API's own count only: a tick kept in this browser is counted for no one
-  const doneCount = item.reactions?.done ?? 0;
   const toggleUseful = async () => {
     if (!canRespond) return setHint(true);
     const on = !useful.mine;
@@ -37,26 +51,26 @@ function Actions({ item, canRespond, respond }: { item: FeedItem; canRespond: bo
   };
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-1 gap-y-1" data-slot="feed-actions">
-        <ActionButton item={item} className="mr-2" />
-        <button type="button" onClick={toggleUseful} aria-pressed={canRespond ? useful.mine : undefined} className={cn(quiet, useful.mine && "text-(--ny-ink)")} data-reaction="useful">
-          <ThumbsUp aria-hidden className="size-4" strokeWidth={useful.mine ? 2 : 1.5} />
-          Useful
-          {useful.n > 0 && <RollingNumber value={useful.n} />}
+      <div className="flex flex-wrap items-center justify-between gap-y-1 sm:justify-start sm:gap-x-[30px]" data-slot="feed-actions">
+        <button type="button" onClick={toggleUseful} aria-pressed={canRespond ? useful.mine : undefined} className={cn(quiet, useful.mine && "text-(--qz-ink)")} data-reaction="useful">
+          <ThumbsUp aria-hidden className="size-[18px]" strokeWidth={useful.mine ? 2.25 : 1.75} />
+          Useful <RollingNumber value={useful.n} />
         </button>
-        <button type="button" onClick={() => act.mark(item, !done)} aria-pressed={done} className={cn(quiet, done && "text-(--ny-ink)")} data-slot="mark-done">
-          <BookmarkCheck aria-hidden className="size-4" strokeWidth={done ? 2 : 1.5} />
+        <span className={cn(quiet, "cursor-default hover:text-(--qz-text)")} aria-disabled="true" title="Comments open soon" data-slot="comments-slot">
+          <MessageCircle aria-hidden className="size-[18px]" strokeWidth={1.75} />0 comments
+        </span>
+        <button type="button" onClick={() => act.mark(item, !done)} aria-pressed={done} className={cn(quiet, done && "text-(--qz-ink)")} data-slot="mark-done">
+          <CheckCircle2 aria-hidden className={cn("size-[18px]", done && "qz-tick")} strokeWidth={done ? 2.25 : 1.75} />
           {done ? "Done" : "Mark done"}
-          {doneCount > 0 && <RollingNumber value={doneCount} />}
         </button>
         <button type="button" onClick={() => act.share(item)} className={quiet} data-slot="share">
-          <Share2 aria-hidden className="size-4" strokeWidth={1.5} />
+          <Share aria-hidden className="size-[18px]" strokeWidth={1.75} />
           Share
         </button>
       </div>
       {hint && (
-        <p role="status" className="ny-ui text-[12px] leading-4 text-(--ny-dek)">
-          <Link href="/sign-in" className="underline">
+        <p role="status" className="text-[13px] leading-[18px] text-(--qz-meta)">
+          <Link href="/sign-in" className="text-(--qz-ink) underline underline-offset-2">
             Sign in
           </Link>{" "}
           to respond. Anyone can see the counts.
@@ -66,58 +80,41 @@ function Actions({ item, canRespond, respond }: { item: FeedItem; canRespond: bo
   );
 }
 
-function Body({ item, id, canRespond, respond }: { item: FeedItem; id: string; canRespond: boolean; respond: Respond }) {
-  const title = titleOf(item);
-  const dek = dekOf(item);
-  return (
-    <div className="flex min-w-0 flex-col">
-      {item.verdict && <VerdictWord level={item.verdict.level} />}
-      <h3 id={id} className="ny-display mt-1 text-[22px] leading-[26px] text-(--ny-ink) lg:text-[26px] lg:leading-[30px]">
-        <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-          {title.text}
-        </Link>
-      </h3>
-      {dek && (
-        <p className="ny-text mt-2 line-clamp-3 max-w-[62ch] text-[17px] leading-[24px] text-(--ny-dek) lg:text-[19px] lg:leading-[26px]" data-slot="feed-what">
-          {dek}
-        </p>
-      )}
-      <Byline item={item} className="mt-3" />
-      <p className="ny-ui mt-1 text-[12px] leading-4 text-(--ny-dek)" data-slot="feed-source">
-        Reported by {item.publisher}
-      </p>
-      <div className="mt-3">
-        <Actions item={item} canRespond={canRespond} respond={respond} />
-      </div>
-    </div>
-  );
-}
-
 export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRespond: boolean; respond: Respond }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
+  const title = titleOf(item);
+  const summary = summaryOf(item);
   const id = `feed-${item.id}-headline`;
   return (
-    <article aria-labelledby={id} className="card relative grid gap-4 sm:grid-cols-[283px_minmax(0,1fr)] sm:gap-6" data-slot="feed-card" data-handled={done || undefined}>
-      <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className="hst-tile relative block aspect-[4/3] self-start overflow-hidden bg-(--ny-rule)" data-handled={done || undefined}>
-        <PostPicture item={item} morph cover photoFirst className="absolute inset-0 h-full rounded-none" />
-        {done && <HandledStamp />}
-      </Link>
-      <Body item={item} id={id} canRespond={canRespond} respond={respond} />
+    <article aria-labelledby={id} className="qz-story grid gap-[18px] lg:grid-cols-[minmax(0,1fr)_712px] lg:gap-14" data-slot={photoOf(item) ? "feed-card" : "feed-row"} data-handled={done || undefined}>
+      <Picture item={item} className="aspect-[358/238] w-full rounded-[12px] lg:order-2 lg:aspect-[712/430] lg:rounded-[14px]" />
+      <div className="flex min-w-0 flex-col lg:order-1 lg:min-h-[430px]">
+        {item.verdict && <VerdictWord level={item.verdict.level} />}
+        <h3 id={id} className="qz-head qz-latest qz-hed mt-[18px] text-[24px] leading-[28px] font-semibold text-(--qz-ink) lg:text-[36px] lg:leading-[40px]">
+          <Link href={`/events/${item.id}`}>{title.text}</Link>
+        </h3>
+        {summary && (
+          <p className="mt-[18px] line-clamp-3 text-[15px] leading-[22px] text-(--qz-text) lg:text-[17px] lg:leading-[25px]" data-slot="feed-what">
+            {summary}
+          </p>
+        )}
+        <div className="mt-[26px] flex items-start gap-3" data-slot="about">
+          {item.logo && <CompanyAvatar noLetter organization={item.logo.title} logo={item.logo} className="size-7 flex-none border border-(--qz-rule) lg:size-8" />}
+          <p className="min-w-0 text-[13px] leading-[18px] text-(--qz-meta)">
+            <span className="text-[14px] leading-[18px] font-semibold text-(--qz-ink)">{aboutOf(item)}</span> · Reported by {item.publisher} · <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
+            <br />
+            <span data-slot="feed-source">{outletsLine(item)}</span>
+          </p>
+        </div>
+        <ActionButton item={item} className="mt-6" />
+        <div className="mt-auto pt-6">
+          <Reactions item={item} canRespond={canRespond} respond={respond} />
+        </div>
+      </div>
     </article>
   );
 }
 
-/** A picture-less incident in the column: the same text, set where the words go, no placeholder. */
-export function FeedRow({ item, canRespond = false, respond = async () => null }: { item: FeedItem; canRespond?: boolean; respond?: Respond }) {
-  const act = useAct();
-  const done = act.handled.includes(item.id);
-  const id = `row-${item.id}-headline`;
-  return (
-    <article aria-labelledby={id} className="hst-tile relative grid gap-4 sm:grid-cols-[283px_minmax(0,1fr)] sm:gap-6" data-slot="feed-row" data-handled={done || undefined}>
-      <span aria-hidden className="max-sm:hidden" />
-      <Body item={item} id={id} canRespond={canRespond} respond={respond} />
-      {done && <HandledStamp />}
-    </article>
-  );
-}
+/** Kept for parts that import it: a picture-less row is the same row. */
+export const FeedRow = FeedCard;

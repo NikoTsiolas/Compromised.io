@@ -44,7 +44,9 @@ test("from a list, Back returns to it at the same place, even after ticking a st
 
 test("it is a link reached by keyboard, and Enter goes back", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Trends" }).first().click();
+  // Home's places are in its menu (Figma concept A, 2026-12-03)
+  await page.locator("[data-slot=menu]").click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Trends" }).click();
   await page.waitForURL(/\/trends$/);
   await expect(back(page)).toHaveAccessibleName("Back to Home");
   await back(page).focus();

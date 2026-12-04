@@ -4,20 +4,20 @@
 // sheet from the left, on shadcn's Sheet (Base UI dialog: focus moves in, Escape closes, focus
 // returns to Menu).
 import { Menu } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 import { ThemeSwitch } from "@/components/bencho-pro/theme-switch";
 import { MenuList } from "@/components/shell/side-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Place } from "@/lib/nav";
 
-export function PhoneMenu({ current, profile }: { current?: Place; profile: ReactNode }) {
+export function PhoneMenu({ current, profile, trigger }: { current?: Place; profile: ReactNode; /** A button of the caller's own (Home's menu icon); the bottom bar's tab otherwise. */ trigger?: ReactElement }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <button type="button" className="tbb-tab" aria-label="Menu">
+          trigger ?? <button type="button" className="tbb-tab" aria-label="Menu">
             <Menu className="tbb-icon" size={18} strokeWidth={2} aria-hidden />
             <span className="tbb-name" aria-hidden="true">
               <span>Menu</span>

@@ -178,13 +178,13 @@ test("the theme switch moves between light and dark and is remembered", async ({
 
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   // The owner's colour scheme (2026-12-03): white, no tint.
-  expect(await grounds()).toEqual({ ground: "rgb(255, 255, 255)" });
+  expect(await grounds()).toEqual({ ground: "rgb(248, 247, 245)" });
 
   await toggle.click();
   await expect(html).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   // In the dark, black (no #3D0000 desk on Home: no colour is the fill of a block).
-  expect(await grounds()).toEqual({ ground: "rgb(18, 18, 18)" });
+  expect(await grounds()).toEqual({ ground: "rgb(14, 17, 23)" });
 
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
@@ -202,7 +202,7 @@ test.describe("when the operating system prefers dark", () => {
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
     expect(
       await page.evaluate(() => getComputedStyle(document.getElementById("main")!.closest("[data-slot=home-frame]")!).backgroundColor),
-    ).toBe("rgb(255, 255, 255)");
+    ).toBe("rgb(248, 247, 245)");
     await expect(page.getByRole("switch", { name: "Dark theme" })).toHaveAttribute(
       "aria-checked",
       "false",

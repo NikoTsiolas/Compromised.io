@@ -6,10 +6,10 @@ import { offline, expect, test } from "./test";
 
 offline();
 
-// The bar shows on every page below 1024px since #23: Home, Everything, My services, Trends,
-// then Menu, which opens every place in a sheet.
+// The bar shows on every page below 1024px since #23 (Everything, My services, Trends, then Menu,
+// which opens every place in a sheet), except Home since Figma concept A (2026-12-03): its top
+// bar's menu icon opens the same sheet.
 const PAGES = [
-  ["Home", "/"],
   ["Everything", "/everything"],
   ["My services", "/my-services"],
   ["Trends", "/trends"],
@@ -74,4 +74,13 @@ test.describe("at 195 px (200% zoom)", () => {
       await expect(bar.getByRole("button", { name: "Menu" }).or(bar.getByRole("link", { name: "Menu" }))).toBeInViewport();
     });
   }
+});
+
+test("Home has no tab bar; at 195 px nothing scrolls sideways and its menu icon is on screen", async ({ page }) => {
+  await page.setViewportSize({ width: 195, height: 422 });
+  await page.goto("/");
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(196);
+  await expect(page.getByRole("navigation", { name: "Tab bar" })).toHaveCount(0);
+  await expect(page.locator("[data-slot=menu]")).toBeInViewport();
 });

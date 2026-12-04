@@ -493,68 +493,63 @@ body { background: var(--c-shell); }
 }
 
 
-/* ══ Home, copied from The New Yorker's web home (the home rebuild, 2026-12-03) ════════════════
-   The owner: "copy it one for one color and all then we'll modify … just copy the link i gave
-   you". Values measured from newyorker.com's own computed styles at 1440 and 390 on 2026-12-03
-   (.scratch/v1/home-rebuild/newyorker/measure*.json); listed in web/DESIGN.md. Their typefaces
-   are licensed and not copied: the closest Google Fonts stand in (home-frame.tsx): Cinzel for
-   Irvin Heading, EB Garamond for Adobe Caslon, Josefin Sans for Neutraface, Inter for Graphik.
-   Their name, logo, words and pictures are not copied; the masthead is Compromised's own mark.
-   They have no dark theme; the dark one here is a plain inversion. */
-.tny {
-  --ny-bg: #ffffff;
-  --ny-ink: #000000;
-  --ny-dek: #333333;
-  --ny-byline: #121212;
-  --ny-rule: #e5e5e5;
-  --ny-rule-strong: #333333;
-  --ny-rubric: #db3334;
-  --ny-cta: #0879bf;
-  --ny-band: #f6f4ef;
-  --ny-dark: #000000;
-  --ny-dark-ink: #ffffff;
-  --ny-footer: #121212;
-  --ny-footer-link: #a2a2a2;
-  --ny-dot: #e5e5e5;
-  background: var(--ny-bg);
-  color: var(--ny-ink);
-  font-family: var(--font-ny-text), "Times New Roman", Times, serif;
+/* ══ Home: Figma concept A, "strip" (picked by the owner 2026-12-03: "Yes, build it") ══════════
+   After the Quartz web home: a plain top bar, a thin strip of the reader's services where Quartz
+   has its ticker, a lead story with a large headline and a rounded picture, "Also this week" in
+   three columns, then "Latest" as full-width rows with the picture on the right. Values read off
+   the concept's exports (.scratch/mocks/home-quartz-2026-12-03/a-strip-*.png) and the Figma
+   session's notes. Faces (home-frame.tsx): Hanken Grotesk for headlines, Inter for text. Only the
+   concept's colours: an off-white ground, dark ink, two greys, a hairline, a neutral picture area,
+   and red for the "Act now" mark only. No boxes round groups, no fills, no gradients. */
+.qz {
+  --qz-bg: #f8f7f5;
+  --qz-ink: #0e1117;
+  --qz-text: #5f6673;
+  --qz-meta: #6b7280;
+  --qz-rule: #e4e2de;
+  --qz-pic: #efede9;
+  --qz-act: #f0566a;
+  --qz-act-ground: #d6304a;
+  --qz-add: #8a909a;
+  --qz-label: #3d434c;
+  --qz-outline-pill: #9aa0a8;
+  --qz-outline: #8a909a;
+  background: var(--qz-bg);
+  color: var(--qz-ink);
+  font-family: var(--font-qz-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-.dark .tny {
-  --ny-bg: #121212;
-  --ny-ink: #ffffff;
-  --ny-dek: #cccccc;
-  --ny-byline: #ededed;
-  --ny-rule: #333333;
-  --ny-rule-strong: #cccccc;
-  --ny-band: #1e1e1e;
-  --ny-dark: #000000;
-  --ny-footer: #000000;
-  --ny-dot: #333333;
+.dark .qz {
+  --qz-bg: #0e1117;
+  --qz-ink: #f8f7f5;
+  --qz-text: #b4b9c2;
+  --qz-meta: #9aa0aa;
+  --qz-rule: #2a2d33;
+  --qz-pic: #1b1e24;
+  --qz-outline: #9aa0aa;
 }
+.qz-head { font-family: var(--font-qz-head), "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.02em; }
+.qz-lead { letter-spacing: -0.03em; }
+.qz-card { letter-spacing: -0.016em; }
+.qz-latest { letter-spacing: -0.018em; }
+.qz-strip { scrollbar-width: none; overscroll-behavior-x: contain; }
+.qz-strip::-webkit-scrollbar { display: none; }
 
-/* Irvin Heading's place: section heads 28/32, lead headlines 36/40 (28/32 on phones) */
-.ny-display { font-family: var(--font-ny-display), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
-/* Adobe Caslon's: headlines 22/28, decks 17/24 and 21/28 in #333 */
-.ny-text { font-family: var(--font-ny-text), "Times New Roman", Times, serif; font-weight: 400; }
-/* Neutraface's: bylines 15px 600 #121212 */
-.ny-byline { font-family: var(--font-ny-byline), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600; font-size: 15px; line-height: 17px; color: var(--ny-byline); }
-/* Graphik's: navigation 12px 500 -0.15px; footer links 14/24 500 */
-.ny-ui { font-family: var(--font-ny-ui), "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 500; letter-spacing: -0.15px; }
-/* Irvin Text's: the rubric, 12/16 in #DB3334 */
-.ny-rubric { font-family: var(--font-ny-display), Georgia, serif; font-size: 12px; line-height: 16px; color: var(--ny-rubric); text-transform: uppercase; }
+/* a picture lifts a touch under the pointer; a row's headline underlines */
+.qz-pic img { transition: scale 400ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .qz-story:hover .qz-pic img { scale: 1.02; }
+}
+.qz-story:hover .qz-hed, .qz-hed:focus-within { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-.ny-link:hover .ny-hed, .ny-link:focus-visible .ny-hed { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.ny-strip { scrollbar-width: none; overscroll-behavior-x: contain; }
-.ny-strip::-webkit-scrollbar { display: none; }
+/* a service added to the strip settles into place */
+@keyframes qz-settle { from { translate: 0 6px; opacity: 0.4; } }
+.qz-settle { animation: qz-settle 360ms var(--ease-out) both; }
+/* Mark done: the tick lands */
+@keyframes qz-tick { 0% { scale: 0.6; } 60% { scale: 1.15; } 100% { scale: 1; } }
+.qz-tick { animation: qz-tick 320ms var(--ease-out) both; }
 
-/* the one action: their "Listen" pill (white, a hairline ring, 48px) */
-.ny-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--ny-rule); background: var(--ny-bg); color: var(--ny-ink); font-family: var(--font-ny-ui), sans-serif; font-weight: 500; font-size: 13px; letter-spacing: -0.15px; transition: border-color 140ms ease; }
-.ny-pill:hover { border-color: var(--ny-ink); }
-.ny-pill[data-asks] { border-color: var(--ny-rubric); }
-
-/* The fix board's handled row: struck through */
-.fix-row[data-handled] .fix-name { text-decoration: line-through; text-decoration-thickness: 2px; }
-
-@keyframes ring-land { from { scale: 1.25; opacity: 0; } }
-.pick-ring { animation: ring-land 320ms var(--ease-out) both; }
+/* the no-picture area: the concept's neutral ground with the real logo large, no verdict edge */
+.qz .post-pic, .qz .post-pic-tile { background: var(--qz-pic); }
+.qz .post-pic-tile > .verdict { display: none; }
+.qz .post-pic-logo { width: 110px; height: 110px; }
+@media (min-width: 1024px) { .qz .post-pic-logo { width: 190px; height: 190px; } }

@@ -17,15 +17,16 @@
 // signed-out reader's in this browser. "Done" and "Got it" are kept in this browser. The
 // incidents touching the services come from /api/for-you, which stores nothing. Never says a
 // reader is safe or hit. Every incident appears once on the page.
-import { useReducedMotion } from "framer-motion";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ActContext, verbFor, type Act } from "@/components/experience/act";
-import { FeedCard, FeedRow } from "@/components/experience/feed-card";
-import { FixBoard } from "@/components/experience/fix-board";
-import { SectionHead } from "@/components/experience/section-head";
-import { GlobeInstrument, WeekStrip, YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
+import { FeedCard } from "@/components/experience/feed-card";
+import { YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
+import { ServicesStrip } from "@/components/experience/services-strip";
+import { PICK_EVENT } from "@/components/experience/top-bar";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ShareSheet } from "@/components/experience/share-sheet";
 import { readTicks, StepsSheet } from "@/components/experience/steps-sheet";
 import { Featured, Poster } from "@/components/experience/tile";
@@ -33,7 +34,6 @@ import type { PickerName } from "@/components/services/picker";
 import type { VerdictLevel } from "@/lib/api";
 import type { Service } from "@/lib/account";
 import type { FeedItem, Logo } from "@/lib/feed";
-import { THEMES as SITE_THEMES } from "@/lib/nav";
 import { photoOf } from "@/lib/post";
 import { toggleWatch, useWatchlist } from "@/lib/watchlist";
 import type { LeadSteps } from "@/lib/your-home";
@@ -106,50 +106,7 @@ function featured(feed: FeedItem[], handled: string[], catalog: PickerName[]): F
   return [...open.filter((i) => photoOf(i))].sort(order)[0];
 }
 
-/** Tiles per row: enough to browse sideways; the rest goes on in the column below. */
-const ROW_MAX = 8;
-/** The fewest posters worth a sideways row; a shorter one goes on in the column below instead. */
-const ROW_MIN = 3;
-
 const kindOf = (i: FeedItem) => i.eventTypeKey ?? "";
-const THEMES: { id: string; title: string; line: string; href: string; test: (i: FeedItem) => boolean }[] = [
-  { id: "breaches", title: "Customer data got out", line: "Names, emails, passwords or records reached someone who should not have them.", href: "/t/breaches", test: (i) => kindOf(i) === "breach" || i.category === "data_breach" },
-  { id: "offline", title: "Knocked offline", line: "Attacks that stopped an organisation's own systems or services.", href: "/t/ransomware", test: (i) => kindOf(i) === "attack" || i.category === "ransomware" },
-  { id: "poisoned", title: "Poisoned software", line: "Downloads and add-ons that were changed to carry something harmful.", href: "/everything", test: (i) => kindOf(i) === "supply_chain" || i.category === "malware" || i.category === "supply_chain" },
-  { id: "flaws", title: "Flaws in things people use", line: "Weak spots found in apps and systems, and what the makers say to do.", href: "/t/being-exploited", test: (i) => ["vulnerability", "exploitation", "patch_release"].includes(kindOf(i)) },
-];
-
-/** The sideways rows, in order. Posters only: an incident with no real picture is never a row
- * tile. An incident shows in the first row it fits and nowhere else, and a row with fewer than
- * three is not drawn (its incidents stay for the column below). */
-export function rowsOf(input: { mine: FeedItem[]; pool: FeedItem[]; skip: string[] }) {
-  const seen = new Set(input.skip);
-  const rows: { id: string; title: string; line: string; href: string; items: FeedItem[] }[] = [];
-  const take = (list: FeedItem[]) => list.filter((i) => !seen.has(i.id) && photoOf(i)).slice(0, ROW_MAX);
-  const mine = take(input.mine);
-  if (mine.length) {
-    mine.forEach((i) => seen.add(i.id));
-    rows.push({ id: "mine", title: "For your services", line: "Incidents that name something you use.", href: "/my-services", items: mine });
-  }
-  for (const { test, ...row } of THEMES) {
-    const items = take(input.pool.filter(test));
-    if (items.length < ROW_MIN) continue;
-    items.forEach((i) => seen.add(i.id));
-    rows.push({ ...row, items });
-  }
-  return rows;
-}
-
-/** The fix board: picture-less incidents that ask customers for an update or a check, the most
- * widely used software first. */
-function fixesOf(pool: FeedItem[], skip: Set<string>, catalog: PickerName[]) {
-  return pool
-    .filter((i) => !skip.has(i.id) && !photoOf(i) && ASKS(i.verdict?.level))
-    .filter((i) => ["vulnerability", "exploitation", "patch_release"].includes(kindOf(i)) || /^update\b/i.test(i.firstStep ?? "") || i.tabs?.includes("update-now"))
-    .sort((a, b) => reach(a, catalog) - reach(b, catalog) || ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-    .filter((i, n, all) => all.findIndex((j) => (j.logo?.title ?? j.organization) === (i.logo?.title ?? i.organization)) === n)
-    .slice(0, 5);
-}
 
 export function HomeExperience({
   feed,
@@ -174,6 +131,8 @@ export function HomeExperience({
   const initialKey = signedIn ? signedIn.services.map((s) => s.name).join("\n") : null;
   const [mine, setMine] = useState<Mine | null>(signedIn ? { key: initialKey!, items: signedIn.items, lead: signedIn.lead } : null);
   const [picking, setPicking] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const namesRef = useRef(0);
   const [firstVisit, setFirstVisit] = useState(false);
   const [handled, setHandled] = useState<string[]>([]);
   const [sharing, setSharing] = useState<FeedItem | null>(null);
@@ -210,6 +169,9 @@ export function HomeExperience({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the list
   }, [key]);
 
+  useEffect(() => {
+    namesRef.current = names.length;
+  }, [names.length]);
   const current = names.length && mine?.key === key ? mine : null;
   const loading = names.length > 0 && !current;
   const items = useMemo(() => current?.items ?? [], [current]);
@@ -323,8 +285,6 @@ export function HomeExperience({
 
   // the featured incident: the reader's own most pressing open one with a picture, else the log's
   const hero = (names.length ? pickLead(items.filter((i) => photoOf(i)), handled) : undefined) ?? featured(feed, handled, catalog);
-  const rows = rowsOf({ mine: items, pool, skip: hero ? [hero.id] : [] });
-  const inRows = new Set([hero?.id, ...rows.flatMap((r) => r.items.map((i) => i.id))].filter(Boolean) as string[]);
   // a picture-less incident is led by its real logo: the catalog's when the API sent none
   const marked = (i: FeedItem): FeedItem => {
     if (i.logo) return i;
@@ -332,9 +292,10 @@ export function HomeExperience({
     const hit = names.map((n) => catalog.find((c) => c.logo && same(c.name, n))).find(Boolean);
     return hit?.logo ? { ...i, logo: hit.logo } : i;
   };
-  const fixes = fixesOf([...items, ...pool], inRows, catalog).map(marked);
-  const shown = new Set([...inRows, ...fixes.map((i) => i.id)]);
-  const stream = feed.filter((i) => !shown.has(i.id)).slice(0, 20);
+  // "Also this week": three more with real pictures, about things ordinary people use first
+  const also = alsoOf(pool, hero ? [hero.id] : [], handled, catalog);
+  const shown = new Set([hero?.id, ...also.map((i) => i.id)].filter(Boolean) as string[]);
+  const latest = feed.filter((i) => !shown.has(i.id)).slice(0, 20).map(marked);
 
   /* ── incidents with some steps ticked and some left ── */
   const [started, setStarted] = useState<string[]>([]);
@@ -359,119 +320,93 @@ export function HomeExperience({
 
   const leadItem = current?.lead ? (items.find((i) => i.id === current.lead!.id) ?? null) : null;
 
-  // a second picture story for their later feature unit: the most pressing one left over
-  const second = pool
-    .filter((i) => photoOf(i) && !shown.has(i.id))
-    .sort((x, y) => ORDER[x.verdict?.level ?? "no_action"] - ORDER[y.verdict?.level ?? "no_action"] || Date.parse(y.publishedAt) - Date.parse(x.publishedAt))[0];
-  const latest = stream.filter((i) => i.id !== second?.id);
-  const wrap = "px-6 max-[359px]:px-3 lg:px-16";
+  // the top bar's "Your services" opens the picker in a sheet
+  useEffect(() => {
+    const open = () => {
+      setPicking(true);
+      // a reader with nothing chosen yet lands in the search and logos; the rest see their list
+      setAdding((on) => on || namesRef.current === 0);
+    };
+    window.addEventListener(PICK_EVENT, open);
+    return () => window.removeEventListener(PICK_EVENT, open);
+  }, []);
+  const wrap = "mx-auto w-full max-w-[1220px] px-4 lg:px-0";
 
   return (
     <ActContext.Provider value={act}>
-      <div className="flex flex-col" data-slot="home">
-        {/* their lead story: words centred left, the 2:3 picture right */}
+      <ServicesStrip board={board} catalog={catalog} first={!names.length} has={has} toggle={toggleService} onOpen={() => window.dispatchEvent(new Event(PICK_EVENT))} />
+      <div className="flex flex-col pb-16" data-slot="home">
         {hero && (
-          <section aria-label="Featured" className="pt-12 pb-6 lg:py-6">
-            <Featured item={hero} note="lead" />
+          <section aria-label="Featured" className={`${wrap} pt-7 lg:px-[31px] lg:pt-[86px]`}>
+            <Featured item={hero} />
           </section>
         )}
 
-        {/* their section navigation, centred under the lead */}
-        <nav aria-label="Sections" className="border-t border-(--ny-rule)">
-          <ul className={`${wrap} ny-ui flex flex-wrap items-center justify-center gap-x-4 gap-y-2 py-4 text-[12px] leading-[15px] text-(--ny-ink)`}>
-            {SECTIONS.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="hover:underline">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* their one-line "Support …" strip: here the week */}
-        <div className={wrap}>
-          <WeekStrip total={week.total} places={week.places} mine={names.length ? (loading ? null : mineThisWeek) : null} />
-        </div>
-
-        {rows[0] && <Row {...rows[0]} count={rows[0].items.length} wrap={wrap} />}
-
-        {/* their full-width #F6F4EF band ("The Year's Essential Reads"): here the reader's own
-            module, the globe in the illustration's place, the picker or their services and the
-            next step in the words' place */}
-        <div className={`${wrap} mt-12`}>
-          <section id="services" aria-label="Your services" className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] items-center gap-10 bg-(--ny-band) px-6 py-10 max-[359px]:px-3 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-14" data-slot="widgets">
-            <GlobeInstrument places={week.places} />
-            <div className="mx-auto w-full max-w-[560px]">
-              <YouInstrument
-                picking={picking || firstVisit || !names.length}
-                board={board}
-                loading={loading}
-                catalog={catalog}
-                has={has}
-                toggle={toggleService}
-                onPick={() => setPicking(true)}
-                onDone={() => {
-                  setPicking(false);
-                  setFirstVisit(false);
-                }}
-                signedIn={signedIn}
-                error={error}
-                open={open.length}
-                lead={current?.lead ?? null}
-                leadItem={leadItem}
-                onFinished={(item) => {
-                  markDone(item, true);
-                  setTouched((n) => n + 1);
-                }}
-                onTick={() => setTouched((n) => n + 1)}
-                names={names}
-                started={started.filter((id) => !handled.includes(id))}
-                onContinue={setSheet}
-              />
-            </div>
-          </section>
-        </div>
-
-        {rows[1] && <Row {...rows[1]} count={rows[1].items.length} wrap={wrap} />}
-
-        {/* their later feature unit: the picture square, on the left */}
-        {second && (
-          <section aria-label="Also featured" className={`${wrap} mt-12 border-t border-(--ny-rule) pt-12`}>
-            <Featured item={second} note="feature" flip square />
+        {also.length > 0 && (
+          <section aria-labelledby="also-title" className={`${wrap} mt-12 lg:mt-16`} data-slot="also">
+            <Heading id="also-title" title="Also this week" />
+            <ul className="mt-6 grid gap-10 sm:grid-cols-3 sm:gap-[34px] lg:mt-10">
+              {also.map((item) => (
+                <li key={item.id}>
+                  <Poster item={item} />
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
-        {rows.slice(2).map((row) => (
-          <Row key={row.id} {...row} count={row.items.length} wrap={wrap} />
-        ))}
-
-        {/* their black band: here the updates to make today */}
-        {fixes.length > 0 && (
-          <div className={`${wrap} mt-12`}>
-            <FixBoard items={fixes} />
-          </div>
-        )}
-
-        {/* their "The Latest": the rest of the log */}
         {latest.length > 0 && (
-          <section aria-labelledby="feed-title" className={`${wrap} mt-12`}>
-            <SectionHead id="feed-title" title="The latest" line="The rest of the log, newest first." />
-            <ol className="mx-auto flex w-full max-w-[1000px] flex-col" data-slot="feed">
+          <section aria-labelledby="feed-title" className={`${wrap} mt-14 lg:mt-[92px]`}>
+            <Heading id="feed-title" title="Latest" />
+            <ol className="mt-2 flex flex-col lg:mt-0" data-slot="feed">
               {latest.map((item) => (
-                <li key={item.id} className="border-b border-(--ny-rule) py-8 first:pt-0 last:border-b-0">
-                  {photoOf(item) ? <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} /> : <FeedRow item={marked(item)} canRespond={Boolean(signedIn)} respond={respondUseful} />}
+                <li key={item.id} className="border-b border-(--qz-rule) pt-7 pb-8 last:border-b-0 lg:py-12">
+                  <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} />
                 </li>
               ))}
             </ol>
-            <p className="mt-8 text-center">
-              <Link href="/everything" className="ny-pill" data-slot="see-everything">
-                More incidents
-              </Link>
-            </p>
           </section>
         )}
       </div>
+
+      <Sheet
+        open={picking}
+        onOpenChange={(o) => {
+          setPicking(o);
+          if (!o) setAdding(false);
+        }}
+      >
+        <SheetContent side="right" className="qz w-[min(560px,100vw)] gap-0 overflow-y-auto border-l border-(--qz-rule) bg-(--qz-bg) px-6 pt-10 pb-8">
+          <SheetTitle className="sr-only">Your services</SheetTitle>
+          <YouInstrument
+            picking={adding || !names.length}
+            board={board}
+            loading={loading}
+            catalog={catalog}
+            has={has}
+            toggle={toggleService}
+            onPick={() => setAdding(true)}
+            onDone={() => {
+              setAdding(false);
+              setPicking(false);
+              setFirstVisit(false);
+            }}
+            signedIn={signedIn}
+            error={error}
+            open={open.length}
+            lead={current?.lead ?? null}
+            leadItem={leadItem}
+            onFinished={(item) => {
+              markDone(item, true);
+              setTouched((n) => n + 1);
+            }}
+            onTick={() => setTouched((n) => n + 1)}
+            names={names}
+            started={started.filter((id) => !handled.includes(id))}
+            onContinue={setSheet}
+          />
+        </SheetContent>
+      </Sheet>
       <ShareSheet item={sharing} onClose={() => setSharing(null)} />
       <StepsSheet
         id={sheet}
@@ -486,53 +421,29 @@ export function HomeExperience({
   );
 }
 
-/** Their section navigation's places, as Compromised has them. */
-const SECTIONS = [{ href: "/everything", label: "The latest" }, ...SITE_THEMES.map((t) => ({ href: `/t/${t.id}`, label: t.label })), { href: "/my-services", label: "My services" }, { href: "/trends", label: "Trends" }, { href: "/terminology", label: "Terminology" }, { href: "/about", label: "About" }];
-
 const followName = (item: FeedItem) => item.victims?.[0]?.name ?? item.organization ?? null;
 
-/* ══ Their carousel row ("Today's Mix"): a ruled head, columns of 283px split by hairlines,
-   scroll-snap, and the dots under it that say (and move to) which part is showing ═══ */
-function Row({ id, title, line, items, wrap }: { id: string; title: string; line: string; href: string; items: FeedItem[]; count: number; wrap: string }) {
-  const list = useRef<HTMLUListElement>(null);
-  const still = useReducedMotion();
-  const [page, setPage] = useState(0);
-  const [pages, setPages] = useState(1);
-  useEffect(() => {
-    const el = list.current;
-    if (!el) return;
-    const measure = () => {
-      setPages(Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05)));
-      setPage(Math.round(el.scrollLeft / el.clientWidth));
-    };
-    measure();
-    el.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => {
-      el.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
-    };
-  }, [items.length]);
-  const go = (n: number) => list.current?.scrollTo({ left: n * list.current.clientWidth, behavior: still ? "auto" : "smooth" });
+/** A section's title with "View all" at its right, as the concept draws them. */
+function Heading({ id, title }: { id: string; title: string }) {
   return (
-    <section aria-labelledby={`row-${id}`} className={`${wrap} row mt-12`} data-slot="row" data-row={id}>
-      <SectionHead id={`row-${id}`} title={title} line={line} />
-      <ul ref={list} className="ny-strip -mr-6 flex snap-x snap-mandatory overflow-x-auto pr-6 lg:-mr-16 lg:pr-16" aria-label={title}>
-        {items.map((item) => (
-          <li key={item.id} className="w-[78vw] max-w-[315px] flex-none snap-start border-l border-(--ny-rule) px-4 first:border-l-0 first:pl-0 sm:w-[315px]">
-            <Poster item={item} />
-          </li>
-        ))}
-      </ul>
-      {pages > 1 && (
-        <div className="mt-8 flex justify-center gap-4" aria-label={`Parts of ${title}`} role="group">
-          {Array.from({ length: pages }, (_, n) => (
-            <button key={n} type="button" onClick={() => go(n)} aria-label={`Part ${n + 1} of ${pages}`} aria-current={n === page || undefined} className="grid size-6 place-items-center">
-              <span className={`size-2 rounded-full ${n === page ? "bg-(--ny-ink)" : "bg-(--ny-dot)"}`} />
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
+    <div className="flex items-end justify-between gap-4">
+      <h2 id={id} className="qz-head text-[26px] leading-[30px] font-bold text-(--qz-ink) lg:text-[36px] lg:leading-[40px]">
+        {title}
+      </h2>
+      <Link href="/everything" className="inline-flex items-center gap-1.5 pb-1 text-[14px] leading-5 font-semibold text-(--qz-ink) hover:underline" data-slot="see-everything">
+        View all
+        <ChevronRight aria-hidden className="size-3" strokeWidth={2.5} />
+      </Link>
+    </div>
   );
+}
+
+/** "Also this week": the three after the lead with real pictures, customers' own data first, then
+ * the most widely used organisation, then the newest. */
+function alsoOf(pool: FeedItem[], skip: string[], handled: string[], catalog: PickerName[]): FeedItem[] {
+  const customers = (i: FeedItem) => (kindOf(i) === "breach" || i.category === "data_breach" ? 0 : 1);
+  return pool
+    .filter((i) => photoOf(i) && !skip.includes(i.id) && !handled.includes(i.id) && i.isIncident !== false)
+    .sort((a, b) => customers(a) - customers(b) || reach(a, catalog) - reach(b, catalog) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .slice(0, 3);
 }
