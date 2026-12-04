@@ -110,7 +110,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
       {/* the header as Home's lead story: the verdict's pill, the headline, the verdict's one plain
           sentence, the first action; the rounded picture beside it */}
-      <header className="grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,1fr)_543px] lg:gap-[39px]" data-slot="header">
+      <header className="grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-slot="header">
         <div className="flex min-w-0 flex-col">
           {detail.verdict && (
             <div className="mb-5" data-slot="verdict-pill">
@@ -155,8 +155,10 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </div>
         </div>
         {picture && (
-          <div className="min-w-0 max-lg:hidden lg:mt-[53px]" data-slot="anchor">
-            <PostPicture item={item} morph eager caption cover className="aspect-[543/361] rounded-[14px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+          <div className="min-w-0 max-lg:hidden" data-slot="anchor">
+            {/* wide and whole (the owner, 2026-12-03, night: "make the image a bit larger wide wise
+                on the top. it seems cut off"): a publisher's 16:9 picture fits as sent */}
+            <PostPicture item={item} morph eager caption whole className="aspect-[1.91/1] rounded-[14px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
           </div>
         )}
       </header>
@@ -164,33 +166,32 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
       {/* how sure, and where: two instruments in ink and grey on one hairline (red only where a
           place's verdict is Act now) */}
       {(item.trust || place) && (
-        <section aria-label="At a glance" className="mt-10 grid grid-cols-2 items-start gap-x-6 gap-y-6 border-y border-rule py-8 sm:mt-14 sm:flex sm:justify-center sm:gap-x-24" data-slot="glance">
+        <section aria-label="At a glance" className="mt-10 grid grid-cols-1 gap-8 border-y border-rule py-8 sm:mt-14 md:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-slot="glance">
+          {/* on the header's columns: how sure under the words, where under the picture */}
           {item.trust && (
-            <div className="flex min-w-0 flex-col items-center gap-1" data-section="event-sure" id="event-sure-part">
-              <h2 className="text-[0.875rem] leading-5 font-semibold text-ink" id="event-sure">
-                How sure this is
-              </h2>
-              <ScoreGauge score={item.trust.score} band={item.trust.label} />
-              <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-[0.75rem] leading-[1.0625rem] text-ink-3">
-                <span data-tile="trust">
-                  <span
-                    role="img"
-                    className="max-sm:sr-only"
-                    aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}
-                  >
-                    {item.trust.sources.slice(0, 3).join(", ")}
-                    {item.trust.sources.length > 3 ? ` and ${item.trust.sources.length - 3} more` : ""}
+            <div className="flex min-w-0 items-center gap-6" data-section="event-sure" id="event-sure-part">
+              <div className="flex-none">
+                <ScoreGauge score={item.trust.score} band={item.trust.label} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-[0.875rem] leading-5 font-semibold text-ink" id="event-sure">
+                  How sure this is
+                </h2>
+                <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-[1.125rem] text-ink-3">
+                  <span data-tile="trust">
+                    <span role="img" aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}>
+                      {item.trust.sources.slice(0, 3).join(", ")}
+                      {item.trust.sources.length > 3 ? ` and ${item.trust.sources.length - 3} more` : ""}
+                    </span>
                   </span>
-                </span>
-                <Link href="/how-we-score" className={cn(link, "text-ink-3")}>
-                  How we score
-                </Link>
-              </p>
+                  <Link href="/how-we-score" className={cn(link, "text-ink-3")}>
+                    How we score
+                  </Link>
+                </p>
+              </div>
             </div>
           )}
-          {place && (
-            <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center" captionClassName="max-xl:order-first" />
-          )}
+          {place && <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 gap-6" />}
         </section>
       )}
 
@@ -202,7 +203,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
 
           {picture && (
             <div className="lg:hidden max-sm:order-first" data-slot="anchor-narrow">
-              <PostPicture item={item} caption cover className="aspect-[358/238] rounded-[12px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+              <PostPicture item={item} caption whole className="aspect-[1.91/1] rounded-[12px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
             </div>
           )}
 

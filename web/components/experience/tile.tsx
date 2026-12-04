@@ -168,11 +168,13 @@ export function Source({ item, image = false, lead = false, className }: { item:
 
 /** The rounded picture, filling its frame; the real logo large on the neutral area when the
  * incident has no picture (PostPicture's own tile). */
-function Picture({ item, className, eager = false }: { item: FeedItem; className: string; eager?: boolean }) {
+/** `whole`: the lead and Latest pictures (2026-12-03, night): cropped from the centre, and shown
+ * whole where the picture's own shape is close to the frame's, so a wordmark is never sliced. */
+function Picture({ item, className, eager = false, whole = false }: { item: FeedItem; className: string; eager?: boolean; whole?: boolean }) {
   const done = useAct().handled.includes(item.id);
   return (
     <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("qz-pic hst-tile relative block overflow-hidden bg-(--qz-pic)", className)} data-handled={done || undefined}>
-      <PostPicture item={item} eager={eager} morph cover photoFirst className="absolute inset-0 h-full rounded-none bg-(--qz-pic)" />
+      <PostPicture item={item} eager={eager} morph cover={!whole} whole={whole} photoFirst className="absolute inset-0 h-full rounded-none bg-(--qz-pic)" />
       {done && <HandledStamp />}
     </Link>
   );
@@ -184,7 +186,7 @@ export function Featured({ item }: { item: FeedItem; note?: string }) {
   const title = titleOf(item);
   const summary = summaryOf(item, 78);
   return (
-    <article aria-labelledby={`hero-${item.id}-headline`} className="qz-story grid gap-[22px] lg:grid-cols-[576px_543px] lg:gap-[39px]" data-slot="hero">
+    <article aria-labelledby={`hero-${item.id}-headline`} className="qz-story grid gap-[22px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-slot="hero">
       <div className="flex min-w-0 flex-col max-lg:order-1">
         {item.verdict && <VerdictWord level={item.verdict.level} />}
         <h2 id={`hero-${item.id}-headline`} className="qz-head qz-lead qz-hed mt-[22px] text-[34px] leading-[37px] font-semibold text-(--qz-ink) lg:text-[54px] lg:leading-[56px]">
@@ -202,7 +204,7 @@ export function Featured({ item }: { item: FeedItem; note?: string }) {
           {item.because?.[0] && <span className="sr-only">You use {item.because[0].name}</span>}
         </p>
       </div>
-      <Picture item={item} eager className="aspect-[543/361] w-full rounded-[12px] max-lg:order-2 lg:mt-[53px] lg:rounded-[14px]" />
+      <Picture item={item} eager whole className="aspect-[1.91/1] w-full rounded-[12px] max-lg:order-2 lg:rounded-[14px]" />
     </article>
   );
 }

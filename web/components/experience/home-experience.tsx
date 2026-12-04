@@ -330,7 +330,7 @@ export function HomeExperience({
     window.addEventListener(PICK_EVENT, open);
     return () => window.removeEventListener(PICK_EVENT, open);
   }, []);
-  const wrap = "mx-auto w-full max-w-[1220px] px-4 lg:px-0";
+  const wrap = "mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 xl:px-14";
 
   return (
     <ActContext.Provider value={act}>

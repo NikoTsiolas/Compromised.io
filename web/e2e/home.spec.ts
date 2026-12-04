@@ -66,8 +66,10 @@ test("the lockup is centred over the content, with search at the top", async ({ 
     const main = (await page.locator("main").boundingBox())!;
     expect(Math.abs(lockup.x + lockup.width / 2 - (main.x + main.width / 2))).toBeLessThan(4);
     await expect(page.locator("[data-slot=top-bar]").getByRole("link", { name: "Search" })).toBeVisible();
-    // Home's measure: no left menu, the content centred and at most 1220px wide.
-    expect(main.width).toBeLessThanOrEqual(1220 + 1);
+    // The site's measure (widened 2026-12-03, night): no left menu, the content centred, 56px from
+    // the window's edges at 1440.
+    expect(main.width).toBeLessThanOrEqual(1440 + 1);
+    if (width === 1440) expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.x).toBeLessThanOrEqual(57);
     await expect(page.getByRole("navigation", { name: "Menu" })).toHaveCount(0);
   }
 });

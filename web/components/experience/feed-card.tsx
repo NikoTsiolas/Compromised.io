@@ -87,8 +87,8 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
   const summary = summaryOf(item, 85);
   const id = `feed-${item.id}-headline`;
   return (
-    <article aria-labelledby={id} className="qz-story grid gap-[18px] lg:grid-cols-[minmax(0,1fr)_712px] lg:gap-14" data-slot={photoOf(item) ? "feed-card" : "feed-row"} data-handled={done || undefined}>
-      <Picture item={item} className="aspect-[358/238] w-full rounded-[12px] lg:order-2 lg:aspect-[712/430] lg:rounded-[14px]" />
+    <article aria-labelledby={id} className="qz-story grid gap-[18px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-slot={photoOf(item) ? "feed-card" : "feed-row"} data-handled={done || undefined}>
+      <Picture item={item} whole className="aspect-[1.91/1] w-full rounded-[12px] lg:order-2 lg:rounded-[14px]" />
       <div className="flex min-w-0 flex-col lg:order-1 lg:min-h-[430px]">
         {item.verdict && <VerdictWord level={item.verdict.level} />}
         <h3 id={id} className="qz-head qz-latest qz-hed mt-[18px] text-[24px] leading-[28px] font-semibold text-(--qz-ink) lg:text-[36px] lg:leading-[40px]">
