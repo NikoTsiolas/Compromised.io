@@ -54,9 +54,28 @@ class Catalog:
     # Logo addresses for notable organisations known only from incidents, checked by hand
     # (logos coverage, 2026-12-04): by name, so a headline never matches them as an entry would.
     domains_by_name: tuple[tuple[str, str], ...] = ()
+    # The service picker's first screen, by key (the lead, 2026-12-04): everyday services across
+    # kinds, one per maker, so a reader sees their bank, shop and phone company, not one maker's
+    # products thirty times.
+    picker_first: tuple[str, ...] = ()
 
     def by_key(self, key: str) -> Organization | None:
         return _index(self).get(key)
+
+    def picker_order(self) -> list[Organization]:
+        """Every organisation once, in the service picker's order: the curated first screen, then
+        the other everyday brands, then makers' other products (Word after Microsoft has been
+        shown), then the rest of the catalog, each part in catalog order."""
+        first = [o for k in self.picker_first if (o := self.by_key(k))]
+        seen = {o.key for o in first}
+        rest = [o for o in self.organizations if o.key not in seen]
+
+        def part(o: Organization) -> int:
+            if not (o.people_use and o.everyday):
+                return 2
+            return 1 if o.vendor else 0
+
+        return first + sorted(rest, key=part)
 
     def domain_by_name(self, name: str) -> str | None:
         """The hand-checked logo address of an organisation known only from its incidents."""
@@ -159,6 +178,7 @@ def load() -> Catalog:
         regions=frozenset(raw.get("regions", [])),
         ambiguous_aliases=frozenset(raw.get("ambiguous_aliases", [])),
         domains_by_name=tuple(raw.get("domains_by_name", {}).items()),
+        picker_first=tuple(raw.get("picker_first", [])),
     )
 
 

@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg import sql
 
-from compromised import storage
+from compromised import catalog, storage
 from compromised.api import create_app
 from compromised.pipeline import ingest
 from compromised.ratelimit import Budgets
@@ -295,3 +295,33 @@ def test_the_browser_suites_fixed_clock_works_only_in_the_test_environment(loade
     real = datetime.now(UTC)
     with TestClient(create_app(database_url=loaded, clock=lambda: real)) as c:
         assert ignored == titles(lookup(c, "Windows")["results"][0])
+
+
+def test_the_picker_list_opens_with_one_of_each_kind_not_one_maker_s_products(client):
+    # The lead, 2026-12-04: the picker opened with twelve Microsoft entries, eleven Apple and nine
+    # Google. Its first screen (48 names) is the everyday services people use across kinds; a
+    # maker's other products come after it, and every name is still in the list.
+    names = client.get("/v1/lookup/names").json()["names"]
+    first = names[:48]
+    by_domain: dict[str, int] = {}
+    for n in first:
+        if n["domain"]:
+            by_domain[n["domain"]] = by_domain.get(n["domain"], 0) + 1
+    assert max(by_domain.values()) <= 2, by_domain
+    shown = [n["name"] for n in first]
+    # the big platforms once each, and the kinds a reader looks for, near the top
+    for wanted in ("Google", "Apple", "Microsoft", "Amazon", "WhatsApp", "PayPal", "Netflix"):
+        assert wanted in shown[:16], wanted
+    for kind in (
+        {"JPMorgan Chase", "Bank of America", "Barclays", "HSBC", "Revolut", "Monzo"},
+        {"Verizon", "AT&T", "T-Mobile", "Vodafone", "O2", "EE"},
+        {"Spotify", "Disney+", "Prime Video", "YouTube"},
+        {"eBay", "Walmart", "Target", "Tesco", "Temu", "Shein"},
+    ):
+        assert kind & set(shown[:40]), kind
+    # products follow their maker rather than crowd the start
+    assert "Microsoft Excel" not in shown and "Apple Vision Pro" not in shown
+    # nothing is lost: every catalog entry is still offered, once
+    keys = [n["key"] for n in names]
+    assert len(keys) == len(set(keys))
+    assert {o.key for o in catalog.load().organizations} <= set(keys)

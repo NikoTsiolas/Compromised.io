@@ -1076,7 +1076,8 @@ def create_app(
         browser filters itself: what a reader types is never sent to find them."""
         response.headers["Cache-Control"] = "public, max-age=300"
         known = catalog.load()
-        listed = sorted(known.organizations, key=lambda o: not (o.people_use and o.everyday))
+        # The curated first screen, other everyday brands, makers' products, then the rest.
+        listed = known.picker_order()
         with request.app.state.pool.connection() as conn:
             hit = storage.hit_organisations(conn)
         extra = [n for n in hit if known.resolve(n) is None]

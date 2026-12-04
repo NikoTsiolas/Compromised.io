@@ -443,7 +443,9 @@ for (const width of [768, 900, 1024, 1440]) {
   test(`Home's whole pictures are as tall as their frame, never stretched to the text beside them (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const frames = page.locator(":is([data-slot=hero], [data-slot=feed-card], [data-slot=feed-row]) a.qz-pic:has(img.post-pic-img[data-loaded])");
+    // Which story leads depends on the catalog's order (Home ranks by it), so the seeded photo may
+    // be the lead, an "Also this week" story or a Latest row (picker order, 2026-12-04).
+    const frames = page.locator(":is([data-slot=hero], [data-slot=story-tile], [data-slot=feed-card], [data-slot=feed-row]) a.qz-pic:has(img.post-pic-img[data-loaded])");
     await expect(frames.first()).toBeVisible();
     for (const frame of await frames.all()) {
       const box = (await frame.boundingBox())!;
