@@ -427,7 +427,7 @@ const followName = (item: FeedItem) => item.victims?.[0]?.name ?? item.organizat
 function Heading({ id, title }: { id: string; title: string }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <h2 id={id} className="qz-head text-[26px] leading-[30px] font-bold text-(--qz-ink) lg:text-[36px] lg:leading-[40px]">
+      <h2 id={id} className="qz-head text-[26px] leading-[30px] font-semibold text-(--qz-ink) lg:text-[36px] lg:leading-[40px]">
         {title}
       </h2>
       <Link href="/everything" className="inline-flex items-center gap-1.5 pb-1 text-[14px] leading-5 font-semibold text-(--qz-ink) hover:underline" data-slot="see-everything">

@@ -59,7 +59,7 @@ export function Reactions({
 
   return (
     <section aria-labelledby="reactions-title" data-slot="reactions" className="flex flex-col gap-3">
-      <h2 id="reactions-title" className="text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
+      <h2 id="reactions-title" className="text-[0.9375rem] leading-[1.375rem] font-semibold text-ink">
         Was this useful?
       </h2>
       <div className="flex flex-wrap items-center gap-2">

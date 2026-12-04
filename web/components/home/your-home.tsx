@@ -114,7 +114,7 @@ function Returning({ data, signedIn, loading = false }: { data: YourHomeData; si
       {forYou.length > 0 && (
         <section aria-labelledby="for-you-title" data-slot="for-you">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="for-you-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+            <h2 id="for-you-title" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
               For you
             </h2>
             <Link href="/my-services" className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
@@ -203,7 +203,7 @@ function Glance({
   return (
     <section aria-labelledby="glance-title" data-slot="glance">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="glance-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id="glance-title" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
           Your services
         </h2>
         <Link href="/services" className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
@@ -298,7 +298,7 @@ function Lead({ item, steps, name, signedIn }: { item: FeedItem; steps: LeadStep
       <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <PostPicture item={item} className="aspect-[16/9] rounded-[14px]" />
         <div className="flex min-w-0 flex-col gap-3">
-          <h2 id="lead-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-balance text-ink">
+          <h2 id="lead-title" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-balance text-ink">
             <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
               {item.headline}
             </Link>

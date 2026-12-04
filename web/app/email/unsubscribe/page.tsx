@@ -32,7 +32,7 @@ async function Body({ searchParams }: Pick<PageProps<"/email/unsubscribe">, "sea
   const token = one("token");
   return (
     <section className="max-w-[60ch] py-6" aria-labelledby="unsub-title" data-slot="unsubscribe">
-      <h1 id="unsub-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink">
+      <h1 id="unsub-title" className="text-[1.875rem] leading-9 font-semibold tracking-[-0.02em] text-ink">
         {done ? "Done" : "Stop these emails"}
       </h1>
       {done ? (

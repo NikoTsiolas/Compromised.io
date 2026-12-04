@@ -21,7 +21,7 @@ export default function Trends() {
       <Suspense
         fallback={
           <div aria-busy="true" className="flex min-h-[60vh] flex-col gap-3">
-            <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">Trends</h1>
+            <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">Trends</h1>
             <p className="text-[0.9375rem] leading-[1.375rem] text-ink-3">Counting the log&rsquo;s incidents…</p>
           </div>
         }

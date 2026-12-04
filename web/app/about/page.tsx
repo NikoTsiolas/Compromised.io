@@ -51,7 +51,7 @@ export default function About() {
   return (
     <AppShell current="about">
       <div className="flex flex-col">
-        <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+        <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
           About Compromised
         </h1>
         <p className="mt-3 max-w-[60ch] text-[1.0625rem] leading-[1.6875rem] text-ink-2">
@@ -67,7 +67,7 @@ export default function About() {
             {STEPS.map(({ Icon, title, text }) => (
               <li key={title} className="flex flex-col gap-3 border-t border-rule pt-5">
                 <Icon aria-hidden className="size-7 text-ink" strokeWidth={1.5} />
-                <h3 className="text-[1.0625rem] leading-6 font-bold text-ink">{title}</h3>
+                <h3 className="text-[1.0625rem] leading-6 font-semibold text-ink">{title}</h3>
                 <p className="text-[0.9375rem] leading-[1.4375rem] text-ink-2">{text}</p>
               </li>
             ))}
@@ -100,7 +100,7 @@ export default function About() {
                 <li key={title} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 border-b border-rule py-5">
                   <Icon aria-hidden className="mt-0.5 size-6 text-ink" strokeWidth={1.5} />
                   <div className="flex flex-col gap-1">
-                    <h3 className="text-[1rem] leading-6 font-bold text-ink">{title}</h3>
+                    <h3 className="text-[1rem] leading-6 font-semibold text-ink">{title}</h3>
                     <p className="text-[0.9375rem] leading-[1.4375rem] text-ink-2">{text}</p>
                   </div>
                 </li>

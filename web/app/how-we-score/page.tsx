@@ -34,7 +34,7 @@ export default function HowWeScore() {
       }
     >
       <div>
-        <h1 className="text-[1.625rem] leading-[1.875rem] font-bold tracking-[-0.02em] text-ink sm:text-[2rem] sm:leading-[2.25rem]">
+        <h1 className="text-[1.625rem] leading-[1.875rem] font-semibold tracking-[-0.02em] text-ink sm:text-[2rem] sm:leading-[2.25rem]">
           How we score
         </h1>
         <p className={P}>

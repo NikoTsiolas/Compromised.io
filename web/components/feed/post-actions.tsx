@@ -23,7 +23,7 @@ import { isWatched, toggleWatch, useWatchlist } from "@/lib/watchlist";
 import { cn } from "@/lib/utils";
 
 const action =
-  "relative -my-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[2px] text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2 hover:text-ink sm:my-0 sm:min-h-[30px]";
+  "relative -my-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[6px] text-[0.8125rem] leading-[1.125rem] font-medium text-ink-2 hover:text-ink sm:my-0 sm:min-h-[30px]";
 
 export function PostActions({
   outlets,

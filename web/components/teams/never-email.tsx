@@ -17,7 +17,7 @@ export function NeverEmail() {
   };
   return (
     <section className="max-w-[60ch] py-6" aria-labelledby="never-title" data-slot="never">
-      <h1 id="never-title" className="text-[1.875rem] leading-9 font-bold tracking-[-0.02em] text-ink">
+      <h1 id="never-title" className="text-[1.875rem] leading-9 font-semibold tracking-[-0.02em] text-ink">
         {state === "done" ? "Done" : "Never invite this address again"}
       </h1>
       {state === "done" ? (

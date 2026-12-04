@@ -62,7 +62,7 @@ export function AccountView({
   const said = problem ? PROBLEMS[problem] : undefined;
   return (
     <div className="flex flex-col">
-      <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+      <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
         My services
       </h1>
       <p className="mt-2 max-w-[64ch] text-[1rem] leading-6 text-ink-2">
@@ -78,7 +78,7 @@ export function AccountView({
 
       <section aria-labelledby="services-title" className="mt-8 flex flex-col">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="services-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+          <h2 id="services-title" className="text-[0.9375rem] leading-5 font-semibold text-ink">
             Your services
           </h2>
           <Link href="/services" className={`${link} text-[0.875rem]`}>
@@ -132,7 +132,7 @@ export function AccountView({
 
       {progress.some((p) => p.incidents.length) && (
         <section aria-labelledby="ticked-title" className="mt-12 flex flex-col border-t border-rule pt-10" data-slot="ticked">
-          <h2 id="ticked-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+          <h2 id="ticked-title" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
             Steps you have started
           </h2>
           {/* one row per incident, naming each of the reader's services it touches (round 3: an
@@ -158,7 +158,7 @@ export function AccountView({
       )}
 
       <section aria-labelledby="feed-title" className="mt-12 flex flex-col border-t border-rule pt-10">
-        <h2 id="feed-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id="feed-title" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
           Incidents involving your services
         </h2>
         {items.length === 0 ? (
@@ -187,7 +187,7 @@ export function AccountView({
       </section>
 
       <section id="account" aria-labelledby="account-title" className="mt-14 flex max-w-[64ch] flex-col border-t border-rule pt-10">
-        <h2 id="account-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id="account-title" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
           Your account
         </h2>
         <p className="mt-2 text-[0.9375rem] leading-[1.375rem] text-ink-2">
@@ -199,7 +199,7 @@ export function AccountView({
 
         {email && (
           <>
-            <h3 id="email" className="mt-8 scroll-mt-6 text-[0.9375rem] leading-5 font-bold text-ink">
+            <h3 id="email" className="mt-8 scroll-mt-6 text-[0.9375rem] leading-5 font-semibold text-ink">
               Email
             </h3>
             <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-3">
@@ -234,7 +234,7 @@ export function AccountView({
           </>
         )}
 
-        <h3 className="mt-8 text-[0.9375rem] leading-5 font-bold text-ink">Teams</h3>
+        <h3 className="mt-8 text-[0.9375rem] leading-5 font-semibold text-ink">Teams</h3>
         <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-3">
           Share a list of your company&rsquo;s tools, post their incidents to Slack or Microsoft Teams, and send colleagues a weekly email.{" "}
           <Link href="/teams" className={link}>
@@ -242,7 +242,7 @@ export function AccountView({
           </Link>
         </p>
 
-        <h3 className="mt-8 text-[0.9375rem] leading-5 font-bold text-ink">Your name on shared links</h3>
+        <h3 className="mt-8 text-[0.9375rem] leading-5 font-semibold text-ink">Your name on shared links</h3>
         <p className="mt-1 text-[0.875rem] leading-[1.3125rem] text-ink-3">
           When you share an incident, the link can say it is from you. Leave it empty to share without a name.
         </p>
@@ -265,7 +265,7 @@ export function AccountView({
           </button>
         </form>
 
-        <h3 className="mt-8 text-[0.9375rem] leading-5 font-bold text-ink">Where you are signed in</h3>
+        <h3 className="mt-8 text-[0.9375rem] leading-5 font-semibold text-ink">Where you are signed in</h3>
         <ul aria-label="Sessions" className="mt-2 flex flex-col">
           {sessions.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule py-3 text-[0.9375rem] leading-[1.375rem]">

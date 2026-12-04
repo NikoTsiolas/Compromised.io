@@ -187,7 +187,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
 function NoResults({ q, clear }: { q?: string; clear?: string }) {
   return (
     <section aria-labelledby="no-results" className="mt-8 max-w-[760px] border-t border-rule pt-8" data-slot="no-results">
-      <h2 id="no-results" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+      <h2 id="no-results" className="text-[1.375rem] leading-7 font-semibold tracking-[-0.015em] text-ink">
         {q ? `Nothing matches “${q}”` : "Nothing matches these filters"}
       </h2>
       <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-[1rem] leading-6 text-ink-2 marker:text-ink-3">
@@ -205,7 +205,7 @@ function NoResults({ q, clear }: { q?: string; clear?: string }) {
           See every incident
         </Link>
       </div>
-      <h3 className="mt-8 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">Or look through a theme</h3>
+      <h3 className="mt-8 text-[0.9375rem] leading-[1.375rem] font-semibold text-ink">Or look through a theme</h3>
       <ul aria-label="Themes" className="mt-3 flex flex-wrap gap-2">
         {THEMES.filter((t) => t.tab).map((t) => (
           <li key={t.id}>

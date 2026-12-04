@@ -94,7 +94,7 @@ function Frame({
         className="flex max-w-[60ch] flex-col"
         role={live ? "status" : undefined}
       >
-        <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+        <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
           {title}
         </h1>
         <div className="mt-4 flex flex-col gap-3 text-[1.0625rem] leading-[1.6875rem] text-ink-2">
@@ -132,7 +132,7 @@ function AccountFor() {
               strokeWidth={1.5}
             />
             <div className="flex flex-col gap-1">
-              <h3 className="text-[1rem] leading-6 font-bold text-ink">
+              <h3 className="text-[1rem] leading-6 font-semibold text-ink">
                 {title}
               </h3>
               <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">

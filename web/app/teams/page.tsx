@@ -30,7 +30,7 @@ async function Teams({ searchParams }: Pick<PageProps<"/teams">, "searchParams">
   const q = await searchParams;
   const me = await signedIn();
   const title = (
-    <h1 className="text-[2.125rem] leading-10 font-bold tracking-[-0.025em] text-ink sm:text-[2.75rem] sm:leading-[3.125rem]">Teams</h1>
+    <h1 className="text-[2.125rem] leading-10 font-semibold tracking-[-0.025em] text-ink sm:text-[2.75rem] sm:leading-[3.125rem]">Teams</h1>
   );
   const what = (
     <p className="mt-3 max-w-[64ch] text-[1.0625rem] leading-[1.625rem] text-ink-2">

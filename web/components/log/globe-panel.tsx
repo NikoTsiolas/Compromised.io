@@ -80,7 +80,7 @@ export function GlobePanel({ places }: { places: Places | null }) {
       aria-labelledby="globe-title"
       className="flex w-full min-w-0 flex-col"
     >
-      <h2 id="globe-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+      <h2 id="globe-title" className="text-[0.9375rem] leading-5 font-semibold text-ink">
         Where the organisations hit are based
       </h2>
       {view && (

@@ -14,7 +14,7 @@ export function CalmPage({
 }) {
   return (
     <div className="flex max-w-[60ch] flex-col pt-4 sm:pt-10">
-      <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+      <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
         {title}
       </h1>
       <div className="mt-4 flex flex-col gap-3 text-[1.0625rem] leading-[1.6875rem] text-ink-2">{children}</div>

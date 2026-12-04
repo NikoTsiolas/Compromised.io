@@ -68,7 +68,7 @@ export function TrendsView({
     <CompanySift.Provider value={toCompany}>
       <ChosenCompany.Provider value={null}>
         <div className="flex flex-col">
-          <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+          <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
             Trends
           </h1>
           {recent !== null && (
@@ -102,7 +102,7 @@ export function TrendsView({
             ) : (
               busiest.length > 0 && (
                 <section aria-labelledby="busiest-title" className="flex min-w-0 flex-col" data-slot="busiest">
-                  <h2 id="busiest-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+                  <h2 id="busiest-title" className="text-[0.9375rem] leading-5 font-semibold text-ink">
                     The busiest days
                   </h2>
                   <p className="mt-1 text-[0.875rem] leading-5 text-ink-2">Choose one, or a day on the calendar, to see its incidents.</p>
@@ -139,7 +139,7 @@ export function TrendsView({
               </PlaceChoice.Provider>
               {place && (
                 <div className="mt-5 flex flex-col gap-3" data-slot="place">
-                  <h3 className="text-[0.9375rem] leading-5 font-bold text-ink">
+                  <h3 className="text-[0.9375rem] leading-5 font-semibold text-ink">
                     Incidents at organisations based in {inPlace(place.name)}
                   </h3>
                   <button type="button" onClick={() => setPlace(null)} className={`${command} self-start`}>
@@ -154,7 +154,7 @@ export function TrendsView({
               )}
             </div>
             <section aria-labelledby="chart-title" className="relative z-10 flex min-w-0 flex-col">
-              <h2 id="chart-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+              <h2 id="chart-title" className="text-[0.9375rem] leading-5 font-semibold text-ink">
                 Flaws attackers are using
               </h2>
               <p className="mt-1 text-[0.875rem] leading-5 text-ink-2">
@@ -172,7 +172,7 @@ export function TrendsView({
             {/* The counting rule and the sources, said once at the foot rather than first (baseline
                 audit, 2026-12-02, #12: a legal definition and "1 failing, 13 late" led the page). */}
             <section aria-labelledby="how-we-count" className="flex min-w-0 flex-col" data-slot="how-we-count">
-              <h2 id="how-we-count" className="scroll-mt-24 text-[0.9375rem] leading-5 font-bold text-ink">
+              <h2 id="how-we-count" className="scroll-mt-24 text-[0.9375rem] leading-5 font-semibold text-ink">
                 How we count
               </h2>
               <p className="mt-1 max-w-[64ch] text-[0.875rem] leading-5 text-pretty text-ink-2" data-slot="rule">
@@ -181,7 +181,7 @@ export function TrendsView({
               </p>
               {/* the owner, 2026-12-01: three sources shown, the rest on request */}
               <section aria-labelledby="sources-title" className="mt-8 flex flex-col" data-slot="sources">
-                <h3 id="sources-title" className="text-[0.9375rem] leading-5 font-bold text-ink">
+                <h3 id="sources-title" className="text-[0.9375rem] leading-5 font-semibold text-ink">
                   Sources
                 </h3>
                 <div className="mt-3">{sources}</div>

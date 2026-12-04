@@ -51,7 +51,7 @@ export default function Terminology() {
   return (
     <AppShell current="terminology">
       <div className="flex flex-col">
-        <h1 className="text-[1.875rem] leading-[2.25rem] font-bold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
+        <h1 className="text-[1.875rem] leading-[2.25rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2.375rem] sm:leading-[2.75rem]">
           Terminology
         </h1>
         <p className="mt-2 max-w-[68ch] text-[1rem] leading-6 text-ink-2">
