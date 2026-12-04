@@ -25,7 +25,7 @@ import { ActContext, verbFor, type Act } from "@/components/experience/act";
 import { FeedCard } from "@/components/experience/feed-card";
 import { YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
 import { ServicesStrip } from "@/components/experience/services-strip";
-import { PICK_EVENT } from "@/components/experience/top-bar";
+import { openPicker, PICK_EVENT } from "@/components/experience/top-bar";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ShareSheet } from "@/components/experience/share-sheet";
 import { readTicks, StepsSheet } from "@/components/experience/steps-sheet";
@@ -322,19 +322,26 @@ export function HomeExperience({
 
   // the top bar's "Your services" opens the picker in a sheet
   useEffect(() => {
-    const open = () => {
+    const open = (e: Event) => {
+      // handled here: the button's link to the picker's own page is not followed
+      e.preventDefault();
       setPicking(true);
       // a reader with nothing chosen yet lands in the search and logos; the rest see their list
       setAdding((on) => on || namesRef.current === 0);
     };
     window.addEventListener(PICK_EVENT, open);
-    return () => window.removeEventListener(PICK_EVENT, open);
+    // says Home now takes the top bar's button (the tests wait for it)
+    document.documentElement.dataset.picker = "home";
+    return () => {
+      window.removeEventListener(PICK_EVENT, open);
+      delete document.documentElement.dataset.picker;
+    };
   }, []);
   const wrap = "mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 xl:px-14";
 
   return (
     <ActContext.Provider value={act}>
-      <ServicesStrip board={board} catalog={catalog} first={!names.length} has={has} toggle={toggleService} onOpen={() => window.dispatchEvent(new Event(PICK_EVENT))} />
+      <ServicesStrip board={board} catalog={catalog} first={!names.length} has={has} toggle={toggleService} onOpen={() => void openPicker()} />
       <div className="flex flex-col pb-16" data-slot="home">
         {hero && (
           <section aria-label="Featured" className={`${wrap} pt-7 lg:px-[31px] lg:pt-[86px]`}>
@@ -430,7 +437,7 @@ function Heading({ id, title }: { id: string; title: string }) {
       <h2 id={id} className="qz-head text-[26px] leading-[30px] font-semibold text-(--qz-ink) lg:text-[36px] lg:leading-[40px]">
         {title}
       </h2>
-      <Link href="/everything" className="inline-flex items-center gap-1.5 pb-1 text-[14px] leading-5 font-semibold text-(--qz-ink) hover:underline" data-slot="see-everything">
+      <Link href="/everything" className="tap inline-flex items-center gap-1.5 pb-1 text-[14px] leading-5 font-semibold text-(--qz-ink) hover:underline" data-slot="see-everything">
         View all
         <ChevronRight aria-hidden className="size-3" strokeWidth={2.5} />
       </Link>

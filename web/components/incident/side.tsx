@@ -90,7 +90,7 @@ export function Reports({ item }: { item: FeedItem }) {
       <ul role="group" aria-label="Evidence" className="flex flex-col">
         {outlets.map((s) => (
           <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[minmax(0,1fr)_16px] gap-x-3 py-2 first:pt-0" aria-label={s.claim ? `${s.publisher} (attacker claim)` : s.publisher}>
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[minmax(0,1fr)_16px] gap-x-3 py-2 pointer-coarse:py-3 first:pt-0" aria-label={s.claim ? `${s.publisher} (attacker claim)` : s.publisher}>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-[0.875rem] leading-5 font-medium text-ink">
                   {s.publisher}

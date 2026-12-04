@@ -108,7 +108,7 @@ export function ActionLink({ item, className }: { item: FeedItem; className?: st
   const act = useAct();
   const done = act.handled.includes(item.id);
   const { verb, label, full } = actionLabel(item, act.followed(item));
-  const cls = cn("relative z-[1] inline whitespace-nowrap text-left text-[14px] leading-[18px] font-semibold text-(--qz-ink) underline decoration-1 underline-offset-[3px]", className);
+  const cls = cn("tap relative z-[1] inline whitespace-nowrap text-left text-[14px] leading-[18px] font-semibold text-(--qz-ink) underline decoration-1 underline-offset-[3px]", className);
   if (done)
     return (
       <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-done="">
@@ -133,7 +133,7 @@ export function ActionButton({ item, className }: { item: FeedItem; size?: "md" 
   const act = useAct();
   const done = act.handled.includes(item.id);
   const { verb, label, full } = actionLabel(item, act.followed(item));
-  const cls = cn("relative z-[1] inline-flex max-w-full items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-[6px] px-[17px] py-[13px] text-left text-[13.5px] leading-none font-semibold", done ? "border border-(--qz-ink) text-(--qz-ink)" : "bg-[#0e1117] text-white", className);
+  const cls = cn("relative z-[1] inline-flex max-w-full items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-[6px] px-[17px] py-[13px] pointer-coarse:py-[15px] text-left text-[13.5px] leading-none font-semibold", done ? "border border-(--qz-ink) text-(--qz-ink)" : "bg-[#0e1117] text-white", className);
   if (done)
     return (
       <button type="button" onClick={() => act.run(item)} className={cls} data-slot="action" data-done="">

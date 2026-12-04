@@ -15,13 +15,20 @@ import type { Place } from "@/lib/nav";
 import { useWatchlist } from "@/lib/watchlist";
 
 export const PICK_EVENT = "compromised:pick-services";
+
+/** Asks Home to open its picker; true when Home took it (its listener cancels the event). */
+export function openPicker(): boolean {
+  const asked = new Event(PICK_EVENT, { cancelable: true });
+  window.dispatchEvent(asked);
+  return asked.defaultPrevented;
+}
 const noop = () => () => {};
 
 export function TopBar({ profile, signedIn, current, back }: { profile: ReactNode; signedIn: boolean; current?: Place; /** An inner page's way back, beside the menu icon. */ back?: ReactNode }) {
   const kept = useWatchlist();
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const first = !signedIn && ready && kept.length === 0;
-  const icon = "grid size-10 lg:size-9 place-items-center rounded-full text-(--c-ink) hover:bg-(--c-pic) [&>svg]:size-[18px]";
+  const icon = "grid size-10 pointer-coarse:size-11 lg:size-9 place-items-center rounded-full text-(--c-ink) hover:bg-(--c-pic) [&>svg]:size-[18px]";
   return (
     <header className="sticky top-0 z-30 border-b border-(--c-rule) bg-(--c-bg)" data-slot="top-bar">
       <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-2 sm:px-4 lg:h-[76px] lg:pr-[31px] lg:pl-[32px]">
@@ -47,14 +54,20 @@ export function TopBar({ profile, signedIn, current, back }: { profile: ReactNod
             <UserRound aria-hidden className="size-[19px]" strokeWidth={1.75} />
           </Link>
           {current === "home" ? (
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event(PICK_EVENT))}
-              className="ml-2 h-[38px] min-w-[150px] rounded-[6px] bg-(--c-action) px-[15px] text-[13.5px] font-semibold text-(--c-bg) max-lg:hidden"
+            // a link to the picker's own page, so a press before Home's script is ready (or
+            // without script) still goes somewhere; once Home listens, it opens the side sheet
+            // instead (the lead's UX pass, 2026-12-04: the first press did nothing)
+            <Link
+              href="/services"
+              onClick={(e) => {
+                if (!openPicker()) return;
+                e.preventDefault();
+              }}
+              className="ml-2 inline-flex h-[38px] min-w-[150px] items-center justify-center rounded-[6px] bg-(--c-action) px-[15px] text-[13.5px] font-semibold text-(--c-bg) max-lg:hidden"
               data-slot="services-button"
             >
               {first ? "Pick your services" : "Your services"}
-            </button>
+            </Link>
           ) : (
             <Link
               href="/my-services"

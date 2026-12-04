@@ -74,14 +74,14 @@ export function ServicesStrip({
             <button type="button" onClick={() => {
                 setAdded((list) => [...list, c.name]);
                 toggle({ name: c.name, key: c.catalogKey });
-              }} aria-label={`Add ${c.name}`} className="inline-flex items-center gap-0.5 text-(--qz-add) hover:text-(--qz-ink)" data-slot="strip-add">
+              }} aria-label={`Add ${c.name}`} className="tap inline-flex items-center gap-0.5 text-(--qz-add) hover:text-(--qz-ink)" data-slot="strip-add">
               <Plus aria-hidden className="size-3.5" strokeWidth={2} />
               Add
             </button>
           </li>
         ))}
         <li className="flex-none pr-4">
-          <button type="button" onClick={onOpen} className="text-(--qz-meta) underline underline-offset-4 hover:text-(--qz-ink)" data-slot="strip-more">
+          <button type="button" onClick={onOpen} className="tap text-(--qz-meta) underline underline-offset-4 hover:text-(--qz-ink)" data-slot="strip-more">
             {first ? "Search for more" : "Change"}
           </button>
         </li>

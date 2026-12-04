@@ -18,11 +18,11 @@ const seed = (page: Page, services: string[]) =>
 /** Open the picker from the top bar's button, as a reader on a wide screen does. */
 const openPicker = async (page: Page) => {
   const you = page.locator("[data-slot=you-box]");
-  // the page's content hydrates after the top bar; a press before then is retried
-  await expect(async () => {
-    await page.locator("[data-slot=services-button]").click();
-    await expect(you).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  // the page's content hydrates after the top bar; a press before then goes to the picker's own
+  // page (a link), so wait until Home takes the button
+  await page.waitForFunction(() => document.documentElement.dataset.picker === "home");
+  await page.locator("[data-slot=services-button]").click();
+  await expect(you).toBeVisible();
   return you;
 };
 
@@ -259,4 +259,21 @@ test("an action's short label comes from what its step asks, not from a product'
   const lead = page.locator("[data-slot=hero] [data-slot=action]");
   const full = (await lead.getAttribute("aria-label")) ?? "";
   if (/1Password/.test(full) && !/\b(change|reset|new)\b[^.]*\bpassword/i.test(full)) await expect(lead).not.toHaveText(/Change password/);
+});
+
+// The lead's UX pass (2026-12-04): the first press of "Pick your services" did nothing until
+// Home's script was ready. The button is a link to the picker's own page, so before script (or
+// without it) it still goes somewhere; with script it opens Home's side sheet instead.
+test("Pick your services works before Home's script: it is a link to the picker's page", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  // without script the streamed top bar sits beside its fallback; either is the same link
+  const button = page.locator("[data-slot=services-button]").first();
+  await expect(button).toHaveAttribute("href", "/services");
+  await button.click();
+  await expect(page).toHaveURL(/\/services$/);
+  // (without script the page's streamed list is not swapped in; its title says where we are)
+  await expect(page).toHaveTitle(/^What do you use\?/);
+  await ctx.close();
 });

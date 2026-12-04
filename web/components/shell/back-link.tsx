@@ -80,7 +80,7 @@ function isTop(path: string, search: string) {
 }
 
 const shape =
-  "flex h-10 items-center justify-self-start rounded-full text-ink transition-colors duration-(--motion-fast) hover:bg-(--c-pic) max-md:size-10 max-md:justify-center md:gap-1 md:pr-3.5 md:pl-2";
+  "flex h-10 items-center justify-self-start rounded-full text-ink transition-colors duration-(--motion-fast) hover:bg-(--c-pic) max-md:size-10 pointer-coarse:max-md:size-11 max-md:justify-center md:gap-1 md:pr-3.5 md:pl-2";
 
 function Back({ href, name, onBack }: { href: string; name: string; onBack?: () => void }) {
   return (
