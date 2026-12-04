@@ -40,6 +40,18 @@ colors:
   night-verdict-check: "#7ea6ec"
   night-verdict-clear: "#4fbf80"
 typography:
+  home-display:
+    fontFamily: "Archivo, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "68px"
+    fontWeight: 780
+    lineHeight: "0.95"
+    letterSpacing: "-0.03em"
+  home-count:
+    fontFamily: "Archivo, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontSize: "80px"
+    fontWeight: 800
+    lineHeight: "0.9"
+    letterSpacing: "-0.04em"
   page-title:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
     fontSize: "38px"
