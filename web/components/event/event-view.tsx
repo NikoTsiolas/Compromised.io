@@ -29,7 +29,7 @@ import { Reactions } from "@/components/incident/reactions";
 import { ShareBox } from "@/components/incident/share-box";
 import { Record, Related, Reports } from "@/components/incident/side";
 import { Steps } from "@/components/incident/steps";
-import { Verdict } from "@/components/incident/verdict";
+import { Verdict, VerdictPill } from "@/components/incident/verdict";
 import { PlaceGlobe } from "@/components/incident/place-globe";
 import { PostPicture } from "@/components/posts/post-picture";
 import { Term } from "@/components/terms/term";
@@ -41,6 +41,7 @@ import type { FeedItem } from "@/lib/feed";
 import { answer, organisationInvolved, photoOf, type Answer } from "@/lib/post";
 import { termById } from "@/lib/terms";
 import { cn } from "@/lib/utils";
+import { shortAction } from "@/lib/action-label";
 
 /** What the incident was, as a noun phrase for the status sentence, where the type is one. */
 const WAS_HIT_BY: Record<string, string> = {
@@ -87,6 +88,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
   const incidentActions = (
     <IncidentActions
       item={item}
+      quiet={stepsCount > 0}
       sharer={reader.csrf ? { csrf: reader.csrf, displayName: reader.displayName ?? null } : null}
       inServices={
         reader.services && item.organization
@@ -100,100 +102,107 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
     />
   );
 
+  // the first thing a reader can do here is the action they followed from Home: the same short
+  // label, leading to the steps (or, with no steps, Watch in the actions beside it)
+  const first = stepsCount > 0 ? shortAction(item, false) : null;
+
   return (
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
-      <header className={cn("grid grid-cols-1 gap-x-12 gap-y-5 max-sm:contents", picture && "xl:grid-cols-[minmax(0,1fr)_360px]")} data-slot="header">
-        <div className="min-w-0 max-w-[880px] max-sm:contents">
+      {/* the header as Home's lead story: the verdict's pill, the headline, the verdict's one plain
+          sentence, the first action; the rounded picture beside it */}
+      <header className="grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,1fr)_543px] lg:gap-[39px]" data-slot="header">
+        <div className="flex min-w-0 flex-col">
+          {detail.verdict && (
+            <div className="mb-5" data-slot="verdict-pill">
+              <VerdictPill verdict={detail.verdict} />
+            </div>
+          )}
           <h1
             id="event-title"
             className={cn(
-              "font-bold tracking-[-0.02em] text-balance text-ink",
-              long ? "text-[1.375rem] leading-[1.75rem] sm:text-[1.625rem] sm:leading-[2.0625rem]" : "text-[1.625rem] leading-[2rem] sm:text-[2.125rem] sm:leading-[2.5rem]",
+              "font-semibold text-balance text-ink",
+              long ? "text-[1.75rem] leading-[2.125rem] sm:text-[2.25rem] sm:leading-[2.625rem]" : "text-[2rem] leading-[2.375rem] sm:text-[2.75rem] sm:leading-[3.125rem]",
             )}
+            style={{ letterSpacing: "-0.025em" }}
           >
             {a.headline}
           </h1>
-          <StatusLine item={item} a={a} />
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.875rem] leading-5 text-ink-3" data-slot="kind">
-            {a.kind && <span>{a.kind}</span>}
-            {a.kind && <span aria-hidden>·</span>}
-            <span>
-              {/* a CISA catalog entry's date is when CISA listed it, not when it was first reported */}
-              {item.dateKind === "listed" ? <>Added to CISA&rsquo;s list on {utcDay(item.publishedAt)}</> : <>First reported <LocalTime iso={item.publishedAt} style="day" /></>}
-            </span>
-          </p>
-          {/* on a phone the actions follow the verdict, so how sure it is stays above the fold: the
-              header and its column dissolve into the article's column there and the order
-              moves them (one set of actions, not two) */}
-          <div className="mt-4 max-sm:order-3 max-sm:mt-5">{incidentActions}</div>
+          <div className="mt-5" data-slot={detail.verdict ? "verdict" : "glance-verdict"} data-level={detail.verdict?.level}>
+            {detail.verdict ? (
+              <Verdict verdict={detail.verdict} customersOf={customersOf} />
+            ) : (
+              <p className="text-[1rem] leading-6 text-ink-2">{a.kind ? `${a.kind}. ` : ""}There is no verdict for this kind of report.</p>
+            )}
+          </div>
+          <div>
+            <StatusLine item={item} a={a} />
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="kind">
+              {a.kind && <span>{a.kind}</span>}
+              {a.kind && <span aria-hidden>·</span>}
+              <span>
+                {/* a CISA catalog entry's date is when CISA listed it, not when it was first reported */}
+                {item.dateKind === "listed" ? <>Added to CISA&rsquo;s list on {utcDay(item.publishedAt)}</> : <>First reported <LocalTime iso={item.publishedAt} style="day" /></>}
+              </span>
+            </p>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3" data-slot="first-action">
+            {first && (
+              <a href="#event-do-part" className="inline-flex items-center rounded-[6px] bg-(--c-action) px-[17px] py-[13px] text-[13.5px] leading-none font-semibold whitespace-nowrap text-(--c-bg)" aria-label={item.firstStep ?? first} data-slot="first-step-link">
+                {first}
+              </a>
+            )}
+            {incidentActions}
+          </div>
         </div>
         {picture && (
-          // the picture beside the headline on a desktop; narrower, it follows What to do
-          <div className="min-w-0 max-xl:hidden" data-slot="anchor">
-            <PostPicture item={item} morph eager caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+          <div className="min-w-0 max-lg:hidden lg:mt-[53px]" data-slot="anchor">
+            <PostPicture item={item} morph eager caption cover className="aspect-[543/361] rounded-[14px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
           </div>
         )}
       </header>
 
-      {/* The top band (the owner, 2026-12-02: "the how sure this is should be towards the top as
-          well as the globe"): the verdict, how sure, and where, taken in at a glance, under one
-          rule in the verdict's hue. On a phone the verdict comes first and the two read-outs sit
-          side by side under it, the place named above its globe so the name stays clear of the
-          tab bar at the fold. */}
-      <section
-        aria-label="At a glance"
-        className={cn(
-          "verdict mt-6 grid grid-cols-[minmax(0,1fr)_120px] max-sm:order-2 gap-x-4 gap-y-6 border-t-[3px] sm:grid-cols-2 border-b border-b-rule pt-6 pb-6 sm:gap-x-10 xl:items-center",
-          place ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,250px)_minmax(0,250px)]" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,270px)]",
-        )}
-        data-slot={detail.verdict ? "verdict" : "glance"}
-        data-level={detail.verdict?.level}
-      >
-        {/* a phone: the gauge beside the verdict, the globe under both (round 4 audit) */}
-        <div className="min-w-0 sm:col-span-2 xl:col-span-1">
-          {detail.verdict ? (
-            <Verdict verdict={detail.verdict} customersOf={customersOf} />
-          ) : (
-            <p className="text-[1.0625rem] leading-[1.625rem] text-ink-2">{a.kind ? `${a.kind}. ` : ""}There is no verdict for this kind of report.</p>
-          )}
-        </div>
-        {item.trust && (
-          <div className="flex min-w-0 flex-col items-center gap-1" data-section="event-sure" id="event-sure-part">
-            <h2 className="text-[0.875rem] leading-5 font-bold text-ink xl:sr-only" id="event-sure">
-              How sure this is
-            </h2>
-            <ScoreGauge score={item.trust.score} band={item.trust.label} />
-            <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-[0.75rem] leading-[1.0625rem] text-ink-3">
-              <span data-tile="trust">
-                <span
-                  role="img"
-                  className="max-sm:sr-only"
-                  aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}
-                >
-                  {item.trust.sources.slice(0, 3).join(", ")}
-                  {item.trust.sources.length > 3 ? ` and ${item.trust.sources.length - 3} more` : ""}
+      {/* how sure, and where: two instruments in ink and grey on one hairline (red only where a
+          place's verdict is Act now) */}
+      {(item.trust || place) && (
+        <section aria-label="At a glance" className="mt-10 grid grid-cols-2 items-start gap-x-6 gap-y-6 border-y border-rule py-8 sm:mt-14 sm:flex sm:justify-center sm:gap-x-24" data-slot="glance">
+          {item.trust && (
+            <div className="flex min-w-0 flex-col items-center gap-1" data-section="event-sure" id="event-sure-part">
+              <h2 className="text-[0.875rem] leading-5 font-semibold text-ink" id="event-sure">
+                How sure this is
+              </h2>
+              <ScoreGauge score={item.trust.score} band={item.trust.label} />
+              <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-[0.75rem] leading-[1.0625rem] text-ink-3">
+                <span data-tile="trust">
+                  <span
+                    role="img"
+                    className="max-sm:sr-only"
+                    aria-label={`Trust: ${item.trust.label} · ${item.trust.score}/100 · Sources: ${item.trust.sources.join(", ")}`}
+                  >
+                    {item.trust.sources.slice(0, 3).join(", ")}
+                    {item.trust.sources.length > 3 ? ` and ${item.trust.sources.length - 3} more` : ""}
+                  </span>
                 </span>
-              </span>
-              <Link href="/how-we-score" className={cn(link, "text-ink-3")}>
-                How we score
-              </Link>
-            </p>
-          </div>
-        )}
-        {place && (
-          <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center max-sm:col-span-2" captionClassName="max-xl:order-first" />
-        )}
-      </section>
+                <Link href="/how-we-score" className={cn(link, "text-ink-3")}>
+                  How we score
+                </Link>
+              </p>
+            </div>
+          )}
+          {place && (
+            <PlaceGlobe country={placed} organisation={placeOf} level={detail.verdict?.level} size={132} className="min-w-0 flex-col !items-center text-center" captionClassName="max-xl:order-first" />
+          )}
+        </section>
+      )}
 
-      <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-12 max-sm:order-4 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+      <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-12 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
         <div className="flex min-w-0 flex-col gap-12">
           <Part id="event-do" title="What to do" aside={stepsCount > 0 ? `${stepsCount} ${stepsCount === 1 ? "step" : "steps"}` : undefined}>
             <Steps event={Number(item.id)} guidance={guidance} advice={advice} progress={detail.progress ?? null} csrf={reader.csrf} />
           </Part>
 
           {picture && (
-            <div className="xl:hidden max-sm:order-first" data-slot="anchor-narrow">
-              <PostPicture item={item} caption whole className="aspect-[16/9] rounded-[16px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
+            <div className="lg:hidden max-sm:order-first" data-slot="anchor-narrow">
+              <PostPicture item={item} caption cover className="aspect-[358/238] rounded-[12px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
             </div>
           )}
 
@@ -233,7 +242,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         <aside aria-label="About this incident" className="flex min-w-0 flex-col gap-8 max-lg:order-last">
           {subject && (
             <section aria-labelledby="event-affected" className="border-t border-rule pt-5 lg:border-t-0 lg:pt-0" data-section="event-affected">
-              <h2 id="event-affected" className="mb-3 text-[0.9375rem] leading-[1.375rem] font-bold text-ink">
+              <h2 id="event-affected" className="mb-3 text-[1rem] leading-[1.375rem] font-semibold text-ink">
                 Are you affected?
               </h2>
               <Affected item={item} services={reader.services} />
@@ -263,7 +272,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
         </div>
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-rule pt-6 max-sm:order-5 text-[0.875rem] leading-5 text-ink-3" data-slot="report">
+      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-rule pt-6 text-[0.875rem] leading-5 text-ink-3" data-slot="report">
         Something wrong with this incident?
         <ReportProblem eventId={Number(item.id)} />
       </div>
@@ -296,7 +305,7 @@ function StatusLine({ item, a }: { item: FeedItem; a: Answer }) {
   } else if (a.involves) line = <>No organisation is named as hit. It concerns {a.involves}.</>;
   else line = <>No organisation is named as hit.</>;
   return (
-    <p className="mt-3 text-[1.125rem] leading-[1.6875rem] text-ink-2" data-slot="status">
+    <p className="mt-4 text-[1.125rem] leading-[1.625rem] text-ink-2" data-slot="status">
       {line}
     </p>
   );
@@ -348,7 +357,7 @@ function Timeline({ item }: { item: FeedItem }) {
     <ol aria-label="Timeline" className="timeline flex max-w-[820px] flex-col">
       {item.sources.map((source) => (
         <li key={source.url} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 pb-5 text-[0.9375rem] leading-[1.375rem] last:pb-0">
-          <span aria-hidden className={cn("timeline-dot mt-[5px] size-3 rounded-full", source.claim ? "bg-red-ink" : "bg-[var(--c-evidence,#000000)]")} />
+          <span aria-hidden className={cn("timeline-dot mt-[6px] size-2.5 rounded-[2px]", source.claim ? "bg-(--c-red)" : "bg-ink")} />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-[0.8125rem] leading-[1.125rem] text-ink-3">
               <LocalTime iso={source.publishedAt} style="day-time" className="tabular" />
@@ -371,7 +380,7 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
   return (
     <section id={`${id}-part`} aria-labelledby={id} className="scroll-mt-6" data-section={id}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id={id} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+        <h2 id={id} className="text-[1.625rem] leading-[1.875rem] font-semibold text-ink">
           {title}
         </h2>
         {aside && <span className="text-[0.875rem] leading-5 text-ink-3 tabular">{aside}</span>}

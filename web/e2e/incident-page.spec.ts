@@ -52,7 +52,9 @@ const NOT_ABOUT_YOU = /(?<!says )you (are|were|may be) (affected|compromised|exp
 const VERDICTS = ["Act now", "Worth checking", "No action needed", "Not enough known yet"];
 
 
-test("an incident reads top to bottom: headline, who was hit, the actions, the verdict, then what to do first", async ({ page }) => {
+test("an incident reads top to bottom: the verdict, the headline, what the verdict means, who was hit, then the first thing to do", async ({ page }) => {
+  // Since 2026-12-03 the header is Home's lead story: the verdict's pill, the headline, the
+  // verdict's one plain sentence, who was hit, then the action the reader followed from Home.
   await open(page, ONEPASSWORD);
   const main = page.getByRole("main");
   await expect(main.locator("[data-slot=kind]")).toHaveText(/^Breach\s*·\s*First reported \d{1,2} [A-Z][a-z]{2} \d{4}/);
@@ -62,18 +64,34 @@ test("an incident reads top to bottom: headline, who was hit, the actions, the v
   await expect(main.locator("[data-slot=primary]")).toHaveAccessibleName("Watch 1Password");
 
   // The verdict: one of the four levels, for the organisation's customers, with its caution.
+  await expect(main.locator("[data-slot=verdict-pill] #verdict-level")).toHaveText(new RegExp(`^(${VERDICTS.join("|")})$`));
   const verdict = main.locator("[data-slot=verdict]");
-  await expect(verdict.locator("#verdict-level")).toHaveText(new RegExp(`^(${VERDICTS.join("|")})$`));
   await expect(verdict.locator("[data-slot=verdict-for]")).toContainText("for customers of 1Password in general");
   await expect(verdict.locator("[data-slot=verdict-caution]")).toContainText("not about you");
+
+  // In that order, and the first thing to do is the first step's short label, leading to the steps.
+  const y = async (sel: string) => (await main.locator(sel).first().boundingBox())!.y;
+  const order = [
+    await y("[data-slot=verdict-pill]"),
+    await y("h1"),
+    await y("[data-slot=verdict]"),
+    await y("[data-slot=status]"),
+    await y("[data-slot=first-action]"),
+  ];
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  const first = main.locator("[data-slot=first-step-link]");
+  await expect(first).toHaveAttribute("href", "#event-do-part");
+  expect(((await first.textContent()) ?? "").trim().split(/\s+/).length).toBeLessThanOrEqual(4);
+  const firstStep = section(page, "event-do").getByRole("list", { name: "Steps" }).getByRole("listitem").first();
+  await expect(firstStep).toContainText((await first.getAttribute("aria-label"))!.slice(0, 30));
 
   // The main column leads with what to do; the side column holds the rest.
   const article = main.getByRole("article");
   // (The story spans the full width below, in two columns from 1024px.)
   const parts = await article.locator("section[data-section] > div > h2").allTextContents();
   expect(parts).toEqual(["What to do", "What happened", "What was involved", "Timeline", "Details"]);
-  // How sure and where sit in the top band with the verdict (the owner, 2026-12-02).
-  const band = main.locator("[data-slot=verdict]");
+  // How sure and where sit in the band under the header (the owner, 2026-12-02).
+  const band = main.locator("[data-slot=glance]");
   await expect(band.getByRole("meter")).toBeVisible();
   await expect(band.getByRole("img", { name: /^Globe showing / })).toBeVisible();
   const side = await article.getByRole("complementary", { name: "About this incident" }).locator("h2").allTextContents();
@@ -87,7 +105,7 @@ test("an incident reads top to bottom: headline, who was hit, the actions, the v
   await expect(main).not.toContainText(NOT_ABOUT_YOU);
 });
 
-test("the verdict carries no tinted panel: its hue is in the mark and the rule only", async ({ page }) => {
+test("the verdict carries no tinted panel: its hue is in the pill's mark only", async ({ page }) => {
   await open(page, ONEPASSWORD);
   const verdict = page.locator("[data-slot=verdict]");
   const look = await verdict.evaluate((el) => {
@@ -95,7 +113,11 @@ test("the verdict carries no tinted panel: its hue is in the mark and the rule o
     return { fill: s.backgroundColor, rule: s.borderTopWidth };
   });
   expect(look.fill).toBe("rgba(0, 0, 0, 0)");
-  expect(look.rule).toBe("3px");
+  expect(look.rule).toBe("0px");
+  // the pill is Home's: ink, white words, a coloured mark
+  const pill = page.locator("[data-slot=verdict-pill] [data-slot=verdict-chip]");
+  await expect(pill).toHaveCSS("background-color", "rgb(14, 17, 23)");
+  await expect(pill).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("each step says why, how long and where it comes from, with the guidance's caution", async ({ page }) => {
@@ -212,26 +234,19 @@ test("what was involved names each kind of data with the outlet that says so", a
   for (const tile of await tiles.all()) await expect(tile).toContainText(/Says \S/);
 });
 
-test("on a phone, what to do and the story come before the side column, and the tab bar steps aside as the reader scrolls down", async ({ browser }) => {
+test("on a phone, the first thing to do is in the first screen, and what to do and the story come before the side column", async ({ browser }) => {
   const page = await reader(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await open(page, ONEPASSWORD);
   const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
   expect(await top("[data-slot=verdict]")).toBeLessThan(await top("[data-section=event-do]"));
   expect(await top("[data-section=event-do]")).toBeLessThan(await top("[data-section=event-reports]"));
-  // how sure it is beside the verdict and clear of the tab bar at the fold, then the picture,
-  // then What to do (round 4 audit)
-  const gauge = (await page.locator("#event-sure-part").boundingBox())!;
-  expect(gauge.y + gauge.height).toBeLessThan(844 - 96);
+  const first = (await page.locator("[data-slot=first-step-link]").boundingBox())!;
+  expect(first.y + first.height).toBeLessThan(844);
+  // how sure it is, then the picture, then What to do
   expect(await top("#event-sure-part")).toBeLessThan(await top("[data-slot=anchor-narrow]"));
   expect(await top("[data-slot=anchor-narrow]")).toBeLessThan(await top("[data-section=event-do]"));
   expect(await top("[data-section=event-timeline]")).toBeLessThan(await top("[data-section=event-reports]"));
-  const bar = page.getByRole("navigation", { name: "Tab bar" });
-  await expect(bar).toBeInViewport();
-  await page.mouse.wheel(0, 600);
-  await expect(bar).not.toBeInViewport();
-  // back as soon as the reader scrolls up
-  await page.mouse.wheel(0, -200);
-  await expect(bar).toBeInViewport();
+  await expect(page.getByRole("navigation", { name: "Tab bar" })).toHaveCount(0);
   const box = (await section(page, "event-do").getByRole("checkbox").first().boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(24);
 });
@@ -304,7 +319,7 @@ test("with no photo, the organisation's logo stands whole on its tile; with no o
   await expect(tile).toHaveAttribute("data-tile", "motif");
   await expect(tile.locator("[data-slot=tile-name]")).toHaveText("Research");
   await expect(tile.locator("svg[data-motif]")).toHaveCount(0);
-  await expect(tile).toHaveCSS("background-color", "rgb(237, 237, 237)");
+  await expect(tile).toHaveCSS("background-color", "rgb(239, 237, 233)");
   // Never an empty box: every tile on the first page carries a logo or a name.
   await page.goto("/");
   for (const t of await page.locator("[data-slot=tile]").all()) {
@@ -367,6 +382,6 @@ for (const theme of ["light", "dark"] as const) {
     await page.evaluate((t) => document.documentElement.classList.replace(t === "dark" ? "light" : "dark", t), theme);
     const tile = page.locator("[data-slot=tile]").first();
     const ground = await tile.evaluate((e) => getComputedStyle(e).backgroundColor);
-    expect(ground).toBe(theme === "dark" ? "rgb(26, 26, 26)" : "rgb(237, 237, 237)");
+    expect(ground).toBe(theme === "dark" ? "rgb(27, 30, 36)" : "rgb(239, 237, 233)");
   });
 }
