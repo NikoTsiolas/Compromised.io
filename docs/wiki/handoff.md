@@ -29,6 +29,23 @@ steps 1 to 4 of "What to do next" except for looking at the pages the lead did n
 widths, dark theme, sign-in, teams, shared links, error pages) and the two open faults: pictures
 slow to appear, and a small lead picture sitting inside a larger neutral frame.
 
+## Overnight plan, night of 2026-12-04
+Niko's words before sleeping: "work on getting this to mvp. primarily with the icons as well.
+ensure we get the icons for all major companies into the app. find bencho components to implement,
+and ensure we are optimizing user UX. do a handoff to another claude chat if we run out of tokens".
+The lead read "getting this to mvp" as leave to merge these pieces into `mvp` during the night once
+each is pushed, green in CI and looked at by the lead; anything else still waits for his word.
+- `claude/logos-coverage` (session "Company logos through Brandfetch"): a logo for every major
+  company and product; colour icons over monochrome marks; a check that reports gaps. It owns the
+  logo component in `web/` and the catalog in `api/`.
+- `claude/design-followups` (session "Home rebuild: art direction and motion"), in this order: two
+  faults (pictures slow to appear; a small lead picture letterboxed in a larger frame), then Bencho
+  components at the moments a reader acts, then a UX pass of the main journeys at 390 and 1440.
+  It keeps `docs/wiki/restyle-progress.md` current.
+To continue: read each branch's commits and that progress file, run the branch against
+`compromised_preview`, look at the pages yourself at 1440 and 390, then merge what is green and
+sound and record it in `docs/wiki/working-agreements.md`.
+
 ## State of the branches on 2026-12-03 (commits as of writing)
 - `mvp@79718d6`: version 1 as merged that day, the agent hooks, the sign-in fix, the
   organisation-name fix, and docs. The site on `mvp` still has the old look.
