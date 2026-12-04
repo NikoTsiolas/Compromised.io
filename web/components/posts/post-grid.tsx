@@ -41,7 +41,7 @@ export function PostGrid({
         <ul aria-label={title} className="mt-10 grid grid-cols-1 gap-x-[34px] gap-y-12 border-t border-rule pt-10 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, i) => (
             <li key={item.id} className={cn("flex min-w-0", lead && i === 0 && "sm:col-span-2")} data-lead={(lead && i === 0) || undefined}>
-              <PostCard item={item} now={now} scope="grid" />
+              <PostCard item={item} now={now} scope="grid" eager={i < 3} />
             </li>
           ))}
         </ul>

@@ -172,9 +172,9 @@ export function AccountView({
             aria-label="Incidents involving your services"
             className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
           >
-            {items.map((item) => (
+            {items.map((item, i) => (
               <li key={item.id} className="flex min-w-0">
-                <PostCard item={item} now={now} scope="yours" />
+                <PostCard item={item} now={now} scope="yours" eager={i < 3} />
               </li>
             ))}
           </ul>

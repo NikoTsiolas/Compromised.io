@@ -14,7 +14,10 @@ Done and pushed, each with the full e2e suite passing (it runs the production bu
 | 3. Everything and themes | `98eedc6` | Home's three-across cards; every verdict tag is Home's dark pill. |
 | 4. My services and the picker | `f7514f8` | One picker (`components/services/pick-grid.tsx`) for Home's side sheet and `/services`. |
 | 5, 6. Other pages | `9668e82`, `22d0a59` | Home's heading weight everywhere, 6px corners, no grey or boxed groups (lookup, teams, kinds of data, a post's details). In the picker a company with no logo shows its name, never an empty disc or a letter. |
-| Owner's ask: wider | `6d12aa8`, next commit | Side margins 16px on phones, 24 from 640, 48 from 1024, 56 from 1280; box capped at 1440 and centred (content was 1220px, about 110px margins at 1440). Incident, Home lead and Latest pictures take more of the row at 1.91:1, shown whole within 10% of their own shape, else centre-cropped. Lead's three notes done: What was involved a ruled list; gauge and globe on the header's columns; reactions one style. Header and band two equal columns at 1024, 5:7 from 1280; picture above What to do below 1024. |
+| Owner's ask: wider | `6d12aa8`, `9b0b664` | Side margins 16px on phones, 24 from 640, 48 from 1024, 56 from 1280; box capped at 1440 and centred (content was 1220px, about 110px margins at 1440). Incident, Home lead and Latest pictures take more of the row at 1.91:1, shown whole within 10% of their own shape, else centre-cropped. Lead's three notes done: What was involved a ruled list; gauge and globe on the header's columns; reactions one style. Header and band two equal columns at 1024, 5:7 from 1280; picture above What to do below 1024. |
+
+| Narrow phones | `f8c8295` | The dark button may wrap below 640px ("Choose your services" ran 8px past a 195px screen on CI's fonts). CI green from here. |
+| Pictures appear late | this commit | Found by the lead on the dev server: pictures grey or half-faded seconds after the text. Cause, measured on a production build: each picture stayed invisible (opacity 0) until script marked it loaded, 0.6 to 1.1s after its bytes had arrived (Home at 1440: arrived by 2.0s, shown at 3.1s; incident page: arrived 0.56s, shown 1.2s); and Home's three "Also this week" pictures and the first cards were lazy-loaded though on the first screen. Fix: a picture shows as its bytes arrive (no script gate, no fade); first-screen pictures are requested with the page. After, production build, time to the largest picture painted: incident page 0.19s at 1440; My services 0.14s (1440) and 0.41s (390); Home 0.63s warm, 0.92s cold (1440) and 0.64s / 1.22s (390). Home's pictures cannot start before its stories stream from the API (requested at about 0.38s): that wait is the data, not the pictures. The dev server adds compile and slow hydration on top; the gate removed was what made that delay visible. |
 
 Contrast (WCAG, on the off-white `#f8f7f5`): summary grey `#5f6673` 5.40:1; meta grey taken
 from Home's `#6b7280` (4.13:1 on the picture ground, a fail) to `#626874` (5.23:1 on the ground,
@@ -24,9 +27,16 @@ passes.
 Captures at 1440 and 390: `.scratch/v1/home-quartz/pages/` (not committed).
 
 Not done or not checked:
-- The signed-in account view, a team's own page and the shared-link page for a live link were
-  not captured (they need a signed-in session or a real link); the e2e suite covers their
-  behaviour, not their look.
+- Pages not captured, and what checking them needs:
+  - The signed-in account view (`/my-services` signed in): a session on the preview database.
+    Sign in at `/sign-in` with a test address, open the link from the development mail sink
+    (as `web/e2e/sign-in.ts` does), add two or three services, then capture at 1440 and 390.
+  - A team's own page (`/teams/<id>`): the same signed-in session, then make a team at `/teams`
+    and add a tool and a recipient.
+  - A live shared link (`/s/<token>`): a signed-in reader shares an incident from its Share
+    control, which makes the token; open that address in a fresh browser.
+  The e2e suite covers how these pages work (account.spec, teams.spec, share.spec), not how they
+  look.
 - `/home-classic` (the Home before concept A) still exists. Its own comment says to delete it once
   the owner picked; deleting it also removes its specs, so it waits for the lead's word.
 - Trends keeps its layout (calendar, globe, chart), restyled only through the shared tokens.

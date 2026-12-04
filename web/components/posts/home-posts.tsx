@@ -154,7 +154,7 @@ export function LatestList({ items, now }: { items: FeedItem[]; now?: Date }) {
 }
 
 /** A card in a theme's row: the picture, what kind and who, the headline, one line, how sure. */
-export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: Date; scope?: string }) {
+export function PostCard({ item, now, scope = "card", eager = false }: { item: FeedItem; now?: Date; scope?: string; /** On the first screen: requested with the page, not lazily. */ eager?: boolean }) {
   const a = answer(item);
   const href = hrefOf(item);
   // Unique on the page: one incident may sit in more than one row.
@@ -163,7 +163,7 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
     <article aria-labelledby={id} className="qz-story relative flex min-w-0 flex-col" data-slot="card">
       {/* Home's "Also this week" card (2026-12-03): the rounded picture, the verdict's pill, the
           headline, two lines of what happened, then who, how sure, when and what to do */}
-      <PostPicture item={item} className="aspect-[358/214] rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
+      <PostPicture item={item} eager={eager} className="aspect-[358/214] rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
       {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} className="mt-4" />}
       <h3 id={id} className={cn("line-clamp-3 text-[1.1875rem] leading-[1.5625rem] font-semibold text-ink sm:text-[1.3125rem] sm:leading-[1.6875rem]", item.verdict ? "mt-[11px]" : "mt-4")}>
         {href ? (
