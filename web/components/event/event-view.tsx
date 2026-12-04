@@ -155,7 +155,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </div>
         </div>
         {picture && (
-          <div className="min-w-0 max-lg:hidden" data-slot="anchor">
+          <div className="min-w-0 self-start max-lg:hidden" data-slot="anchor">
             {/* wide and whole (the owner, 2026-12-03, night: "make the image a bit larger wide wise
                 on the top. it seems cut off"): a publisher's 16:9 picture fits as sent */}
             <PostPicture item={item} morph eager caption whole className="aspect-[1.91/1] rounded-[14px] [--logo-area:30cqw] [--logo-icon:24cqw]" />

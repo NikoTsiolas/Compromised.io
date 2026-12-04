@@ -98,6 +98,25 @@ export function PostActions({
 
 export type Outcome = "shared" | "copied" | "failed" | null;
 
+/** Copies text: the clipboard, given 1.5s (an embedded or locked-down browser may never answer),
+ * then the older select-and-copy. False when both are refused, so the caller can offer the text
+ * to select by hand (the lead, 2026-12-04: a refused copy said nothing at all). */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    const write = navigator.clipboard?.writeText(text);
+    if (write) {
+      const ok = await Promise.race([
+        write.then(() => true, () => false),
+        new Promise<boolean>((done) => window.setTimeout(() => done(false), 1500)),
+      ]);
+      if (ok) return true;
+    }
+  } catch {
+    // no clipboard here: try the older way
+  }
+  return copyWithSelection(text);
+}
+
 export function copyWithSelection(text: string): boolean {
   try {
     const field = document.createElement("textarea");

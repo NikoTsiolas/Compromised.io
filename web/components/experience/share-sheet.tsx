@@ -7,7 +7,7 @@ import { Download, Share2 } from "lucide-react";
 import { CopyIcon } from "@/components/bencho-pro/copy-icon";
 import { useEffect, useRef, useState } from "react";
 
-import { copyWithSelection } from "@/components/feed/post-actions";
+import { copyText } from "@/components/feed/post-actions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { FeedItem } from "@/lib/feed";
 
@@ -17,6 +17,7 @@ const button =
 export function ShareSheet({ item, onClose }: { item: FeedItem | null; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
+  const [refused, setRefused] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the browser's share sheet is known only here
   useEffect(() => setCanShare(typeof navigator !== "undefined" && "share" in navigator), []);
@@ -26,13 +27,8 @@ export function ShareSheet({ item, onClose }: { item: FeedItem | null; onClose: 
   const card = `/share-card/${item.id}`;
 
   const copy = async () => {
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      ok = true;
-    } catch {
-      ok = copyWithSelection(url);
-    }
+    const ok = await copyText(url);
+    setRefused(!ok);
     setCopied(ok);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2200);
@@ -76,9 +72,12 @@ export function ShareSheet({ item, onClose }: { item: FeedItem | null; onClose: 
             </button>
           )}
         </div>
-        <p role="status" className="sr-only">
-          {copied ? "Link copied" : ""}
+        <p role="status" className={refused ? "text-[0.8125rem] leading-5 text-ink-2" : "sr-only"}>
+          {copied ? "Link copied" : refused ? "Copying is blocked in this browser. Select the link and copy it:" : ""}
         </p>
+        {refused && (
+          <input readOnly value={url} ref={(el) => el?.select()} onFocus={(e) => e.currentTarget.select()} aria-label="The link, to select and copy" className="h-10 w-full rounded-[6px] border border-rule bg-transparent px-3 font-mono text-[0.8125rem] text-ink" data-slot="manual-copy" />
+        )}
       </DialogContent>
     </Dialog>
   );

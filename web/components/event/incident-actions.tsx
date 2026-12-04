@@ -13,7 +13,7 @@ import { CopyIcon } from "@/components/bencho-pro/copy-icon";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { command, primary } from "@/components/log/controls";
-import { copyWithSelection, shareOrCopy } from "@/components/feed/post-actions";
+import { copyText, copyWithSelection, shareOrCopy } from "@/components/feed/post-actions";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { REPORT_REASONS, type ReportReason } from "@/lib/api";
 import type { FeedItem } from "@/lib/feed";
@@ -89,14 +89,12 @@ export function IncidentActions({
     if (result === "copied") say("Link copied");
     else if (result === "failed") say("Could not copy the link");
   };
+  const [manual, setManual] = useState<string | null>(null);
   const copySummary = async () => {
     const text = plainSummary(item, here(), extras);
-    try {
-      await navigator.clipboard.writeText(text);
-      say("Summary copied");
-    } catch {
-      say(copyWithSelection(text) ? "Summary copied" : "Could not copy the summary");
-    }
+    const ok = await copyText(text);
+    setManual(ok ? null : text);
+    say(ok ? "Summary copied" : "Copying is blocked in this browser. The summary is below: select it and copy it.");
   };
 
   return (
@@ -149,9 +147,9 @@ export function IncidentActions({
             )}
           </li>
           <li>
-            <button type="button" onClick={copySummary} className={cn(command, "pointer-coarse:h-11")} data-copied={said === "Summary copied" || undefined}>
+            <button type="button" onClick={copySummary} className={cn(command, "pointer-coarse:h-11")} data-copied={said === "Summary copied" || undefined} data-slot="copy-summary">
               <CopyIcon className="size-4 flex-none" />
-              Copy a plain summary
+              {said === "Summary copied" ? "Copied" : "Copy a plain summary"}
             </button>
           </li>
         </ul>
@@ -159,6 +157,21 @@ export function IncidentActions({
       <p role="status" className="min-h-5 text-[0.8125rem] leading-5 text-ink-2 empty:min-h-0">
         {said ?? ""}
       </p>
+      {manual && (
+        // copying refused: the text itself, selected, to copy by hand
+        <label className="mt-1 flex max-w-[560px] flex-col gap-1.5 text-[0.8125rem] leading-5 text-ink-2" data-slot="manual-copy-box">
+          Copying is blocked in this browser. Select the summary and copy it:
+        <textarea
+          readOnly
+          value={manual}
+          ref={(el) => el?.select()}
+          onFocus={(e) => e.currentTarget.select()}
+                    rows={6}
+          className="w-full resize-y rounded-[6px] border border-rule bg-transparent p-3 text-[0.875rem] leading-5 text-ink"
+          data-slot="manual-copy"
+        />
+        </label>
+      )}
     </div>
   );
 }

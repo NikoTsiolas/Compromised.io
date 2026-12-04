@@ -435,3 +435,49 @@ test("Copy link answers with the check and the word Copied", async ({ page, cont
   await expect(button).toHaveAttribute("data-copied", "true");
   await expect(button).toHaveText("Copied");
 });
+
+// The lead's report of 2026-12-04 (Home at about 800 wide, a six-line headline beside the lead
+// picture): the picture filled its frame's width but the frame stretched to the taller text
+// column, leaving an empty band under it. Home's lead and Latest pictures keep their own height.
+for (const width of [768, 900, 1024, 1440]) {
+  test(`Home's whole pictures are as tall as their frame, never stretched to the text beside them (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const frames = page.locator(":is([data-slot=hero], [data-slot=feed-card], [data-slot=feed-row]) a.qz-pic:has(img.post-pic-img[data-loaded])");
+    await expect(frames.first()).toBeVisible();
+    for (const frame of await frames.all()) {
+      const box = (await frame.boundingBox())!;
+      const pic = (await frame.locator("img.post-pic-img").boundingBox())!;
+      expect(Math.abs(box.height - pic.height)).toBeLessThan(2);
+    }
+  });
+}
+
+// The lead, 2026-12-04: in an embedded browser that refuses the clipboard, Copy a plain summary
+// said nothing. Refused (the clipboard never answers, the older copy fails), the page says so and
+// offers the text selected, to copy by hand; allowed, the button says Copied with the check.
+test("a refused copy says so and offers the text to select; an allowed one says Copied", async ({ browser }) => {
+  const refused = await reader(browser);
+  await refused.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => new Promise(() => {}) } });
+    document.execCommand = () => false;
+  });
+  await open(refused, ONEPASSWORD);
+  await refused.locator("[data-slot=copy-summary]").click();
+  const box = refused.locator("[data-slot=manual-copy]");
+  await expect(box).toBeVisible({ timeout: 4000 });
+  await expect(box).toHaveValue(/1Password/);
+  await expect(refused.locator("[data-slot=manual-copy-box]")).toContainText("Copying is blocked in this browser");
+  expect(await box.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)).toBeGreaterThan(20);
+  // the link beside it too
+  await refused.locator("[data-section=event-share] [data-slot=copy-link]").click();
+  await expect(refused.locator("[data-section=event-share]")).toContainText("Copying is blocked in this browser", { timeout: 4000 });
+
+  const allowed = await reader(browser, { permissions: ["clipboard-read", "clipboard-write"] });
+  await open(allowed, ONEPASSWORD);
+  const copy = allowed.locator("[data-slot=copy-summary]");
+  await copy.click();
+  await expect(copy).toHaveText("Copied");
+  await expect(copy).toHaveAttribute("data-copied", "true");
+  await expect(allowed.locator("[data-slot=manual-copy]")).toHaveCount(0);
+});
