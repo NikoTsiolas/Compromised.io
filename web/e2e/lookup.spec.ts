@@ -36,9 +36,8 @@ test("My services leads to the lookup page", async ({ page }) => {
   await page.getByRole("link", { name: "Check the services you use" }).click();
   await expect(page).toHaveURL(/\/lookup$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check the companies you use");
-  await expect(
-    page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "My services" }),
-  ).toHaveAttribute("aria-current", "page");
+  // the top bar's services button says the reader is in My services
+  await expect(page.locator("[data-slot=services-button]:visible")).toHaveAttribute("aria-current", "page");
   // Nothing on the page asks who the reader is.
   await expect(page.locator('input[type="email"], input[type="password"], input[type="tel"]')).toHaveCount(0);
   // (Whole words: catalog names such as "1Password" are not a request for a password.)
@@ -247,18 +246,12 @@ test.describe("when the browser refuses local storage", () => {
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test("the tab bar's My services reaches the lookup page, and results fit the screen", async ({ page }) => {
+  test("the menu's My services reaches the lookup page, and results fit the screen", async ({ page }) => {
     await page.goto("/search?view=full");
-    const bar = page.getByRole("navigation", { name: "Tab bar" });
-    await bar.getByRole("link", { name: "My services" }).tap();
+    await page.locator("[data-slot=menu]:visible").tap();
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "My services" }).tap();
     await page.getByRole("link", { name: "Check the services you use" }).tap();
     await expect(page).toHaveURL(/\/lookup$/);
-    await expect(bar.getByRole("link", { name: "My services" })).toHaveAttribute("aria-current", "page");
-    for (const box of await bar.getByRole("link").all()) {
-      const b = (await box.boundingBox())!;
-      expect(b.height).toBeGreaterThanOrEqual(44);
-      expect(b.x + b.width).toBeLessThanOrEqual(375);
-    }
 
     await addName(page, "1Password");
     await addName(page, "Netflix");
@@ -267,14 +260,13 @@ test.describe("on a phone", () => {
     await expect(disclaimer(page)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
-    // Scrolled to the end, the last group sits above the tab bar.
+    // Scrolled to the end, the last group is whole on the screen (no bar covers it since 2026-12-03).
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     // The scroll may be smooth; wait for it to land before measuring.
     await expect
       .poll(async () => {
         const lastBox = (await group(page, "Netflix").boundingBox())!;
-        const barBox = (await bar.locator(".tbb").boundingBox())!;
-        return lastBox.y + lastBox.height <= barBox.y;
+        return lastBox.y + lastBox.height <= 812;
       })
       .toBe(true);
   });

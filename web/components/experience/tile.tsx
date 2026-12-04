@@ -14,7 +14,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
-import { useAct, verbFor } from "@/components/experience/act";
+import { shortAction, useAct, verbFor } from "@/components/experience/act";
 import { ItemDate } from "@/components/feed/item-date";
 import { PostPicture } from "@/components/posts/post-picture";
 import type { VerdictLevel } from "@/lib/api";
@@ -72,33 +72,13 @@ export function VerdictMark({ level, onPill = false }: { level: VerdictLevel | n
 /** The verdict as the concept's dark pill: the mark and the word, never hue alone. */
 export function VerdictWord({ level, className }: { level: VerdictLevel; className?: string }) {
   return (
-    <span className={cn("inline-flex h-6 items-center gap-[7px] self-start rounded-[12px] bg-[#0e1117] pr-[11px] pl-[9px] text-[11.5px] leading-none font-semibold text-white", className)} data-slot="verdict-chip" data-level={level}>
+    <span className={cn("inline-flex h-6 items-center gap-[7px] self-start rounded-[12px] bg-[#0e1117] pr-[11px] pl-[9px] text-[11.5px] leading-none font-semibold text-white dark:ring-1 dark:ring-white/20", className)} data-slot="verdict-chip" data-level={level}>
       <VerdictMark level={level} onPill />
       {VERDICT[level].label}
     </span>
   );
 }
 export const Chip = VerdictWord;
-
-/** The action's short label on Home (at most three or four words, the lead's review of the
- * concept, 2026-12-03), from its kind and its first step's own words; the whole step stays the
- * accessible name and is shown on the incident page. */
-export function shortAction(item: FeedItem, followed: boolean): string {
-  const verb = verbFor(item, followed);
-  const step = item.firstStep ?? "";
-  if (verb.kind === "follow") return followed ? "Following" : "Follow";
-  if (verb.kind === "ack") return "Got it";
-  if (verb.kind === "read") return "Read it";
-  if (verb.kind === "share") return "Share";
-  if (/^update|install|restart/i.test(step)) return "Update now";
-  // a step that asks for a new password (not one naming a product such as 1Password)
-  if (/\b(change|reset|new)\b[^.]*\bpassword|\bpasskey/i.test(step)) return "Change password";
-  if (/statement|bank|card|payment/i.test(step)) return "Check statements";
-  if (/scam|phish|link|message|email/i.test(step)) return "Watch for scams";
-  if (/notice|letter/i.test(step)) return "Watch for a notice";
-  if (/two-factor|2fa|sign-in|login/i.test(step)) return "Secure sign-in";
-  return "Check it";
-}
 
 /** The action's words: the short label, with the whole first step as its accessible name. */
 function actionLabel(item: FeedItem, followed: boolean) {

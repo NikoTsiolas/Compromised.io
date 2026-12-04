@@ -16,11 +16,12 @@ const results = (page: Page) => page.getByRole("region", { name: "Search results
 const headlines = (page: Page) => results(page).locator("[data-slot=result-headline]");
 
 test("the header search opens the results for the query, with a count", async ({ page }) => {
-  // the site header's search field (Home's top bar has a search icon instead, as Figma concept A
-  // draws it, 2026-12-03)
+  // the top bar's search icon (every page's since 2026-12-03, as Figma concept A draws it) opens
+  // the search page, its field ready
   await page.goto("/everything");
-  await page.getByRole("button", { name: "Open search" }).click();
-  await page.getByRole("searchbox", { name: "Search" }).fill("1Password");
+  await page.locator("[data-slot=top-bar]").getByRole("link", { name: "Search" }).click();
+  await expect(page).toHaveURL(/\/search$/);
+  await page.getByRole("searchbox", { name: "Search incidents" }).fill("1Password");
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/search\?q=1Password$/);

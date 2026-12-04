@@ -1,198 +1,24 @@
 ---
 name: Compromised
-description: The internet's incident log, as a calm feed. The menu and header on a blue-grey desk, the content on a near-white sheet laid over it, pictures with soft corners, counts in one deep blue and red kept for attacker claims and failures.
+description: The internet's incident log, laid out as the Quartz-style Home (Figma concept A) on every page. An off-white ground, ink and greys, Hanken Grotesk headlines and Inter text, rounded pictures, hairlines between blocks and no boxes around groups; red only for Act now.
 colors:
-  sheet: "#f8f9fb"
-  desk: "#e2e8ee"
-  raised: "#fbfcfd"
-  surface: "#ebeff2"
-  picture-ground: "#ebeff2"
-  ink: "#15171c"
-  ink-2: "#3e434b"
-  ink-3: "#5e646d"
-  hairline: "#dce0e4"
-  focus: "#15171c"
-  claim-red: "#c81f1f"
-  claim-red-soft: "#fef5f4"
-  night-ground: "#09090b"
-  night-desk: "#18181b"
-  night-raised: "#232327"
-  night-surface: "#18181b"
-  night-ink: "#f5f5f4"
-  night-ink-2: "#c7c7c4"
-  night-ink-3: "#9c9c98"
-  night-hairline: "#2a2a2d"
-  claim-red-night: "#ef5a55"
-  count-0: "#e3e7eb"
-  count-1: "#a9bfe5"
-  count-2: "#678ccf"
-  count-3: "#3456a3"
-  count-4: "#1d3168"
-  count-untracked: "#f1f4f6"
-  night-count-1: "#2e4774"
-  night-count-2: "#5171ab"
-  night-count-3: "#7e9fd9"
-  night-count-4: "#c0d2f1"
-  verdict-act: "#b45309"
-  verdict-check: "#2d5bb0"
-  verdict-clear: "#1f7a46"
-  night-verdict-act: "#f59e0b"
-  night-verdict-check: "#7ea6ec"
-  night-verdict-clear: "#4fbf80"
-typography:
-  home-headline:
-    fontFamily: "Hanken Grotesk, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "54px"
-    fontWeight: 600
-    lineHeight: "56px"
-    letterSpacing: "-0.02em"
-  home-text:
-    fontFamily: "Inter, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "18px"
-    fontWeight: 400
-    lineHeight: "25px"
-  page-title:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "38px"
-    fontWeight: 700
-    lineHeight: "44px"
-    letterSpacing: "-0.025em"
-  featured-headline:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "34px"
-    fontWeight: 700
-    lineHeight: "40px"
-    letterSpacing: "-0.02em"
-  section-title:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "22px"
-    fontWeight: 700
-    lineHeight: "28px"
-    letterSpacing: "-0.015em"
-  card-headline:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "17px"
-    fontWeight: 700
-    lineHeight: "23px"
-    letterSpacing: "-0.01em"
-  reading:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "17px"
-    fontWeight: 400
-    lineHeight: "27px"
-  body:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: "24px"
-  row-title:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "15px"
-    fontWeight: 700
-    lineHeight: "20px"
-  menu:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: "20px"
-  small:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: "20px"
-  meta:
-    fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: "18px"
-  figure:
-    fontFamily: "ui-monospace, SF Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"
-    fontSize: "12px"
-    fontWeight: 400
-    fontFeature: "tnum"
-rounded:
-  hairline: "2px"
-  field: "8px"
-  menu-row: "10px"
-  small: "12px"
-  picture: "16px"
-  featured: "20px"
-  pill: "9999px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "40px"
-  section: "64px"
-  menu-width: "240px"
-  content-max: "1560px"
-components:
-  command:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    typography: "{typography.small}"
-    rounded: "{rounded.pill}"
-    padding: "0 16px"
-    height: "36px"
-  command-round:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    size: "40px"
-  choice:
-    textColor: "{colors.ink-2}"
-    typography: "{typography.menu}"
-    height: "32px"
-  choice-on:
-    textColor: "{colors.ink}"
-  menu-row:
-    textColor: "{colors.ink-2}"
-    typography: "{typography.menu}"
-    rounded: "{rounded.menu-row}"
-    padding: "0 12px"
-    height: "40px"
-  menu-row-current:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-  side-menu:
-    backgroundColor: "{colors.desk}"
-    width: "{spacing.menu-width}"
-  featured-picture:
-    backgroundColor: "{colors.picture-ground}"
-    rounded: "{rounded.featured}"
-  post-card:
-    rounded: "{rounded.picture}"
-  latest-thumbnail:
-    backgroundColor: "{colors.picture-ground}"
-    rounded: "{rounded.small}"
-    width: "96px"
-  term-popover:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet}"
-    typography: "{typography.small}"
-    rounded: "{rounded.small}"
-    padding: "14px"
-  report-popover:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.small}"
-    padding: "16px"
-  note-field:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
-    padding: "8px 10px"
-  text-field:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.menu-row}"
-    height: "44px"
-  tab-bar:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
-  tab-bar-current:
-    backgroundColor: "{colors.desk}"
-    textColor: "{colors.ink}"
+  ground: "#f8f7f5"
+  picture-ground: "#efede9"
+  ink: "#0e1117"
+  ink-2: "#5f6673"
+  ink-3: "#626874"
+  hairline: "#e4e2de"
+  action: "#0e1117"
+  act-now-pill: "#f0566a"
+  act-now-ground: "#d6304a"
+  not-enough-known: "#8a909a"
+  night-ground: "#0e1117"
+  night-picture-ground: "#1b1e24"
+  night-ink: "#f8f7f5"
+  night-ink-2: "#b4b9c2"
+  night-ink-3: "#9aa0aa"
+  night-hairline: "#2a2d33"
+  night-act-now: "#f0566a"
 ---
 
 # Design System: Compromised
@@ -227,6 +53,42 @@ picture 712x430 right, rows 48px apart with a hairline. Phones: one column, the 
 lead's words and above each card's and row's words. Motion: a picture eases up 2% under the
 pointer, a row's headline underlines, a service added to the strip settles, the Mark done tick
 lands; nothing loops; all off under reduced motion.
+
+## Every page: Home's look (2026-12-03, branch claude/home-quartz)
+
+The owner on the built Home: "Yes, other pages". Every page now uses Home's frame and tokens.
+Where this section and the older ones below disagree (the desk and sheet of 2026-12-02, the left
+menu, the bottom bar, Helvetica Neue, the blue count ramp, the coloured verdicts), this one holds.
+
+- **Tokens.** `:root` and `.dark` in `app/globals.css` carry the values in the front matter; the
+  `--c-*` names are kept so every page took the new look without renaming, and `.qz, .site` map
+  Home's `--qz-*` names onto them. No orange, purple, teal or blue anywhere; red only for Act now
+  (and attacker claims and failures, in the same red).
+- **Type.** Hanken Grotesk (500, 600, 700) for every h1 to h3, Inter (400, 500, 600) for the rest,
+  both loaded once in `app/layout.tsx`. Headlines tracked -0.02em. Monospace stays for times,
+  counts and identifiers.
+- **Frame.** `components/shell/app-shell.tsx`: Home's top bar (`components/experience/top-bar.tsx`),
+  the content at Home's measure (`CONTENT`: up to 1220px, centred, 16/24px gutters), the footer
+  with the theme switch (its one place on every page). No left menu, no grey desk.
+- **Phones: one pattern.** The top bar's menu icon opens the site's menu as a sheet from the left,
+  on every width; there is no bottom bar on any page. Below 260px wide (a phone at 200% zoom) the
+  account icon steps aside; the sheet carries the account at its foot.
+- **Back.** Beside the menu icon: a 40px round icon on phones, the arrow and the destination's name
+  from 768px; no fill, the picture ground on hover.
+- **Controls.** `components/log/controls.ts`: the dark button (`primary`, ink, 6px corners, 13.5px
+  semibold), the hairline button (`command`, 6px corners, ink border on hover), fields on the
+  ground with 6px corners. Short action labels from `lib/action-label.ts`, the full step as the
+  accessible name.
+- **Grey text on the ground** (WCAG contrast): ink-2 `#5f6673` on `#f8f7f5` 5.40:1, ink-3
+  `#626874` on `#f8f7f5` 5.23:1 (Home's sampled `#6b7280` was 4.52:1 on the ground but 4.13:1 on the
+  picture ground, so it was taken one step darker); on the picture ground `#efede9` 4.94:1 and
+  4.79:1. Night: ink-2
+  `#b4b9c2` on `#0e1117` 9.59:1, ink-3 `#9aa0aa` 7.18:1. Every pair is checked by `scripts/contrast.mjs`.
+- **Incident page.** The header is Home's lead story: the verdict's pill, the headline, the
+  verdict's one plain sentence with its caution, who was hit, then the first step's short label as
+  the dark button (it leads to What to do) beside Watch and Share; the rounded picture beside it
+  from 1024px. Then a band between two hairlines with how sure (the gauge, in ink and grey) and
+  where (the globe), then What to do as a plain tickable list, the story and the side column.
 
 ## Overview
 

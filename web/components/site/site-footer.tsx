@@ -1,13 +1,24 @@
-// The site footer (#18): the brand and the tagline, how the sources are doing, and the pages a
-// reader looks for last. The sources' status moved here from the masthead on the owner's review
-// of 2026-11-28 (the header should carry only what a visitor acts on); the Feed's "Source status"
-// widget lists each source. On pages with the bottom tab bar it keeps clear of the bar.
+// The site footer, in Home's language (2026-12-03): one hairline, the mark and the tagline, how
+// the sources are doing, the places a reader looks for last, and the theme switch (the one place
+// it lives on every page and every width).
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { ThemeSwitch } from "@/components/bencho-pro/theme-switch";
 import { CONTENT } from "@/components/shell/content";
 import { Brand } from "@/components/site/brand";
 import { BRAND } from "@/lib/brand";
+
+const LINKS = [
+  ["Everything", "/everything"],
+  ["Trends", "/trends"],
+  ["My services", "/my-services"],
+  ["Teams", "/teams"],
+  ["Terminology", "/terminology"],
+  ["How we score", "/how-we-score"],
+  ["About", "/about"],
+  ["Search", "/search"],
+] as const;
 
 export function SiteFooter({
   status,
@@ -16,22 +27,20 @@ export function SiteFooter({
   status?: ReactNode;
 }) {
   return (
-    <footer className="mt-8 border-t border-rule">
-      <div className={`${CONTENT} flex flex-col gap-6 pt-8 pb-28 md:flex-row md:items-start md:justify-between lg:pb-12`}>
+    <footer className="mt-12 border-t border-rule">
+      <div className={`${CONTENT} flex flex-col gap-8 pt-10 pb-12 md:flex-row md:items-start md:justify-between`}>
         <div className="flex flex-col gap-1.5">
           <Brand />
-          <p className="text-[0.875rem] leading-5 text-ink-2">{BRAND.tagline}.</p>
-          {status && <div className="mt-2" data-slot="sources-status">{status}</div>}
+          <p className="text-[0.8125rem] leading-[1.125rem] text-ink-3">{BRAND.tagline}.</p>
+          {status && (
+            <div className="mt-2" data-slot="sources-status">
+              {status}
+            </div>
+          )}
         </div>
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.875rem] leading-5 text-ink-2">
-            {/* (#23) How we score lives in About and behind the evidence wording; the lookup is
-                part of search and My services. */}
-            {[
-              ["About", "/about"],
-              ["Terminology", "/terminology"],
-              ["Search", "/search"],
-            ].map(([label, href]) => (
+          <ul className="grid grid-cols-2 gap-x-10 gap-y-2 text-[0.875rem] leading-5 text-ink-2 sm:grid-cols-4">
+            {LINKS.map(([label, href]) => (
               <li key={href}>
                 <Link href={href} className="underline-offset-4 hover:text-ink hover:underline">
                   {label}
@@ -40,6 +49,7 @@ export function SiteFooter({
             ))}
           </ul>
         </nav>
+        <ThemeSwitch />
       </div>
     </footer>
   );

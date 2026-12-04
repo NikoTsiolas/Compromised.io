@@ -6,72 +6,59 @@
 
 
 /* ══ Compromised design tokens ═══════════════════════════════════════════════
-   The colour scheme the owner set on 2026-12-03 ("get rid of the fucking purple and orange …
-   this is the color scheme"): black #000000, #3D0000, #950101 and red #FF0000, with white and
-   plain untinted greys as the neutrals. No other hue anywhere. The lead's picks under it, kept in
-   these tokens so they are easy to change: a white page with black ink and red accents by
-   default; the dark theme on black with #3D0000 for the desk; #FF0000 only for marks and large
-   shapes (it is 4.00:1 on white, too low for text), #950101 for text, links and filled buttons
-   with white words; "done" is black (white in the dark), never a hue. Verdicts are told apart by
-   icon, label and weight as well as these reds (DESIGN.md, the hue table). No colour is the fill
-   of a card, tile or block. Contrast measured by scripts/contrast.mjs.
-   shadcn's own variables are mapped onto these, so every primitive follows. */
+   Since 2026-12-03 the whole site wears the Home the owner picked (Figma concept A, after the
+   Quartz web home; "Yes, other pages"): an off-white ground, dark ink, two greys, a hairline, a
+   neutral picture area, and red only for the "Act now" mark and for failures. No desk, no raised
+   boxes: "raised" and "shell" are the ground itself. Values measured off the concept
+   (web/DESIGN.md). The older names stay so every page follows; the .qz names are Home's. */
 :root {
-  --c-bg: #ffffff;
-  --c-surface: #f2f2f2;
-  --c-ink: #000000;
-  --c-ink-2: #333333;
-  --c-ink-3: #5c5c5c;
-  --c-rule: #e0e0e0;
-  --c-rule-strong: #000000;
-  /* attacker claims and failures, as text */
-  --c-accent: #950101;
-  --c-accent-soft: #f2f2f2;
-  --c-focus: #000000;
-  /* the desk (menu and header), anything lifted off the page, and a picture's waiting ground */
-  --c-shell: #f2f2f2;
-  --c-raised: #ffffff;
-  --c-pic: #ededed;
-  /* the brand red, for marks and large shapes only */
-  --c-red: #ff0000;
-  /* a filled primary button: white words on #950101 in both themes (9.37:1) */
-  --c-action: #950101;
-  /* verdicts: Act now a filled #950101 mark, Worth checking an outlined one, No action needed
-     an outlined black one, Not enough known yet a dashed grey one; each with its own icon */
-  --c-verdict-act: #950101;
-  --c-verdict-check: #950101;
-  --c-verdict-clear: #000000;
-  /* a step done: black, never a hue */
-  --c-done: #000000;
-  /* how sure the reports are: black, to a grey for the low end */
-  --c-evidence: #000000;
-  --c-evidence-lo: #a3a3a3;
-  /* no picture: the quiet picture ground (no colour is the fill of a tile) */
-  --c-tile-act: #ededed;
-  --c-tile-check: #ededed;
-  --c-tile-clear: #ededed;
-  --c-tile-none: #ededed;
-
-  /* counts on Trends (the calendar's days, the globe's places): one grey ramp, light to black,
-     for 1, 2, 3 and 4 or more; "none recorded" a pale grey, untracked days fainter */
-  --c-heat-0: #f2f2f2;
-  --c-heat-1: #c7c7c7;
-  --c-heat-2: #8f8f8f;
-  --c-heat-3: #525252;
-  --c-heat-4: #000000;
-  --c-heat-untracked: #fafafa;
+  --c-bg: #f8f7f5;
+  --c-surface: #efede9;
+  --c-ink: #0e1117;
+  --c-ink-2: #5f6673;
+  --c-ink-3: #626874; /* Home's #6b7280 a step darker: 4.79:1 on the picture ground */
+  --c-rule: #e4e2de;
+  --c-rule-strong: #0e1117;
+  /* failures and attacker claims, as text */
+  --c-accent: #b4223a;
+  --c-accent-soft: #efede9;
+  --c-focus: #0e1117;
+  --c-shell: #f8f7f5;
+  --c-raised: #f8f7f5;
+  --c-pic: #efede9;
+  /* the Act now mark */
+  --c-red: #d6304a;
+  /* the one filled button: white words on ink */
+  --c-action: #0e1117;
+  /* verdict marks: Act now red, Worth checking ink, No action needed ink, Not enough known grey */
+  --c-verdict-act: #d6304a;
+  --c-verdict-check: #0e1117;
+  --c-verdict-clear: #0e1117;
+  --c-done: #0e1117;
+  --c-evidence: #0e1117;
+  --c-evidence-lo: #a3a8b0;
+  --c-tile-act: #efede9;
+  --c-tile-check: #efede9;
+  --c-tile-clear: #efede9;
+  --c-tile-none: #efede9;
+  --c-heat-0: #efede9;
+  --c-heat-1: #c9c6c0;
+  --c-heat-2: #8a909a;
+  --c-heat-3: #4a505b;
+  --c-heat-4: #0e1117;
+  --c-heat-untracked: #f8f7f5;
 
   /* Motion: one small set of durations and one curve for every interaction. */
-  --motion-fast: 140ms; /* hover, focus, colour */
-  --motion-base: 220ms; /* state changes: tabs, expand, picture fade */
-  --motion-slow: 320ms; /* arrivals: new events, rail side, view transitions */
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --background: var(--c-bg);
   --foreground: var(--c-ink);
   --card: var(--c-raised);
   --card-foreground: var(--c-ink);
-  --popover: var(--c-raised);
+  --popover: var(--c-bg);
   --popover-foreground: var(--c-ink);
   --primary: var(--c-ink);
   --primary-foreground: var(--c-bg);
@@ -85,50 +72,49 @@
   --border: var(--c-rule);
   --input: var(--c-rule);
   --ring: var(--c-focus);
-  --radius: 0.125rem;
+  --radius: 0.375rem;
 }
 
 .dark {
-  /* black with white ink; #3D0000 for the desk (menu and header); cards stay neutral near-black */
-  --c-bg: #000000;
-  --c-surface: #141414;
-  --c-ink: #ffffff;
-  --c-ink-2: #cccccc;
-  --c-ink-3: #a3a3a3;
-  --c-rule: #2b2b2b;
-  --c-rule-strong: #ffffff;
-  --c-accent: #ff0000;
-  --c-accent-soft: #141414;
-  --c-focus: #ffffff;
-  --c-shell: #3d0000;
-  --c-raised: #0f0f0f;
-  --c-pic: #1a1a1a;
-  --c-red: #ff0000;
-  --c-action: #950101;
-  --c-verdict-act: #ff0000;
-  --c-verdict-check: #ff0000;
-  --c-verdict-clear: #ffffff;
-  --c-done: #ffffff;
-  --c-evidence: #ffffff;
-  --c-evidence-lo: #6b6b6b;
-  --c-tile-act: #1a1a1a;
-  --c-tile-check: #1a1a1a;
-  --c-tile-clear: #1a1a1a;
-  --c-tile-none: #1a1a1a;
-  --c-heat-0: #1a1a1a;
-  --c-heat-1: #4d4d4d;
-  --c-heat-2: #808080;
-  --c-heat-3: #b3b3b3;
-  --c-heat-4: #ffffff;
-  --c-heat-untracked: #0d0d0d;
+  --c-bg: #0e1117;
+  --c-surface: #1b1e24;
+  --c-ink: #f8f7f5;
+  --c-ink-2: #b4b9c2;
+  --c-ink-3: #9aa0aa;
+  --c-rule: #2a2d33;
+  --c-rule-strong: #f8f7f5;
+  --c-accent: #f0566a;
+  --c-accent-soft: #1b1e24;
+  --c-focus: #f8f7f5;
+  --c-shell: #0e1117;
+  --c-raised: #0e1117;
+  --c-pic: #1b1e24;
+  --c-red: #f0566a;
+  --c-action: #f8f7f5;
+  --c-verdict-act: #f0566a;
+  --c-verdict-check: #f8f7f5;
+  --c-verdict-clear: #f8f7f5;
+  --c-done: #f8f7f5;
+  --c-evidence: #f8f7f5;
+  --c-evidence-lo: #5a606b;
+  --c-tile-act: #1b1e24;
+  --c-tile-check: #1b1e24;
+  --c-tile-clear: #1b1e24;
+  --c-tile-none: #1b1e24;
+  --c-heat-0: #1b1e24;
+  --c-heat-1: #3a3f48;
+  --c-heat-2: #6b7280;
+  --c-heat-3: #b4b9c2;
+  --c-heat-4: #f8f7f5;
+  --c-heat-untracked: #0e1117;
 }
 
 @theme inline {
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-qz-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono:
     ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-qz-head), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font-home-serif, Georgia), Georgia, "Times New Roman", serif;
 
   --color-background: var(--background);
@@ -184,6 +170,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* headlines in Hanken Grotesk, as on Home */
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
   /* The browser's blue clear cross belongs to no design; the picker draws its own "Clear". */
   input[type="search"]::-webkit-search-cancel-button,
   input[type="search"]::-webkit-search-decoration {
@@ -214,22 +205,12 @@
 }
 
 /* ══ Event tile ══════════════════════════════════════════════════════════════
-   Five restrained grounds, one per organisation (picked by name), each a small
-   step off the page in light and dark, with a hairline inside the edge. Light: cooled on
-   2026-12-02 to sit on the blue-grey sheet (C), a step below it like a picture's ground. */
+   One ground since 2026-12-03: the picture ground, with a hairline inside the edge. */
 :root {
-  --tile-1: #efefef;
-  --tile-2: #ebebeb;
-  --tile-3: #e7e7e7;
-  --tile-4: #e3e3e3;
-  --tile-5: #dfdfdf;
+  --tile-1: #efede9;
 }
 .dark {
-  --tile-1: #1c1c1c;
-  --tile-2: #1f1f1f;
-  --tile-3: #222222;
-  --tile-4: #252525;
-  --tile-5: #282828;
+  --tile-1: #1b1e24;
 }
 .event-tile { background: var(--tile-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 8%, transparent); }
 .event-tile[data-tile="2"] { background: var(--tile-2); }
@@ -419,9 +400,8 @@
    The menu and the header sit on a blue-grey desk; the reading column is a near-white sheet laid
    on it, its corner rounded where it meets the menu. Pictures wait on a step below the sheet.
    Counts in one deep blue ramp, far from the claim red. */
-body { background: var(--c-shell); }
-.sheet { background: var(--c-bg); border-radius: 20px 20px 0 0; }
-@media (min-width: 1024px) { .sheet { border-radius: 20px 0 0 0; } }
+body { background: var(--c-bg); }
+.sheet { background: var(--c-bg); }
 
 /* The verdict line (components/incident/verdict.tsx): the level's hue in the 3px rule above it
    and in its mark, nowhere else. */
@@ -501,13 +481,13 @@ body { background: var(--c-shell); }
    session's notes. Faces (home-frame.tsx): Hanken Grotesk for headlines, Inter for text. Only the
    concept's colours: an off-white ground, dark ink, two greys, a hairline, a neutral picture area,
    and red for the "Act now" mark only. No boxes round groups, no fills, no gradients. */
-.qz {
-  --qz-bg: #f8f7f5;
-  --qz-ink: #0e1117;
-  --qz-text: #5f6673;
-  --qz-meta: #6b7280;
-  --qz-rule: #e4e2de;
-  --qz-pic: #efede9;
+.qz, .site {
+  --qz-bg: var(--c-bg);
+  --qz-ink: var(--c-ink);
+  --qz-text: var(--c-ink-2);
+  --qz-meta: var(--c-ink-3);
+  --qz-rule: var(--c-rule);
+  --qz-pic: var(--c-pic);
   --qz-act: #f0566a;
   --qz-act-ground: #d6304a;
   --qz-add: #8a909a;
@@ -518,13 +498,7 @@ body { background: var(--c-shell); }
   color: var(--qz-ink);
   font-family: var(--font-qz-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-.dark .qz {
-  --qz-bg: #0e1117;
-  --qz-ink: #f8f7f5;
-  --qz-text: #b4b9c2;
-  --qz-meta: #9aa0aa;
-  --qz-rule: #2a2d33;
-  --qz-pic: #1b1e24;
+.dark .qz, .dark .site {
   --qz-outline: #9aa0aa;
 }
 .qz-head { font-family: var(--font-qz-head), "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.02em; }

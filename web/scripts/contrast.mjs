@@ -51,7 +51,6 @@ const PAIRS = [
   // The Feed (#16).
   ["c-ink-2", "c-bg", "Post action row (outlets, Details, Share, Watch)", 4.5],
   ["c-ink", "c-raised", "Tab bar icons on the bar (its own raised fill)", 4.5],
-  ["c-ink", "c-shell", "Tab bar: chosen item's name on its tile", 4.5],
   ["c-ink", "c-surface", "Watch pill, nav highlight, advice box", 4.5],
   ["c-ink-3", "c-surface", "Advice label, details terms", 4.5],
   ["c-bg", "c-ink", "Link copied pill", 4.5],
@@ -73,7 +72,7 @@ const PAIRS = [
   ["c-verdict-check", "c-bg", "Verdict rule and outline: Worth checking (non-text)", 3],
   ["c-verdict-clear", "c-bg", "Verdict rule and outline: No action needed (non-text)", 3],
   ["white", "c-verdict-act", "Act now mark's icon (non-text)", 3],
-  ["white", "c-action", "Primary buttons, Act now chip: white words on #950101", 4.5],
+  ["c-bg", "c-action", "Dark buttons: the ground's colour on ink (reversed in the dark)", 4.5],
   ["c-verdict-check", "c-raised", "Worth checking chip's words (outlined)", 4.5],
   ["c-verdict-clear", "c-raised", "No action needed chip's words (outlined)", 4.5],
   // #950101 is text only on the light page (9.20:1); on black it is 2.28:1, so red words in the
@@ -83,10 +82,8 @@ const PAIRS = [
   ["c-red", "c-shell", "Brand red on the desk (non-text)", 3],
   ["c-evidence", "c-bg", "Evidence: the gauge's lit end, timeline dots (non-text)", 3],
   ["c-done", "c-bg", "Done: the tracker's fill and ticks (non-text)", 3],
-  ...[1, 2, 3, 4, 5].flatMap((n) => [
-    ["c-ink", `tile-${n}`, `Tile ${n}: logo or lettermark`, 3],
-    ["c-ink-2", `tile-${n}`, `Tile ${n}: organisation caption`, 4.5],
-  ]),
+  ["c-ink", "tile-1", "Tile: logo or lettermark", 3],
+  ["c-ink-2", "tile-1", "Tile: organisation caption", 4.5],
 ];
 
 const light = tokens(":root");

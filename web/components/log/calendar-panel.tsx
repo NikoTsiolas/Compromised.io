@@ -124,7 +124,7 @@ export function CalendarPanel({
           Incidents each day
         </h2>
         {days && (
-          <p className="flex items-center gap-2 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="tracking">
+          <p className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="tracking">
             {days.first_tracked_day ? `Since ${shortDay(days.first_tracked_day)}` : "Not tracking yet"}
             <span aria-hidden>·</span>
             <Scale />

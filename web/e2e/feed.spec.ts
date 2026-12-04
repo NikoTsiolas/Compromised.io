@@ -120,14 +120,16 @@ test("an incident whose image is broken gets the organisation's mark on a band i
 
 });
 
-test("type is Helvetica Neue first, with monospace for times", async ({ page }) => {
+test("type is Home's: Hanken Grotesk for headlines, Inter for text, monospace for times", async ({ page }) => {
   await page.goto("/search?view=full");
   const first = card(page, ONEPASSWORD);
 
   const nameFont = await first
     .getByRole("heading")
     .evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(nameFont).toMatch(/^"Helvetica Neue"/);
+  expect(nameFont).toMatch(/Hanken Grotesk/);
+  const textFont = await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(textFont).toMatch(/Inter/);
 
   const timeFont = await first
     .locator("time")

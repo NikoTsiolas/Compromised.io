@@ -8,24 +8,11 @@
 //   - no verdict (research, news): read it.
 // The steps open in a sheet over the page (steps-sheet.tsx); finishing them stamps the incident
 // "Handled" in this browser. Nothing here says the reader is safe or affected.
-import { BellPlus, BookOpen, Check, ListChecks, RefreshCw, type LucideIcon } from "lucide-react";
 import { createContext, useContext } from "react";
 
 import type { FeedItem } from "@/lib/feed";
 
-export type Verb = { kind: "steps" | "follow" | "ack" | "share" | "read"; label: string; Icon: LucideIcon };
-
-export function verbFor(item: FeedItem, followed: boolean): Verb {
-  const level = item.verdict?.level;
-  if (level === "act_now" || level === "worth_checking") {
-    if (/^update\b/i.test(item.firstStep ?? "")) return { kind: "steps", label: "Update now", Icon: RefreshCw };
-    return { kind: "steps", label: level === "act_now" ? "Do the steps" : "Check it", Icon: ListChecks };
-  }
-  const who = item.victims?.[0]?.name ?? item.organization;
-  if (level === "not_enough_known" && who) return followed ? { kind: "follow", label: "Following", Icon: Check } : { kind: "follow", label: who.length <= 14 ? `Follow ${who}` : "Follow for news", Icon: BellPlus };
-  if (level === "no_action") return { kind: "ack", label: "Got it", Icon: Check };
-  return { kind: "read", label: "Read it", Icon: BookOpen };
-}
+export { verbFor, shortAction, type Verb } from "@/lib/action-label";
 
 export type Act = {
   handled: string[];

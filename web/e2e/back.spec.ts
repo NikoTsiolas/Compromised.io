@@ -82,13 +82,13 @@ test("a shared link with no history leads back to the page's parent", async ({ c
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test("Back is a round button across from search, named for where it leads", async ({ page }) => {
+  test("Back is a round button beside the menu, named for where it leads", async ({ page }) => {
     await page.goto("/terminology");
     const control = back(page);
     await expect(control).toHaveAccessibleName("Back to Home");
     const box = (await control.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(40);
     expect(box.height).toBeGreaterThanOrEqual(40);
-    expect(box.x).toBeLessThan(40);
+    expect(box.x).toBeLessThan(100); // beside the menu icon
   });
 });
