@@ -253,3 +253,10 @@ test("every action on Home is a short label on one line, the whole step its acce
     expect(await p.evaluate((el) => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
   }
 });
+
+test("an action's short label comes from what its step asks, not from a product's name in it", async ({ page }) => {
+  await page.goto("/");
+  const lead = page.locator("[data-slot=hero] [data-slot=action]");
+  const full = (await lead.getAttribute("aria-label")) ?? "";
+  if (/1Password/.test(full) && !/\b(change|reset|new)\b[^.]*\bpassword/i.test(full)) await expect(lead).not.toHaveText(/Change password/);
+});

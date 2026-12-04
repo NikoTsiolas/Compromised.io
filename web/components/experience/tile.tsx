@@ -91,7 +91,8 @@ export function shortAction(item: FeedItem, followed: boolean): string {
   if (verb.kind === "read") return "Read it";
   if (verb.kind === "share") return "Share";
   if (/^update|install|restart/i.test(step)) return "Update now";
-  if (/password|passkey/i.test(step)) return "Change password";
+  // a step that asks for a new password (not one naming a product such as 1Password)
+  if (/\b(change|reset|new)\b[^.]*\bpassword|\bpasskey/i.test(step)) return "Change password";
   if (/statement|bank|card|payment/i.test(step)) return "Check statements";
   if (/scam|phish|link|message|email/i.test(step)) return "Watch for scams";
   if (/notice|letter/i.test(step)) return "Watch for a notice";
