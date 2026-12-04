@@ -36,21 +36,21 @@ pages your task touches before you start. This file holds only the standing rule
 
 ## Design work
 
-- **Live prototype first.** New pages and layout changes are built as real, working pages on their
-  own branch, with real data, shadcn and Bencho blocks, and shown to Niko in the browser. Nothing
-  reaches `mvp` until he picks. Figma mocks are no longer used for this (decided 2026-12-03, after
-  three rounds of mocks he rejected). Bug fixes, API work, and components or colours he has already
-  chosen go ahead without a prototype round.
+- **Concept, pick, then build.** A new page or layout is shown to Niko as a concept first and built
+  only after he picks. From 2026-12-03 (evening) concepts are made in Figma again, at his request,
+  using real incidents, real pictures and real logos from the app, never invented companies or
+  stock photos. Bug fixes, API work, and components or colours he has already chosen go ahead
+  without a concept round.
 - **Use the Impeccable skill** (`.claude/skills/impeccable`) for every UI change, and look at the
   rendered page at 1440 and 390 wide before calling it done. Use the Mobbin MCP for references and
   the Bencho MCP for blocks; map a Bencho block's tokens to this project's own.
 - **Audit with the readers.** `docs/wiki/personas.md` describes the people this is for. After a
   page is built, walk it as each of them and fix what stops them.
-- **Visual starting point (set by Niko, 2026-12-03):** The New Yorker web's design, replicated as
-  closely as possible (layout, spacing, type hierarchy and colours, measured from the real site),
-  then modified on his word. Never copied: their name, logo, articles, pictures or licensed fonts;
-  type uses the closest Google Fonts. His black-and-red scheme from earlier the same day is set
-  aside until he says otherwise. No colour is used as the fill of a card, tile or block.
+- **Visual reference (set by Niko, 2026-12-03, evening):** the Quartz web home page: a plain top
+  bar, a very large sans headline beside one rounded picture, three stories below, then the feed.
+  No containers around groups. Earlier references that day (a streaming layout, a copy of The New
+  Yorker, a black-and-red scheme) were tried and rejected by him; do not return to them unasked.
+  Never copied from any reference: its name, logo, articles, pictures or licensed fonts.
 - **What Niko has ruled out:** anything that looks AI-generated or "vibe coded"; pale tinted panels
   and gradient or glowing backgrounds; glowing dots; a news-site look; a dark default; looping
   motion other than the one slow globe; points, levels, streaks, progress rings and leaderboards;
