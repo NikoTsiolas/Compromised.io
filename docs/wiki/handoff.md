@@ -48,7 +48,7 @@ sound and record it in `docs/wiki/working-agreements.md`.
 
 ## Progress during the night of 2026-12-04
 Merged into `mvp` (now `de91af9` plus docs): the picture fixes, the Bencho step and the UX pass
-from `claude/design-followups`. Open with that session: the lead picture's frame taller than the
+from `claude/design-followups`. Both follow-ups (frame height, refused copy) were merged at `5a5bad4`. Earlier text:
 picture at about 800 wide, and the copy button showing nothing when the clipboard is refused.
 `claude/logos-coverage` had not reported. See the dated entries at the end of
 `docs/wiki/working-agreements.md`.
