@@ -65,8 +65,8 @@ async function Teams({ searchParams }: Pick<PageProps<"/teams">, "searchParams">
         <ul aria-label="Your teams" className="mt-8 grid max-w-[880px] grid-cols-1 gap-3 sm:grid-cols-2">
           {teams.map((t) => (
             <li key={t.id}>
-              <Link href={`/teams/${t.id}`} className="flex flex-col gap-1 rounded-[12px] border border-rule bg-raised p-4 hover:border-ink-3">
-                <span className="text-[1.0625rem] leading-6 font-bold text-ink">{t.name}</span>
+              <Link href={`/teams/${t.id}`} className="group flex flex-col gap-1 border-t border-rule pt-4">
+                <span className="text-[1.0625rem] leading-6 font-semibold text-ink group-hover:underline group-hover:underline-offset-4">{t.name}</span>
                 <span className="text-[0.875rem] leading-5 text-ink-3">
                   {t.role === "owner" ? "You run it" : "You are a member"} · {t.members} {t.members === 1 ? "person" : "people"} · {t.tools}{" "}
                   {t.tools === 1 ? "tool" : "tools"}

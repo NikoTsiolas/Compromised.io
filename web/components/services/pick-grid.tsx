@@ -113,10 +113,17 @@ export function PickGrid({
                 className="group flex w-full min-w-0 flex-col items-center gap-2 rounded-[10px] py-1 active:scale-[0.95]"
                 data-slot="pick"
               >
-                <span className="relative transition-[translate] duration-300 ease-(--ease-out) group-hover:-translate-y-1">
-                  {/* a real mark, or the quiet picture ground: never an invented letter */}
-                  {n.logo ? <CompanyAvatar noLetter organization={n.name} logo={n.logo} size="lg" /> : <span aria-hidden className="block size-14 rounded-full bg-pic" data-avatar="none" />}
-                  {on && <span aria-hidden className="pick-ring absolute -inset-[5px] rounded-full border-2 border-ink" />}
+                <span className={cn("relative transition-[translate] duration-300 ease-(--ease-out) group-hover:-translate-y-1", !n.logo && "w-full")}>
+                  {/* a real mark, or the name itself in its place: never an invented letter or an
+                      empty disc */}
+                  {n.logo ? (
+                    <CompanyAvatar noLetter organization={n.name} logo={n.logo} size="lg" />
+                  ) : (
+                    <span className="line-clamp-3 grid h-14 w-full place-items-center px-1 text-center text-[13px] leading-4 font-semibold text-ink" data-avatar="name">
+                      {n.name}
+                    </span>
+                  )}
+                  {on && <span aria-hidden className={cn("pick-ring absolute -inset-[5px] border-2 border-ink", n.logo ? "rounded-full" : "rounded-[10px]")} />}
                   {on &&
                     (mark?.(n.name) ?? (
                       <span aria-hidden className="absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-ink text-background ring-2 ring-background">
@@ -124,7 +131,7 @@ export function PickGrid({
                       </span>
                     ))}
                 </span>
-                <span className={cn("line-clamp-2 w-full text-center text-[12px] leading-4", on ? "text-ink underline" : "text-ink-2")}>{n.name}</span>
+                {n.logo && <span className={cn("line-clamp-2 w-full text-center text-[12px] leading-4", on ? "text-ink underline" : "text-ink-2")}>{n.name}</span>}
                 {alias && (
                   <span className="line-clamp-1 w-full text-center text-[11px] leading-4 text-ink-3" data-slot="alias">
                     Includes {alias}

@@ -114,7 +114,7 @@ async function TeamView({ params, searchParams }: Pick<PageProps<"/teams/[id]">,
                   const row = s?.by_tool.find((b) => b.tool_id === t.id);
                   const worst = row ? ORDER.find((l) => row.by_verdict[l] > 0) : undefined;
                   return (
-                    <li key={t.id} className="relative flex min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-3.5" data-slot="tool">
+                    <li key={t.id} className="relative flex min-w-0 flex-col gap-3 border-t border-rule pt-3.5" data-slot="tool">
                       <span className="flex min-w-0 items-center gap-2.5 pr-7">
                         <CompanyAvatar organization={t.name} logo={resolveLogo(t.logo_key, null, t.name)} size="sm" />
                         <span className="truncate text-[0.9375rem] leading-5 font-medium text-ink">{t.name}</span>

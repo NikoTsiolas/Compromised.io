@@ -17,7 +17,7 @@ export function Involved({ impact }: { impact: Impact }) {
           {impact.data_types.map((d) => {
             const Icon = DATA_TYPE_ICON[d.id] ?? CircleHelp;
             return (
-              <li key={d.id} className="flex min-w-0 flex-col gap-3 rounded-[12px] border border-rule bg-raised p-4" data-type={d.id}>
+              <li key={d.id} className="flex min-w-0 flex-col gap-3 border-t border-rule pt-4" data-type={d.id}>
                 <span
                   aria-hidden
                   className="part-mark grid size-9 place-items-center rounded-[10px] text-background"

@@ -54,7 +54,7 @@ export function PostActions({
       >
         <div className="min-h-0 overflow-hidden">
           <CollapsibleContent>
-            <div className="mb-2 rounded-[12px] bg-surface px-4 pt-1 pb-3">
+            <div className="mb-2 border-l border-rule pt-1 pb-3 pl-4">
               {details}
               {eventHref && (
                 <Link
