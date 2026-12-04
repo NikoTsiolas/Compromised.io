@@ -21,4 +21,4 @@ export const field =
 /** The primary button's look: a page's one dark action (after the reference's one primary
  * button). Everything else stays a hairline pill. */
 export const primary =
-  "inline-flex h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-[6px] bg-(--c-action) px-[17px] text-[13.5px] font-semibold text-(--c-bg) transition-[opacity,background-color] duration-(--motion-fast) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";
+  "inline-flex min-h-[42px] max-w-full items-center justify-center gap-2 rounded-[6px] py-2 text-center sm:whitespace-nowrap bg-(--c-action) px-[17px] text-[13.5px] font-semibold text-(--c-bg) transition-[opacity,background-color] duration-(--motion-fast) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";
