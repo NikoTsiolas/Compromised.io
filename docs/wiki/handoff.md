@@ -1,4 +1,4 @@
-# Handoff: where the work stood on the night of 2026-12-03
+# Handoff: where the work stood on the night of 2026-12-03 (updated 2026-12-04)
 
 Written by the lead session (Claude Fable) on 2026-12-03 at Niko's request: "make sure if we run out
 of tokens there's a handoff that will be to another claude account". A new session, on any account,
@@ -21,6 +21,13 @@ before relying on it.
 - He judges by looking. Show him a concept or a built page; do not describe one. When he gives a
   reference, copy its structure closely; do not reinterpret it. Check a page yourself before
   showing it, and say plainly what is weak.
+
+## Update, 2026-12-04
+On Niko's word ("Yes, merge it") `claude/home-quartz@f8c8295` was merged into `mvp` at `854f132`.
+The new design is now on `mvp`; treat the `claude/home-quartz` entry below as merged, and skip
+steps 1 to 4 of "What to do next" except for looking at the pages the lead did not check (phone
+widths, dark theme, sign-in, teams, shared links, error pages) and the two open faults: pictures
+slow to appear, and a small lead picture sitting inside a larger neutral frame.
 
 ## State of the branches on 2026-12-03 (commits as of writing)
 - `mvp@79718d6`: version 1 as merged that day, the agent hooks, the sign-in fix, the
