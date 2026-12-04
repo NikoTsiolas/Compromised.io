@@ -25,12 +25,15 @@ before relying on it.
 ## State of the branches on 2026-12-03 (commits as of writing)
 - `mvp@79718d6`: version 1 as merged that day, the agent hooks, the sign-in fix, the
   organisation-name fix, and docs. The site on `mvp` still has the old look.
-- `claude/home-quartz@9668e82` (in progress, not merged): the design Niko picked. Home built to
+- `claude/home-quartz@f8c8295` (CI green, not merged): the design Niko picked. Home built to
   Figma concept A (the Quartz web home as reference: plain top bar, a strip of the reader's
-  services, a lead story, three stories, full-width "Latest" rows). The shared top bar is on every
-  page and the incident page is restyled. Of the incident page he said "love this" and asked for
-  wider sections and a larger, uncropped top picture. The session was told to widen the measure
-  sitewide, polish the incident page, then restyle the remaining pages overnight.
+  services, a lead story, three stories, full-width "Latest" rows). As of that commit every page
+  uses the same look, with the wider measure and the larger, uncropped top picture he asked for
+  after saying "love this" of the incident page. The lead looked at the incident page, Home,
+  Everything, Trends and My services live at 1440 on that commit; not looked at by the lead: phone
+  widths, dark theme, sign-in, teams, shared links, error pages. Open check sent to the session:
+  pictures were still grey five seconds after load on the dev server. Niko has not yet seen this
+  commit.
 - `claude/comments-api@2f07b46` (finished, CI green, not merged, not reviewed by the lead):
   signed-in, text-only comments held until approved. Not connected to any page.
 - `claude/vibecode-guard@1455ef8` (finished, not merged): a hook and CI check for vibe-coded signs.
