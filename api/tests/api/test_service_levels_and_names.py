@@ -33,6 +33,7 @@ def test_an_organisation_with_an_evidenced_incident_is_in_the_picker(api, conn):
             "name": "Acme Travel",
             "aliases": [],
             "logo_key": None,
+            "domain": None,
             "people_use": False,
             "from_incidents": True,
         }
