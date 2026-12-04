@@ -47,6 +47,12 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/vibecode-guard.sh",
+            "timeout": 10,
+            "statusMessage": "Checking for vibe-coded signs"
+          },
+          {
+            "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/impeccable-detector.sh",
             "timeout": 5,
             "statusMessage": "Checking UI changes"

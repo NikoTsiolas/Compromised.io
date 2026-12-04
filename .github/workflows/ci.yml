@@ -50,6 +50,23 @@ jobs:
       - name: Deployment configuration
         run: uv run pytest tests/deploy
 
+  vibecode:
+    name: Vibe-coded signs in web/ and the Claude Code hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 25
+      # Plain node scripts, no install needed. Fails only on signs not in scripts/vibecode/baseline.json.
+      - name: Rules
+        run: pnpm test:vibecode
+      - name: No new vibe-coded signs (docs/vibecode-guard.md)
+        run: pnpm check:vibecode
+      - name: Hook tests
+        run: bash .claude/hooks/test-hooks.sh
+
   production-build:
     name: Production build of the web app
     runs-on: ubuntu-latest

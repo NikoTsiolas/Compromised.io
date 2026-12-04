@@ -1,0 +1,117 @@
+{
+  "about": "Vibe-coded signs already in web/ when the guard arrived. The check fails only on signs not listed here. Shrink it as web/ is fixed: node scripts/vibecode/cli.mjs --write-baseline",
+  "files": {
+    "web/app/about/page.tsx": {
+      "stock-icon  ShieldCheck": 1
+    },
+    "web/app/brand-image/route.tsx": {
+      "tinted-grey  #3a3a38": 1
+    },
+    "web/app/globals.css": {
+      "colour-fill  background: var(--c-tile-act)": 1,
+      "colour-fill  background: var(--c-tile-check)": 1,
+      "colour-fill  background: var(--c-tile-clear)": 1,
+      "off-scheme-colour  #0f766e": 1,
+      "off-scheme-colour  #1b6b3e": 1,
+      "off-scheme-colour  #1d3168": 1,
+      "off-scheme-colour  #1f7a46": 1,
+      "off-scheme-colour  #2a1312": 1,
+      "off-scheme-colour  #2dd4bf": 1,
+      "off-scheme-colour  #2e4774": 1,
+      "off-scheme-colour  #343b4a": 1,
+      "off-scheme-colour  #3456a3": 2,
+      "off-scheme-colour  #4fbf80": 1,
+      "off-scheme-colour  #5171ab": 2,
+      "off-scheme-colour  #5b33a8": 1,
+      "off-scheme-colour  #678ccf": 2,
+      "off-scheme-colour  #6d3fc4": 1,
+      "off-scheme-colour  #7e9fd9": 2,
+      "off-scheme-colour  #a14a07": 1,
+      "off-scheme-colour  #a9bfe5": 1,
+      "off-scheme-colour  #b39af7": 1,
+      "off-scheme-colour  #b45309": 1,
+      "off-scheme-colour  #c0d2f1": 1,
+      "off-scheme-colour  #c81f1f": 1,
+      "off-scheme-colour  #ef5a55": 1,
+      "off-scheme-colour  #f59e0b": 1,
+      "pale-tint  #e2e8ee": 1,
+      "pale-tint  #e5eaf0": 1,
+      "pale-tint  #efece6": 1,
+      "pale-tint  #fef5f4": 1,
+      "pale-tint  var(--c-accent-soft)": 1,
+      "tinted-grey  #09090b": 1,
+      "tinted-grey  #141417": 1,
+      "tinted-grey  #15171c": 3,
+      "tinted-grey  #18181b": 3,
+      "tinted-grey  #1c1e22": 1,
+      "tinted-grey  #1c1f1c": 1,
+      "tinted-grey  #1f1e1c": 1,
+      "tinted-grey  #221f1a": 1,
+      "tinted-grey  #231d1c": 1,
+      "tinted-grey  #232327": 1,
+      "tinted-grey  #262b35": 1,
+      "tinted-grey  #27272b": 1,
+      "tinted-grey  #2a2a2d": 1,
+      "tinted-grey  #3e434b": 1,
+      "tinted-grey  #5e646d": 1,
+      "tinted-grey  #9c9c98": 1,
+      "tinted-grey  #c7c7c4": 1,
+      "tinted-grey  #dce0e4": 1,
+      "tinted-grey  #e3e7eb": 1,
+      "tinted-grey  #e7ede9": 1,
+      "tinted-grey  #ebeff2": 2,
+      "tinted-grey  #eceef0": 1,
+      "tinted-grey  #eee8e6": 1,
+      "tinted-grey  #f1f4f6": 1,
+      "tinted-grey  #f5f5f4": 3,
+      "tinted-grey  #f8f9fb": 1,
+      "tinted-grey  #fbfcfd": 1
+    },
+    "web/app/preview/sample-banner.tsx": {
+      "pale-tint  bg-red-soft": 1
+    },
+    "web/app/s/[token]/page.tsx": {
+      "off-scheme-colour  #3456a3": 1
+    },
+    "web/components/bencho-pro/incident-calendar/incident-calendar.tsx": {
+      "pale-tint  rgb(214,211,204)": 1
+    },
+    "web/components/bencho-pro/name-chips.css": {
+      "pale-tint  var(--c-accent-soft)": 1
+    },
+    "web/components/bencho-pro/score-gauge.tsx": {
+      "off-scheme-colour  #3456a3": 1,
+      "off-scheme-colour  #678ccf": 1
+    },
+    "web/components/event/event-view.tsx": {
+      "off-scheme-colour  #3456a3": 1
+    },
+    "web/components/feed/event-media.tsx": {
+      "tinted-grey  #f6f5f1": 1
+    },
+    "web/components/posts/home-posts.tsx": {
+      "tinted-grey  #15171c": 1
+    },
+    "web/components/posts/post-picture.tsx": {
+      "off-scheme-colour  #1b6b3e": 1,
+      "off-scheme-colour  #5b33a8": 1,
+      "off-scheme-colour  #a14a07": 1,
+      "tinted-grey  #262b35": 1
+    },
+    "web/components/posts/type-motif.tsx": {
+      "stock-icon  ShieldX": 1
+    },
+    "web/components/ui/badge.tsx": {
+      "pale-tint  bg-destructive/10": 1,
+      "pale-tint  bg-destructive/20": 2
+    },
+    "web/components/ui/button.tsx": {
+      "pale-tint  bg-destructive/10": 1,
+      "pale-tint  bg-destructive/20": 2,
+      "pale-tint  bg-destructive/30": 1
+    },
+    "web/components/ui/sheet.tsx": {
+      "glass  backdrop-blur-xs": 1
+    }
+  }
+}

@@ -3,7 +3,7 @@
 # directory, feeds each hook realistic PreToolUse JSON on stdin, and checks
 # whether it allows (exit 0) or blocks (exit 2).
 #
-#   .claude/hooks/test-hooks.sh        (needs git and jq)
+#   .claude/hooks/test-hooks.sh        (needs git, jq and node)
 
 HERE=$(cd "$(dirname "$0")" && pwd -P)
 GUARD=$HERE/git-guard.sh
@@ -204,6 +204,64 @@ mkdir -p "$T/main/.claude"; echo '{"x":".claude/skills/impeccable/scripts/impecc
 imp '' "$T/main" 'main checkout already wired in settings.local.json: no double run'
 imp '' "$T/repo" 'no launcher anywhere: silent no-op'
 imp '' "$T/not-a-repo" 'project dir missing: silent no-op'
+
+echo "== vibecode guard (PostToolUse Edit|Write)"
+VG=$HERE/vibecode-guard.sh
+V=$T/vproj
+mkdir -p "$V/scripts/vibecode" "$V/web/components/feed" "$V/web/e2e" "$V/api" "$V/web/components/bencho-pro/incident-globe"
+cp "$HERE/../../scripts/vibecode/"{cli,scan,rules}.mjs "$V/scripts/vibecode/"
+printf '{"files":{"web/components/old.tsx":{"looping-motion  animate-pulse":1}}}\n' > "$V/scripts/vibecode/baseline.json"
+printf '<div className="p-4 text-ink">Plain</div>\n' > "$V/web/components/clean.tsx"
+printf 'export const A = () => (\n  <div className="bg-gradient-to-r from-purple-500 to-pink-500">Hi</div>\n);\n' > "$V/web/components/feed/grad.tsx"
+printf '.dot { box-shadow: 0 0 12px #ff0000; }\n' > "$V/web/components/glow.css"
+printf '<i className="animate-pulse" />\n' > "$V/web/components/old.tsx"
+printf '<i className="animate-pulse" />\n<b className="animate-pulse" />\n' > "$V/web/components/old2.tsx"
+cp "$V/web/components/old2.tsx" "$V/web/components/bencho-pro/incident-globe/incident-globe.tsx"
+printf '<i className="animate-pulse" />\n' > "$V/web/e2e/x.spec.ts"
+printf 'Use bg-gradient-to-r and ✨ freely\n' > "$V/web/README.md"
+printf 'x = "#6d3fc4"\n' > "$V/api/x.py"
+mkdir -p "$V/elsewhere/web"; printf '<i className="animate-ping" />\n' > "$V/elsewhere/web/a.tsx"
+vg() { # vg <expect allow|block|warn> <file_path as given> <label> [extra env as NAME=VALUE] [bash path]
+  local json out err rc got
+  json=$(jq -n --arg f "$2" --arg d "$V" '{session_id:"t",cwd:$d,hook_event_name:"PostToolUse",tool_name:"Edit",tool_input:{file_path:$f,old_string:"a",new_string:"b"},tool_response:{filePath:$f}}')
+  [ "$2" = RAW ] && json=$4
+  err=$(printf '%s' "$json" | env CLAUDE_PROJECT_DIR="$V" ${5:+PATH=$5} "${6:-bash}" "$VG" 2>&1 >"$T/vg.out"); rc=$?
+  out=$(cat "$T/vg.out")
+  case $rc in 0) got=allow ;; 2) got=block ;; *) got="error($rc)" ;; esac
+  case $out in *systemMessage*) [ "$got" = allow ] && got=warn ;; esac
+  [ "$got" = allow ] && [ -n "$out$err" ] && got="allow-but-noisy"
+  if [ "$got" = "$1" ]; then pass=$((pass + 1)); printf 'ok    %-5s %s\n' "$1" "$3"
+  else fail=$((fail + 1)); printf 'FAIL  want %s got %s  %s\n      %s%s\n' "$1" "$got" "$3" "$err" "$out"; fi
+  LAST_ERR=$err
+}
+vg allow "$V/web/components/clean.tsx" 'clean web/ file: silent'
+vg block "$V/web/components/feed/grad.tsx" 'gradient and purple in a web/ file'
+case $LAST_ERR in *'grad.tsx:2'*'[gradient]'*'Do instead'*) pass=$((pass + 1)); echo "ok    message names file, line, rule and fix" ;;
+  *) fail=$((fail + 1)); echo "FAIL  message: $LAST_ERR" ;; esac
+vg block "web/components/glow.css" 'relative path, glow in CSS'
+vg allow "$V/web/components/old.tsx" 'sign already in the baseline'
+vg block "$V/web/components/old2.tsx" 'same sign, not in the baseline for this file'
+vg allow "$V/web/components/bencho-pro/incident-globe/incident-globe.tsx" 'the globe may loop (allow-list)'
+vg allow "$V/web/e2e/x.spec.ts" 'tests are out of scope'
+vg allow "$V/web/README.md" 'not UI source'
+vg allow "$V/api/x.py" 'outside web/'
+vg allow "$V/elsewhere/web/a.tsx" 'a web/ folder that is not the project one'
+vg allow "$V/web/components/gone.tsx" 'file no longer exists'
+vg warn  RAW 'unreadable hook input' 'not json'
+NB=$T/nonode; mkdir -p "$NB"
+for b in bash cat jq dirname basename head; do p=$(command -v "$b") && ln -s "$p" "$NB/$b"; done
+vg warn  "$V/web/components/feed/grad.tsx" 'node missing: warns and allows' '' "$NB" "$NB/bash"
+NJ=$T/nojq; mkdir -p "$NJ"
+for b in bash cat node dirname basename head; do p=$(command -v "$b") && ln -s "$p" "$NJ/$b"; done
+vg block "$V/web/components/feed/grad.tsx" 'no jq or python3: plain parse still blocks' '' "$NJ" "$NJ/bash"
+mv "$V/scripts/vibecode/scan.mjs" "$V/scripts/vibecode/scan.mjs.off"
+vg warn  "$V/web/components/feed/grad.tsx" 'check script broken: warns and allows'
+mv "$V/scripts/vibecode/scan.mjs.off" "$V/scripts/vibecode/scan.mjs"
+s0=$(date +%s)
+for i in 1 2 3 4 5; do printf '{"tool_input":{"file_path":"%s"}}' "$V/web/components/feed/grad.tsx" | CLAUDE_PROJECT_DIR=$V "$VG" >/dev/null 2>&1; done
+el=$(( $(date +%s) - s0 ))
+if [ "$el" -le 5 ]; then pass=$((pass + 1)); echo "ok    five runs in ${el}s (under a second each)"
+else fail=$((fail + 1)); echo "FAIL  five runs took ${el}s"; fi
 
 echo
 echo "passed $pass, failed $fail"
