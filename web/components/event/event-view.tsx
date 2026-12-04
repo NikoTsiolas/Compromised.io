@@ -110,7 +110,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
     <article aria-labelledby="event-title" className="flex flex-col" data-level={detail.verdict?.level}>
       {/* the header as Home's lead story: the verdict's pill, the headline, the verdict's one plain
           sentence, the first action; the rounded picture beside it */}
-      <header className="grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-slot="header">
+      <header className="grid grid-cols-1 gap-[22px] lg:grid-cols-2 lg:gap-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-12" data-slot="header">
         <div className="flex min-w-0 flex-col">
           {detail.verdict && (
             <div className="mb-5" data-slot="verdict-pill">
@@ -166,7 +166,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
       {/* how sure, and where: two instruments in ink and grey on one hairline (red only where a
           place's verdict is Act now) */}
       {(item.trust || place) && (
-        <section aria-label="At a glance" className="mt-10 grid grid-cols-1 gap-8 border-y border-rule py-8 sm:mt-14 md:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-slot="glance">
+        <section aria-label="At a glance" className="mt-10 grid grid-cols-1 gap-8 border-y border-rule py-8 sm:mt-14 lg:grid-cols-2 lg:gap-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-12" data-slot="glance">
           {/* on the header's columns: how sure under the words, where under the picture */}
           {item.trust && (
             <div className="flex min-w-0 items-center gap-6" data-section="event-sure" id="event-sure-part">
@@ -202,7 +202,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </Part>
 
           {picture && (
-            <div className="lg:hidden max-sm:order-first" data-slot="anchor-narrow">
+            <div className="lg:hidden max-lg:order-first" data-slot="anchor-narrow">
               <PostPicture item={item} caption whole className="aspect-[1.91/1] rounded-[12px] [--logo-area:30cqw] [--logo-icon:24cqw]" />
             </div>
           )}

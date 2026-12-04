@@ -68,7 +68,9 @@ menu, the bottom bar, Helvetica Neue, the blue count ramp, the coloured verdicts
   both loaded once in `app/layout.tsx`. Headlines tracked -0.02em. Monospace stays for times,
   counts and identifiers.
 - **Frame.** `components/shell/app-shell.tsx`: Home's top bar (`components/experience/top-bar.tsx`),
-  the content at Home's measure (`CONTENT`: up to 1220px, centred, 16/24px gutters), the footer
+  the content at the site's measure (`CONTENT`: widened 2026-12-03, night, at the owner's word "just
+  widen the margins": 16px gutters on phones, 24px from 640px, 48px from 1024px, 56px from 1280px,
+  the box capped at 1440px and centred beyond; Home uses the same edges), the footer
   with the theme switch (its one place on every page). No left menu, no grey desk.
 - **Phones: one pattern.** The top bar's menu icon opens the site's menu as a sheet from the left,
   on every width; there is no bottom bar on any page. Below 260px wide (a phone at 200% zoom) the
@@ -87,8 +89,13 @@ menu, the bottom bar, Helvetica Neue, the blue count ramp, the coloured verdicts
 - **Incident page.** The header is Home's lead story: the verdict's pill, the headline, the
   verdict's one plain sentence with its caution, who was hit, then the first step's short label as
   the dark button (it leads to What to do) beside Watch and Share; the rounded picture beside it
-  from 1024px. Then a band between two hairlines with how sure (the gauge, in ink and grey) and
-  where (the globe), then What to do as a plain tickable list, the story and the side column.
+  from 1024px (half the row at 1024, 7/12 from 1280), 1.91:1, shown whole where its own shape is
+  within 10% of the frame and otherwise cropped from the centre (Home's lead and Latest pictures
+  follow the same rule). Then a band between two hairlines on the header's columns: how sure (the gauge
+  with its sources and How we score) under the words, where (the globe and its caption) under the
+  picture; stacked below 1024px. Then What to do as a plain tickable list, What was involved as a
+  ruled list naming each source, the story and the side column. The six reactions share one
+  hairline button style.
 
 ## Overview
 
