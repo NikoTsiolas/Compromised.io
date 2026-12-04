@@ -292,8 +292,8 @@ test("with no photo, the organisation's logo stands whole on its tile; with no o
   await expect(anchor).toHaveAttribute("data-tile", "logo");
   await expect(anchor.getByRole("img", { name: "1Password logo" })).toBeVisible();
 
-  // Research with no photo and no one hit: the kind of event in words over its motif, the same
-  // on every visit.
+  // Research with no photo and no one hit: the kind of event in words, set large on the quiet
+  // picture ground (no generic icon since the lead's review of 2026-12-03).
   await page.goto("/t/research");
   const card = page
     .locator("[data-slot=card]")
@@ -302,14 +302,10 @@ test("with no photo, the organisation's logo stands whole on its tile; with no o
   // Okta reported it and was not hit, so the tile never wears Okta's logo or name.
   const tile = card.locator("[data-slot=tile]");
   await expect(tile).toHaveAttribute("data-tile", "motif");
-  await expect(tile).toHaveText("Research");
-  await expect(tile.locator("svg[data-motif=reading]")).toBeAttached();
-  // on the quiet picture ground, never a colour fill (the owner's colour scheme, 2026-12-03)
+  await expect(tile.locator("[data-slot=tile-name]")).toHaveText("Research");
+  await expect(tile.locator("svg[data-motif]")).toHaveCount(0);
   await expect(tile).toHaveCSS("background-color", "rgb(237, 237, 237)");
-  const drawn = await tile.locator("svg[data-motif]").innerHTML();
-  await page.reload();
-  expect(await card.locator("[data-slot=tile] svg[data-motif]").innerHTML()).toBe(drawn);
-  // Never an empty box: every tile on the first page carries a logo, a name or a motif.
+  // Never an empty box: every tile on the first page carries a logo or a name.
   await page.goto("/");
   for (const t of await page.locator("[data-slot=tile]").all()) {
     expect(((await t.textContent()) ?? "").trim().length + (await t.locator("img, svg").count())).toBeGreaterThan(0);
