@@ -565,6 +565,8 @@ export type CatalogName = {
   name: string;
   aliases: string[];
   logo_key: string | null;
+  /** The web address its logo is asked for by; null when not known (always for from_incidents). */
+  domain?: string | null;
   /** The catalog part is ordered people use first (docs/api-incident-substance.md). */
   people_use?: boolean;
   from_incidents?: boolean;

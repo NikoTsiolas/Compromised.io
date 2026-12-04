@@ -51,9 +51,17 @@ class Catalog:
     regions: frozenset[str] = frozenset()
     # Product aliases that are ordinary words or other names; they need their vendor named (#21).
     ambiguous_aliases: frozenset[str] = frozenset()
+    # Logo addresses for notable organisations known only from incidents, checked by hand
+    # (logos coverage, 2026-12-04): by name, so a headline never matches them as an entry would.
+    domains_by_name: tuple[tuple[str, str], ...] = ()
 
     def by_key(self, key: str) -> Organization | None:
         return _index(self).get(key)
+
+    def domain_by_name(self, name: str) -> str | None:
+        """The hand-checked logo address of an organisation known only from its incidents."""
+        wanted = name.strip().casefold()
+        return next((d for n, d in self.domains_by_name if n.casefold() == wanted), None)
 
     def domain_for(self, key: str | None) -> str | None:
         """The web address whose logo readers know for ``key`` (#20); None when the key is not
@@ -150,6 +158,7 @@ def load() -> Catalog:
         countries=frozenset(raw["countries"]),
         regions=frozenset(raw.get("regions", [])),
         ambiguous_aliases=frozenset(raw.get("ambiguous_aliases", [])),
+        domains_by_name=tuple(raw.get("domains_by_name", {}).items()),
     )
 
 

@@ -171,9 +171,15 @@ def test_the_suggestion_list_is_the_whole_catalog_and_publicly_cacheable(client)
         "name": "Windows",
         "aliases": ["Windows 10", "Windows 11", "Microsoft Windows"],
         "logo_key": "windows",
+        # The web address its logo is asked for by (logos coverage, 2026-12-04).
+        "domain": "windows.com",
         "people_use": True,
         "from_incidents": False,
     }
+    # An organisation known only from its incidents has an address only where one was checked by
+    # hand (catalog "domains_by_name"); none is ever guessed from its name.
+    checked = {"fifa.com", "flightcentre.com"}  # among the incidents this suite loads
+    assert {n["domain"] for n in names if n["from_incidents"]} <= checked | {None}
     # Only organizations and products: no reporters, agencies, countries or threat actors.
     assert not any(n["name"] in {"France", "Lazarus Group", "CISA"} for n in names)
 

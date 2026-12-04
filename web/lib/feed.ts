@@ -16,13 +16,14 @@ export type Logo = {
   brand?: {
     /** The brand's square icon, for the round mark. */
     mark: string;
-    /** Its full logo in the light version, for the picture tile's dark ground. */
-    onDark: string;
+    /** Its full logo in the light version, for the picture tile's dark ground. Absent from a
+     *  compact logo (a long list's), which carries only `mark`. */
+    onDark?: string;
     /** Its full logo in the dark version, for a post's light tile (#23). */
-    onLight: string;
+    onLight?: string;
     /** Its square icon at the tile's size: the tile's second choice, for a brand that has no
      *  light version of its full logo (an icon carries its own ground, so it reads on dark). */
-    tileIcon: string;
+    tileIcon?: string;
   };
 };
 

@@ -116,15 +116,15 @@ def test_recently_exploited_lists_flaws_in_products_people_use_newest_first(kev,
             "cve": "CVE-0000-0303",
             "product": "iOS",
             "logo_key": "ios",
-            # iOS has no site of its own and its own mark is drawn from its logo key (#20).
-            "domain": None,
+            # iOS has no icon of its own at Brandfetch: it wears its maker's (2026-12-04).
+            "domain": "apple.com",
             "added_on": "2026-03-12",
         },
         {
             "cve": "CVE-0000-0302",
             "product": "Chrome",
             "logo_key": "chrome",
-            "domain": "google.com",
+            "domain": "chrome.com",
             "added_on": "2026-03-05",
         },
         {
@@ -133,7 +133,7 @@ def test_recently_exploited_lists_flaws_in_products_people_use_newest_first(kev,
             "cve": "CVE-0000-0101",
             "product": "Microsoft Office",
             "logo_key": "microsoft-office",
-            "domain": "office.com",
+            "domain": "microsoft.com",
             "added_on": "2026-01-08",
         },
     ]

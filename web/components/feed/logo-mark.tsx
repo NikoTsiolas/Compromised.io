@@ -36,13 +36,15 @@ export function LogoMark({
   /** Named for screen readers ("1Password logo"), or decorative beside a written name. */
   label?: boolean;
 }) {
-  const sources = logo.brand
-    ? use === "tile"
-      ? [logo.brand.onDark, logo.brand.tileIcon]
-      : use === "surface"
-        ? [logo.brand.onLight, logo.brand.tileIcon]
-        : [logo.brand.mark]
-    : [];
+  const sources = (
+    logo.brand
+      ? use === "tile"
+        ? [logo.brand.onDark, logo.brand.tileIcon]
+        : use === "surface"
+          ? [logo.brand.onLight, logo.brand.tileIcon]
+          : [logo.brand.mark]
+      : []
+  ).filter((s): s is string => Boolean(s));
   // How many of the sources have failed to load; the next one is tried.
   const [failed, setFailed] = useState(0);
   const src = sources[failed];

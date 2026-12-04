@@ -32,7 +32,6 @@ import { GlideTip } from "@/components/bencho-pro/glide-tip";
 import { ArrivalFade } from "@/components/bencho-pro/text-fade/arrival-fade";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { CornerActions, type CornerAction } from "@/components/feed/corner-actions";
-import { lettermark } from "@/components/feed/event-tile";
 import { LocalTime } from "@/components/feed/local-time";
 import { LogoMark } from "@/components/feed/logo-mark";
 import { copyWithSelection, shareOrCopy, type Outcome } from "@/components/feed/post-actions";
@@ -124,10 +123,11 @@ export function SourceCard({
   // One sentence: a release says what it holds; otherwise the summary, or the first report's
   // own excerpt.
   const sentence = item.release ? { text: item.release.summary, ai: false } : summaryText(item);
-  // The tile's lettermark: when there is no logo, and when the logo fails to load (#20).
+  // With no logo, or one that fails to load: the organisation's name set in type, never a letter
+  // tile (logos coverage, 2026-12-04).
   const letter = (
-    <span className="scard-tile-letter" aria-hidden>
-      {lettermark(item.organization ?? category ?? "Security incident")}
+    <span className="scard-tile-letter" data-slot="tile-name" aria-hidden>
+      {item.organization ?? category ?? "Security incident"}
     </span>
   );
 
