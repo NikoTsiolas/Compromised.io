@@ -6,12 +6,12 @@ import { cn } from "@/lib/utils";
 
 export const choice = (on: boolean) =>
   cn(
-    "min-h-8 text-left text-[0.9375rem] leading-5 decoration-1 underline-offset-[6px] transition-colors duration-(--motion-fast)",
+    "min-h-8 pointer-coarse:min-h-11 text-left text-[0.9375rem] leading-5 decoration-1 underline-offset-[6px] transition-colors duration-(--motion-fast)",
     on ? "text-ink underline decoration-ink" : "text-ink-2 hover:text-ink",
   );
 
 export const command =
-  "inline-flex h-10 items-center gap-1.5 rounded-[6px] border border-rule px-4 text-[13.5px] font-semibold text-ink transition-colors duration-(--motion-fast) hover:border-ink";
+  "inline-flex h-10 pointer-coarse:h-11 items-center gap-1.5 rounded-[6px] border border-rule px-4 text-[13.5px] font-semibold text-ink transition-colors duration-(--motion-fast) hover:border-ink";
 
 /** A text field (#24's sign-in and My services): a hairline box, the label above it. Not a
  * third control style: it is where a reader types, and commands stay hairline pills. */
@@ -21,4 +21,4 @@ export const field =
 /** The primary button's look: a page's one dark action (after the reference's one primary
  * button). Everything else stays a hairline pill. */
 export const primary =
-  "inline-flex min-h-[42px] max-w-full items-center justify-center gap-2 rounded-[6px] py-2 text-center sm:whitespace-nowrap bg-(--c-action) px-[17px] text-[13.5px] font-semibold text-(--c-bg) transition-[opacity,background-color] duration-(--motion-fast) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";
+  "inline-flex min-h-[42px] pointer-coarse:min-h-11 max-w-full items-center justify-center gap-2 rounded-[6px] py-2 text-center sm:whitespace-nowrap bg-(--c-action) px-[17px] text-[13.5px] font-semibold text-(--c-bg) transition-[opacity,background-color] duration-(--motion-fast) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)";

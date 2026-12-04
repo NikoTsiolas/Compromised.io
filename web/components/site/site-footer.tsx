@@ -39,10 +39,10 @@ export function SiteFooter({
           )}
         </div>
         <nav aria-label="Footer">
-          <ul className="grid grid-cols-2 gap-x-10 gap-y-2 text-[0.875rem] leading-5 text-ink-2 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-10 gap-y-2 pointer-coarse:gap-y-0 text-[0.875rem] leading-5 text-ink-2 sm:grid-cols-4">
             {LINKS.map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="underline-offset-4 hover:text-ink hover:underline">
+                <Link href={href} className="underline-offset-4 hover:text-ink hover:underline pointer-coarse:inline-block pointer-coarse:py-3">
                   {label}
                 </Link>
               </li>

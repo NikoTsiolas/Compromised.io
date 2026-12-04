@@ -147,7 +147,7 @@ export function EventView({ item, detail, reader }: { item: FeedItem; detail: Ev
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3" data-slot="first-action">
             {first && (
-              <a href="#event-do-part" className="inline-flex items-center rounded-[6px] bg-(--c-action) px-[17px] py-[13px] text-[13.5px] leading-none font-semibold whitespace-nowrap text-(--c-bg)" aria-label={item.firstStep ?? first} data-slot="first-step-link">
+              <a href="#event-do-part" className="inline-flex items-center rounded-[6px] bg-(--c-action) px-[17px] py-[13px] pointer-coarse:py-[15px] text-[13.5px] leading-none font-semibold whitespace-nowrap text-(--c-bg)" aria-label={item.firstStep ?? first} data-slot="first-step-link">
                 {first}
               </a>
             )}

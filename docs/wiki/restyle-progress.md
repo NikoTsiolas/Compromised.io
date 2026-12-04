@@ -63,3 +63,24 @@ Not done or not checked:
      page with a view transition (MediaMorph), and a second mechanism would compete with it.
    - `check-key` on the incident's steps: the tracker's circles already tick with the same motion
      language; Home's next step keeps `check-key`.
+3. UX pass (this commit), walked at 390 (touch) and 1440 on Home, an incident, Everything,
+   My services, the picker, search, Trends, sign-in and teams:
+   - "Pick your services" did nothing until Home's script was ready: it is now a link to the
+     picker's page, which Home turns into its side sheet once it listens (a test covers it
+     without script).
+   - Tap targets on touch screens: the top bar's icons and Back, the hairline and dark buttons,
+     Everything's and search's choices and the Latest rows' dark button are 44px tall; the
+     action links under stories, the strip's Add and Search for more, View all and the footer's
+     links get a 44px invisible tap area (`.tap`, app/globals.css) without moving anything.
+     Remaining under 44px: inline links inside running text and the term explanations (inline,
+     WCAG's exception), the theme switch (40px), the sources list rows (32px, 12px apart).
+   - Focus: visible (2px ink outline) on every control, in reading order, on Home and the
+     incident page. On Home a keyboard passes the strip's ten Add buttons before the lead story;
+     left as is (the strip is first on the page by design).
+   - Dark theme checked by eye on Home and the incident page: readable, the globe's light dots
+     show. A "Document hidden" view-transition error seen in the dev overlay came from the
+     preview pane being hidden, not from the site.
+   - Not found: anything unreachable now that the bottom bar is gone (every place is in the menu;
+     My services also from the account icon when signed in).
+   Not done: the signed-in journeys (returning reader, sharing with a name) were walked only by
+   the e2e suite, not by eye.
