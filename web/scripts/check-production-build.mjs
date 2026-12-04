@@ -9,6 +9,8 @@ const problems = [];
 const routes = JSON.parse(readFileSync(path.join(next, "app-path-routes-manifest.json"), "utf8"));
 for (const route of Object.values(routes)) {
   if (route === "/preview" || route.startsWith("/preview/")) problems.push(`route ${route}`);
+  // the team's logo check (logos coverage, 2026-12-04) is a development tool, like /preview
+  if (route === "/logo-check") problems.push(`route ${route}`);
 }
 
 // The banner every sample page carries; it must appear in no server or browser file.

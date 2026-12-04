@@ -93,7 +93,7 @@ async function pickerNames(): Promise<PickerName[]> {
     catalogKey: n.key && !n.from_incidents && !n.key.startsWith("log:") ? n.key : null,
     name: n.name,
     aliases: n.aliases,
-    logo: i < 48 ? resolveLogo(n.logo_key, null, n.name) : null,
+    logo: resolveLogo(n.logo_key, n.domain, n.name, { compact: i >= 48 }),
   }));
 }
 

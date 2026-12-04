@@ -64,3 +64,18 @@ def test_a_catalog_entrys_date_is_its_listing_date(api, conn):
     assert page["date_kind"] == "listed"
     press = store(conn, record("bleepingcomputer", "Acme Retail confirms data breach", "x"))
     assert api.get(f"/v1/events/{press}").json()["date_kind"] == "reported"
+
+
+def test_a_notable_organisation_known_only_from_incidents_carries_its_checked_domain(api, conn):
+    # Logos coverage (2026-12-04): its logo address comes from the catalog's hand-checked
+    # "domains_by_name", never from the name itself.
+    store(
+        conn,
+        record(
+            "securityaffairs",
+            "FIFA confirms data breach",
+            "FIFA says hackers stole the names and email addresses of ticket buyers.",
+        ),
+    )
+    [fifa] = [n for n in names(api) if n["name"] == "FIFA"]
+    assert (fifa["from_incidents"], fifa["domain"]) == (True, "fifa.com")

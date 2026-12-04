@@ -101,7 +101,7 @@
 
 .scard-tile-logo { height: 40%; max-height: 56px; width: auto; max-width: 40%; fill: var(--c-ink); }
 
-.scard-tile-letter { font-size: 40px; line-height: 1; font-weight: 700; color: var(--c-ink-3); }
+.scard-tile-letter { max-width: 80%; font-size: clamp(20px, 6cqw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-align: center; text-wrap: balance; color: var(--c-ink-3); }
 
 /* Brandfetch's logo (#20): shapes vary from a 6:1 wordmark to a square symbol, so each is sized
    to the same area (a 16% square of the card's width), capped so a wide one keeps clear space at

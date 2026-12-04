@@ -115,16 +115,19 @@ test("an unknown brand falls back to the Simple Icons mark in the same box", asy
   expect(await post.locator(".post-pic").boundingBox()).toEqual(box);
 });
 
-test("a brand Brandfetch draws wrongly (Windows, Office, Juniper) is never asked for: a wrong logo is worse than a name", async ({
+test("Windows wears its own icon, never Brandfetch's \"Windows 11\" wordmark; Office and Juniper wear their makers'", async ({
   page,
 }) => {
-  const asked = await brandfetch(page, ["windows.com", "office.com", "juniper.net"]);
+  const asked = await brandfetch(page, ["windows.com", "microsoft.com", "hpe.com"]);
   await page.goto("/everything");
   const post = card(page, WINDOWS);
   await post.scrollIntoViewIfNeeded();
-  await expect(post.locator("img[data-logo=brandfetch]")).toHaveCount(0);
-  await expect(post.locator("[data-slot=tile]")).toBeVisible();
-  expect(asked.some(({ url }) => /windows\.com|office\.com|juniper\.net/.test(url.pathname))).toBe(false);
+  const logo = post.locator("[data-slot=tile] img[data-logo=brandfetch]");
+  await loaded(logo);
+  expect(new URL((await logo.getAttribute("src")) ?? "").pathname).toBe("/domain/windows.com/w/256/h/256/fallback/404/icon");
+  // the wordmark is never asked for, and nothing from the addresses that draw other brands
+  expect(asked.some(({ url }) => /windows\.com\/.*\/logo$/.test(url.pathname))).toBe(false);
+  expect(asked.some(({ url }) => /office\.com|juniper\.net/.test(url.pathname))).toBe(false);
 });
 
 test("a logo is never stretched: it keeps its own shape inside the tile, clear of the edges", async ({ page }) => {
@@ -158,4 +161,47 @@ test("an attacker claim nobody else reported shows the company's name, never its
     .poll(() => asked.some(({ url }) => url.pathname.includes("woodgrove.example")))
     .toBe(true);
   expect(asked.some(({ url }) => url.pathname.includes("tailspin.example"))).toBe(false);
+});
+
+const pick = (page: Page, name: string) =>
+  page.locator("[data-slot=pick]").filter({ has: page.getByText(name, { exact: true }) }).first();
+
+test("the picker shows every service's full-colour icon, past the first screen too, and never a letter", async ({
+  page,
+}) => {
+  const asked = await brandfetch(page, ["amazon.com", "paypal.com", "chrome.com", "windows.com"]);
+  await page.goto("/services");
+  // Amazon had no logo at all before (Simple Icons has none), Chrome a flat black mark
+  for (const [name, domain] of [["Amazon", "amazon.com"], ["Chrome", "chrome.com"], ["Windows", "windows.com"]]) {
+    const mark = pick(page, name).locator("img[data-logo=brandfetch]");
+    await loaded(mark);
+    expect(new URL((await mark.getAttribute("src")) ?? "").pathname).toBe(`/domain/${domain}/w/96/h/96/fallback/404/icon`);
+  }
+  // past the first 48, after "Show all": PayPal wears its icon too
+  await page.getByRole("button", { name: /Show all/ }).click();
+  const paypal = pick(page, "PayPal").locator("img[data-logo=brandfetch]");
+  await loaded(paypal);
+  // a mark Brandfetch does not have leaves the round ground empty, and a name with no logo is
+  // set in type in its place: never a letter
+  for (const disc of await page.locator("[data-avatar]:not([data-avatar=name])").all()) await expect(disc).toHaveText("");
+  for (const name of await page.locator("[data-avatar=name]").allTextContents()) expect(name.trim().length).toBeGreaterThan(1);
+  expect(asked.every(({ url }) => url.pathname.endsWith("/icon"))).toBe(true);
+});
+
+test("the logo check counts each name as full colour, single-colour fallback or unresolved", async ({ page }) => {
+  // Amazon: Brandfetch answers. Debian: Brandfetch has nothing, Simple Icons has a mark. Primary
+  // Arms: neither. Everything else answers 404 here.
+  await brandfetch(page, ["amazon.com"]);
+  await page.goto("/logo-check");
+  await expect(page.locator("[data-count=pending]")).toHaveText("0", { timeout: 30_000 });
+  const status = (name: string) =>
+    page.locator("[data-slot=check-name]").filter({ has: page.getByText(name, { exact: true }) }).first();
+  await expect(status("Amazon")).toHaveAttribute("data-status", "colour");
+  await expect(status("Debian")).toHaveAttribute("data-status", "monochrome");
+  await expect(status("Primary Arms")).toHaveAttribute("data-status", "unresolved");
+  const report = JSON.parse((await page.locator("[data-slot=check-report]").textContent()) ?? "{}");
+  // amazon.com is the address of Amazon, Alexa and Kindle
+  expect(report.catalog.colour).toBe(3);
+  expect(report.unresolved.map((u: { name: string }) => u.name)).toContain("Primary Arms");
+  expect(report.monochrome).toContain("Debian");
 });

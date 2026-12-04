@@ -67,12 +67,14 @@ def test_products_map_to_the_logo_their_readers_know():
     domains = {o.key: o.domain for o in catalog.load().organizations}
     assert domains["microsoft"] == "microsoft.com"
     assert domains["windows"] == "windows.com"
-    assert domains["microsoft-office"] == "office.com"
+    # Brandfetch has no icon of Office's own; office.com gives Microsoft's, so say so plainly.
+    assert domains["microsoft-office"] == "microsoft.com"
+    assert domains["chrome"] == "chrome.com"
     assert domains["1password"] == "1password.com"
-    # A product with no site of its own and no own mark anywhere wears its vendor's logo;
-    # one whose own mark Simple Icons draws (Safari) has no domain, so that mark shows.
+    # A product with no icon of its own wears its vendor's logo.
     assert domains["microsoft-teams"] == "microsoft.com"
-    assert domains["safari"] == ""
+    # Safari has no icon of its own at Brandfetch: it wears its maker's (logos coverage, 2026-12-04).
+    assert domains["safari"] == "apple.com"
 
 
 def test_keys_are_unique_vendors_exist_and_no_alias_points_at_two_entries():
@@ -136,3 +138,53 @@ def test_a_product_is_placed_where_its_vendor_is_based():
     windows = catalog.load().by_key("windows")
     microsoft = catalog.load().by_key("microsoft")
     assert windows.country == microsoft.country == "US"
+
+
+def test_names_known_only_from_incidents_can_carry_a_checked_domain():
+    # Logos coverage (2026-12-04): a few notable organisations named by incidents are not catalog
+    # entries (so a headline never matches them), but their logo address is known.
+    cat = catalog.load()
+    assert cat.domain_by_name("FIFA") == "fifa.com"
+    assert cat.domain_by_name("fifa") == "fifa.com"
+    assert cat.domain_by_name("Acme Travel") is None
+    for name, domain in raw_catalog()["domains_by_name"].items():
+        assert BARE_HOSTNAME.match(domain), (name, domain)
+        assert cat.resolve(name) is None, name
+
+
+def test_every_everyday_service_has_a_logo_address():
+    # Logos coverage (2026-12-04): the services ordinary people use must each name the web address
+    # their logo is asked for by, so none shows an empty space; the browser check (/logo-check) then
+    # says which of them Brandfetch draws in colour.
+    entries = raw_catalog()["organizations"]
+    everyday = [e for e in entries if e["people_use"] and e.get("everyday", True)]
+    assert len(everyday) >= 300
+    assert [e["name"] for e in everyday if not e["domain"]] == []
+    # and the checked list the brief asked for is in it, by name
+    names = {e["name"] for e in entries}
+    for wanted in (
+        "Amazon",
+        "Chrome",
+        "Gmail",
+        "Outlook",
+        "Windows",
+        "iOS",
+        "Android",
+        "WhatsApp",
+        "Instagram",
+        "PayPal",
+        "Netflix",
+        "Spotify",
+        "Tesco",
+        "JPMorgan Chase",
+        "Barclays",
+        "Revolut",
+        "Uber Eats",
+        "Ryanair",
+        "Steam",
+        "Slack",
+        "Dropbox",
+        "1Password",
+        "Vodafone",
+    ):
+        assert wanted in names, wanted

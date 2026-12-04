@@ -632,7 +632,8 @@ class CatalogNameOut(BaseModel):
     aliases: list[str]  # other names it is known by
     logo_key: str | None
     # The web address the logo service is asked for its logo by; None when not known with
-    # confidence (always None for an organisation known only from its incidents).
+    # confidence. For an organisation known only from its incidents, only a hand-checked one
+    # (catalog "domains_by_name"), never one guessed from the name.
     domain: str | None
     # On the catalog's "people use" list; the catalog part of the list is ordered by it, people
     # use first, so a picker can lead with consumer services.
@@ -1098,7 +1099,7 @@ def create_app(
                     name=n,
                     aliases=[],
                     logo_key=None,
-                    domain=None,
+                    domain=known.domain_by_name(n),
                     people_use=False,
                     from_incidents=True,
                 )

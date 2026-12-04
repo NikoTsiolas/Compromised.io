@@ -110,11 +110,12 @@ test("an incident whose image is broken gets the organisation's mark on a band i
 }) => {
   await page.goto("/search?view=full");
 
-  // Broken image URL: the lettermark band replaces it and the credit goes with it.
+  // Broken image URL: the organisation's name set in type replaces it (never a letter tile,
+  // 2026-12-04) and the credit goes with it.
   const slack = card(page, SLACK);
   await slack.scrollIntoViewIfNeeded();
   await expect(slack.locator(".scard")).toHaveAttribute("data-media", "tile");
-  await expect(slack.locator(".scard")).toHaveText("S");
+  await expect(slack.locator("[data-slot=tile-name]")).toHaveText("Slack");
   await expect(slack.locator("img")).toHaveCount(0);
   await expect(slack.getByText(/^Image:/)).toHaveCount(0);
 

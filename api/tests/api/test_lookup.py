@@ -176,8 +176,10 @@ def test_the_suggestion_list_is_the_whole_catalog_and_publicly_cacheable(client)
         "people_use": True,
         "from_incidents": False,
     }
-    # An organisation known only from its incidents has no address: no logo is guessed for it.
-    assert all(n["domain"] is None for n in names if n["from_incidents"])
+    # An organisation known only from its incidents has an address only where one was checked by
+    # hand (catalog "domains_by_name"); none is ever guessed from its name.
+    checked = {"fifa.com", "flightcentre.com"}  # among the incidents this suite loads
+    assert {n["domain"] for n in names if n["from_incidents"]} <= checked | {None}
     # Only organizations and products: no reporters, agencies, countries or threat actors.
     assert not any(n["name"] in {"France", "Lazarus Group", "CISA"} for n in names)
 

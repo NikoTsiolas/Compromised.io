@@ -7,10 +7,15 @@
 //    an unknown brand, so our own fallbacks show rather than Brandfetch's placeholder.
 // 2. Simple Icons (CC0; the marks remain their owners' trademarks). The whole icon set stays on
 //    the server and only the one path an event needs is sent to the browser.
-// 3. Nothing: the caller draws a lettermark.
+// 3. Nothing: the caller sets the name in type on its neutral ground. Never a letter tile.
+//
+// How colour wins over monochrome (logos coverage, 2026-12-04): wherever a logo sits on its own,
+// the brand's square Brandfetch icon is asked for first; it is the full-colour app or social icon
+// the brand publishes (Chrome's wheel, PayPal's P), the same in both themes because it carries its
+// own ground. Simple Icons' single-colour glyph is drawn only when Brandfetch has nothing.
 //
 // An attacker claim nobody else has reported never wears the company's brand: it may not have
-// been breached at all, so it gets the lettermark.
+// been breached at all, so it gets no logo: its name, set in type.
 import * as icons from "simple-icons";
 
 import type { FeedItem, Logo } from "@/lib/feed";
@@ -32,10 +37,17 @@ function brandfetchClientId(): string | null {
   return process.env[CLIENT_ID_VARIABLE]?.trim() || null;
 }
 
-// Brandfetch answers these with another brand's logo (checked 2026-12-01, #20): Juniper's is
-// HPE's, office.com gives Microsoft's four squares, windows.com's reads "Windows 11". A
-// lettermark (or the Simple Icons mark, where it has one) is better than a wrong logo.
-export const WRONG_AT_BRANDFETCH = new Set(["juniper.net", "office.com", "windows.com"]);
+/** Whether logos can come from Brandfetch where this runs (the client ID is set). */
+export function brandfetchConfigured(): boolean {
+  return brandfetchClientId() !== null;
+}
+
+// Brandfetch answers these with another brand's logo (checked 2026-12-01, #20; again 2026-12-04):
+// Juniper's icon and logo are HPE's. Nothing is asked for them.
+export const WRONG_AT_BRANDFETCH = new Set(["juniper.net"]);
+// Right icon, wrong full logo: windows.com's icon is the Windows mark, but its wordmark reads
+// "Windows 11". Where a full logo would be drawn, the icon is drawn instead.
+const WRONG_FULL_LOGO = new Set(["windows.com"]);
 
 const HOSTNAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
@@ -52,16 +64,22 @@ function brandfetchUrl(
 function brandLogo(domain: string | null | undefined): Logo["brand"] | undefined {
   const clientId = brandfetchClientId();
   if (!clientId || !domain || !HOSTNAME.test(domain) || WRONG_AT_BRANDFETCH.has(domain)) return undefined;
+  const tileIcon = brandfetchUrl(domain, clientId, "icon", "w/256/h/256");
+  const wordmarkOk = !WRONG_FULL_LOGO.has(domain);
   return {
     // The square social icon, at twice the 40px mark's size; icons ignore the theme.
     mark: brandfetchUrl(domain, clientId, "icon", "w/96/h/96"),
     // The horizontal logo in its light version: the picture tile's ground is dark in both of
     // the site's themes. The longer side is 640px, twice the largest it is drawn.
-    onDark: brandfetchUrl(domain, clientId, "logo", "w/640/h/640/theme/light"),
+    onDark: wordmarkOk
+      ? brandfetchUrl(domain, clientId, "logo", "w/640/h/640/theme/light")
+      : tileIcon,
     // The dark version, for a post's light tile (#23).
-    onLight: brandfetchUrl(domain, clientId, "logo", "w/640/h/640/theme/dark"),
+    onLight: wordmarkOk
+      ? brandfetchUrl(domain, clientId, "logo", "w/640/h/640/theme/dark")
+      : tileIcon,
     // When it has none (Microsoft, at the time of writing), its icon, which carries its own ground.
-    tileIcon: brandfetchUrl(domain, clientId, "icon", "w/256/h/256"),
+    tileIcon,
   };
 }
 
@@ -69,9 +87,14 @@ export function resolveLogo(
   key: string | null | undefined,
   domain?: string | null,
   name?: string | null,
+  /** For long lists that send a logo for every entry (the picker): only the round mark's address,
+   *  and no Simple Icons drawing (a path of up to a few kilobytes). Nothing loads until the
+   *  browser draws the mark. */
+  { compact = false }: { compact?: boolean } = {},
 ): Logo | null {
-  const icon = key ? bySlug.get(key) : undefined;
-  const brand = brandLogo(domain);
+  const icon = key && !compact ? bySlug.get(key) : undefined;
+  const full = brandLogo(domain);
+  const brand = full && compact ? { mark: full.mark } : full;
   if (!icon && !brand) return null;
   return {
     title: icon?.title ?? name ?? domain ?? "",

@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Names given a drawn mark: the ones shown before "Show all" (the picker's SHOWN), to keep the
- * page light. */
+/** Names given a drawn Simple Icons fallback: the ones shown before "Show all" (the picker's
+ * SHOWN), to keep the page light. Every name gets its Brandfetch address. */
 const MARKED = 48;
 
 export default function ServicesPage() {
@@ -48,7 +48,9 @@ async function Choose() {
     catalogKey: n.key && !n.from_incidents && !n.key.startsWith("log:") ? n.key : null,
     name: n.name,
     aliases: n.aliases,
-    logo: i < MARKED ? resolveLogo(n.logo_key, null, n.name) : null,
+    // Every entry gets its logo's address (nothing loads until its tile is drawn); only the
+    // first MARKED carry a drawn fallback mark, to keep the page light.
+    logo: resolveLogo(n.logo_key, n.domain, n.name, { compact: i >= MARKED }),
   }));
   const signedIn =
     me?.status === 200 && services?.status === 200
