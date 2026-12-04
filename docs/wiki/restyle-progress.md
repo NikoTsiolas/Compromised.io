@@ -84,3 +84,16 @@ Not done or not checked:
      My services also from the account icon when signed in).
    Not done: the signed-in journeys (returning reader, sharing with a name) were walked only by
    the e2e suite, not by eye.
+4. After the lead's checks on Niko's data (this commit):
+   - Home's lead and Latest pictures no longer stretch to a taller text column beside them (an
+     empty band hung under BRED's picture). Measured at 768, 800, 900, 1024 and 1440: 0px below
+     each picture on Home; the incident page's 26px is the picture's credit line. An e2e test
+     covers 768 to 1440 and fails without the fix (a 194px band at 1440).
+   - Copying refused (an embedded browser that never answers the clipboard): Copy a plain summary
+     and both Copy link buttons now wait at most 1.5s, try the older copy, and if both are refused
+     say "Copying is blocked in this browser" and show the text selected for copying by hand.
+     Allowed, the summary button reads "Copied" with the drawn check. Seen by eye in this app's
+     embedded browser (refused) and covered by a test in Chromium with clipboard access (allowed).
+   - How the handled stamp was verified: only on the preview database (`compromised_preview`)
+     signed out, where ticks are kept in the browser and add no count, and by the e2e suite's own
+     test database; never on Niko's own database.

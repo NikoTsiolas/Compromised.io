@@ -173,9 +173,11 @@ export function Source({ item, image = false, lead = false, className }: { item:
 function Picture({ item, className, eager = false, whole = false }: { item: FeedItem; className: string; eager?: boolean; whole?: boolean }) {
   const done = useAct().handled.includes(item.id);
   return (
-    <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("qz-pic hst-tile relative block overflow-hidden bg-(--qz-pic)", whole ? className.replace(/(^|\s)(\S+:)?aspect-\S+/g, "") : className)} data-handled={done || undefined}>
+    <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("qz-pic hst-tile relative block overflow-hidden bg-(--qz-pic)", whole ? cn(className.replace(/(^|\s)(\S+:)?aspect-\S+/g, ""), "self-start") : className)} data-handled={done || undefined}>
       {whole ? (
-        // the frame is the picture's own, so it can take the photo's shape (post-picture.tsx)
+        // the frame is the picture's own, so it can take the photo's shape (post-picture.tsx);
+        // the link holds to the picture's height, never stretched to a taller text column
+        // beside it (the lead, 2026-12-04: an empty band hung under BRED's picture)
         <PostPicture item={item} eager={eager} morph whole photoFirst className={cn("w-full rounded-none bg-(--qz-pic)", className.match(/(^|\s)(\S+:)?aspect-\S+/g)?.join(" "))} />
       ) : (
         <PostPicture item={item} eager={eager} morph cover photoFirst className="absolute inset-0 h-full rounded-none bg-(--qz-pic)" />

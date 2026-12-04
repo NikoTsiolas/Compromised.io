@@ -6,13 +6,15 @@ import { Link2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { CopyIcon } from "@/components/bencho-pro/copy-icon";
-import { copyWithSelection } from "@/components/feed/post-actions";
+import { copyText } from "@/components/feed/post-actions";
 import { command } from "@/components/log/controls";
 import { SidePart } from "@/components/incident/side";
 
 export function ShareBox({ path, customersOf }: { path: string; customersOf: string | null }) {
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the site's own address is known only in the browser
   useEffect(() => setOrigin(window.location.origin), []);
@@ -20,13 +22,9 @@ export function ShareBox({ path, customersOf }: { path: string; customersOf: str
   const url = `${origin}${path}`;
 
   const copy = async () => {
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      ok = true;
-    } catch {
-      ok = copyWithSelection(url);
-    }
+    const ok = await copyText(url);
+    setRefused(!ok);
+    if (!ok) field.current?.select();
     setCopied(ok);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2200);
@@ -37,17 +35,24 @@ export function ShareBox({ path, customersOf }: { path: string; customersOf: str
       <div className="flex items-center gap-2">
         <span className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[6px] border border-rule px-3 text-[0.8125rem] text-ink-2">
           <Link2 aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
-          <span className="truncate font-mono" data-slot="share-url">
-            {url.replace(/^https?:\/\//, "")}
-          </span>
+          {/* a field, so the link can be selected by hand when copying is refused */}
+          <input
+            ref={field}
+            readOnly
+            value={url}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label="The link to this page"
+            className="min-w-0 flex-1 truncate bg-transparent font-mono outline-none"
+            data-slot="share-url"
+          />
         </span>
         <button type="button" onClick={copy} className={command} data-slot="copy-link" data-copied={copied || undefined}>
           <CopyIcon className="size-4 flex-none" />
           {copied ? "Copied" : "Copy link"}
         </button>
       </div>
-      <p role="status" className="sr-only">
-        {copied ? "Link copied" : ""}
+      <p role="status" className={refused ? "mt-2 text-[0.8125rem] leading-5 text-ink-2" : "sr-only"}>
+        {copied ? "Link copied" : refused ? "Copying is blocked in this browser. The link is selected: copy it from the field." : ""}
       </p>
     </SidePart>
   );
