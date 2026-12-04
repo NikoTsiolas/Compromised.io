@@ -18,4 +18,5 @@ A dated record of decisions and findings. Every claim carries its date; claims a
 - [Personas](personas.md): six readers (drafted 2026-12-02 from the wiki, not yet reviewed by Niko), how to audit a built page as each, and a checklist of vibe-coded tells.
 
 ## Process
+- [Handoff](handoff.md): where the work stood on the night of 2026-12-03 and how a new session continues it; start here if you are picking this up.
 - [Working agreements](working-agreements.md): how Niko wants the work run, what is his to do, open questions.
