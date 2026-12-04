@@ -45,6 +45,15 @@ test("a first visit: the middle widget is the picker, and the rest fills in as l
   await expect(page.getByRole("main")).not.toContainText(/(?<!says )you('re| are| were| may be) (safe|affected|compromised|exposed)/i);
 });
 
+test("the featured incident on a first visit has a real picture, never half an empty block", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator("[data-slot=hero]");
+  await expect(hero).toBeVisible();
+  // the seeded log has open incidents with a publisher's picture, so the featured one is one of them
+  await expect(hero).not.toHaveAttribute("data-compact", /.*/);
+  await expect(hero.locator("img").first()).toBeVisible();
+});
+
 test("the next step is ticked in place, and when all are done the service is stamped handled", async ({ page }) => {
   await seed(page, ["1Password"]);
   await page.goto("/");

@@ -35,6 +35,7 @@ import type { VerdictLevel } from "@/lib/api";
 import type { Service } from "@/lib/account";
 import type { FeedItem, Logo } from "@/lib/feed";
 import { count, VERDICT } from "@/lib/incident";
+import { photoOf } from "@/lib/post";
 import { cn } from "@/lib/utils";
 import { toggleWatch, useWatchlist, watch } from "@/lib/watchlist";
 import type { LeadSteps } from "@/lib/your-home";
@@ -92,6 +93,22 @@ const ROW_MAX = 6;
 /** The fewest tiles worth a sideways row; a shorter one goes on in the column below instead. */
 const ROW_MIN = 3;
 
+/** The log's featured incident for a reader with no services of their own: the most pressing
+ * verdict that has a real picture, about the most widely used organisation (the catalog lists
+ * the apps and services people use first), newest first (the lead's review, 2026-12-03: a
+ * picture-less, niche product led for everyone). Falls back to one without a picture. */
+function featured(feed: FeedItem[], handled: string[], catalog: PickerName[]): FeedItem | undefined {
+  const rank = (i: FeedItem) => {
+    const names = [i.organization, i.vendor, ...(i.victims ?? []).map((v) => v.name), ...(i.products ?? [])].filter(Boolean) as string[];
+    const at = Math.min(...names.map((n) => catalog.findIndex((c) => same(c.name, n))).filter((x) => x >= 0), 9999);
+    return at;
+  };
+  const open = feed.filter((i) => i.verdict && !handled.includes(i.id) && i.verdict.level !== "not_enough_known");
+  const order = (a: FeedItem, b: FeedItem) =>
+    ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || rank(a) - rank(b) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+  return [...open.filter((i) => photoOf(i))].sort(order)[0] ?? [...open].sort(order)[0] ?? feed[0];
+}
+
 /** The rows under the hero, in order; an incident shows in the first row it fits and nowhere
  * else, and a row with fewer than three is not drawn (its incidents stay for the column below). */
 export function rowsOf(input: { mine: FeedItem[]; feed: FeedItem[]; tabs: Record<string, FeedItem[]>; skip: string[] }) {
@@ -106,7 +123,20 @@ export function rowsOf(input: { mine: FeedItem[]; feed: FeedItem[]; tabs: Record
   ];
   const rows: { id: string; title: string; line: string; href: string; items: FeedItem[] }[] = [];
   for (const { list, ...row } of defs) {
-    const items = list.filter((i) => !seen.has(i.id)).slice(0, ROW_MAX);
+    // pictures first; and one picture-less tile per maker, so a row never shows the same solid
+    // tile four times (the lead's review, 2026-12-03: four "Microsoft" flaw tiles read as one)
+    const makers = new Set<string>();
+    const items = [...list]
+      .filter((i) => !seen.has(i.id))
+      .sort((a, b) => Number(Boolean(photoOf(b))) - Number(Boolean(photoOf(a))))
+      .filter((i) => {
+        if (photoOf(i)) return true;
+        const maker = (i.vendor ?? i.vendors?.[0] ?? i.organization ?? i.id).toLowerCase();
+        if (makers.has(maker)) return false;
+        makers.add(maker);
+        return true;
+      })
+      .slice(0, ROW_MAX);
     // the reader's own row is drawn even with one or two: it is about them
     if (items.length < (row.id === "mine" ? 1 : ROW_MIN)) continue;
     items.forEach((i) => seen.add(i.id));
@@ -279,8 +309,8 @@ export function HomeExperience({
   const open = items.filter((i) => ASKS(i.verdict?.level) && !handled.includes(i.id));
 
   // the hero: the reader's own most pressing open incident, else the log's
-  const hero = (names.length ? pickLead(items, handled) : undefined) ?? pickLead(feed, handled) ?? feed[0];
-  const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : "Newest incident that asks something of customers") : "";
+  const hero = (names.length ? pickLead(items, handled) : undefined) ?? featured(feed, handled, catalog);
+  const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : (hero.verdict && ASKS(hero.verdict.level) ? "Asks something of customers" : "Featured")) : "";
   const rows = rowsOf({ mine: items, feed, tabs, skip: hero ? [hero.id] : [] });
   // the single column below the rows: the rest of the log, each incident shown once on the page
   const shown = new Set([hero?.id, ...rows.flatMap((r) => r.items.map((i) => i.id))]);
@@ -350,7 +380,7 @@ export function HomeExperience({
 
         {hero && (
           <Develop>
-            <HeroStory item={hero} note={heroNote} />
+            <HeroStory item={hero} note={heroNote} compact={!photoOf(hero)} />
           </Develop>
         )}
 

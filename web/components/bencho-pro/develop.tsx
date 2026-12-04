@@ -32,7 +32,9 @@ export function Develop({
         setPhase("in");
         io.disconnect();
       },
-      { rootMargin: "0px 0px -12% 0px" },
+      // it plays as the card nears the screen, so it is never pale while on it (the lead's
+      // review, 2026-12-03: a row was still washed out once fully in view)
+      { rootMargin: "0px 0px 25% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

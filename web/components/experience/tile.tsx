@@ -147,19 +147,28 @@ export function StoryTile({ item }: { item: FeedItem }) {
 /** The one featured incident: its picture on one half, its verdict's solid ground on the other
  * with the plain headline and one button (after the owner's "Open" reference: one item, one
  * action). */
-export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
+export function HeroStory({ item, note, compact = false }: { item: FeedItem; note: string; compact?: boolean }) {
   const title = titleOf(item);
   const level = item.verdict?.level ?? "none";
   const act = useAct();
   const done = act.handled.includes(item.id);
   return (
-    <article aria-labelledby={`hero-${item.id}-headline`} className="grid overflow-hidden rounded-[22px] md:grid-cols-[7fr_5fr]" data-slot="hero">
-      <div className="hst-tile relative" data-handled={done || undefined}>
-        <PostPicture item={item} eager morph className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
-        {done && <HandledStamp />}
-      </div>
-      <div className="flex flex-col gap-3 p-6 text-white sm:p-8" style={{ background: GROUND[level] }}>
-        <p className="text-[0.8125rem] leading-[1.125rem] font-medium text-white/85" data-slot="hero-note">
+    // with no picture, one band in the verdict's colour with the organisation's mark, never half a
+    // block left empty (the lead's review, 2026-12-03)
+    <article aria-labelledby={`hero-${item.id}-headline`} className={cn("grid overflow-hidden rounded-[22px]", !compact && "md:grid-cols-[7fr_5fr]")} data-slot="hero" data-compact={compact || undefined}>
+      {!compact && (
+        <div className="hst-tile relative" data-handled={done || undefined}>
+          <PostPicture item={item} eager morph className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
+          {done && <HandledStamp />}
+        </div>
+      )}
+      <div className={cn("hst-tile relative flex flex-col gap-3 p-6 text-white sm:p-8", compact && "sm:py-7")} style={{ background: GROUND[level] }} data-handled={(compact && done) || undefined}>
+        <p className="flex items-center gap-2 text-[0.8125rem] leading-[1.125rem] font-medium text-white/85" data-slot="hero-note">
+          {compact && item.logo && (
+            <span className="rounded-full bg-white p-0.5">
+              <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" />
+            </span>
+          )}
           {note}
         </p>
         {item.verdict && (
@@ -184,6 +193,7 @@ export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
             Share
           </button>
         </div>
+        {compact && done && <HandledStamp />}
       </div>
     </article>
   );
