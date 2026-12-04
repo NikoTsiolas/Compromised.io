@@ -172,15 +172,16 @@ test("the picker shows every service's full-colour icon, past the first screen t
   const asked = await brandfetch(page, ["amazon.com", "paypal.com", "chrome.com", "windows.com"]);
   await page.goto("/services");
   // Amazon had no logo at all before (Simple Icons has none), Chrome a flat black mark
-  for (const [name, domain] of [["Amazon", "amazon.com"], ["Chrome", "chrome.com"], ["Windows", "windows.com"]]) {
+  for (const [name, domain] of [["Amazon", "amazon.com"], ["Chrome", "chrome.com"], ["PayPal", "paypal.com"]]) {
     const mark = pick(page, name).locator("img[data-logo=brandfetch]");
     await loaded(mark);
     expect(new URL((await mark.getAttribute("src")) ?? "").pathname).toBe(`/domain/${domain}/w/96/h/96/fallback/404/icon`);
   }
-  // past the first 48, after "Show all": PayPal wears its icon too
+  // past the first 48, after "Show all": Windows wears its own icon too
   await page.getByRole("button", { name: /Show all/ }).click();
-  const paypal = pick(page, "PayPal").locator("img[data-logo=brandfetch]");
-  await loaded(paypal);
+  const windows = pick(page, "Windows").locator("img[data-logo=brandfetch]");
+  await loaded(windows);
+  expect(new URL((await windows.getAttribute("src")) ?? "").pathname).toBe("/domain/windows.com/w/96/h/96/fallback/404/icon");
   // a mark Brandfetch does not have leaves the round ground empty, and a name with no logo is
   // set in type in its place: never a letter
   for (const disc of await page.locator("[data-avatar]:not([data-avatar=name])").all()) await expect(disc).toHaveText("");

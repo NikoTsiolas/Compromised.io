@@ -68,9 +68,16 @@ test("no tile shows a letter disc in place of a mark", async ({ page }) => {
   await page.goto("/services");
   const tiles = page.getByRole("list", { name: list }).getByRole("button");
   await expect(tiles.first()).toBeVisible();
-  // A tile either shows a drawn mark (an svg or an image) or only its name.
+  // A tile either shows a drawn mark (an svg or an image) or only its name. A one-letter brand
+  // ("X", first screen since 2026-12-04) may have a one-letter name; that is its name, not a disc.
   const letters = await tiles.evaluateAll((all) =>
-    all.filter((t) => [...t.querySelectorAll("span")].some((s) => /^[A-Z0-9]$/.test((s.textContent ?? "").trim()))).length,
+    all.filter((t) => {
+      const name = (t.textContent ?? "").trim();
+      return [...t.querySelectorAll("span")].some((s) => {
+        const text = (s.textContent ?? "").trim();
+        return /^[A-Z0-9]$/.test(text) && text !== name;
+      });
+    }).length,
   );
   expect(letters).toBe(0);
 });
