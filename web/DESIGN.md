@@ -186,6 +186,49 @@ components:
 
 # Design System: Compromised
 
+## Home: the screening room (2026-12-03, branch claude/home-rebuild)
+
+Written from the built Home, not from intentions. Not yet picked by the owner. Where this section
+and the older sections below disagree, this one describes Home; the colour scheme in
+`app/globals.css` (black, #3D0000, #950101, #FF0000, white and untinted greys) holds site-wide.
+
+- **Idea.** On black, one picture at a time told large, each with the one thing to do; red only
+  where something asks the reader to act. References for the vibe: the "Open" app home, Netflix
+  web's rows of posters and featured title (Mobbin), komoot's feed card, Pi's Discover cards.
+- **Ground.** The site opens dark (the lead's pick, unconfirmed by the owner; light works through
+  the menu's switch). Home is one room: the menu sits on the ground itself, no desk colour, no
+  inset sheet, no outlined boxes. Separation is space (sections 96px apart at 1440, 64px at 390),
+  type scale and the odd 1px hairline.
+- **Type.** Display: Archivo (variable, OFL, self-hosted, `web/app/fonts`), `.display`
+  semi-condensed (`font-stretch` 78%, weight 780, tracking -0.03em) for headlines and section
+  titles; `.display-wide` (118%, 800, tabular) for counts; `.label` (100%, 600) for the line that
+  names what a post is about. Body stays the Helvetica Neue stack. Sizes: featured headline
+  clamp(2.375rem, 4.6vw, 4.75rem)/0.95; section titles 2.5-3.25rem; week count 5rem; poster
+  titles 1.5rem/1.08; feed titles 2.125rem; picture-less rows 1.3125rem; body 1rem/1.5; meta
+  0.8125rem.
+- **Pictures.** Only real publisher pictures, filling their frame (`PostPicture cover`), 6px
+  corners, no border, held dark at rest (`.dim img`: brightness .56) so white words read without a
+  scrim, lit to .66 under the pointer or focus. Posters are 4:5 at 268px; the featured picture is
+  the content's full width at min(68vh, 600px). The featured incident and the rows never hold an
+  incident without a picture; picture-less incidents are typographic rows (the real logo or
+  nothing, never a letter disc).
+- **Reds.** #950101: the one filled action button (white words) and the pressed state goes to
+  #3D0000. #FF0000: the globe's marks, the solid (Act now) or outlined (Worth checking) 8px square
+  in a verdict word, the current menu item's icon, the caret, the strike through a handled fix.
+  Never the fill of a card, band or block.
+- **Order.** Instruments (globe 236px; the reader's area: the picker on a first visit, their
+  services and the one open step after; this week's count) → featured → themed poster rows
+  (Customer data got out, Knocked offline, Poisoned software, Flaws in things people use; three
+  or more each) → Fix these today (picture-less updates as a board that clears) → Everything
+  else (one column after komoot, its title held at the left).
+- **Motion.** Once on load: instruments rise in sequence, the featured picture unmasks
+  (clip-path), its headline rises word by word (after Bencho "Text rise", MIT). Posters lift,
+  light up and open their action out from under the title; neighbours recede (scale .97,
+  brightness .62). Row arrows press on a spring (framer-motion). Rows slide in from the right by
+  scroll position; the feed settles 72px right by scroll position; the featured picture drifts
+  ±6%. Ticks: Bencho check-key, the handled stamp, rolling counts. Only the globe loops. All of it
+  is off under reduced motion.
+
 ## Overview
 
 **Creative North Star: "The Four-Answer Feed"**

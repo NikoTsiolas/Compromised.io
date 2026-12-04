@@ -1,44 +1,43 @@
 "use client";
-// Home in the prototype, round 2 (2026-12-03; branch claude/home-experience, not picked yet). The
-// owner on round 1: "looks like shit", "the header should have widgets", "i like the globe",
-// "the middle one should be about the user", "each post should invoke action", "fun, friendly,
-// known", pointing at a streaming-app home ("Open", "FilScreen") for the vibe, not the look.
+// Home, rebuilt as a screening room (2026-12-03; branch claude/home-rebuild, not yet picked by
+// the owner). His words: "the feel needs to feel modern … like the user is in an experience",
+// "the header should have widgets. i like the globe thing … the middle one should be about the
+// user", "each post should be actionable", "cool animations on each post and really slick
+// design", and the single-column feed below "with the side bar on the left and the content moved
+// a bit to the right". References for the vibe, not the look: the "Open" app home, a streaming
+// home's rows of posters, komoot's feed card.
 //
-//   Widgets: This week (the globe) · You (services, then the next step; the picker on a first
-//            visit) · Continue, or what most people did this week.
-//   Hero:    the one incident that most asks something of the reader, with one button.
-//   Rows:    sideways rows of tiles by what to do (For your services, Act now, Update now, …),
-//            each tile with one filled button that is its action (act.tsx).
-//   Feed:    then the rest of the log in one column (feed-card.tsx, after komoot's feed card),
-//            which settles a little right of centre as it scrolls in ("reading" in globals.css).
+//   Instruments: the globe · the reader's own area (the picker on a first visit) · this week's count.
+//   Featured:    one incident with a real picture, told large, with one button.
+//   Rows:        sideways rows of posters by what happened; only incidents with real pictures.
+//   Fix board:   picture-less incidents asking for an update, as a board that clears.
+//   Feed:        the rest, one column, settling right of centre as it scrolls in.
 //
-// Kept: a signed-in reader's services, ticks and responses on their account; a signed-out
-// reader's in this browser. "Done" and "Got it" are kept in this browser. The incidents touching
-// the services come from /api/for-you, which stores nothing. Never says a reader is safe or hit.
-import { ArrowRight, ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
+// Kept from the prototype: a signed-in reader's services, ticks and responses on their account; a
+// signed-out reader's in this browser. "Done" and "Got it" are kept in this browser. The
+// incidents touching the services come from /api/for-you, which stores nothing. Never says a
+// reader is safe or hit. Every incident appears once on the page.
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { CheckKey } from "@/components/bencho-pro/check-key";
-import { Develop } from "@/components/bencho-pro/develop";
-import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
-import { WeekGlobe } from "@/components/bencho-pro/week-globe";
 import { ActContext, verbFor, type Act } from "@/components/experience/act";
-import { RollingNumber } from "@/components/experience/rolling-number";
-import { FeedCard } from "@/components/experience/feed-card";
+import { FeedCard, FeedRow } from "@/components/experience/feed-card";
+import { FixBoard } from "@/components/experience/fix-board";
+import { CountInstrument, GlobeInstrument, YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
 import { ShareSheet } from "@/components/experience/share-sheet";
-import { readTicks, StepsSheet, useIncidentSteps, useTicks } from "@/components/experience/steps-sheet";
-import { ActionButton, HeroStory, StoryTile, titleOf } from "@/components/experience/tile";
-import { CompanyAvatar } from "@/components/feed/company-avatar";
+import { readTicks, StepsSheet } from "@/components/experience/steps-sheet";
+import { Featured, Poster } from "@/components/experience/tile";
 import type { PickerName } from "@/components/services/picker";
 import type { VerdictLevel } from "@/lib/api";
 import type { Service } from "@/lib/account";
 import type { FeedItem, Logo } from "@/lib/feed";
-import { count, VERDICT } from "@/lib/incident";
 import { photoOf } from "@/lib/post";
-import { cn } from "@/lib/utils";
-import { toggleWatch, useWatchlist, watch } from "@/lib/watchlist";
+import { toggleWatch, useWatchlist } from "@/lib/watchlist";
 import type { LeadSteps } from "@/lib/your-home";
+
+export type { WeekPlace };
 
 export type HomeSignedIn = {
   csrf: string;
@@ -49,8 +48,6 @@ export type HomeSignedIn = {
   started: string[];
 };
 
-export type WeekPlace = { lat: number; lon: number; name: string; count: number };
-
 type Mine = { key: string; items: FeedItem[]; lead: LeadSteps | null };
 
 const ORDER: Record<VerdictLevel, number> = { act_now: 0, worth_checking: 1, not_enough_known: 2, no_action: 3 };
@@ -59,9 +56,6 @@ const WEEK = 7 * 24 * 3600 * 1000;
 const HANDLED_KEY = "compromised:handled:v1";
 const noop = () => () => {};
 const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
-
-const widget = "flex min-w-0 flex-col rounded-[20px] border border-rule bg-raised p-4 sm:p-5";
-const widgetTitle = "text-[0.8125rem] leading-[1.125rem] font-bold text-ink-3";
 
 function readList(key: string): string[] {
   try {
@@ -87,63 +81,73 @@ function pickLead(items: FeedItem[], handled: string[]): FeedItem | undefined {
     .sort((a, b) => ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
 }
 
-/** Tiles per row: enough to browse sideways; the rest of the log goes on in the column below. */
-const ROW_MAX = 6;
-
-/** The fewest tiles worth a sideways row; a shorter one goes on in the column below instead. */
-const ROW_MIN = 3;
+/** Where an organisation or product stands in the catalog, which lists what most people use
+ * first; 9999 when it is not there. */
+function reach(item: FeedItem, catalog: PickerName[]) {
+  const names = [item.organization, item.vendor, ...(item.victims ?? []).map((v) => v.name), ...(item.products ?? [])].filter(Boolean) as string[];
+  return Math.min(...names.map((n) => catalog.findIndex((c) => same(c.name, n))).filter((x) => x >= 0), 9999);
+}
 
 /** The log's featured incident for a reader with no services of their own: the most pressing
- * verdict that has a real picture, about the most widely used organisation (the catalog lists
- * the apps and services people use first), newest first (the lead's review, 2026-12-03: a
- * picture-less, niche product led for everyone). None when no such incident has a picture. */
+ * verdict that has a real picture, about the most widely used organisation, newest first. None
+ * when no such incident has a picture (the rows lead instead). */
 function featured(feed: FeedItem[], handled: string[], catalog: PickerName[]): FeedItem | undefined {
-  const rank = (i: FeedItem) => {
-    const names = [i.organization, i.vendor, ...(i.victims ?? []).map((v) => v.name), ...(i.products ?? [])].filter(Boolean) as string[];
-    const at = Math.min(...names.map((n) => catalog.findIndex((c) => same(c.name, n))).filter((x) => x >= 0), 9999);
-    return at;
-  };
   const open = feed.filter((i) => i.verdict && !handled.includes(i.id) && i.verdict.level !== "not_enough_known");
+  // an incident where customers' own data got out comes before a flaw in a developer's tool or a
+  // government system (the lead, 2026-12-03: on a first visit, feature widely used consumer
+  // services, not developer or enterprise items)
+  const customers = (i: FeedItem) => (kindOf(i) === "breach" || i.category === "data_breach" ? 0 : 1);
   const order = (a: FeedItem, b: FeedItem) =>
-    ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || rank(a) - rank(b) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-  // never a featured block without a real picture: with none, the first row leads instead
+    ORDER[a.verdict!.level] - ORDER[b.verdict!.level] ||
+    customers(a) - customers(b) ||
+    reach(a, catalog) - reach(b, catalog) ||
+    Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
   return [...open.filter((i) => photoOf(i))].sort(order)[0];
 }
 
-/** The rows under the hero, in order; an incident shows in the first row it fits and nowhere
- * else, and a row with fewer than three is not drawn (its incidents stay for the column below). */
-export function rowsOf(input: { mine: FeedItem[]; feed: FeedItem[]; tabs: Record<string, FeedItem[]>; skip: string[] }) {
+/** Tiles per row: enough to browse sideways; the rest goes on in the column below. */
+const ROW_MAX = 8;
+/** The fewest posters worth a sideways row; a shorter one goes on in the column below instead. */
+const ROW_MIN = 3;
+
+const kindOf = (i: FeedItem) => i.eventTypeKey ?? "";
+const THEMES: { id: string; title: string; line: string; href: string; test: (i: FeedItem) => boolean }[] = [
+  { id: "breaches", title: "Customer data got out", line: "Names, emails, passwords or records reached someone who should not have them.", href: "/t/breaches", test: (i) => kindOf(i) === "breach" || i.category === "data_breach" },
+  { id: "offline", title: "Knocked offline", line: "Attacks that stopped an organisation's own systems or services.", href: "/t/ransomware", test: (i) => kindOf(i) === "attack" || i.category === "ransomware" },
+  { id: "poisoned", title: "Poisoned software", line: "Downloads and add-ons that were changed to carry something harmful.", href: "/everything", test: (i) => kindOf(i) === "supply_chain" || i.category === "malware" || i.category === "supply_chain" },
+  { id: "flaws", title: "Flaws in things people use", line: "Weak spots found in apps and systems, and what the makers say to do.", href: "/t/being-exploited", test: (i) => ["vulnerability", "exploitation", "patch_release"].includes(kindOf(i)) },
+];
+
+/** The sideways rows, in order. Posters only: an incident with no real picture is never a row
+ * tile. An incident shows in the first row it fits and nowhere else, and a row with fewer than
+ * three is not drawn (its incidents stay for the column below). */
+export function rowsOf(input: { mine: FeedItem[]; pool: FeedItem[]; skip: string[] }) {
   const seen = new Set(input.skip);
-  const defs: { id: string; title: string; line: string; href: string; list: FeedItem[] }[] = [
-    { id: "mine", title: "For your services", line: "Incidents that name something you use.", href: "/my-services", list: input.mine },
-    { id: "act-now", title: "Act now", line: "Customers of these are being asked to do something.", href: "/everything", list: input.feed.filter((i) => i.verdict?.level === "act_now") },
-    { id: "update-now", title: "Update now", line: "A fix is out. Installing it is the whole job.", href: "/t/update-now", list: input.tabs["update-now"] ?? [] },
-    { id: "under-attack", title: "Being attacked right now", line: "Flaws criminals are already using.", href: "/t/being-exploited", list: input.tabs["under-attack"] ?? [] },
-    { id: "breaches", title: "Data breaches", line: "Where customer information got out.", href: "/t/breaches", list: input.tabs.breaches ?? [] },
-    { id: "ransomware", title: "Ransomware", line: "Organisations locked out of their own systems.", href: "/t/ransomware", list: input.tabs.ransomware ?? [] },
-  ];
   const rows: { id: string; title: string; line: string; href: string; items: FeedItem[] }[] = [];
-  for (const { list, ...row } of defs) {
-    // pictures first; and one picture-less tile per maker, so a row never shows the same solid
-    // tile four times (the lead's review, 2026-12-03: four "Microsoft" flaw tiles read as one)
-    const makers = new Set<string>();
-    const items = [...list]
-      .filter((i) => !seen.has(i.id))
-      .sort((a, b) => Number(Boolean(photoOf(b))) - Number(Boolean(photoOf(a))))
-      .filter((i) => {
-        if (photoOf(i)) return true;
-        const maker = (i.vendor ?? i.vendors?.[0] ?? i.organization ?? i.id).toLowerCase();
-        if (makers.has(maker)) return false;
-        makers.add(maker);
-        return true;
-      })
-      .slice(0, ROW_MAX);
-    // the reader's own row is drawn even with one or two: it is about them
-    if (items.length < (row.id === "mine" ? 1 : ROW_MIN)) continue;
+  const take = (list: FeedItem[]) => list.filter((i) => !seen.has(i.id) && photoOf(i)).slice(0, ROW_MAX);
+  const mine = take(input.mine);
+  if (mine.length) {
+    mine.forEach((i) => seen.add(i.id));
+    rows.push({ id: "mine", title: "For your services", line: "Incidents that name something you use.", href: "/my-services", items: mine });
+  }
+  for (const { test, ...row } of THEMES) {
+    const items = take(input.pool.filter(test));
+    if (items.length < ROW_MIN) continue;
     items.forEach((i) => seen.add(i.id));
     rows.push({ ...row, items });
   }
   return rows;
+}
+
+/** The fix board: picture-less incidents that ask customers for an update or a check, the most
+ * widely used software first. */
+function fixesOf(pool: FeedItem[], skip: Set<string>, catalog: PickerName[]) {
+  return pool
+    .filter((i) => !skip.has(i.id) && !photoOf(i) && ASKS(i.verdict?.level))
+    .filter((i) => ["vulnerability", "exploitation", "patch_release"].includes(kindOf(i)) || /^update\b/i.test(i.firstStep ?? "") || i.tabs?.includes("update-now"))
+    .sort((a, b) => reach(a, catalog) - reach(b, catalog) || ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .filter((i, n, all) => all.findIndex((j) => (j.logo?.title ?? j.organization) === (i.logo?.title ?? i.organization)) === n)
+    .slice(0, 5);
 }
 
 export function HomeExperience({
@@ -284,7 +288,7 @@ export function HomeExperience({
   );
 
   /* ── each service: its most pressing verdict, and whether it is handled ── */
-  const board = useMemo(
+  const board: BoardRow[] = useMemo(
     () =>
       names.map((name) => {
         const theirs = items.filter((i) => i.because?.some((b) => same(b.name, name)));
@@ -309,15 +313,30 @@ export function HomeExperience({
   const mineThisWeek = items.filter((i) => Date.parse(i.publishedAt) >= since).length;
   const open = items.filter((i) => ASKS(i.verdict?.level) && !handled.includes(i.id));
 
-  // the hero: the reader's own most pressing open incident, else the log's
+  // every incident the page may show, each once: the log first, then the themes' own lists
+  const pool = useMemo(() => {
+    const byId = new Map<string, FeedItem>();
+    for (const i of [...feed, ...Object.values(tabs).flat()]) if (!byId.has(i.id)) byId.set(i.id, i);
+    return [...byId.values()];
+  }, [feed, tabs]);
+
+  // the featured incident: the reader's own most pressing open one with a picture, else the log's
   const hero = (names.length ? pickLead(items.filter((i) => photoOf(i)), handled) : undefined) ?? featured(feed, handled, catalog);
-  const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : (hero.verdict && ASKS(hero.verdict.level) ? "Asks something of customers" : "Featured")) : "";
-  const rows = rowsOf({ mine: items, feed, tabs, skip: hero ? [hero.id] : [] });
-  // the single column below the rows: the rest of the log, each incident shown once on the page
-  const shown = new Set([hero?.id, ...rows.flatMap((r) => r.items.map((i) => i.id))]);
+  const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : hero.verdict && ASKS(hero.verdict.level) ? "Asks something of its customers" : "Featured") : "";
+  const rows = rowsOf({ mine: items, pool, skip: hero ? [hero.id] : [] });
+  const inRows = new Set([hero?.id, ...rows.flatMap((r) => r.items.map((i) => i.id))].filter(Boolean) as string[]);
+  // a picture-less incident is led by its real logo: the catalog's when the API sent none
+  const marked = (i: FeedItem): FeedItem => {
+    if (i.logo) return i;
+    const names = [...(i.products ?? []), i.organization, i.vendor, ...(i.victims ?? []).map((v) => v.name)].filter(Boolean) as string[];
+    const hit = names.map((n) => catalog.find((c) => c.logo && same(c.name, n))).find(Boolean);
+    return hit?.logo ? { ...i, logo: hit.logo } : i;
+  };
+  const fixes = fixesOf([...items, ...pool], inRows, catalog).map(marked);
+  const shown = new Set([...inRows, ...fixes.map((i) => i.id)]);
   const stream = feed.filter((i) => !shown.has(i.id)).slice(0, 20);
 
-  /* ── Continue: incidents with some steps ticked and some left ── */
+  /* ── incidents with some steps ticked and some left ── */
   const [started, setStarted] = useState<string[]>([]);
   useEffect(() => {
     if (!ready) return;
@@ -342,11 +361,11 @@ export function HomeExperience({
 
   return (
     <ActContext.Provider value={act}>
-      <div className="flex flex-col gap-10 sm:gap-12">
-        <section aria-label="At a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-12" data-slot="widgets">
-          <div className="col-span-2 lg:order-2 lg:col-span-6">
-            <YouWidget
-              ready={ready}
+      <div className="flex flex-col gap-16 pb-8 sm:gap-24" data-slot="home">
+        {/* ── the instruments: three shapes on the ground, no boxes ── */}
+        <section aria-label="At a glance" className="grid grid-cols-2 items-center gap-x-6 gap-y-10 lg:mr-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,2.4fr)] lg:gap-x-12" data-slot="widgets">
+          <div className="col-span-2 lg:order-2 lg:col-span-1">
+            <YouInstrument
               picking={picking || firstVisit || !names.length}
               board={board}
               loading={loading}
@@ -369,51 +388,61 @@ export function HomeExperience({
               }}
               onTick={() => setTouched((n) => n + 1)}
               names={names}
+              started={started.filter((id) => !handled.includes(id))}
+              onContinue={setSheet}
             />
           </div>
-          <div className="lg:order-1 lg:col-span-3">
-            <WeekWidget week={week} mine={names.length ? (loading ? null : mineThisWeek) : null} />
+          <div className="lg:order-1">
+            <GlobeInstrument places={week.places} />
           </div>
-          <div className="lg:order-3 lg:col-span-3">
-            <RightWidget started={started.filter((id) => !handled.includes(id))} feed={feed} since={since} csrf={signedIn?.csrf ?? null} onOpen={setSheet} />
+          <div className="lg:order-3">
+            <CountInstrument total={week.total} places={week.places} mine={names.length ? (loading ? null : mineThisWeek) : null} />
           </div>
         </section>
 
         {hero && (
-          <Develop>
-            <HeroStory item={hero} note={heroNote} />
-          </Develop>
+          <div className="-mt-4 lg:mr-12 sm:-mt-10">
+            <Featured item={hero} note={heroNote} />
+          </div>
         )}
 
         {rows.map((row) => (
           <Row key={row.id} id={row.id} title={row.title} line={row.line} href={row.href} count={row.items.length}>
             {row.items.map((item) => (
-              <li key={item.id} className="w-[78vw] max-w-[300px] flex-none snap-start sm:w-[280px]">
-                <StoryTile item={item} />
+              <li key={item.id} className="w-[72vw] max-w-[300px] flex-none snap-start sm:w-[268px]">
+                <Poster item={item} />
               </li>
             ))}
           </Row>
         ))}
 
+        {fixes.length > 0 && (
+          <div className="lg:mr-12">
+            <FixBoard items={fixes} />
+          </div>
+        )}
+
         {stream.length > 0 && (
-          <section aria-labelledby="feed-title" className="reading flex w-full max-w-[720px] flex-col gap-6 self-center" data-slot="feed">
-            <h2 id="feed-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
-              Everything else, newest first
-            </h2>
-            <ol className="flex flex-col gap-6">
+          <section aria-labelledby="feed-title" className="grid gap-8 lg:mr-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:gap-12">
+            <div className="lg:sticky lg:top-8 lg:self-start">
+              <h2 id="feed-title" className="display text-[2.5rem] leading-[0.95] text-ink sm:text-[3.25rem]">
+                Everything else
+              </h2>
+              <p className="mt-3 max-w-[30ch] text-[1rem] leading-6 text-ink-2">The rest of the log, newest first. Each one with the thing to do about it.</p>
+              <Link href="/everything" className="mt-5 inline-flex items-center gap-2 text-[0.9375rem] leading-5 font-bold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="see-everything">
+                See the whole log
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </div>
+            <ol className="reading flex w-full max-w-[720px] flex-col" data-slot="feed">
               {stream.map((item) => (
-                <li key={item.id}>
-                  <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} />
+                <li key={item.id} className="border-b border-rule py-10 first:pt-0 last:border-b-0">
+                  {photoOf(item) ? <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} /> : <FeedRow item={marked(item)} />}
                 </li>
               ))}
             </ol>
           </section>
         )}
-
-        <Link href="/everything" className="inline-flex items-center gap-2 self-center rounded-full border border-rule px-5 py-2.5 text-[0.9375rem] leading-5 font-medium text-ink hover:border-ink-3" data-slot="see-everything">
-          See everything in the log
-          <ArrowRight aria-hidden className="size-4" />
-        </Link>
       </div>
       <ShareSheet item={sharing} onClose={() => setSharing(null)} />
       <StepsSheet
@@ -431,412 +460,40 @@ export function HomeExperience({
 
 const followName = (item: FeedItem) => item.victims?.[0]?.name ?? item.organization ?? null;
 
-/* ══ A sideways row ═══════════════════════════════════════════════ */
+/* ══ A sideways row of posters ════════════════════════════════════ */
 function Row({ id, title, line, href, count: n, children }: { id: string; title: string; line: string; href: string; count: number; children: ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const page = (dir: 1 | -1) =>
-    list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.9, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const arrow = "grid size-11 place-items-center rounded-full border-[1.5px] border-rule text-ink hover:border-ink";
+  const spring = { type: "spring", stiffness: 520, damping: 22 } as const;
   return (
-    <Develop as="div">
-      <section aria-labelledby={`row-${id}`} data-slot="row" data-row={id}>
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h2 id={`row-${id}`} className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
-              {title} <span className="font-medium text-ink-3 tabular">{n}</span>
-            </h2>
-            <p className="mt-0.5 text-[0.9375rem] leading-[1.375rem] text-ink-2">{line}</p>
-          </div>
-          <div className="flex flex-none items-center gap-1">
-            <button type="button" onClick={() => page(-1)} aria-label={`Back in ${title}`} className="grid size-9 place-items-center rounded-full border border-rule text-ink-2 hover:border-ink-3 hover:text-ink max-sm:hidden">
-              <ChevronLeft aria-hidden className="size-4" />
-            </button>
-            <button type="button" onClick={() => page(1)} aria-label={`More in ${title}`} className="grid size-9 place-items-center rounded-full border border-rule text-ink-2 hover:border-ink-3 hover:text-ink max-sm:hidden">
-              <ChevronRight aria-hidden className="size-4" />
-            </button>
-            <Link href={href} className="ml-2 inline-flex h-9 items-center rounded-full px-3 text-[0.875rem] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
-              See all
-            </Link>
-          </div>
+    <section aria-labelledby={`row-${id}`} className="row" data-slot="row" data-row={id}>
+      <div className="flex items-end justify-between gap-6 lg:mr-12">
+        <div className="min-w-0">
+          <h2 id={`row-${id}`} className="display text-[2rem] leading-[1] text-ink sm:text-[2.5rem]">
+            {title} <span className="display-wide align-top text-[0.875rem] text-ink-3 tabular sm:text-[1rem]">{n}</span>
+          </h2>
+          <p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-[1.375rem] text-ink-2">{line}</p>
         </div>
-        <ul ref={list} className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8" aria-label={title}>
-          {children}
-        </ul>
-      </section>
-    </Develop>
-  );
-}
-
-/* ══ Left: This week ══════════════════════════════════════════════ */
-function WeekWidget({ week, mine }: { week: { total: number; places: WeekPlace[] }; mine: number | null }) {
-  const top = [...week.places].sort((a, b) => b.count - a.count).slice(0, 3);
-  const label = `A turning globe marking where this week's ${week.places.length} placed organisations are based`;
-  return (
-    <section aria-labelledby="week-title" className={cn(widget, "relative h-full overflow-hidden")} data-slot="week-box">
-      <h2 id="week-title" className={widgetTitle}>
-        This week
-      </h2>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="text-[2.5rem] leading-none font-bold tracking-[-0.03em] text-ink" data-slot="week-count">
-          <RollingNumber value={week.total} />
-        </p>
-        <div style={{ ["--glb-mark" as string]: "var(--c-red, #ff0000)" }} className="-my-2 -mr-2 flex-none">
-          <span className="sm:hidden">
-            <WeekGlobe size={84} places={week.places} label={label} />
-          </span>
-          <span className="max-sm:hidden">
-            <WeekGlobe size={128} places={week.places} label={label} />
-          </span>
+        <div className="flex flex-none items-center gap-2">
+          <div className="row-arrows flex items-center gap-2 max-sm:hidden">
+            <motion.button type="button" whileTap={{ scale: 0.86 }} transition={spring} onClick={() => page(-1)} aria-label={`Back in ${title}`} className={arrow}>
+              <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={2} />
+            </motion.button>
+            <motion.button type="button" whileTap={{ scale: 0.86 }} transition={spring} onClick={() => page(1)} aria-label={`More in ${title}`} className={arrow}>
+              <ArrowRight aria-hidden className="size-[18px]" strokeWidth={2} />
+            </motion.button>
+          </div>
+          <Link href={href} className="ml-1 inline-flex h-11 items-center px-1 text-[0.9375rem] font-bold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+            See all
+          </Link>
         </div>
       </div>
-      <p className="text-[0.875rem] leading-5 text-ink-2">{week.total ? `new ${week.total === 1 ? "incident" : "incidents"} in the log` : "Nothing new logged this week"}</p>
-      {mine !== null && mine > 0 && (
-        <p className="mt-1 text-[0.875rem] leading-5 font-bold text-ink" data-slot="week-mine">
-          {mine === 1 ? "1 of them names" : `${mine} of them name`} something you use
-        </p>
-      )}
-      {top.length > 0 && (
-        <ul className="mt-auto flex flex-col gap-1 pt-3 text-[0.8125rem] leading-[1.125rem] text-ink-2 max-sm:hidden" aria-label="Where, most first">
-          {top.map((p) => (
-            <li key={p.name} className="flex justify-between gap-2">
-              <span className="truncate">{p.name}</span>
-              <span className="text-ink-3 tabular">{p.count}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-/* ══ Right: Continue, or what most people did ═════════════════════ */
-function RightWidget({ started, feed, since, csrf, onOpen }: { started: string[]; feed: FeedItem[]; since: number; csrf: string | null; onOpen: (id: string) => void }) {
-  const first = useIncidentSteps(started[0] ?? null);
-  const { ticks } = useTicks(started[0] ?? null, first?.steps?.done ?? null, csrf);
-  const total = first?.steps?.steps.length ?? 0;
-  const left = total - (first?.steps?.steps.filter((s) => ticks.includes(s.id)).length ?? 0);
-
-  if (started.length && first && left > 0)
-    return (
-      <section aria-labelledby="right-title" className={cn(widget, "h-full")} data-slot="right-box" data-kind="continue">
-        <h2 id="right-title" className={widgetTitle}>
-          Continue
-        </h2>
-        <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink">{titleOf(first.item).text}</p>
-        <p className="mt-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="steps-left">
-          {left} of {total} {total === 1 ? "step" : "steps"} left
-        </p>
-        <button type="button" onClick={() => onOpen(first.item.id)} className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[0.875rem] font-bold text-background active:scale-[0.98]" data-slot="continue">
-          Continue
-          <ArrowRight aria-hidden className="size-4" />
-        </button>
-      </section>
-    );
-
-  const week = feed.filter((i) => Date.parse(i.publishedAt) >= since);
-  const pool = week.length ? week : feed;
-  const top = (f: (i: FeedItem) => number) => [...pool].sort((a, b) => f(b) - f(a))[0];
-  const done = top((i) => i.reactions?.done ?? 0);
-  const read = top((i) => i.views ?? 0);
-  const lead = pickLead(feed, []);
-  const pick =
-    done && (done.reactions?.done ?? 0) > 0
-      ? { item: done, title: "Most done this week", n: done.reactions!.done, words: (n: number) => (n === 1 ? "person did this" : "people did this") }
-      : read && (read.views ?? 0) > 0
-        ? { item: read, title: "Most read this week", n: read.views ?? 0, words: (n: number) => (n === 1 ? "read" : "reads") }
-        : lead
-          ? { item: lead, title: "Newest to act on", n: 0, words: () => "" }
-          : null;
-  if (!pick) return <section aria-label="Most done this week" className={cn(widget, "h-full")} data-slot="right-box" />;
-  return (
-    <section aria-labelledby="right-title" className={cn(widget, "h-full")} data-slot="right-box" data-kind={pick.title}>
-      <h2 id="right-title" className={widgetTitle}>
-        {pick.title}
-      </h2>
-      <div className="mt-2 flex items-start gap-2.5">
-        {pick.item.logo && <CompanyAvatar organization={pick.item.logo.title} logo={pick.item.logo} size="sm" />}
-        <Link href={`/events/${pick.item.id}`} className="line-clamp-3 text-[0.9375rem] leading-[1.3125rem] font-bold text-ink hover:underline">
-          {titleOf(pick.item).text}
-        </Link>
-      </div>
-      {pick.n > 0 && (
-        <p className="mt-1.5 text-[0.8125rem] leading-[1.125rem] text-ink-3">
-          <span className="font-bold text-ink">
-            <RollingNumber value={pick.n} />
-          </span>{" "}
-          {pick.words(pick.n)}
-        </p>
-      )}
-      <div className="mt-auto pt-3">
-        <ActionButton item={pick.item} className="w-full" />
-      </div>
-    </section>
-  );
-}
-
-/* ══ Middle: You ══════════════════════════════════════════════════ */
-type BoardRow = { name: string; level: VerdictLevel | null; logo: Logo | null; href: string | null; handled: boolean };
-
-function VerdictMark({ level }: { level: VerdictLevel | null }) {
-  if (!level) return null;
-  const v = VERDICT[level];
-  const Icon = v.icon;
-  const unknown = level === "not_enough_known";
-  return (
-    <span
-      className={cn("verdict absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-[6px] ring-2 ring-(--c-raised)", unknown ? "border border-dashed border-ink-3 bg-raised text-ink-3" : "verdict-mark text-background")}
-      data-level={level}
-      title={v.label}
-    >
-      <Icon aria-hidden className="size-[11px]" strokeWidth={2.75} />
-    </span>
-  );
-}
-
-const SHOWN = 8;
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
-
-type YouProps = {
-  ready: boolean;
-  picking: boolean;
-  board: BoardRow[];
-  loading: boolean;
-  catalog: PickerName[];
-  has: (name: string) => boolean;
-  toggle: (entry: { name: string; key?: string | null }) => void;
-  onPick: () => void;
-  onDone: () => void;
-  signedIn: HomeSignedIn | null;
-  error: string | null;
-  open: number;
-  lead: LeadSteps | null;
-  leadItem: FeedItem | null;
-  onFinished: (item: FeedItem) => void;
-  onTick: () => void;
-  names: string[];
-};
-
-function YouWidget(p: YouProps) {
-  const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const offered = useMemo(
-    () => (q ? p.catalog.filter((c) => c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q))) : p.catalog.filter((c) => c.logo)).slice(0, SHOWN),
-    [p.catalog, q],
-  );
-  const known = q && p.catalog.some((c) => c.name.toLowerCase() === q || c.aliases.some((a) => a.toLowerCase() === q));
-  const add = () => {
-    if (p.signedIn) p.toggle({ name: query.trim() });
-    else watch(query.trim());
-    setQuery("");
-  };
-  const [hello, setHello] = useState<string | null>(null);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- the reader's own clock
-  useEffect(() => setHello(greeting()), []);
-
-  const top = p.picking ? (
-    <>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="you-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
-          What do you use?
-        </h2>
-        {p.board.length > 0 && (
-          <button type="button" onClick={p.onDone} className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[0.875rem] font-bold text-background" data-slot="picker-done">
-            Done · {p.board.length}
-          </button>
-        )}
-      </div>
-      <p className="mt-0.5 text-[0.875rem] leading-5 text-ink-3">Tap the apps, shops and banks you use. {p.signedIn ? "Kept on your account." : "Kept in this browser, no account needed."}</p>
-      <label className="mt-3 flex h-10 items-center gap-2 rounded-full border border-rule bg-background pr-1 pl-3.5 focus-within:border-ink">
-        <Search aria-hidden className="size-4 flex-none text-ink-3" strokeWidth={1.75} />
-        <span className="sr-only">Find a company or app</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && q && !known) {
-              e.preventDefault();
-              add();
-            }
-          }}
-          placeholder="Search, or type a name"
-          maxLength={100}
-          className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-ink-3"
-        />
-        {q && (
-          <button type="button" onClick={() => setQuery("")} aria-label="Clear the search" className="grid size-8 place-items-center rounded-full text-ink-3 hover:text-ink">
-            <X aria-hidden className="size-4" />
-          </button>
-        )}
-      </label>
-      <ul className="mt-3 grid grid-cols-4 gap-1 sm:grid-cols-8" aria-label="Companies and apps">
-        {offered.map((c) => {
-          const on = p.has(c.name);
-          const row = p.board.find((r) => same(r.name, c.name));
-          return (
-            <li key={c.key}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => p.toggle({ name: c.name, key: c.catalogKey })}
-                className={cn("relative flex w-full min-w-0 flex-col items-center gap-1.5 rounded-[12px] border px-1 py-2.5 transition-colors duration-(--motion-fast)", on ? "border-ink" : "border-transparent hover:bg-[color-mix(in_srgb,var(--c-ink)_5%,transparent)]")}
-                data-slot="pick"
-              >
-                <span className="relative">
-                  <CompanyAvatar organization={c.name} logo={c.logo} />
-                  {on && <VerdictMark level={row?.level ?? null} />}
-                </span>
-                <span className="line-clamp-1 w-full text-center text-[0.75rem] leading-4 text-ink-2">{c.name}</span>
-              </button>
-            </li>
-          );
-        })}
+      {/* the strip runs off the window's right edge, like film */}
+      <ul ref={list} className="strip strip-in -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pt-3 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-pl-0 lg:px-0 lg:pr-12" aria-label={title}>
+        {children}
       </ul>
-      {q && !known && (
-        <button type="button" onClick={add} className="mt-2 inline-flex items-center gap-1.5 self-start text-[0.8125rem] leading-5 font-medium text-ink underline decoration-rule underline-offset-4" data-slot="add-typed">
-          <Plus aria-hidden className="size-3.5" />
-          Add &ldquo;{query.trim()}&rdquo;
-        </button>
-      )}
-    </>
-  ) : (
-    <>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="you-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink" data-slot="greeting">
-          {hello ?? "Your services"}
-        </h2>
-        <button type="button" onClick={p.onPick} className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
-          Change
-        </button>
-      </div>
-      <ul className="mt-3 grid grid-cols-4 gap-1 sm:grid-cols-8" aria-label="Your services">
-        {p.board.slice(0, SHOWN).map((row) => (
-          <li key={row.name}>
-            <ServiceTile row={row} />
-          </li>
-        ))}
-      </ul>
-      {p.board.length > SHOWN && (
-        <Link href="/my-services" className="mt-1 self-start text-[0.8125rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
-          All {p.board.length}
-        </Link>
-      )}
-    </>
-  );
-
-  return (
-    <section aria-labelledby="you-title" className={cn(widget, "h-full")} data-slot="you-box" data-mode={p.picking ? "picker" : "board"}>
-      {top}
-      <div className="mt-auto border-t border-rule pt-4" data-slot="you-next">
-        <NextStep {...p} />
-      </div>
-      <p role="status" className="mt-2 text-[0.8125rem] leading-5 text-red-ink empty:hidden">
-        {p.error ?? ""}
-      </p>
     </section>
-  );
-}
-
-function ServiceTile({ row }: { row: BoardRow }) {
-  const label = `${row.name}: ${row.level ? VERDICT[row.level].label : "no reports in our log"}${row.handled ? ", handled" : ""}`;
-  const inner = (
-    <>
-      <span className="relative">
-        <CompanyAvatar organization={row.name} logo={row.logo} />
-        <VerdictMark level={row.level} />
-      </span>
-      <span className="line-clamp-1 w-full text-center text-[0.75rem] leading-4 text-ink-2">{row.name}</span>
-      {row.handled && <HandledStamp />}
-    </>
-  );
-  const cls = "hst-tile relative flex min-w-0 flex-col items-center gap-1.5 rounded-[12px] px-1 py-2.5 transition-colors duration-(--motion-fast)";
-  return row.href ? (
-    <Link href={row.href} aria-label={label} className={cn(cls, "hover:bg-[color-mix(in_srgb,var(--c-ink)_5%,transparent)]")} data-slot="service" data-level={row.level ?? "none"} data-handled={row.handled || undefined}>
-      {inner}
-    </Link>
-  ) : (
-    <span aria-label={label} role="img" className={cls} data-slot="service" data-level={row.level ?? "none"}>
-      {inner}
-    </span>
-  );
-}
-
-/** The one open step for the reader, ticked in place. */
-function NextStep(p: YouProps) {
-  const id = p.lead?.id ?? null;
-  const { ticks, set, error } = useTicks(id, p.lead?.done ?? null, p.signedIn?.csrf ?? null);
-  const quiet = "flex items-center gap-3 text-[0.9375rem] leading-[1.375rem] text-ink-2";
-  const ghost = <span aria-hidden className="size-10 flex-none rounded-[12px] border-[1.5px] border-dashed border-rule" />;
-  if (!p.names.length)
-    return (
-      <p className={quiet} data-slot="next-empty">
-        {ghost}
-        Pick two or three. Your next step and what is open for you fill in here.
-      </p>
-    );
-  if (p.loading)
-    return (
-      <p className={quiet} data-slot="next-empty">
-        {ghost}
-        Checking our log…
-      </p>
-    );
-  if (!p.lead || !p.leadItem)
-    return (
-      <p className={quiet} data-slot="next-empty">
-        {ghost}
-        No open steps on incidents that name your services.
-      </p>
-    );
-  const steps = p.lead.steps;
-  const nextIndex = steps.findIndex((s) => !ticks.includes(s.id));
-  const step = nextIndex >= 0 ? steps[nextIndex] : null;
-  const leadItem = p.leadItem;
-  return (
-    <div data-slot="next-box">
-      <p className="flex items-baseline justify-between gap-3 text-[0.8125rem] leading-[1.125rem] text-ink-3">
-        <span>
-          <span className="font-bold text-ink">Open for you: {p.open}</span> · next step
-        </span>
-        <span className="tabular">{step ? `${nextIndex + 1} of ${steps.length}` : `${steps.length} of ${steps.length}`}</span>
-      </p>
-      {step ? (
-        <div key={step.id} className="next-step mt-2 flex items-start gap-3" data-slot="next-step">
-          <CheckKey
-            checked={false}
-            label={`Done: ${step.title}`}
-            onChange={async (on) => {
-              const after = await set(step.id, on);
-              p.onTick();
-              if (steps.every((s) => after.includes(s.id))) p.onFinished(leadItem);
-            }}
-          />
-          <div className="min-w-0">
-            <p className="text-[1.1875rem] leading-[1.5rem] font-bold text-ink">{step.title}</p>
-            <p className="mt-0.5 line-clamp-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="next-incident">
-              {step.effort}
-              {step.doneBy > 0 && ` · ${count(step.doneBy)} ${step.doneBy === 1 ? "person has" : "people have"} done this`}
-              {" · "}
-              <Link href={`/events/${leadItem.id}`} className="hover:text-ink hover:underline">
-                {titleOf(leadItem).text}
-              </Link>
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="next-step mt-2 flex items-center gap-3" data-slot="next-step">
-          <CheckKey checked onChange={() => void set(steps.at(-1)!.id, false)} label="Every step is done. Untick the last one" />
-          <p className="text-[1.0625rem] leading-6 font-bold text-ink">Every step is done.</p>
-        </div>
-      )}
-      {error && (
-        <p role="status" className="mt-2 text-[0.8125rem] leading-5 text-red-ink">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

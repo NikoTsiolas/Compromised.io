@@ -1,6 +1,7 @@
-// Browser seam: the Home prototype, round 2 (2026-12-03, claude/home-experience). Three widgets
-// (This week with the globe, You in the middle, Continue or what most people did), one featured
-// incident with one button, then sideways rows of tiles, each with exactly one action. Seeded as
+// Browser seam: Home, rebuilt as a screening room (2026-12-03, claude/home-rebuild). Three
+// instruments with no boxes (the globe, the reader's own area in the middle, this week's count),
+// one featured incident with a real picture and one button, sideways rows of picture posters
+// each with exactly one action, a fix board for picture-less updates, then the feed. Seeded as
 // feed.spec.ts: the real 1Password story has a verdict for its customers and general guidance.
 import { expect, offline, test, type Page } from "./test";
 
@@ -28,7 +29,7 @@ test("a first visit: the middle widget is the picker, and the rest fills in as l
   await expect(you.getByRole("heading", { level: 2 })).toHaveText("What do you use?");
   await expect(page.locator("[data-slot=next-empty]")).toContainText("Pick two or three");
   await expect(page.locator("[data-slot=week-box]")).toContainText("This week");
-  await expect(page.locator("[data-slot=right-box]")).not.toBeEmpty();
+  await expect(page.locator("[data-slot=globe-box]")).toBeVisible();
   await expect(page.locator("[data-slot=hero]")).toBeVisible();
 
   await pick(page, "1Password");
@@ -94,14 +95,17 @@ test("the next step is ticked in place, and when all are done the service is sta
   await expect(page.locator("[data-slot=you-box]")).toContainText("Every step is done.");
 });
 
-test("every tile has one action; a tile's steps open in a sheet, and finishing them stamps it", async ({ page }) => {
+// every post on Home that opens an incident: posters, feed cards and picture-less feed rows
+const POSTS = "[data-slot=story-tile], [data-slot=feed-card], [data-slot=feed-row]";
+
+test("every post has one action; its steps open in a sheet, and finishing them stamps it", async ({ page }) => {
   await page.goto("/");
-  const tiles = page.locator("[data-slot=story-tile]");
+  const tiles = page.locator(POSTS);
   await expect(tiles.first()).toBeVisible();
   for (const tile of await tiles.all()) await expect(tile.locator("[data-slot=action]")).toHaveCount(1);
 
-  // no incident twice in the rows, nor the featured one again
-  const ids = await page.locator("[data-slot=row] [data-slot=story-tile] h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  // no incident twice on the page, nor the featured one again
+  const ids = await page.locator(`:is(${POSTS}) h3 a`).evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids).not.toContain(await page.locator("[data-slot=hero] h2 a").getAttribute("href"));
 
@@ -132,7 +136,7 @@ test("every tile has one action; a tile's steps open in a sheet, and finishing t
 test("Share opens the incident's share card, which carries nothing about the reader's services", async ({ page }) => {
   await seed(page, ["1Password", "Acme Payroll"]);
   await page.goto("/");
-  await page.locator("[data-slot=story-tile] [data-slot=share]").first().click();
+  await page.locator("main [data-slot=share]").first().click();
   const sheet = page.locator("[data-slot=share-sheet]");
   const image = sheet.locator("[data-slot=share-card]");
   await expect(image).toHaveAttribute("src", /^\/share-card\/\d+$/);
@@ -144,7 +148,7 @@ test("Share opens the incident's share card, which carries nothing about the rea
   expect((await page.request.get("/api/incident-steps/not-a-number")).status()).toBe(404);
 });
 
-test("below the rows, one column of cards: source, verdict and the one action over the picture, the headline on a solid band, a row of actions", async ({ page }) => {
+test("below the rows, one column of cards: source and the one action over the held-dark picture, the company and headline on it, a row of actions", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const feed = page.locator("[data-slot=feed]");
@@ -152,9 +156,14 @@ test("below the rows, one column of cards: source, verdict and the one action ov
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator("[data-slot=feed-source]")).not.toBeEmpty();
   await expect(card.locator("[data-slot=action]")).toHaveCount(1);
-  // the band under the headline is near-opaque ink, so white words read over any picture
-  const band = await card.locator("h3").evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
-  expect(Number(band.match(/[\d.]+(?=\))/)?.[0])).toBeGreaterThanOrEqual(0.85);
+  // the picture is held dark at rest, so the white words read on it with no band or scrim
+  await expect(card.locator(".dim")).toHaveCount(1);
+  const rule = await page.evaluate(() => {
+    for (const sheet of Array.from(document.styleSheets))
+      for (const r of Array.from(sheet.cssRules)) if (r instanceof CSSStyleRule && r.selectorText === ".dim img") return r.style.filter;
+    return "";
+  });
+  expect(Number(rule.match(/brightness\(([\d.]+)\)/)?.[1])).toBeLessThanOrEqual(0.6);
   await expect(card.locator("[data-slot=comments-slot]")).toHaveAttribute("aria-disabled", "true");
   const done = card.locator("[data-slot=mark-done]");
   await done.click();
@@ -214,4 +223,46 @@ test("the globe turns slowly otherwise, the only thing on the page that loops", 
 test("the Home before the prototype stays reachable while the owner compares", async ({ page }) => {
   await page.goto("/home-classic");
   await expect(page.locator("[data-slot=first-visit]")).toBeVisible();
+});
+
+test("the rows hold only incidents with a real picture, and no grey placeholder or letter disc is drawn anywhere on Home", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("[data-slot=hero]")).toBeVisible();
+  // the seeded log has three incidents with a picture: one is featured, and two are too few for a
+  // row, so they go on in the column below as picture cards; nothing picture-less is a poster
+  const media = await page.locator("[data-slot=story-tile] .post-pic").evaluateAll((els) => els.map((el) => el.getAttribute("data-media")));
+  expect(media.every((m) => m === "photo")).toBe(true);
+  for (const row of await page.locator("[data-slot=row]").all()) expect(await row.locator("[data-slot=story-tile]").count()).toBeGreaterThanOrEqual(1);
+  // a picture card is drawn only for an incident with a publisher's picture (the suite blocks
+  // outside hosts, so here the picture itself never arrives)
+  await expect(page.locator("[data-slot=feed-card]").first()).toBeAttached();
+  await expect(page.locator("main [data-avatar=lettermark]")).toHaveCount(0);
+  // a picture-less incident is a typographic row, led by what it is about
+  const row = page.locator("[data-slot=feed-row], [data-slot=fix-row]").first();
+  await expect(row).toBeVisible();
+  await expect(row.locator("img, svg").first()).toBeAttached();
+});
+
+test("on a first visit the featured incident is about customers' data, not a developer tool", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator("[data-slot=hero]");
+  await expect(hero).toBeVisible();
+  await expect(hero.locator("h2")).toContainText(/breach|data|customer/i);
+});
+
+test("the fix board: marking an update done strikes it, stamps it and counts it", async ({ page }) => {
+  await page.goto("/");
+  const board = page.locator("[data-slot=fix-board]");
+  test.skip((await board.count()) === 0, "the seeded log has no picture-less update this run");
+  const first = board.locator("[data-slot=fix-row]").first();
+  await expect(first).toBeVisible();
+  await first.scrollIntoViewIfNeeded();
+  const counted = board.locator("[data-slot=fix-count]");
+  await expect(counted).toHaveAttribute("data-done", "0");
+  await first.locator("[data-slot=mark-done]").click();
+  await expect(first).toHaveAttribute("data-handled");
+  await expect(first.locator("[data-slot=handled-stamp]")).toHaveText("Handled");
+  await expect(counted).toHaveAttribute("data-done", "1");
+  await expect(counted.locator(".sr-only")).toHaveText("1");
 });

@@ -1,86 +1,132 @@
 "use client";
-// A story tile in Home's rows and the hero's action (the Home prototype, round 2, 2026-12-03).
-// After Security Affairs' clarity (the owner prefers it to BleepingComputer): one picture at one
-// ratio, one coloured label on it, the headline, one meta line, and one filled button that is the
-// thing to do. The verdict's own hue is the only colour on a tile besides the picture, as a solid
-// fill (never a tint). Everything else (the publisher's headline, responses, comments) is in the
-// sheet the button opens.
-import { Check, Share2, ThumbsUp } from "lucide-react";
+// Home's pictures with words on them (the home rebuild, 2026-12-03): the featured incident and the
+// posters in the sideways rows. After the owner's references for the vibe, not the look: the
+// "Open" app's one large picture with a short title and one button, and a streaming home's rows
+// of posters (Netflix web on Mobbin: the picture is the poster, the title sits on it). Each names
+// what it is about first (the company or product), then the plain headline, then one action.
+// Pictures are held dark at rest so the white words read without a scrim (`.dim` in globals.css)
+// and light up under the pointer; Home only draws these for incidents with a real picture.
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { Check, Share2 } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
 import { useAct, verbFor } from "@/components/experience/act";
-import { RollingNumber } from "@/components/experience/rolling-number";
 import { CompanyAvatar } from "@/components/feed/company-avatar";
 import { ItemDate } from "@/components/feed/item-date";
 import { PostPicture } from "@/components/posts/post-picture";
 import type { VerdictLevel } from "@/lib/api";
 import type { FeedItem } from "@/lib/feed";
 import { VERDICT } from "@/lib/incident";
-import { photoOf, plainKind } from "@/lib/post";
+import { plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
-/** The site's own plain words for a post when it has them (AI ones labelled), else the headline. */
+/** The site's own plain words for a post when it has them, else the publisher's headline. */
 export function titleOf(item: FeedItem): { text: string; ai: boolean } {
   if (item.release) return { text: item.release.summary, ai: false };
   if (item.plainSummary) return { text: item.plainSummary, ai: false };
   return { text: item.headline, ai: false };
 }
 
-/** A verdict as a small chip, told apart by shape, icon, label and weight, never by hue alone
- * (the owner's colour scheme, 2026-12-03): Act now filled #950101 with white words; Worth
- * checking outlined in the same red; No action needed outlined in ink; Not enough known yet
- * dashed grey. On a picture each sits on the page's own ground, so it reads over any photo. */
-const CHIP: Record<VerdictLevel, string> = {
-  act_now: "bg-(--c-action) text-white font-bold",
-  worth_checking: "bg-raised text-(--c-verdict-check) font-bold shadow-[inset_0_0_0_1.5px_var(--c-verdict-check)]",
-  no_action: "bg-raised text-ink font-medium shadow-[inset_0_0_0_1.5px_var(--c-ink)]",
-  not_enough_known: "bg-raised text-ink-2 font-medium border border-dashed border-ink-3",
-};
+/** What a post is about, said first: the organisation hit, else the product or its maker. */
+export function aboutOf(item: FeedItem): string {
+  return item.victims?.[0]?.name ?? item.organization ?? item.products?.[0] ?? item.vendor ?? item.publisher;
+}
 
-export function Chip({ level, className }: { level: VerdictLevel; className?: string }) {
+/** The line above a headline: what the post is about, unless the headline already opens with
+ * it, when it says what kind of incident it is instead (never the same name twice). */
+export function aboutLine(item: FeedItem, headline: string): string {
+  const about = aboutOf(item);
+  if (item.because?.[0]) return `You use ${item.because[0].name}`;
+  if (headline.toLowerCase().startsWith(about.toLowerCase())) return plainKind(item.eventType ?? null) ?? item.publisher;
+  return about;
+}
+
+/** A headline split into words that rise one after another on the first paint (after the Bencho
+ * "Text rise" block, MIT: its word-at-a-time rise; done in CSS so the words are there before
+ * any script runs, and simply there under reduced motion). */
+export function Words({ text }: { text: string }) {
+  return (
+    <span className="words">
+      {text.split(/\s+/).map((w, i) => (
+        <span key={i} style={{ ["--w" as string]: i }}>
+          {w}
+          {" "}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** A verdict as a word with its icon and, when it asks something of customers, a small solid
+ * red square: told apart by icon, word and weight, never by hue alone, and never a filled box. */
+export function VerdictWord({ level, onPicture = false, className }: { level: VerdictLevel; onPicture?: boolean; className?: string }) {
   const v = VERDICT[level];
   const Icon = v.icon;
+  const asks = level === "act_now" || level === "worth_checking";
   return (
-    <span className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[0.75rem] leading-4", CHIP[level], className)} data-slot="verdict-chip" data-level={level}>
-      <Icon aria-hidden className="size-3.5" strokeWidth={2.5} />
+    <span
+      className={cn(
+        "label inline-flex items-center gap-1.5 text-[0.8125rem] leading-4",
+        onPicture ? "text-white" : "text-ink",
+        level === "act_now" ? "font-bold" : level === "not_enough_known" ? (onPicture ? "text-white/80" : "text-ink-2") : "",
+        className,
+      )}
+      data-slot="verdict-chip"
+      data-level={level}
+    >
+      {asks ? <span aria-hidden className={cn("size-2 flex-none", level === "act_now" ? "bg-(--c-red)" : "border-[1.5px] border-(--c-red)")} /> : <Icon aria-hidden className="size-3.5" strokeWidth={2.5} />}
       {v.label}
     </span>
   );
 }
 
+/** Kept for the pages that still import the chip by its old name. */
+export const Chip = VerdictWord;
+
 /** The one thing to do with a post: a filled #950101 button when the incident asks something of
- * customers, a black one otherwise; done is a black tick (white in the dark), never a hue. */
-export function ActionButton({ item, size = "md", className }: { item: FeedItem; size?: "md" | "lg"; className?: string }) {
+ * customers, a plain ink one otherwise; done is an outline with a tick, never a hue. */
+export function ActionButton({ item, size = "md", onPicture = false, className }: { item: FeedItem; size?: "md" | "lg"; onPicture?: boolean; className?: string }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
   const verb = verbFor(item, act.followed(item));
   const asks = item.verdict?.level === "act_now" || item.verdict?.level === "worth_checking";
   const base = cn(
-    "act-btn inline-flex min-w-0 items-center justify-center gap-2 rounded-full font-bold transition-[scale,background-color] duration-(--motion-fast) active:scale-[0.98]",
-    size === "lg" ? "h-12 px-6 text-[0.9375rem]" : "h-10 px-4 text-[0.875rem]",
+    "act-btn relative z-[1] inline-flex min-w-0 items-center justify-center gap-2 rounded-full font-bold transition-[scale,background-color,color] duration-(--motion-fast) active:scale-[0.96] active:bg-[#3d0000]",
+    size === "lg" ? "h-14 px-7 text-[1rem]" : "h-10 px-4 text-[0.875rem]",
     className,
   );
   if (done)
     return (
-      <button type="button" onClick={() => act.run(item)} className={cn(base, "border-[1.5px] border-ink bg-raised text-ink")} data-slot="action" data-done="">
+      <button
+        type="button"
+        onClick={() => act.run(item)}
+        className={cn(base, onPicture ? "border-[1.5px] border-white text-white" : "border-[1.5px] border-ink text-ink")}
+        data-slot="action"
+        data-done=""
+      >
         <Check aria-hidden className="size-4" strokeWidth={2.75} />
         Done
       </button>
     );
   if (verb.kind === "read")
     return (
-      <Link href={`/events/${item.id}`} className={cn(base, "bg-ink text-background")} data-slot="action">
+      <Link href={`/events/${item.id}`} className={cn(base, onPicture ? "bg-white text-black" : "bg-ink text-background")} data-slot="action">
         <verb.Icon aria-hidden className="size-4" strokeWidth={2.25} />
         {verb.label}
       </Link>
     );
   const label = verb.kind === "steps" && verb.label !== "Update now" && item.firstStep && size === "lg" ? item.firstStep : verb.label;
+  const following = verb.label === "Following";
   return (
     <button
       type="button"
       onClick={() => act.run(item)}
-      className={cn(base, verb.label === "Following" ? "border border-rule bg-raised text-ink" : asks ? "bg-(--c-action) text-white" : "bg-ink text-background")}
+      className={cn(
+        base,
+        following ? (onPicture ? "border-[1.5px] border-white/70 text-white" : "border-[1.5px] border-rule text-ink") : asks ? "bg-(--c-action) text-white" : onPicture ? "bg-white text-black" : "bg-ink text-background",
+      )}
       data-slot="action"
       data-verb={verb.kind}
     >
@@ -90,92 +136,90 @@ export function ActionButton({ item, size = "md", className }: { item: FeedItem;
   );
 }
 
-export function StoryTile({ item }: { item: FeedItem }) {
+/** A poster in a sideways row: the picture fills it with no border, the company and the headline
+ * sit on it, and the one action slides in under the pointer or on focus (always there on touch).
+ * The whole poster opens the incident, its picture carrying on into the incident page. */
+export function Poster({ item }: { item: FeedItem }) {
   const act = useAct();
   const done = act.handled.includes(item.id);
   const title = titleOf(item);
-  const because = item.because?.[0];
-  const useful = item.reactions?.useful ?? 0;
-  const id = `tile-${item.id}-headline`;
+  const id = `poster-${item.id}-headline`;
   return (
-    <article aria-labelledby={id} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-rule bg-raised" data-slot="story-tile" data-handled={done || undefined}>
-      <div className={cn("hst-tile relative", done && "opacity-80")} data-handled={done || undefined}>
-        <PostPicture item={item} className="aspect-[4/3] rounded-none" />
-        {item.verdict && <Chip level={item.verdict.level} className="absolute top-3 left-3" />}
-        {item.logo && photoOf(item) && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
-            <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" />
+    <article aria-labelledby={id} className="poster group relative flex h-full flex-col" data-slot="story-tile" data-handled={done || undefined}>
+      <div className="hst-tile dim relative aspect-[4/5] overflow-hidden rounded-[6px] bg-pic" data-handled={done || undefined}>
+        <PostPicture item={item} morph cover className="absolute inset-0 h-full rounded-none" />
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-4">
+          {item.verdict ? <VerdictWord level={item.verdict.level} onPicture /> : <span />}
+          <span className="text-[0.75rem] leading-4 text-white/75 tabular">
+            <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
           </span>
-        )}
-        {done && <HandledStamp />}
-      </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <h3 id={id} className="line-clamp-3 text-[1.0625rem] leading-[1.4375rem] font-bold tracking-[-0.01em] text-ink">
-          <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-            {title.text}
-          </Link>
-        </h3>
-        <p className="line-clamp-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="tile-meta">
-          {because ? (
-            <span className="font-medium text-ink-2">You use {because.name}</span>
-          ) : (
-            <>
-              {plainKind(item.eventType ?? null) ?? item.publisher} · <ItemDate iso={item.publishedAt} listed={item.dateKind === "listed"} />
-            </>
-          )}
-        </p>
-        <div className="mt-auto flex items-center gap-1 pt-3">
-          <ActionButton item={item} className="flex-1" />
-          <button type="button" onClick={() => act.share(item)} aria-label="Share" title="Share" className="grid size-10 flex-none place-items-center rounded-full text-ink-2 hover:bg-[color-mix(in_srgb,var(--c-ink)_6%,transparent)] hover:text-ink" data-slot="share">
-            <Share2 aria-hidden className="size-[18px]" strokeWidth={1.75} />
-          </button>
-          {useful > 0 && (
-            <span className="inline-flex h-10 flex-none items-center gap-1 px-1.5 text-[0.8125rem] text-ink-3" title="Marked useful" data-slot="useful-count">
-              <ThumbsUp aria-hidden className="size-4" strokeWidth={1.75} />
-              <RollingNumber value={useful} />
-            </span>
-          )}
         </div>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4">
+          <p className="label flex items-center gap-2 text-[0.875rem] leading-5 text-white" data-slot="about">
+            {item.logo && <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" className="ring-1 ring-white/30" />}
+            <span className="truncate">{aboutLine(item, title.text)}</span>
+          </p>
+          <h3 id={id} className="display line-clamp-4 text-[1.5rem] leading-[1.08] text-balance text-white">
+            <Link href={`/events/${item.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline">
+              {title.text}
+            </Link>
+          </h3>
+          <div className="poster-act">
+            <div className="flex min-h-0 items-center gap-1 overflow-hidden px-0.5 pt-2 pb-0.5">
+            <ActionButton item={item} onPicture className="flex-1" />
+            <button
+              type="button"
+              onClick={() => act.share(item)}
+              aria-label="Share"
+              title="Share"
+              className="relative z-[1] grid size-10 flex-none place-items-center rounded-full text-white/85 hover:bg-white/15 hover:text-white"
+              data-slot="share"
+            >
+              <Share2 aria-hidden className="size-[18px]" strokeWidth={1.75} />
+            </button>
+            </div>
+          </div>
+        </div>
+        {done && <HandledStamp />}
       </div>
     </article>
   );
 }
 
-/** The one featured incident: its picture on the larger part, and beside it on the page's own
- * surface the plain headline, the verdict chip and one button (after the owner's "Open"
- * reference: one item, one action). The verdict's hue is a thin edge, the chip and the button,
- * never the ground (the owner, 2026-12-03: "do you seriously think this looks good. the orange?").
- * Home only features an incident that has a real picture. */
-export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
+/** The one featured incident, told large: its picture across the page (unmasking once on load,
+ * drifting a little as the page scrolls), the company it is about, a very large plain headline
+ * and one button that is the action. Never drawn without a real picture. */
+export function Featured({ item, note }: { item: FeedItem; note: string }) {
   const title = titleOf(item);
   const act = useAct();
   const done = act.handled.includes(item.id);
+  const ref = useRef<HTMLElement>(null);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], still ? ["0%", "0%"] : ["-6%", "6%"]);
   return (
-    <article aria-labelledby={`hero-${item.id}-headline`} className="grid overflow-hidden rounded-[22px] border border-rule bg-raised md:grid-cols-[7fr_5fr]" data-slot="hero">
-      <div className="hst-tile relative" data-handled={done || undefined}>
-        <PostPicture item={item} eager morph className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
+    <article ref={ref} aria-labelledby={`hero-${item.id}-headline`} className="relative isolate overflow-hidden rounded-[6px]" data-slot="hero">
+      <div className="unmask hst-tile dim dim-strong relative h-[min(68vh,600px)] min-h-[440px] overflow-hidden rounded-[6px] bg-pic max-sm:h-[560px]" data-handled={done || undefined}>
+        <motion.div style={{ y }} className="parallax absolute -inset-y-[8%] inset-x-0">
+          <PostPicture item={item} eager morph cover className="h-full rounded-none" />
+        </motion.div>
         {done && <HandledStamp />}
       </div>
-      <div className="verdict relative flex flex-col gap-3 p-6 sm:p-8" data-level={item.verdict?.level}>
-        {/* the verdict as an edge between picture and words */}
-        <span aria-hidden className="absolute top-0 left-0 h-[3px] w-full bg-(--verdict) md:h-full md:w-[3px]" />
-        <p className="text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3" data-slot="hero-note">
-          {note}
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 p-6 sm:p-10 lg:max-w-[min(64%,860px)] lg:p-12">
+        <p className="enter label flex flex-wrap items-center gap-x-3 gap-y-2 text-[1rem] leading-5 text-white" style={{ ["--i" as string]: 3 }} data-slot="hero-note">
+          {item.logo && <CompanyAvatar organization={item.logo.title} logo={item.logo} className="ring-1 ring-white/30" />}
+          <span className="text-[1.125rem] font-bold">{aboutOf(item)}</span>
+          <span className="text-white/70">{note}</span>
         </p>
-        {item.verdict && <Chip level={item.verdict.level} className="self-start" />}
-        <h2 id={`hero-${item.id}-headline`} className="line-clamp-4 text-[1.375rem] leading-[1.8125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[1.625rem] sm:leading-[2.125rem]">
-          <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
-            {title.text}
+        <h2 id={`hero-${item.id}-headline`} className="display text-[clamp(2.375rem,4.6vw,4.75rem)] leading-[0.95] text-balance text-white">
+          <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-2 hover:underline-offset-[0.12em]">
+            <Words text={title.text} />
           </Link>
         </h2>
-        {item.firstStep && (
-          <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
-            First step: <span className="font-bold text-ink">{item.firstStep}</span>
-          </p>
-        )}
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-          <ActionButton item={item} size="lg" />
-          <button type="button" onClick={() => act.share(item)} className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium text-ink-2 hover:bg-[color-mix(in_srgb,var(--c-ink)_6%,transparent)] hover:text-ink">
+        <div className="enter flex flex-wrap items-center gap-x-5 gap-y-3" style={{ ["--i" as string]: 8 }}>
+          <ActionButton item={item} size="lg" onPicture className="max-w-full" />
+          {item.verdict && <VerdictWord level={item.verdict.level} onPicture />}
+          <button type="button" onClick={() => act.share(item)} className="relative z-[1] inline-flex h-11 items-center gap-2 rounded-full px-3 text-[0.9375rem] font-medium text-white/85 hover:bg-white/15 hover:text-white" data-slot="share">
             <Share2 aria-hidden className="size-4" strokeWidth={1.75} />
             Share
           </button>

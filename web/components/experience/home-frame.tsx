@@ -1,14 +1,9 @@
-// Home's frame in the prototype of 2026-12-03 (branch claude/home-experience, not yet picked by
-// the owner). The owner pointed at the shadcn block `sidebar-08` as "really clean": an inset
-// sidebar on the desk, a thin top bar, a row of three boxes and one large area. This is that
-// layout drawn with this project's own tokens and parts, not the block's code: the sidebar is the
-// desk itself (no panel of its own), the content is one raised sheet inset from the window's
-// edges, and the bar across its top holds where you are and search. Fewer places show at once
-// than the site menu's twelve: four, with the themes and the rest folded under "More" (Hick's
-// law). Phones keep the site's bottom bar and its Menu sheet.
-//
-// Mobbin references: Expensify web Home (to-dos as widgets at the top of one sheet), Revolut web
-// Home (a row of panels on the page's ground under a thin bar), Contra web (one column of posts).
+// Home's frame (the home rebuild, 2026-12-03). The menu sits on the page's own ground at the left,
+// with no panel or inset sheet: Home is one black (or white) room, the content set straight on
+// it. The content runs to the window's right edge so the poster rows can bleed off it like film;
+// every other section keeps a right margin. Fewer places show at once than the site menu's
+// twelve: four, with the themes and the rest folded under "More" (Hick's law). Phones keep the
+// site's bottom bar and its Menu sheet.
 import { BookOpenText, ChartNoAxesColumn, ChevronRight, House, Info, ListChecks, Newspaper, Search, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -38,21 +33,21 @@ const MORE: { href: string; label: string; Icon: LucideIcon }[] = [
 
 const row = (on = false) =>
   cn(
-    "flex min-h-9 items-center gap-3 rounded-[10px] px-2.5 text-[0.9375rem] leading-5 transition-colors duration-(--motion-fast)",
-    on ? "bg-raised font-medium text-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--c-ink)_8%,transparent)]" : "text-ink-2 hover:bg-[color-mix(in_srgb,var(--c-ink)_5%,transparent)] hover:text-ink",
+    "relative flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] leading-5 transition-colors duration-(--motion-fast)",
+    on ? "font-bold text-ink [&>svg]:text-(--c-red)" : "text-ink-2 hover:text-ink",
   );
 
 export function HomeFrame({ status, children }: { status?: ReactNode; children: ReactNode }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]" data-slot="home-frame">
+    <div className="home-ground min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]" data-slot="home-frame">
       <a
         href="#main"
         className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-[0.9375rem] font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to the page
       </a>
-      <nav aria-label="Menu" className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-3 pt-5 pb-4 max-lg:hidden" data-slot="side-menu">
-        <Brand className="px-2.5" />
+      <nav aria-label="Menu" className="sticky top-0 flex h-dvh flex-col gap-8 overflow-y-auto pt-7 pb-5 pl-5 pr-2 max-lg:hidden" data-slot="side-menu">
+        <Brand className="px-3" />
         <ul className="flex flex-col gap-0.5">
           {MAIN.map(({ href, label, Icon, on }) => (
             <li key={href}>
@@ -98,12 +93,11 @@ export function HomeFrame({ status, children }: { status?: ReactNode; children: 
           </div>
         </div>
       </nav>
-      {/* the inset: one sheet on the desk, a few pixels in from the window's edges */}
-      <div className="sheet flex min-h-dvh min-w-0 flex-col rounded-none lg:m-2 lg:ml-0 lg:min-h-[calc(100dvh-16px)] lg:rounded-[18px] lg:shadow-[0_1px_3px_color-mix(in_srgb,var(--c-ink)_8%,transparent)]">
-        <header className="flex h-14 flex-none items-center justify-between gap-4 border-b border-rule px-4 sm:px-6 lg:px-8" data-slot="top-bar">
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <header className="flex h-16 flex-none items-center justify-between gap-4 px-5 sm:px-8 lg:pt-4 lg:pr-12 lg:pl-12" data-slot="top-bar">
           <div className="flex min-w-0 items-center gap-3">
             <Brand className="lg:hidden" />
-            <p className="text-[0.9375rem] leading-5 font-medium text-ink max-lg:sr-only">Home</p>
+            <h1 className="sr-only">Home</h1>
           </div>
           <div className="flex items-center gap-2">
             <div className="hidden md:block">
@@ -113,13 +107,13 @@ export function HomeFrame({ status, children }: { status?: ReactNode; children: 
               href="/search"
               aria-label="Search"
               title="Search"
-              className="grid size-10 place-items-center rounded-full bg-raised text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink md:hidden"
+              className="grid size-10 place-items-center rounded-full text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink md:hidden"
             >
               <Search aria-hidden className="size-[18px]" strokeWidth={1.75} />
             </Link>
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1180px] flex-1 px-4 pt-5 pb-10 outline-none sm:px-6 lg:px-8 lg:pt-7">
+        <main id="main" tabIndex={-1} className="w-full max-w-[1680px] flex-1 overflow-x-clip px-5 pt-4 pb-16 outline-none sm:px-8 lg:pt-6 lg:pr-0 lg:pl-12">
           {children}
         </main>
         <SiteFooter status={status} />

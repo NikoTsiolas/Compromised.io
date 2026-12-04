@@ -6,8 +6,7 @@
 // light surface, else its name (or the kind of event) over a motif for that kind (#23, the owner,
 // 2026-12-02: never a blank box), so a photo and a mark never look like the same kind of thing. An attacker
 // claim never shows a photo (a tracker's images are leak-site screenshots).
-import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { LogoMark } from "@/components/feed/logo-mark";
 import { MediaMorph } from "@/components/feed/story-parts";
@@ -17,6 +16,13 @@ import { organisationInvolved, photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
 
+function onTheme(change: () => void) {
+  const observer = new MutationObserver(change);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+const pageIsDark = () => document.documentElement.classList.contains("dark");
+
 export function PostPicture({
   item,
   className,
@@ -25,6 +31,7 @@ export function PostPicture({
   size = "large",
   caption = false,
   whole = false,
+  cover = false,
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -39,9 +46,14 @@ export function PostPicture({
   /** Show a photo whole unless it nearly fits the frame already (the incident page's anchor: a
    * publisher's wide graphic, often a logo, is never cut mid-word there). */
   whole?: boolean;
+  /** Always fill the frame (Home's posters and featured picture, 2026-12-03: a 16:9 photo in a
+   * 4:5 poster is cropped, never letterboxed); only a picture far too small is shown whole. */
+  cover?: boolean;
 }) {
   const photo = photoOf(item);
-  const { resolvedTheme } = useTheme();
+  // which logo file suits the ground: read from the page itself (the server assumes the site's
+  // default, light), so the first render always matches the server's
+  const dark = useSyncExternalStore(onTheme, pageIsDark, () => false);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A publisher's picture too small for its frame (a logo graphic, a small banner) is shown whole
@@ -57,9 +69,9 @@ export function PostPicture({
     // Too small (under 60% of the frame's width), or a shape far from the frame's (over 1.5
     // times wider or taller, as a 500x200 logo is; a 16:9 or 1.91:1 photo is at most 1.43 off
     // any of our frames, so photos still cover).
-    const small = el.naturalWidth < box.clientWidth * 0.6;
+    const small = el.naturalWidth < box.clientWidth * (cover ? 0.35 : 0.6);
     const farShape = Math.abs(Math.log(own / frame)) > Math.log(whole ? 1.1 : 1.5);
-    setFit(small || farShape ? "contain" : "cover");
+    setFit(small || (farShape && !cover) ? "contain" : "cover");
   };
   // An image that settled before React attached its handlers never fires load or error again.
   useEffect(() => {
@@ -114,7 +126,7 @@ export function PostPicture({
             {/* the logo's dark version on the light theme's ground, its light version on the dark */}
             <LogoMark
               logo={logo}
-              use={resolvedTheme === "dark" ? "tile" : "surface"}
+              use={dark ? "tile" : "surface"}
               label={!showPhoto}
               className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
               imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}

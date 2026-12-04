@@ -5,55 +5,35 @@ primary_target: "app/page.tsx"
 related_targets: []
 ---
 
-# Home, the first page (`/`), and the site's shell
+# Home, the first page (`/`)
 
-Scope: the shell every page shares (a left menu, the lockup centred at the top, search) and the
-first page (issue #23, replacing the three-column incident log of #18/#19); the incident page,
-Everything, the themes and Trends share the shell and the first page's cards. Mode: Read (a reader
-comes to understand whether something they use was hit). Code-led: a Read surface; no comps.
-
-Audience and job: an ordinary person, a tech employee who is not security-savvy, and a security
-person who wants it digestible and shareable. Every post answers, in order: what happened, who
-is affected, how sure we are, what to do. Success: within seconds a reader sees the most serious
-recent incident, the latest ones beside it, and rows by theme, and can open one.
-
-Constraints: the owner's words, 2026-12-01: "more of a newsletter feed sort of thing", "beautiful
-posts, dynamic, modern, and using the whole screen", "the menu on the left hand side similar to
-how Perplexity has theirs", "the Compromised logo in the top middle", must not "look too much
-like Security Affairs". No globe, calendar or charts here (Trends). Helvetica Neue system stack,
-monospace only for times, counts and identifiers; red only for attacker claims and failures (a
-step darker on the warm ground); colour undecided (neutral ink, the teal count ramp on Trends
-only; the owner chooses from docs/design/checkpoint/palette-options.png; the warm ground is for
-sign-off screenshots only); no box where spacing can separate, one list treatment, two control
-styles (choice and command), no kicker above a heading, no caption repeating its heading, every
-widget with a one-line purpose; no glow, gradient wash, decorative dots or uppercase mono labels
-(the featured fade is a legibility shade only). The system is recorded in DESIGN.md.
+Scope: Home only (its frame, instruments, featured incident, poster rows, fix board and feed).
+Mode: Read leaning Experience (a reader browses, understands and acts). Code-led; no comps.
+Audience and job: ordinary people who are not security-savvy; see what touches what they use,
+how sure it is, and do the one thing. Constraints: CLAUDE.md colour scheme and bans; real data
+only; never tell a reader they are safe, exposed or compromised.
 
 ## Direction contract
 
-THESIS: A calm feed that answers four plain questions per incident, not a security news front
-page: one featured incident told large, the latest beside it, then rows by what a reader should
-do. It refuses the security-news default of a dense headline wall with category tags and tickers.
+THESIS: A screening room for incidents: on black, one picture at a time told large, each with
+the one thing to do. It refuses the default dashboard (equal outlined boxes, chip-title-pill
+cards, grey placeholders) and the security-news headline wall.
 
-OWN-WORLD: White (or warm) ground, ink #111111, one surface grey for the menu's ground and what is
-held; the owner's lockup centred. Pictures with 16px corners; the featured headline in white over
-the picture's lower third on a soft dark fade; small rows as a thumbnail plus two lines; cards as
-picture, kind, headline, one line, date, no frame. Words in ink, metadata in ink-3.
+OWN-WORLD: Black ground, white ink, untinted greys; #950101 filled action buttons, #FF0000 only
+as small marks; Archivo semi-condensed heavy display over held-dark publisher pictures with 6px
+corners; no boxes, hairlines only; counts in wide Archivo.
 
-STORY: The reader sees the featured incident and knows what happened, who it touches and how
-sure that is; scans Latest; follows a theme row (Affects services people use most, Update now,
-Being exploited); opens an incident and acts on it.
+STORY: The reader sees the globe, their own services (or picks them), this week's count; reads
+one featured incident and presses its one button; browses poster rows; clears the fix board;
+reads on in the column.
 
-FIRST VIEWPORT: Left menu 240px (Home, Everything, themes, My services, Trends, Terminology,
-About; Sign in at its foot). Top: the lockup centred, search at the right. Content: the featured
-incident (about 62% of the content width, 16:10) with its kind and headline over the picture's
-foot, its evidence line under it; Latest beside it as five thumbnail rows; a hairline; the first
-theme row's title, purpose line and previous/next. Phones: the lockup and search at top, the
-featured post full width, Latest, rows that swipe; a bottom bar.
+FIRST VIEWPORT: Left menu 232px on the ground. Top: globe 236px left, the reader's area centre
+(picker or services and next step, display heading 2.75rem), count right (5rem numeral). Below:
+the featured picture across the content, headline up to 4.75rem at its foot, one 56px button.
 
-FORM: Essos's blog composition in Perplexity Discover's shell; signature: theme rows that page by
-three with previous/next. seed: none (pinned): "we should have the menu on the left hand side
-similar to how Perplexity has theirs"; "the Compromised logo in the top middle"; the reference
-image's featured post, Latest list and rows of cards.
+FORM: Streaming home (featured, rows of posters) with a komoot feed below; signature: posters
+that lift and open their action while neighbours recede. seed: none (pinned): the lead's brief,
+"Themed sideways rows of posters … One featured incident … Header widgets as distinct
+instruments".
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

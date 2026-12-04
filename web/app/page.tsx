@@ -1,16 +1,16 @@
-// The first page, as the Home prototype of 2026-12-03 (branch claude/home-experience; not picked
-// by the owner yet). The frame after shadcn's sidebar-08 (components/experience/home-frame.tsx),
-// three widgets about the reader, one featured incident, then sideways rows of incidents by what to
-// do, each with one action (components/experience/). The Home
-// before it is kept at /home-classic; reverting this file's commit restores it here.
-// Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside <Suspense>.
+// The first page, rebuilt as a screening room (2026-12-03, branch claude/home-rebuild; not picked
+// by the owner yet): the globe, the reader's own area and this week's count on the ground, one
+// featured incident told large, sideways rows of picture posters, a fix board for picture-less
+// updates, then one column (components/experience/). The Home before the prototypes is kept at
+// /home-classic. Next.js 16 runs with cacheComponents, so the data-fetching parts sit inside
+// <Suspense>.
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { HomeSkeleton } from "@/components/bencho-pro/home-skeleton";
 import { HomeExperience, type HomeSignedIn } from "@/components/experience/home-experience";
 import { HomeFrame } from "@/components/experience/home-frame";
+import { HomeLoading } from "@/components/experience/home-loading";
 import { IngestionIndicator } from "@/components/ingestion-status";
 import type { PickerName } from "@/components/services/picker";
 import { accountApi, currentSession, type Account, type Service } from "@/lib/account";
@@ -36,7 +36,7 @@ export default function Home() {
         </Suspense>
       }
     >
-      <Suspense fallback={<HomeSkeleton />}>
+      <Suspense fallback={<HomeLoading />}>
         <FirstPage />
       </Suspense>
     </HomeFrame>

@@ -18,10 +18,10 @@ export function CompanyAvatar({
 }: {
   organization: string | null | undefined;
   logo: Logo | null | undefined;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }) {
-  const box = size === "sm" ? "size-[26px]" : "size-10";
+  const box = size === "sm" ? "size-[26px]" : size === "lg" ? "size-14" : "size-10";
   if (!organization) {
     return (
       <span
@@ -36,7 +36,7 @@ export function CompanyAvatar({
     );
   }
   const letter = (
-    <span className={cn("font-bold text-ink", size === "sm" ? "text-[0.6875rem] leading-none" : "text-[0.9375rem] leading-5")}>
+    <span className={cn("font-bold text-ink", size === "sm" ? "text-[0.6875rem] leading-none" : size === "lg" ? "text-[1.125rem] leading-6" : "text-[0.9375rem] leading-5")}>
       {lettermark(organization)}
     </span>
   );
@@ -56,7 +56,7 @@ export function CompanyAvatar({
           logo={logo}
           use="mark"
           label={false}
-          className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : "size-[18px]")}
+          className={cn("fill-current object-contain text-ink", size === "sm" ? "size-[13px]" : size === "lg" ? "size-[26px]" : "size-[18px]")}
           fallback={letter}
         />
       ) : (
