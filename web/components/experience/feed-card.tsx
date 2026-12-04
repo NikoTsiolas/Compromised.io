@@ -84,7 +84,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
   const act = useAct();
   const done = act.handled.includes(item.id);
   const title = titleOf(item);
-  const summary = summaryOf(item);
+  const summary = summaryOf(item, 85);
   const id = `feed-${item.id}-headline`;
   return (
     <article aria-labelledby={id} className="qz-story grid gap-[18px] lg:grid-cols-[minmax(0,1fr)_712px] lg:gap-14" data-slot={photoOf(item) ? "feed-card" : "feed-row"} data-handled={done || undefined}>

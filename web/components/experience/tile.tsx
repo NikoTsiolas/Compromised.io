@@ -38,7 +38,7 @@ export function aboutOf(item: FeedItem): string {
 /** The grey plain summary under a headline, when there is one different from the headline: on
  * Home one or two whole sentences (the lead's review, 2026-12-03), cut at a sentence's end, or at
  * a word's when even the first sentence runs long; never mid-word. */
-export function summaryOf(item: FeedItem, max = 150): string | null {
+export function summaryOf(item: FeedItem, max = 110): string | null {
   const what = answer(item).what?.text?.trim() ?? null;
   if (!what || what === titleOf(item).text) return null;
   const sentences = what.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((x) => x.trim()) ?? [what];
@@ -48,7 +48,7 @@ export function summaryOf(item: FeedItem, max = 150): string | null {
     else if (out.length + 1 + s.length <= max) out += ` ${s}`;
     else break;
   }
-  if (out.length <= max + 30) return out;
+  if (out.length <= max) return out;
   const cut = out.slice(0, max);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
@@ -201,7 +201,7 @@ export { Picture };
 /** The lead story. */
 export function Featured({ item }: { item: FeedItem; note?: string }) {
   const title = titleOf(item);
-  const summary = summaryOf(item);
+  const summary = summaryOf(item, 78);
   return (
     <article aria-labelledby={`hero-${item.id}-headline`} className="qz-story grid gap-[22px] lg:grid-cols-[576px_543px] lg:gap-[39px]" data-slot="hero">
       <div className="flex min-w-0 flex-col max-lg:order-1">
@@ -229,7 +229,7 @@ export function Featured({ item }: { item: FeedItem; note?: string }) {
 /** A card in "Also this week". */
 export function Poster({ item }: { item: FeedItem }) {
   const title = titleOf(item);
-  const summary = summaryOf(item);
+  const summary = summaryOf(item, 90);
   const id = `card-${item.id}-headline`;
   return (
     <article aria-labelledby={id} className="qz-story flex flex-col" data-slot="story-tile">

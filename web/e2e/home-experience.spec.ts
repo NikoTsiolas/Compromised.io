@@ -249,5 +249,7 @@ test("every action on Home is a short label on one line, the whole step its acce
   for (const p of await page.locator("[data-slot=hero-what], [data-slot=dek], [data-slot=feed-what]").all()) {
     expect(await p.evaluate((el) => getComputedStyle(el).webkitLineClamp)).toBe("2");
     expect(((await p.textContent()) ?? "").trim()).toMatch(/[.!?…]$/);
+    // whole sentences, or a cut at a word: the two-line clamp never has to cut it
+    expect(await p.evaluate((el) => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
   }
 });
