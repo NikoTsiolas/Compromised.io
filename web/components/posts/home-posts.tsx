@@ -160,9 +160,12 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
   // Unique on the page: one incident may sit in more than one row.
   const id = `${scope}-${item.id}-headline`;
   return (
-    <article aria-labelledby={id} className="relative flex min-w-0 flex-col" data-slot="card">
-      <PostPicture item={item} className="aspect-[3/2] rounded-[16px]" />
-      <h3 id={id} className="mt-3 line-clamp-3 text-[1.0625rem] leading-[1.4375rem] font-bold tracking-[-0.01em] text-ink">
+    <article aria-labelledby={id} className="qz-story relative flex min-w-0 flex-col" data-slot="card">
+      {/* Home's "Also this week" card (2026-12-03): the rounded picture, the verdict's pill, the
+          headline, two lines of what happened, then who, how sure, when and what to do */}
+      <PostPicture item={item} className="aspect-[358/214] rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
+      {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} className="mt-4" />}
+      <h3 id={id} className={cn("line-clamp-3 text-[1.1875rem] leading-[1.5625rem] font-semibold text-ink sm:text-[1.3125rem] sm:leading-[1.6875rem]", item.verdict ? "mt-[11px]" : "mt-4")}>
         {href ? (
           <Link href={href} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
             {a.headline}
@@ -171,14 +174,13 @@ export function PostCard({ item, now, scope = "card" }: { item: FeedItem; now?: 
           a.headline
         )}
       </h3>
-      {item.verdict && <VerdictTag level={item.verdict.level} label={item.verdict.label} className="mt-2" />}
       {a.what && (
-        <p className="mt-1.5 line-clamp-2 text-[0.875rem] leading-5 text-ink-2" data-slot="what">
+        <p className="mt-[9px] line-clamp-2 text-[0.875rem] leading-5 text-ink-2" data-slot="what">
           {a.what.ai && <AiLabel />}
           <WithTerms text={a.what.text} />
         </p>
       )}
-      <Kind item={item} className="mt-2 text-ink-3" />
+      <Kind item={item} className="mt-3 text-ink-3" />
       <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-[1.125rem]">
         <Sure item={item} />
         <span className="text-ink-3">

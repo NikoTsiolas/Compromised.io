@@ -95,12 +95,13 @@ test("signed in, the picker keeps choices on the account, and Home reads them fr
   await expect(page.locator("[data-slot=first-visit]")).toBeVisible();
 });
 
-test("cards and Latest show each incident's verdict as a mark and a word, never a tinted fill", async ({ page }) => {
+test("cards and Latest show each incident's verdict as a mark and a word on Home's ink pill, never a tinted fill", async ({ page }) => {
   await page.goto("/home-classic");
   const tags = page.locator("main [data-slot=verdict-tag]");
   await expect(tags.first()).toBeVisible();
   for (const tag of (await tags.all()).slice(0, 6)) {
     await expect(tag).toHaveText(VERDICT);
-    expect(await tag.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    // Home's pill since 2026-12-03: ink, never the level's hue behind the word
+    expect(await tag.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(14, 17, 23)");
   }
 });
