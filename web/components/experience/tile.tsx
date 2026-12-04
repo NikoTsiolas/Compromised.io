@@ -173,8 +173,13 @@ export function Source({ item, image = false, lead = false, className }: { item:
 function Picture({ item, className, eager = false, whole = false }: { item: FeedItem; className: string; eager?: boolean; whole?: boolean }) {
   const done = useAct().handled.includes(item.id);
   return (
-    <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("qz-pic hst-tile relative block overflow-hidden bg-(--qz-pic)", className)} data-handled={done || undefined}>
-      <PostPicture item={item} eager={eager} morph cover={!whole} whole={whole} photoFirst className="absolute inset-0 h-full rounded-none bg-(--qz-pic)" />
+    <Link href={`/events/${item.id}`} tabIndex={-1} aria-hidden className={cn("qz-pic hst-tile relative block overflow-hidden bg-(--qz-pic)", whole ? className.replace(/(^|\s)(\S+:)?aspect-\S+/g, "") : className)} data-handled={done || undefined}>
+      {whole ? (
+        // the frame is the picture's own, so it can take the photo's shape (post-picture.tsx)
+        <PostPicture item={item} eager={eager} morph whole photoFirst className={cn("w-full rounded-none bg-(--qz-pic)", className.match(/(^|\s)(\S+:)?aspect-\S+/g)?.join(" "))} />
+      ) : (
+        <PostPicture item={item} eager={eager} morph cover photoFirst className="absolute inset-0 h-full rounded-none bg-(--qz-pic)" />
+      )}
       {done && <HandledStamp />}
     </Link>
   );
@@ -216,7 +221,7 @@ export function Poster({ item }: { item: FeedItem }) {
   const id = `card-${item.id}-headline`;
   return (
     <article aria-labelledby={id} className="qz-story flex flex-col" data-slot="story-tile">
-      <Picture item={item} className="aspect-[358/214] w-full rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
+      <Picture item={item} eager className="aspect-[358/214] w-full rounded-[10px] sm:aspect-[384/250] sm:rounded-[8px]" />
       {item.verdict && <VerdictWord level={item.verdict.level} className="mt-4" />}
       <h3 id={id} className="qz-head qz-card qz-hed mt-[11px] text-[19px] leading-[25px] font-semibold text-(--qz-ink) sm:text-[21px] sm:leading-[27px]">
         <Link href={`/events/${item.id}`}>{title.text}</Link>
