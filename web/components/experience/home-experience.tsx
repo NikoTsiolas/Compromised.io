@@ -9,6 +9,8 @@
 //   Hero:    the one incident that most asks something of the reader, with one button.
 //   Rows:    sideways rows of tiles by what to do (For your services, Act now, Update now, …),
 //            each tile with one filled button that is its action (act.tsx).
+//   Feed:    then the rest of the log in one column (feed-card.tsx, after komoot's feed card),
+//            which settles a little right of centre as it scrolls in ("reading" in globals.css).
 //
 // Kept: a signed-in reader's services, ticks and responses on their account; a signed-out
 // reader's in this browser. "Done" and "Got it" are kept in this browser. The incidents touching
@@ -23,6 +25,7 @@ import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
 import { WeekGlobe } from "@/components/bencho-pro/week-globe";
 import { ActContext, verbFor, type Act } from "@/components/experience/act";
 import { RollingNumber } from "@/components/experience/rolling-number";
+import { FeedCard } from "@/components/experience/feed-card";
 import { ShareSheet } from "@/components/experience/share-sheet";
 import { readTicks, StepsSheet, useIncidentSteps, useTicks } from "@/components/experience/steps-sheet";
 import { ActionButton, HeroStory, StoryTile, titleOf } from "@/components/experience/tile";
@@ -83,20 +86,33 @@ function pickLead(items: FeedItem[], handled: string[]): FeedItem | undefined {
     .sort((a, b) => ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
 }
 
+/** Tiles per row: enough to browse sideways; the rest of the log goes on in the column below. */
+const ROW_MAX = 6;
+
+/** The fewest tiles worth a sideways row; a shorter one goes on in the column below instead. */
+const ROW_MIN = 3;
+
 /** The rows under the hero, in order; an incident shows in the first row it fits and nowhere
- * else, and a row with nothing in it is not drawn. */
+ * else, and a row with fewer than three is not drawn (its incidents stay for the column below). */
 export function rowsOf(input: { mine: FeedItem[]; feed: FeedItem[]; tabs: Record<string, FeedItem[]>; skip: string[] }) {
   const seen = new Set(input.skip);
-  const take = (list: FeedItem[]) => list.filter((i) => !seen.has(i.id) && (seen.add(i.id), true)).slice(0, 12);
-  const rows: { id: string; title: string; line: string; href: string; items: FeedItem[] }[] = [
-    { id: "mine", title: "For your services", line: "Incidents that name something you use.", href: "/my-services", items: take(input.mine) },
-    { id: "act-now", title: "Act now", line: "Customers of these are being asked to do something.", href: "/everything", items: take(input.feed.filter((i) => i.verdict?.level === "act_now")) },
-    { id: "update-now", title: "Update now", line: "A fix is out. Installing it is the whole job.", href: "/t/update-now", items: take(input.tabs["update-now"] ?? []) },
-    { id: "under-attack", title: "Being attacked right now", line: "Flaws criminals are already using.", href: "/t/being-exploited", items: take(input.tabs["under-attack"] ?? []) },
-    { id: "breaches", title: "Data breaches", line: "Where customer information got out.", href: "/t/breaches", items: take(input.tabs.breaches ?? []) },
-    { id: "ransomware", title: "Ransomware", line: "Organisations locked out of their own systems.", href: "/t/ransomware", items: take(input.tabs.ransomware ?? []) },
+  const defs: { id: string; title: string; line: string; href: string; list: FeedItem[] }[] = [
+    { id: "mine", title: "For your services", line: "Incidents that name something you use.", href: "/my-services", list: input.mine },
+    { id: "act-now", title: "Act now", line: "Customers of these are being asked to do something.", href: "/everything", list: input.feed.filter((i) => i.verdict?.level === "act_now") },
+    { id: "update-now", title: "Update now", line: "A fix is out. Installing it is the whole job.", href: "/t/update-now", list: input.tabs["update-now"] ?? [] },
+    { id: "under-attack", title: "Being attacked right now", line: "Flaws criminals are already using.", href: "/t/being-exploited", list: input.tabs["under-attack"] ?? [] },
+    { id: "breaches", title: "Data breaches", line: "Where customer information got out.", href: "/t/breaches", list: input.tabs.breaches ?? [] },
+    { id: "ransomware", title: "Ransomware", line: "Organisations locked out of their own systems.", href: "/t/ransomware", list: input.tabs.ransomware ?? [] },
   ];
-  return rows.filter((r) => r.items.length > 0);
+  const rows: { id: string; title: string; line: string; href: string; items: FeedItem[] }[] = [];
+  for (const { list, ...row } of defs) {
+    const items = list.filter((i) => !seen.has(i.id)).slice(0, ROW_MAX);
+    // the reader's own row is drawn even with one or two: it is about them
+    if (items.length < (row.id === "mine" ? 1 : ROW_MIN)) continue;
+    items.forEach((i) => seen.add(i.id));
+    rows.push({ ...row, items });
+  }
+  return rows;
 }
 
 export function HomeExperience({
@@ -198,6 +214,20 @@ export function HomeExperience({
     [signedIn],
   );
 
+  const respondUseful = useCallback(
+    async (item: FeedItem, on: boolean): Promise<number | null> => {
+      if (!signedIn) return null;
+      const r = await fetch("/api/engage", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: on ? "react" : "unreact", event: Number(item.id), kind: "useful", csrf: signedIn.csrf }),
+      }).catch(() => null);
+      if (!r?.ok) return null;
+      return ((await r.json()) as { reactions: { useful: number } }).reactions.useful;
+    },
+    [signedIn],
+  );
+
   const act: Act = useMemo(
     () => ({
       handled,
@@ -206,6 +236,7 @@ export function HomeExperience({
         return Boolean(n && has(n));
       },
       share: setSharing,
+      mark: markDone,
       run: (item) => {
         const verb = verbFor(item, false);
         if (verb.kind === "steps") return setSheet(item.id);
@@ -251,6 +282,9 @@ export function HomeExperience({
   const hero = (names.length ? pickLead(items, handled) : undefined) ?? pickLead(feed, handled) ?? feed[0];
   const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : "Newest incident that asks something of customers") : "";
   const rows = rowsOf({ mine: items, feed, tabs, skip: hero ? [hero.id] : [] });
+  // the single column below the rows: the rest of the log, each incident shown once on the page
+  const shown = new Set([hero?.id, ...rows.flatMap((r) => r.items.map((i) => i.id))]);
+  const stream = feed.filter((i) => !shown.has(i.id)).slice(0, 20);
 
   /* ── Continue: incidents with some steps ticked and some left ── */
   const [started, setStarted] = useState<string[]>([]);
@@ -329,6 +363,21 @@ export function HomeExperience({
             ))}
           </Row>
         ))}
+
+        {stream.length > 0 && (
+          <section aria-labelledby="feed-title" className="reading flex w-full max-w-[720px] flex-col gap-6 self-center" data-slot="feed">
+            <h2 id="feed-title" className="text-[1.375rem] leading-7 font-bold tracking-[-0.015em] text-ink">
+              Everything else, newest first
+            </h2>
+            <ol className="flex flex-col gap-6">
+              {stream.map((item) => (
+                <li key={item.id}>
+                  <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <Link href="/everything" className="inline-flex items-center gap-2 self-center rounded-full border border-rule px-5 py-2.5 text-[0.9375rem] leading-5 font-medium text-ink hover:border-ink-3" data-slot="see-everything">
           See everything in the log

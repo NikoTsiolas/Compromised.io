@@ -455,3 +455,25 @@ body { background: var(--c-shell); }
 .roll-strip { display: flex; flex-direction: column; transition: translate 520ms cubic-bezier(0.3, 1.25, 0.4, 1); }
 .roll-strip > span { height: 1em; }
 @media (prefers-reduced-motion: reduce) { .roll-strip { transition: none; } }
+
+/* Home's feed settling into reading mode (the Home prototype, 2026-12-03; the owner: "with the
+   side bar on the left and the content moved a bit to the right. we can animate this on
+   scroll"). Driven by the column's own position as it scrolls in, so it moves only while the
+   reader scrolls and never loops; a transform only, so nothing else on the page shifts. Wide
+   screens only; browsers without scroll timelines, and reduced motion, show it settled. */
+@media (min-width: 1280px) {
+  .reading { translate: 72px 0; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reading {
+        animation: reading-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}
+@keyframes reading-settle {
+  from { translate: 0 0; }
+  to { translate: 72px 0; }
+}

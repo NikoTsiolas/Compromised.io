@@ -32,6 +32,8 @@ export type Act = {
   followed: (item: FeedItem) => boolean;
   run: (item: FeedItem) => void;
   share: (item: FeedItem) => void;
+  /** Mark an incident done (or not) in this browser, and as a response when signed in. */
+  mark: (item: FeedItem, done: boolean) => void;
 };
 
 export const ActContext = createContext<Act | null>(null);

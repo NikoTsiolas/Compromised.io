@@ -112,8 +112,53 @@ test("Share opens the incident's share card, which carries nothing about the rea
   expect((await page.request.get("/api/incident-steps/not-a-number")).status()).toBe(404);
 });
 
+test("below the rows, one column of cards: source, verdict and the one action over the picture, the headline on a solid band, a row of actions", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const feed = page.locator("[data-slot=feed]");
+  const card = feed.locator("[data-slot=feed-card]").first();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator("[data-slot=feed-source]")).not.toBeEmpty();
+  await expect(card.locator("[data-slot=action]")).toHaveCount(1);
+  // the band under the headline is near-opaque ink, so white words read over any picture
+  const band = await card.locator("h3").evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
+  expect(Number(band.match(/[\d.]+(?=\))/)?.[0])).toBeGreaterThanOrEqual(0.85);
+  await expect(card.locator("[data-slot=comments-slot]")).toHaveAttribute("aria-disabled", "true");
+  const done = card.locator("[data-slot=mark-done]");
+  await done.click();
+  await expect(done).toHaveAttribute("aria-pressed", "true");
+  await expect(card.locator("[data-slot=handled-stamp]")).toHaveText("Handled");
+
+  // every incident on the page once: the feed repeats nothing above it
+  const above = await page.locator("[data-slot=hero] h2 a, [data-slot=row] h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  const below = await feed.locator("h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(below.filter((h) => above.includes(h))).toEqual([]);
+});
+
+test("on a wide screen the feed settles a little right of centre as it scrolls in, by scroll position alone", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const feed = page.locator("[data-slot=feed]");
+  const shift = () => feed.evaluate((el) => parseFloat(getComputedStyle(el).translate) || 0);
+  await feed.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 40));
+  await page.waitForTimeout(300);
+  const entering = await shift();
+  await feed.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100));
+  await page.waitForTimeout(300);
+  expect(await shift()).toBe(72);
+  expect(entering).toBeLessThan(72);
+});
+
 test.describe("under reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("the feed is simply in its reading place", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const feed = page.locator("[data-slot=feed]");
+    await expect(feed).toBeAttached();
+    expect(await feed.evaluate((el) => getComputedStyle(el).translate)).toBe("72px");
+  });
 
   test("the week's globe stands still", async ({ page }) => {
     await page.goto("/");
