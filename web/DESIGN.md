@@ -209,7 +209,7 @@ and the older sections below disagree, this one describes Home; the colour schem
 - **Pictures.** Only real publisher pictures, filling their frame (`PostPicture cover`), 6px
   corners, no border, held dark at rest (`.dim img`: brightness .56) so white words read without a
   scrim, lit to .66 under the pointer or focus. Posters are 4:5 at 268px; the featured picture is
-  the content's full width at min(60vh, 540px). The featured incident and the rows never hold an
+  the content's full width at min(50vh, 470px). The featured incident and the rows never hold an
   incident without a picture; picture-less incidents are typographic rows (the real logo or
   nothing, never a letter disc).
 - **Reds.** #950101: the one filled action button (white words) and the pressed state goes to

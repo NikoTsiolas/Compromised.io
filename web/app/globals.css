@@ -536,7 +536,7 @@ body { background: var(--c-shell); }
 
 /* A picture held dark so white words read on it; lit under the pointer or focus. */
 .dim img { filter: brightness(0.56) saturate(0.92); transition: filter 420ms var(--ease-out), scale 700ms var(--ease-out); }
-.dim-strong img { filter: brightness(0.46) saturate(0.9); }
+.dim-strong img { filter: brightness(0.38) saturate(0.9); }
 
 /* ── Entrance, once on load ── */
 @keyframes home-rise { from { translate: 0 18px; opacity: 0; } }

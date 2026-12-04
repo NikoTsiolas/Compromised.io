@@ -199,7 +199,7 @@ export function Featured({ item, note }: { item: FeedItem; note: string }) {
   const y = useTransform(scrollYProgress, [0, 1], still ? ["0%", "0%"] : ["-6%", "6%"]);
   return (
     <article ref={ref} aria-labelledby={`hero-${item.id}-headline`} className="relative isolate overflow-hidden rounded-[6px]" data-slot="hero">
-      <div className="unmask hst-tile dim dim-strong relative h-[min(60vh,540px)] min-h-[440px] overflow-hidden rounded-[6px] bg-pic max-sm:h-[560px]" data-handled={done || undefined}>
+      <div className="unmask hst-tile dim dim-strong relative h-[min(50vh,470px)] min-h-[400px] overflow-hidden rounded-[6px] bg-pic max-sm:h-[560px]" data-handled={done || undefined}>
         <motion.div style={{ y }} className="parallax absolute -inset-y-[8%] inset-x-0">
           <PostPicture item={item} eager morph cover className="h-full rounded-none" />
         </motion.div>
