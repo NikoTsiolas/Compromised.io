@@ -46,10 +46,11 @@ pages your task touches before you start. This file holds only the standing rule
   the Bencho MCP for blocks; map a Bencho block's tokens to this project's own.
 - **Audit with the readers.** `docs/wiki/personas.md` describes the people this is for. After a
   page is built, walk it as each of them and fix what stops them.
-- **Colour scheme (set by Niko, 2026-12-03):** black `#000000`, `#3D0000`, `#950101` and red
-  `#FF0000`, with white and plain greys as neutrals. No other hue anywhere: no purple, orange,
-  teal, blue or tinted grey. Verdict levels are told apart by icon, label and weight as well as
-  by these colours, never by hue alone. No colour is used as the fill of a card, tile or block.
+- **Visual starting point (set by Niko, 2026-12-03):** The New Yorker web's design, replicated as
+  closely as possible (layout, spacing, type hierarchy and colours, measured from the real site),
+  then modified on his word. Never copied: their name, logo, articles, pictures or licensed fonts;
+  type uses the closest Google Fonts. His black-and-red scheme from earlier the same day is set
+  aside until he says otherwise. No colour is used as the fill of a card, tile or block.
 - **What Niko has ruled out:** anything that looks AI-generated or "vibe coded"; pale tinted panels
   and gradient or glowing backgrounds; glowing dots; a news-site look; a dark default; looping
   motion other than the one slow globe; points, levels, streaks, progress rings and leaderboards;
