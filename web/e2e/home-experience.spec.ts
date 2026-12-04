@@ -54,6 +54,28 @@ test("the featured incident on a first visit has a real picture, never half an e
   await expect(hero.locator("img").first()).toBeVisible();
 });
 
+test("no card, tile, block or widget on Home is filled with a verdict's colour", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(600);
+  // every picture-less tile on Home is the neutral ground
+  const grounds = await page.locator("main [data-slot=tile]").evaluateAll((els) => els.map((el) => el.getAttribute("data-ground")));
+  expect(grounds.length).toBeGreaterThan(0);
+  expect(grounds.every((g) => g === "neutral")).toBe(true);
+  // and no large box takes a verdict tile colour as its background (chips and buttons may)
+  const hues = ["rgb(161, 74, 7)", "rgb(91, 51, 168)", "rgb(27, 107, 62)", "rgb(38, 43, 53)"];
+  const filled = await page.evaluate((hues) => {
+    const out: string[] = [];
+    for (const el of Array.from(document.querySelectorAll("main *"))) {
+      const box = el.getBoundingClientRect();
+      if (box.width < 160 || box.height < 90) continue;
+      if (hues.includes(getComputedStyle(el).backgroundColor)) out.push(`${el.tagName}.${(el as HTMLElement).dataset.slot ?? ""}`);
+    }
+    return out;
+  }, hues);
+  expect(filled).toEqual([]);
+});
+
 test("the next step is ticked in place, and when all are done the service is stamped handled", async ({ page }) => {
   await seed(page, ["1Password"]);
   await page.goto("/");

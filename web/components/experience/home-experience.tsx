@@ -96,7 +96,7 @@ const ROW_MIN = 3;
 /** The log's featured incident for a reader with no services of their own: the most pressing
  * verdict that has a real picture, about the most widely used organisation (the catalog lists
  * the apps and services people use first), newest first (the lead's review, 2026-12-03: a
- * picture-less, niche product led for everyone). Falls back to one without a picture. */
+ * picture-less, niche product led for everyone). None when no such incident has a picture. */
 function featured(feed: FeedItem[], handled: string[], catalog: PickerName[]): FeedItem | undefined {
   const rank = (i: FeedItem) => {
     const names = [i.organization, i.vendor, ...(i.victims ?? []).map((v) => v.name), ...(i.products ?? [])].filter(Boolean) as string[];
@@ -106,7 +106,8 @@ function featured(feed: FeedItem[], handled: string[], catalog: PickerName[]): F
   const open = feed.filter((i) => i.verdict && !handled.includes(i.id) && i.verdict.level !== "not_enough_known");
   const order = (a: FeedItem, b: FeedItem) =>
     ORDER[a.verdict!.level] - ORDER[b.verdict!.level] || rank(a) - rank(b) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-  return [...open.filter((i) => photoOf(i))].sort(order)[0] ?? [...open].sort(order)[0] ?? feed[0];
+  // never a featured block without a real picture: with none, the first row leads instead
+  return [...open.filter((i) => photoOf(i))].sort(order)[0];
 }
 
 /** The rows under the hero, in order; an incident shows in the first row it fits and nowhere
@@ -309,7 +310,7 @@ export function HomeExperience({
   const open = items.filter((i) => ASKS(i.verdict?.level) && !handled.includes(i.id));
 
   // the hero: the reader's own most pressing open incident, else the log's
-  const hero = (names.length ? pickLead(items, handled) : undefined) ?? featured(feed, handled, catalog);
+  const hero = (names.length ? pickLead(items.filter((i) => photoOf(i)), handled) : undefined) ?? featured(feed, handled, catalog);
   const heroNote = hero ? (hero.because?.[0] ? `Most important for you · you use ${hero.because[0].name}` : (hero.verdict && ASKS(hero.verdict.level) ? "Asks something of customers" : "Featured")) : "";
   const rows = rowsOf({ mine: items, feed, tabs, skip: hero ? [hero.id] : [] });
   // the single column below the rows: the rest of the log, each incident shown once on the page
@@ -380,7 +381,7 @@ export function HomeExperience({
 
         {hero && (
           <Develop>
-            <HeroStory item={hero} note={heroNote} compact={!photoOf(hero)} />
+            <HeroStory item={hero} note={heroNote} />
           </Develop>
         )}
 

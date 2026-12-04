@@ -17,7 +17,7 @@ import { PostPicture } from "@/components/posts/post-picture";
 import type { VerdictLevel } from "@/lib/api";
 import type { FeedItem } from "@/lib/feed";
 import { VERDICT } from "@/lib/incident";
-import { plainKind } from "@/lib/post";
+import { photoOf, plainKind } from "@/lib/post";
 import { cn } from "@/lib/utils";
 
 /** The verdict's solid ground: the deep end of its hue, white words on it (DESIGN.md tile tokens). */
@@ -103,9 +103,9 @@ export function StoryTile({ item }: { item: FeedItem }) {
   return (
     <article aria-labelledby={id} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-rule bg-raised" data-slot="story-tile" data-handled={done || undefined}>
       <div className={cn("hst-tile relative", done && "opacity-80")} data-handled={done || undefined}>
-        <PostPicture item={item} className="aspect-[4/3] rounded-none" />
+        <PostPicture item={item} ground="neutral" className="aspect-[4/3] rounded-none" />
         {item.verdict && <Chip level={item.verdict.level} className="absolute top-3 left-3" />}
-        {item.logo && (
+        {item.logo && photoOf(item) && (
           <span className="absolute bottom-3 left-3 rounded-full bg-white p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
             <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" />
           </span>
@@ -144,80 +144,46 @@ export function StoryTile({ item }: { item: FeedItem }) {
   );
 }
 
-/** The one featured incident: its picture on one half, its verdict's solid ground on the other
- * with the plain headline and one button (after the owner's "Open" reference: one item, one
- * action). */
-export function HeroStory({ item, note, compact = false }: { item: FeedItem; note: string; compact?: boolean }) {
+/** The one featured incident: its picture on the larger part, and beside it on the page's own
+ * surface the plain headline, the verdict chip and one button (after the owner's "Open"
+ * reference: one item, one action). The verdict's hue is a thin edge, the chip and the button,
+ * never the ground (the owner, 2026-12-03: "do you seriously think this looks good. the orange?").
+ * Home only features an incident that has a real picture. */
+export function HeroStory({ item, note }: { item: FeedItem; note: string }) {
   const title = titleOf(item);
-  const level = item.verdict?.level ?? "none";
   const act = useAct();
   const done = act.handled.includes(item.id);
   return (
-    // with no picture, one band in the verdict's colour with the organisation's mark, never half a
-    // block left empty (the lead's review, 2026-12-03)
-    <article aria-labelledby={`hero-${item.id}-headline`} className={cn("grid overflow-hidden rounded-[22px]", !compact && "md:grid-cols-[7fr_5fr]")} data-slot="hero" data-compact={compact || undefined}>
-      {!compact && (
-        <div className="hst-tile relative" data-handled={done || undefined}>
-          <PostPicture item={item} eager morph className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
-          {done && <HandledStamp />}
-        </div>
-      )}
-      <div className={cn("hst-tile relative flex flex-col gap-3 p-6 text-white sm:p-8", compact && "sm:py-7")} style={{ background: GROUND[level] }} data-handled={(compact && done) || undefined}>
-        <p className="flex items-center gap-2 text-[0.8125rem] leading-[1.125rem] font-medium text-white/85" data-slot="hero-note">
-          {compact && item.logo && (
-            <span className="rounded-full bg-white p-0.5">
-              <CompanyAvatar organization={item.logo.title} logo={item.logo} size="sm" />
-            </span>
-          )}
+    <article aria-labelledby={`hero-${item.id}-headline`} className="grid overflow-hidden rounded-[22px] border border-rule bg-raised md:grid-cols-[7fr_5fr]" data-slot="hero">
+      <div className="hst-tile relative" data-handled={done || undefined}>
+        <PostPicture item={item} eager morph ground="neutral" className="aspect-[16/9] h-full rounded-none md:aspect-auto md:min-h-[360px]" />
+        {done && <HandledStamp />}
+      </div>
+      <div className="verdict relative flex flex-col gap-3 p-6 sm:p-8" data-level={item.verdict?.level}>
+        {/* the verdict as an edge between picture and words */}
+        <span aria-hidden className="absolute top-0 left-0 h-[3px] w-full bg-(--verdict) md:h-full md:w-[3px]" />
+        <p className="text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3" data-slot="hero-note">
           {note}
         </p>
-        {item.verdict && (
-          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-white px-2.5 py-1 text-[0.75rem] leading-4 font-bold" style={{ color: GROUND[level] }}>
-            {item.verdict.label}
-          </span>
-        )}
-        <h2 id={`hero-${item.id}-headline`} className="line-clamp-4 text-[1.375rem] leading-[1.8125rem] font-bold tracking-[-0.02em] text-balance sm:text-[1.625rem] sm:leading-[2.125rem]">
+        {item.verdict && <Chip level={item.verdict.level} className="self-start" />}
+        <h2 id={`hero-${item.id}-headline`} className="line-clamp-4 text-[1.375rem] leading-[1.8125rem] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[1.625rem] sm:leading-[2.125rem]">
           <Link href={`/events/${item.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
             {title.text}
           </Link>
         </h2>
         {item.firstStep && (
-          <p className="text-[0.9375rem] leading-[1.375rem] text-white/90">
-            First step: <span className="font-bold text-white">{item.firstStep}</span>
+          <p className="text-[0.9375rem] leading-[1.375rem] text-ink-2">
+            First step: <span className="font-bold text-ink">{item.firstStep}</span>
           </p>
         )}
-        <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
-          <HeroButton item={item} />
-          <button type="button" onClick={() => act.share(item)} className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium text-white hover:bg-white/10">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+          <ActionButton item={item} size="lg" />
+          <button type="button" onClick={() => act.share(item)} className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium text-ink-2 hover:bg-[color-mix(in_srgb,var(--c-ink)_6%,transparent)] hover:text-ink">
             <Share2 aria-hidden className="size-4" strokeWidth={1.75} />
             Share
           </button>
         </div>
-        {compact && done && <HandledStamp />}
       </div>
     </article>
-  );
-}
-
-/** On the hero's coloured half the button is white with the hue in its words. */
-function HeroButton({ item }: { item: FeedItem }) {
-  const act = useAct();
-  const done = act.handled.includes(item.id);
-  const verb = verbFor(item, act.followed(item));
-  const ground = GROUND[item.verdict?.level ?? "none"];
-  const cls = "act-btn inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[0.9375rem] font-bold transition-[scale] duration-(--motion-fast) active:scale-[0.98]";
-  if (verb.kind === "read" && !done)
-    return (
-      <Link href={`/events/${item.id}`} className={cls} style={{ color: ground }} data-slot="action">
-        <verb.Icon aria-hidden className="size-4" strokeWidth={2.25} />
-        {verb.label}
-      </Link>
-    );
-  const Icon = done ? Check : verb.Icon;
-  return (
-    <button type="button" onClick={() => act.run(item)} className={cls} style={{ color: done ? "var(--c-done, #0f766e)" : ground }} data-slot="action" data-verb={verb.kind}>
-      <Icon aria-hidden className="size-4" strokeWidth={2.25} />
-      {done ? "Done" : verb.kind === "steps" ? "See the steps" : verb.label}
-    </button>
   );
 }

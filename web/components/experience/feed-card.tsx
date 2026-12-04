@@ -46,7 +46,7 @@ export function FeedCard({ item, canRespond, respond }: { item: FeedItem; canRes
   return (
     <article aria-labelledby={id} className="overflow-hidden rounded-[22px] border border-rule bg-raised" data-slot="feed-card" data-handled={done || undefined}>
       <div className="hst-tile relative" data-handled={done || undefined}>
-        <PostPicture item={item} className="aspect-[4/3] rounded-none sm:aspect-[16/10]" />
+        <PostPicture item={item} ground="neutral" className="aspect-[4/3] rounded-none sm:aspect-[16/10]" />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className="inline-flex h-6 max-w-full items-center truncate rounded-full bg-[#15171c]/85 px-2.5 text-[0.75rem] leading-4 font-bold text-white" data-slot="feed-source">

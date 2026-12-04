@@ -31,6 +31,7 @@ export function PostPicture({
   size = "large",
   caption = false,
   whole = false,
+  ground = "verdict",
 }: {
   item: FeedItem;
   /** The box: its aspect ratio and corners come from here. */
@@ -45,6 +46,11 @@ export function PostPicture({
   /** Show a photo whole unless it nearly fits the frame already (the incident page's anchor: a
    * publisher's wide graphic, often a logo, is never cut mid-word there). */
   whole?: boolean;
+  /** "verdict": the solid ground in the verdict's hue (the incident page and older lists).
+   * "neutral": Home's quiet surface from the page's own tokens, the logo or name in ink, and the
+   * verdict only as a thin edge along the top (the owner, 2026-12-03, on Home's orange block:
+   * "do you seriously think this looks good"). */
+  ground?: "verdict" | "neutral";
 }) {
   const photo = photoOf(item);
   const [failed, setFailed] = useState(false);
@@ -102,6 +108,57 @@ export function PostPicture({
           leaves it showing, never an empty box. A solid ground in the verdict's hue (ink with no
           verdict), never a pale wash (round 4 audit, the owner: solid, deliberate colour), with
           the maker's mark large in its light version, or the kind of incident's mark and name. */}
+      {ground === "neutral" ? (
+        <span
+          className="post-pic-tile absolute inset-0 grid place-items-center bg-pic p-[10%]"
+          data-slot="tile"
+          data-ground="neutral"
+          data-tile={logo ? "logo" : "motif"}
+          data-level={item.verdict?.level}
+          aria-hidden={showPhoto ? true : undefined}
+          style={showPhoto && loaded ? { visibility: "hidden" } : undefined}
+        >
+          {/* the verdict as a thin edge, never a fill */}
+          {item.verdict && <span aria-hidden className="verdict absolute inset-x-0 top-0 h-[3px] bg-(--verdict)" data-level={item.verdict.level} />}
+          {logo ? (
+            <span className="flex max-h-full max-w-full flex-col items-center justify-center gap-[6cqh]">
+              {/* the logo for a light surface, and for a dark one in the dark theme */}
+              <span className="contents dark:hidden">
+                <LogoMark
+                  logo={logo}
+                  use="surface"
+                  label={!showPhoto}
+                  className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
+                  imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}
+                  fallback={name}
+                />
+              </span>
+              <span className="hidden dark:contents">
+                <LogoMark
+                  logo={logo}
+                  use="tile"
+                  label={!showPhoto}
+                  className={cn("w-auto fill-ink", size === "large" ? "h-[28cqh] max-h-24 max-w-[48cqw]" : "h-[38cqh] max-w-[60cqw]")}
+                  imageClassName={cn("post-pic-logo max-w-full object-contain", size === "large" ? "max-h-[28cqh]" : "max-h-[38cqh]")}
+                  fallback={name}
+                />
+              </span>
+              {item.organization && (
+                <span aria-hidden className="post-pic-name text-center text-[0.8125rem] leading-[1.125rem] font-medium text-ink-3">
+                  {item.organization}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span className="flex max-w-full flex-col items-center justify-center gap-[5cqh]">
+              <TypeMark eventType={item.eventTypeKey} size={size === "large" ? "large" : "small"} className="text-ink-3" />
+              <span className={cn("relative line-clamp-3 text-center font-bold tracking-[-0.015em] text-balance text-ink", size === "large" ? "text-[1.5rem] leading-[1.875rem]" : "text-[0.8125rem] leading-[1rem]")}>
+                {(involved ? item.organization : null) ?? kind ?? "Security incident"}
+              </span>
+            </span>
+          )}
+        </span>
+      ) : (
       <span
         className="post-pic-tile tile-ground absolute inset-0 grid place-items-center p-[8%]"
         data-slot="tile"
@@ -137,6 +194,7 @@ export function PostPicture({
           </span>
         )}
       </span>
+      )}
       {showPhoto && (
         // eslint-disable-next-line @next/next/no-img-element -- the publisher's picture, as sent
         <img

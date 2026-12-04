@@ -247,6 +247,17 @@ Desk and sheet (option C, the owner's choice on 2026-12-02): cool near-neutrals 
 | Teal | `--c-done` | #0f766e | #2dd4bf | A step done: the tracker's rail, rings, fill and ticks |
 | Red | `--c-red-ink` | | | Attacker claims and failures |
 
+**Where a hue may appear, and fills (2026-12-03, Home prototype round 2).** The owner on Home's featured block filled with the Act now orange: "do you seriously think this looks good. the orange?" A verdict hue appears only in small parts: the verdict chip or mark, a thin rule or edge (3px), and the primary action button. It is never the fill of a card, tile, poster, block or widget, and never a pale tint of itself. A picture-less incident sits on the picture ground (`--c-pic`, a neutral from the page's own tokens) with the organisation's real logo in ink at a good size, or its name set in ink 24px bold over the kind's mark when no logo exists, and the verdict as a 3px edge along the top (`PostPicture ground="neutral"`). On Home the featured slot shows only an incident with a real picture; with none, the first row leads.
+
+| Where | Hue allowed as |
+|---|---|
+| Chip or mark | Solid fill of the small chip (white words) or mark |
+| Rule or edge | 3px line: a tile's top edge, the featured slot's edge between picture and words |
+| Primary action button | Solid fill, white words |
+| Card, tile, poster, block, widget | Never; neutral surface only |
+
+The incident page and the older lists (Everything, themes, search, share pages) still draw the solid verdict tile (`--c-tile-*`, `ground="verdict"`); they move to the neutral surface in a later round.
+
 **The Colour-Means-One-Thing Rule** (2026-12-02, after the owner's "i dont know where to look... not colors and just white black"). Every colour on the incident page answers one question: the verdict hue (amber, blue, green) is how much an incident asks of customers, and marks the verdict, the place on the globe, and each kind of data by the verdict it leads to under the API's rules (passwords and cards amber, personal details blue, company files ink); evidence blue is how sure the reports are (the score gauge's ticks, the timeline's dots, How sure's mark); done green is a step done (the tracker's bar and ticked circles, What to do's mark); red is an attacker claim. Each section heading carries a 32px solid square mark in its colour. Solid colour lives in marks, icons, bars, dots and figures, never as a fill behind text.
 
 **The Verdict Rule.** The owner turned down the mocks' tinted verdict band on 2026-12-02 ("no ai vibe coded shit like the background hue colros"). A status is carried by type size and weight, the word itself, a small solid mark and a full-width rule in its hue; no panel, tile or card is filled with a pale tint of a status colour, and no coloured edge runs down one side of a box.
