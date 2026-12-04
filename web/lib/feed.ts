@@ -1,7 +1,7 @@
 // What a feed row shows, independent of where the values come from (the API, or the clearly
 // labelled sample data on /preview). `undefined` means "this field does not exist yet" and is
 // rendered as a quiet empty state; `null` means "looked for and not known".
-import type { EventDetail, FeedEvent, PublisherImage, Trust, VerdictLevel, VerificationStatus } from "@/lib/api";
+import type { EventDetail, FeedEvent, PublisherImage, Reactions, Trust, VerdictLevel, VerificationStatus } from "@/lib/api";
 
 export type { PublisherImage, Trust, VerificationStatus };
 
@@ -105,6 +105,8 @@ export type FeedItem = {
   verdict?: { level: VerdictLevel; label: string } | null;
   /** Real page views. */
   views?: number;
+  /** Real reaction counts, as the API sends them (absent before the API counts any). */
+  reactions?: Reactions;
   /** Why a reader's feed holds it: the reader's services it touches (signed-in feed, or the
    * signed-out feed for the services kept in this browser). */
   because?: { name: string; key: string | null; role: string }[];
@@ -171,6 +173,7 @@ export function toFeedItem(event: FeedEvent | EventDetail): FeedItem {
     release: event.release ?? null,
     verdict: event.verdict ? { level: event.verdict.level, label: event.verdict.label } : null,
     views: event.views ?? 0,
+    reactions: event.reactions,
     firstStep: event.first_step?.title ?? null,
     dateKind: event.date_kind,
     because: (event as FeedEvent & { because?: { name: string; key: string | null; role: string }[] }).because?.map((b) => ({

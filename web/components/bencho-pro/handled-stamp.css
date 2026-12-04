@@ -1,0 +1,28 @@
+/* ══ Handled stamp (handled-stamp.tsx) ═══════════════════════════
+   From the Bencho "Approve stamp" block (Pro licence, see README.md). */
+.hst {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--c-done, #0f766e);
+  pointer-events: none;
+  rotate: -11deg;
+  animation: hst-land 200ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+.hst svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hst circle { fill: color-mix(in srgb, var(--c-raised, #fff) 88%, transparent); stroke: currentColor; stroke-width: 2.5; }
+.hst b { position: relative; padding: 1px 3px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; font-size: 0.5625rem; line-height: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+/* the tile it lands on is knocked down a few pixels at contact and settles back */
+.hst-tile[data-handled] { animation: hst-jolt 320ms cubic-bezier(0.22, 1, 0.36, 1) 170ms; }
+@keyframes hst-land {
+  from { opacity: 0; scale: 2.6; rotate: -24deg; }
+  to { opacity: 1; scale: 1; rotate: -11deg; }
+}
+@keyframes hst-jolt { 40% { translate: 0 4px; rotate: -0.6deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .hst, .hst-tile[data-handled] { animation: none; }
+}

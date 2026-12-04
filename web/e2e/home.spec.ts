@@ -16,7 +16,7 @@ const api = async <T,>(path: string): Promise<T> =>
 const menu = (page: Page) => page.getByRole("navigation", { name: "Menu" });
 
 test("the left menu holds every place, the current one marked, the profile at its foot", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home-classic");
   const m = menu(page);
   await expect(m.getByRole("link")).toHaveText([
     "Home",
@@ -58,7 +58,7 @@ test("the left menu holds every place, the current one marked, the profile at it
 test("the lockup is centred over the content, with search at the top", async ({ page }) => {
   for (const width of [1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/home-classic");
     const lockup = (await page.getByRole("link", { name: "Compromised, home" }).first().boundingBox())!;
     const main = (await page.locator("main").boundingBox())!;
     expect(Math.abs(lockup.x + lockup.width / 2 - (main.x + main.width / 2))).toBeLessThan(4);
@@ -80,7 +80,7 @@ test("the first page: the featured incident's headline on a strip at its picture
     "/v1/events?limit=100",
   );
   const titles = new Set(events.map((e) => e.title));
-  await page.goto("/");
+  await page.goto("/home-classic");
   const featured = page.locator("[data-slot=featured]");
   const headline = featured.getByRole("heading", { level: 2 });
   await expect(headline).toBeVisible();
@@ -120,7 +120,7 @@ test("the first page: the featured incident's headline on a strip at its picture
 });
 
 test("every post answers what happened, who, how sure, in that order, with how sure in words", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home-classic");
   const featured = page.locator("[data-slot=featured]");
   await expect(featured).toBeVisible();
   const y = async (sel: string) => (await featured.locator(sel).first().boundingBox())!.y;
@@ -138,7 +138,7 @@ test("every post answers what happened, who, how sure, in that order, with how s
 
 test("a theme's row pages by three with its buttons", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/home-classic");
   const row = page.locator("[data-slot=theme-row]").filter({ has: page.getByRole("button", { name: /^Next in / }) });
   const many = row.filter({ has: page.locator("li:nth-child(4)") }).first();
   if ((await many.count()) === 0) test.skip(true, "no row holds more than three posts in this data");
@@ -157,7 +157,7 @@ test.describe("on a phone", () => {
   test("the lockup is centred, the menu is a bottom bar whose Menu opens every place, and nothing scrolls sideways", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/home-classic");
     const lockup = (await page.getByRole("link", { name: "Compromised, home" }).first().boundingBox())!;
     expect(Math.abs(lockup.x + lockup.width / 2 - 195)).toBeLessThan(6);
     const bar = page.getByRole("navigation", { name: "Tab bar" });
@@ -172,7 +172,7 @@ test.describe("on a phone", () => {
   });
 
   test("the featured incident leads, Latest follows it, and an incident is in the first screen", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/home-classic");
     await expect(page.locator("[data-slot=latest]")).toBeVisible();
     const f = (await page.locator("[data-slot=featured]").boundingBox())!;
     const l = (await page.locator("[data-slot=latest]").boundingBox())!;

@@ -42,7 +42,7 @@ import { LAND, LAND_H, LAND_STEP, LAND_W } from "./incident-globe/globe-land";
    land/sea at 1.5°, 240×120 cells, row 0 at the north pole, column
    0 at 180°W, one bit per cell. Natural Earth 1:110m land (public
    domain) via world-atlas (ISC). */
-type P3 = { x: number; y: number; z: number };
+export type P3 = { x: number; y: number; z: number };
 type Dot = P3 & { land: boolean };
 
 const DEG = Math.PI / 180;
@@ -60,13 +60,13 @@ function isLand(lat: number, lon: number) {
   return ((bitmap[i >> 3] >> (i & 7)) & 1) === 1;
 }
 
-const toSphere = (lat: number, lon: number): P3 => {
+export const toSphere = (lat: number, lon: number): P3 => {
   const c = Math.cos(lat * DEG);
   return { x: c * Math.sin(lon * DEG), y: Math.sin(lat * DEG), z: c * Math.cos(lon * DEG) };
 };
 
 /* every dot on the sphere, `gap` degrees apart, flagged land/sea */
-function field(gap: number): Dot[] {
+export function field(gap: number): Dot[] {
   const out: Dot[] = [];
   for (let lat = -90 + gap / 2; lat < 90; lat += gap) {
     const ring = Math.max(1, Math.round((360 / gap) * Math.cos(lat * DEG)));

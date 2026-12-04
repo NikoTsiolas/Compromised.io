@@ -10,7 +10,7 @@ offline();
 const VERDICT = /^(Act now|Worth checking|No action needed|Not enough known yet)$/;
 
 test("a first visit gets one slim prompt into the picker, and nothing about anyone's services", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home-classic");
   const prompt = page.locator("[data-slot=first-visit]");
   await expect(prompt).toContainText("See the apps and shops you use first");
   await expect(prompt).toContainText("no account needed");
@@ -40,6 +40,8 @@ test("signed out, the picker keeps choices in this browser and Home then leads w
   await expect(page.getByRole("list", { name: "Companies and apps" }).getByRole("button", { name: "1Password", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-slot=done]").click();
   await expect(page).toHaveURL(/\/$/);
+  // the Home before the prototype, kept at /home-classic while the owner compares
+  await page.goto("/home-classic");
 
   // Home: each service and its state, then the incident that asks something of it, its next step,
   // and For you with its reasons.
@@ -62,7 +64,7 @@ test("signed out, the picker keeps choices in this browser and Home then leads w
   await lead.getByRole("link", { name: /^(Start|Continue)$/ }).click();
   const step = page.locator("[data-section=event-do]").getByRole("listitem").filter({ hasText: first }).getByRole("checkbox");
   await step.click();
-  await page.goto("/");
+  await page.goto("/home-classic");
   await expect(page.locator("[data-slot=lead] [data-slot=next-step]")).not.toContainText(first);
 });
 
@@ -81,7 +83,7 @@ test("signed in, the picker keeps choices on the account, and Home reads them fr
   await page.getByRole("searchbox", { name: /companies and apps/ }).fill("1Password");
   await expect(page.getByRole("list", { name: "Companies and apps" }).getByRole("button", { name: "1Password", exact: true })).toHaveAttribute("aria-pressed", "true");
 
-  await page.goto("/");
+  await page.goto("/home-classic");
   await expect(page.locator("[data-slot=glance] [data-slot=service]", { hasText: "1Password" })).toBeVisible();
   await expect(page.locator("[data-slot=for-you], [data-slot=lead]").first()).toBeVisible();
 
@@ -89,12 +91,12 @@ test("signed in, the picker keeps choices on the account, and Home reads them fr
   await page.goto("/services");
   await page.getByRole("button", { name: "Remove 1Password" }).click();
   await expect(page.locator("[data-slot=chosen-count]")).toHaveText("0");
-  await page.goto("/");
+  await page.goto("/home-classic");
   await expect(page.locator("[data-slot=first-visit]")).toBeVisible();
 });
 
 test("cards and Latest show each incident's verdict as a mark and a word, never a tinted fill", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home-classic");
   const tags = page.locator("main [data-slot=verdict-tag]");
   await expect(tags.first()).toBeVisible();
   for (const tag of (await tags.all()).slice(0, 6)) {
