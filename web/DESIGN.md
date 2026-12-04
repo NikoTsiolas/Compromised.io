@@ -40,18 +40,25 @@ colors:
   night-verdict-check: "#7ea6ec"
   night-verdict-clear: "#4fbf80"
 typography:
-  home-display:
+  home-headline:
+    fontFamily: "Roboto Serif, Georgia, serif"
+    fontSize: "50px"
+    fontWeight: 600
+    lineHeight: "1.06"
+    letterSpacing: "-0.012em"
+  home-summary:
+    fontFamily: "Roboto Serif, Georgia, serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: "1.5"
+  home-interface:
     fontFamily: "Archivo, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "68px"
-    fontWeight: 780
-    lineHeight: "0.95"
-    letterSpacing: "-0.03em"
-  home-count:
-    fontFamily: "Archivo, Helvetica Neue, Helvetica, Arial, sans-serif"
-    fontSize: "80px"
-    fontWeight: 800
-    lineHeight: "0.9"
-    letterSpacing: "-0.04em"
+    fontSize: "14px"
+    fontWeight: 600
+  home-data:
+    fontFamily: "Martian Mono, ui-monospace, monospace"
+    fontSize: "12px"
+    fontWeight: 400
   page-title:
     fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif"
     fontSize: "38px"
@@ -198,48 +205,36 @@ components:
 
 # Design System: Compromised
 
-## Home: the screening room (2026-12-03, branch claude/home-rebuild)
+## Home: the log set like a magazine (2026-12-03, branch claude/home-rebuild)
 
-Written from the built Home, not from intentions. Not yet picked by the owner. Where this section
-and the older sections below disagree, this one describes Home; the colour scheme in
-`app/globals.css` (black, #3D0000, #950101, #FF0000, white and untinted greys) holds site-wide.
+Written from the built Home. Not yet picked by the owner. Where this and the older sections
+below disagree, this describes Home; the colour scheme in `app/globals.css` holds site-wide.
 
-- **Idea.** On black, one picture at a time told large, each with the one thing to do; red only
-  where something asks the reader to act. References for the vibe: the "Open" app home, Netflix
-  web's rows of posters and featured title (Mobbin), komoot's feed card, Pi's Discover cards.
-- **Ground.** The site opens dark (the lead's pick, unconfirmed by the owner; light works through
-  the menu's switch). Home is one room: the menu sits on the ground itself, no desk colour, no
-  inset sheet, no outlined boxes. Separation is space (sections 96px apart at 1440, 64px at 390),
-  type scale and the odd 1px hairline.
-- **Type.** Display: Archivo (variable, OFL, self-hosted, `web/app/fonts`), `.display`
-  semi-condensed (`font-stretch` 78%, weight 780, tracking -0.03em) for headlines and section
-  titles; `.display-wide` (118%, 800, tabular) for counts; `.label` (100%, 600) for the line that
-  names what a post is about. Body stays the Helvetica Neue stack. Sizes: featured headline
-  clamp(2.25rem, 4vw, 4.25rem)/0.95; section titles 2.5-3.25rem; week count 5rem; poster
-  titles 1.5rem/1.08; feed titles 2.125rem; picture-less rows 1.3125rem; body 1rem/1.5; meta
-  0.8125rem.
-- **Pictures.** Only real publisher pictures, filling their frame (`PostPicture cover`), 6px
-  corners, no border, held dark at rest (`.dim img`: brightness .56) so white words read without a
-  scrim, lit to .66 under the pointer or focus. Posters are 4:5 at 268px; the featured picture is
-  the content's full width at min(50vh, 470px). The featured incident and the rows never hold an
-  incident without a picture; picture-less incidents are typographic rows (the real logo or
-  nothing, never a letter disc).
-- **Reds.** #950101: the one filled action button (white words) and the pressed state goes to
-  #3D0000. #FF0000: the globe's marks, the solid (Act now) or outlined (Worth checking) 8px square
-  in a verdict word, the current menu item's icon, the caret, the strike through a handled fix.
-  Never the fill of a card, band or block.
-- **Order.** Instruments (globe 236px; the reader's area: the picker on a first visit, their
-  services and the one open step after; this week's count) → featured → themed poster rows
-  (Customer data got out, Knocked offline, Poisoned software, Flaws in things people use; three
-  or more each) → Fix these today (picture-less updates as a board that clears) → Everything
-  else (one column after komoot, its title held at the left).
-- **Motion.** Once on load: instruments rise in sequence, the featured picture unmasks
-  (clip-path), its headline rises word by word (after Bencho "Text rise", MIT). Posters lift,
-  light up and open their action out from under the title; neighbours recede (scale .97,
-  brightness .62). Row arrows press on a spring (framer-motion). Rows slide in from the right by
-  scroll position; the feed settles 72px right by scroll position; the featured picture drifts
-  ±6%. Ticks: Bencho check-key, the handled stamp, rolling counts. Only the globe loops. All of it
-  is off under reduced motion.
+- **Reference.** The New Yorker's web pages (the owner: "take heavy inspo … make it a bit
+  techier … use a diff google font"): masthead, ruled section heads, hairline columns, pictures
+  at real size, one red. Structure kept from his earlier asks: header instruments with the globe,
+  one featured incident with one action, sideways themed rows, a single-column feed that settles
+  right on scroll, one action per post.
+- **Ground.** Light by default (white, black ink); dark keeps black with #3D0000 hairlines. The
+  menu sits on the page's ground behind one hairline. No boxes, panels, gradients, glow or glass.
+- **Type.** Roboto Serif (`.serif`: opsz auto, wdth 92, weight 600, -0.012em) for headlines and
+  section titles, (`.serif-text`, 400) for summaries; Archivo for the interface; Martian Mono
+  (`.data`: wdth 87.5, tabular) for dates, times, counts and identifiers only, never in capitals.
+  All three by next/font in `components/experience/home-frame.tsx`.
+- **Structure.** Masthead (lockup centred, search right) → mono dateline between rules →
+  instruments in three hairline-divided columns (globe with its places, the reader's area, the
+  week's count) → featured 7/5 with a vertical rule → rows under centred ruled heads (count at the
+  left in mono, arrows and See all at the right), 280px columns split by hairlines → Fix these
+  today in two ruled columns → The latest, picture 2/5 left and words 3/5 right.
+- **Posts.** Headline, then summary, then the byline: logo (or nothing, never a letter disc),
+  what it is about, the verdict word, the time in mono. Nothing above a headline; no words on a
+  picture. Buttons are square-cornered: #950101 filled when the incident asks something of
+  customers, ink otherwise.
+- **Motion.** Entrance once, done by ~0.8s (rule draws, parts rise 8px, the featured picture
+  unmasks, headline words rise in their lines at full ink). Cards: picture eases up 3.5%, action
+  opens under the byline, neighbours' pictures go grey. Spring row arrows; rows slide in and the
+  feed arrives at its place by scroll position; featured parallax ±5%. Reduced motion removes
+  durations, delays and hover movement. Only the globe loops.
 
 ## Overview
 

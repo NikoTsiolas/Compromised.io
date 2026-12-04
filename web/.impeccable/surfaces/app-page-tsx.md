@@ -15,25 +15,25 @@ only; never tell a reader they are safe, exposed or compromised.
 
 ## Direction contract
 
-THESIS: A screening room for incidents: on black, one picture at a time told large, each with
-the one thing to do. It refuses the default dashboard (equal outlined boxes, chip-title-pill
-cards, grey placeholders) and the security-news headline wall.
+THESIS: The incident log set like a serious magazine: ruled, gridded, pictures at real size,
+the verdict in red where the byline goes, every story ending in its one action. It refuses the
+default dashboard (equal outlined boxes, chip-title-pill cards) and the streaming poster wall.
 
-OWN-WORLD: Black ground, white ink, untinted greys; #950101 filled action buttons, #FF0000 only
-as small marks; Archivo semi-condensed heavy display over held-dark publisher pictures with 6px
-corners; no boxes, hairlines only; counts in wide Archivo.
+OWN-WORLD: White ground, black ink, hairline rules (#3D0000 in the dark); Roboto Serif headlines
+and summaries, Archivo interface, Martian Mono for data only; #950101 square-cornered action
+buttons and verdict words; no boxes.
 
-STORY: The reader sees the globe, their own services (or picks them), this week's count; reads
-one featured incident and presses its one button; browses poster rows; clears the fix board;
-reads on in the column.
+STORY: The reader sees the masthead and dateline, the globe, their own services (or picks them)
+and the week's count; reads the lead incident and presses its one button; browses ruled rows;
+clears the fix board; reads on in The latest.
 
-FIRST VIEWPORT: Left menu 232px on the ground. Top: globe 236px left, the reader's area centre
-(picker or services and next step, display heading 2.75rem), count right (5rem numeral). Below:
-the featured picture across the content, headline up to 4.75rem at its foot, one 56px button.
+FIRST VIEWPORT: Menu 232px left behind a hairline; lockup centred, search right; mono dateline
+between rules; three hairline-divided instrument columns (globe 208px, the reader's area with a
+2.5rem serif heading, a 4.5rem mono count); the featured incident 7/5 starts below.
 
-FORM: Streaming home (featured, rows of posters) with a komoot feed below; signature: posters
-that lift and open their action while neighbours recede. seed: none (pinned): the lead's brief,
-"Themed sideways rows of posters … One featured incident … Header widgets as distinct
-instruments".
+FORM: The New Yorker's web home (masthead, ruled section heads, hairline columns, The Latest
+list) carrying the owner's structure; signature: cards whose action opens under the byline while
+neighbours' pictures grey. seed: none (pinned): "take heavy inspo from this:
+https://mobbin.com/apps/the-new-yorker-web-… try to make it a bit techier though".
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

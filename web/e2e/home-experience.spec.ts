@@ -152,7 +152,7 @@ test("Share opens the incident's share card, which carries nothing about the rea
   expect((await page.request.get("/api/incident-steps/not-a-number")).status()).toBe(404);
 });
 
-test("below the rows, one column of cards: source and the one action over the held-dark picture, the company and headline on it, a row of actions", async ({ page }) => {
+test("below the rows, one column after The Latest: the picture beside the words, the byline, the one action and a row of responses", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const feed = page.locator("[data-slot=feed]");
@@ -161,14 +161,10 @@ test("below the rows, one column of cards: source and the one action over the he
   await expect(card.locator("[data-slot=feed-source]")).not.toBeEmpty();
   await expect(card.locator("[data-slot=action]")).toHaveCount(1);
   // the picture is held dark at rest, so the white words read on it with no band or scrim
-  await expect(card.locator(".dim")).toHaveCount(1);
-  const rule = await page.evaluate(() => {
-    for (const sheet of Array.from(document.styleSheets))
-      for (const r of Array.from(sheet.cssRules)) if (r instanceof CSSStyleRule && r.selectorText === ".dim img") return r.style.filter;
-    return "";
-  });
-  expect(Number(rule.match(/brightness\(([\d.]+)\)/)?.[1])).toBeLessThanOrEqual(0.6);
-  await expect(card.locator("[data-slot=comments-slot]")).toHaveAttribute("aria-disabled", "true");
+  // words never sit on a picture: the headline is beside it, on the ground
+  const pic = (await card.locator("a.hst-tile").boundingBox())!;
+  const head = (await card.locator("h3").boundingBox())!;
+  expect(head.x >= pic.x + pic.width || head.y >= pic.y + pic.height).toBe(true);
   const done = card.locator("[data-slot=mark-done]");
   await done.click();
   await expect(done).toHaveAttribute("aria-pressed", "true");
@@ -180,7 +176,7 @@ test("below the rows, one column of cards: source and the one action over the he
   expect(below.filter((h) => above.includes(h))).toEqual([]);
 });
 
-test("on a wide screen the feed settles a little right of centre as it scrolls in, by scroll position alone", async ({ page }) => {
+test("on a wide screen the feed arrives at its reading place from the left as it scrolls in, by scroll position alone", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const feed = page.locator("[data-slot=feed]");
@@ -190,8 +186,10 @@ test("on a wide screen the feed settles a little right of centre as it scrolls i
   const entering = await shift();
   await feed.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100));
   await page.waitForTimeout(300);
-  expect(await shift()).toBe(72);
-  expect(entering).toBeLessThan(72);
+  expect(await shift()).toBe(0);
+  expect(entering).toBeLessThan(0);
+  // settled, nothing runs past the page's edge
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
 });
 
 test.describe("under reduced motion", () => {
@@ -202,7 +200,7 @@ test.describe("under reduced motion", () => {
     await page.goto("/");
     const feed = page.locator("[data-slot=feed]");
     await expect(feed).toBeAttached();
-    expect(await feed.evaluate((el) => getComputedStyle(el).translate)).toBe("72px");
+    expect(["none", "0px"]).toContain(await feed.evaluate((el) => getComputedStyle(el).translate));
   });
 
   test("the week's globe stands still", async ({ page }) => {

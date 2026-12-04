@@ -11,7 +11,7 @@
 // Never says a reader is safe or hit: verdicts are about customers in general.
 import { ArrowRight, Check, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CheckKey } from "@/components/bencho-pro/check-key";
 import { HandledStamp } from "@/components/bencho-pro/handled-stamp";
@@ -34,59 +34,54 @@ export type BoardRow = { name: string; level: VerdictLevel | null; logo: Logo | 
 
 const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
 
-/** A count that lands: drawn as 0 on the first paint, then rolled to its real value. */
-function Landing({ value }: { value: number }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const t = window.setTimeout(() => setShown(value), 380);
-    return () => window.clearTimeout(t);
-  }, [value]);
-  return <RollingNumber value={shown} />;
-}
-
 /* ══ The globe ═════════════════════════════════════════════════════ */
 export function GlobeInstrument({ places }: { places: WeekPlace[] }) {
   const label = `A turning globe marking where this week's ${places.length} placed organisations are based`;
+  const top = [...places].sort((a, b) => b.count - a.count).slice(0, 3);
   return (
-    <section aria-label="Where this week's incidents happened" className="enter relative flex items-center justify-center" style={{ ["--i" as string]: 0 }} data-slot="globe-box">
-      <div style={{ ["--glb-mark" as string]: "var(--c-red, #ff0000)" }}>
+    <section aria-labelledby="globe-title" className="enter flex flex-col items-center gap-4" style={{ ["--i" as string]: 0 }} data-slot="globe-box">
+      <div style={{ ["--glb-mark" as string]: "var(--c-red, #ff0000)" }} className="text-ink">
         <span className="sm:hidden">
-          <WeekGlobe size={148} places={places} label={label} />
+          <WeekGlobe size={140} places={places} label={label} />
         </span>
         <span className="max-sm:hidden">
-          <WeekGlobe size={236} places={places} label={label} />
+          <WeekGlobe size={208} places={places} label={label} />
         </span>
+      </div>
+      <div className="w-full">
+        <h2 id="globe-title" className="text-center text-[0.8125rem] leading-5 font-semibold text-ink">
+          Where this week&rsquo;s incidents were based
+        </h2>
+        {top.length > 0 && (
+          <ul className="mt-2 flex flex-col border-t border-rule text-[0.8125rem] leading-[1.125rem] text-ink-2 max-sm:hidden" aria-label="Where, most first">
+            {top.map((p) => (
+              <li key={p.name} className="flex justify-between gap-3 border-b border-rule py-1.5">
+                <span className="truncate">{p.name}</span>
+                <span className="data text-ink">{p.count}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
 }
 
 /* ══ The count ═════════════════════════════════════════════════════ */
-export function CountInstrument({ total, places, mine }: { total: number; places: WeekPlace[]; mine: number | null }) {
-  const top = [...places].sort((a, b) => b.count - a.count).slice(0, 3);
+export function CountInstrument({ total, mine }: { total: number; places?: WeekPlace[]; mine: number | null }) {
   return (
     <section aria-labelledby="week-title" className="enter flex flex-col justify-center" style={{ ["--i" as string]: 2 }} data-slot="week-box">
-      <h2 id="week-title" className="label text-[0.9375rem] leading-5 text-ink-2">
+      <h2 id="week-title" className="text-[0.8125rem] leading-5 font-semibold text-ink">
         This week
       </h2>
-      <p className="display-wide mt-1 text-[4rem] leading-[0.9] text-ink sm:text-[5rem]" data-slot="week-count">
-        <Landing value={total} />
+      <p className="display-wide mt-2 text-[3.5rem] leading-[0.9] text-ink sm:text-[4.5rem]" data-slot="week-count">
+        <RollingNumber value={total} />
       </p>
       <p className="mt-2 text-[0.9375rem] leading-5 text-ink-2">{total ? `new ${total === 1 ? "incident" : "incidents"} logged` : "Nothing new logged this week"}</p>
       {mine !== null && mine > 0 && (
         <p className="mt-1 text-[0.9375rem] leading-5 font-bold text-ink" data-slot="week-mine">
           {mine === 1 ? "1 of them names" : `${mine} of them name`} something you use
         </p>
-      )}
-      {top.length > 0 && (
-        <ul className="mt-5 flex flex-col border-t border-rule text-[0.8125rem] leading-[1.125rem] text-ink-2 max-sm:hidden" aria-label="Where, most first">
-          {top.map((p) => (
-            <li key={p.name} className="flex justify-between gap-3 border-b border-rule py-1.5">
-              <span className="truncate">{p.name}</span>
-              <span className="text-ink tabular">{p.count}</span>
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   );
@@ -151,11 +146,11 @@ export function YouInstrument(p: YouProps) {
       {p.picking ? (
         <>
           <div className="flex items-end justify-between gap-4">
-            <h2 id="you-title" className="display text-[2.25rem] leading-none text-ink sm:text-[2.75rem]">
+            <h2 id="you-title" className="serif text-[2rem] leading-[1.05] text-ink sm:text-[2.5rem]">
               What do you use?
             </h2>
             {p.board.length > 0 && (
-              <button type="button" onClick={p.onDone} className="inline-flex h-10 flex-none items-center gap-2 rounded-full bg-ink px-5 text-[0.875rem] font-bold text-background active:scale-[0.96]" data-slot="picker-done">
+              <button type="button" onClick={p.onDone} className="inline-flex h-10 flex-none items-center gap-2 rounded-[2px] bg-ink px-5 text-[0.875rem] font-bold text-background active:scale-[0.96]" data-slot="picker-done">
                 Done · <span className="tabular">{p.board.length}</span>
               </button>
             )}
@@ -214,7 +209,7 @@ export function YouInstrument(p: YouProps) {
       ) : (
         <>
           <div className="flex items-end justify-between gap-4">
-            <h2 id="you-title" className="display text-[2.25rem] leading-none text-ink sm:text-[2.75rem]" data-slot="greeting">
+            <h2 id="you-title" className="serif text-[2rem] leading-[1.05] text-ink sm:text-[2.5rem]" data-slot="greeting">
               Your services
             </h2>
             <button type="button" onClick={p.onPick} className="text-[0.875rem] leading-5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
@@ -256,7 +251,10 @@ function ServiceMark({ row }: { row: BoardRow }) {
         <CompanyAvatar noLetter organization={row.name} logo={row.logo} size="lg" />
         <VerdictMark level={row.level} />
       </span>
-      <span className="line-clamp-1 w-16 text-center text-[0.75rem] leading-4 text-ink-2">{row.name}</span>
+      <span className="line-clamp-1 w-20 text-center text-[0.75rem] leading-4 font-semibold text-ink">{row.name}</span>
+      <span className="line-clamp-1 w-20 text-center text-[0.6875rem] leading-4 text-ink-2" data-slot="service-verdict">
+        {row.level ? VERDICT[row.level].label : "Nothing logged"}
+      </span>
       {row.handled && <HandledStamp />}
     </>
   );
@@ -305,7 +303,7 @@ function NextStep(p: YouProps) {
         <span>
           <span className="font-bold text-ink">Your next step</span> · {aboutOf(leadItem)} · {p.open} open for you
         </span>
-        <span className="text-ink tabular">{step ? `${nextIndex + 1} of ${steps.length}` : `${steps.length} of ${steps.length}`}</span>
+        <span className="data text-ink">{step ? `${nextIndex + 1} of ${steps.length}` : `${steps.length} of ${steps.length}`}</span>
       </p>
       {step ? (
         <div key={step.id} className="enter mt-3 flex items-start gap-4" data-slot="next-step">
@@ -319,7 +317,7 @@ function NextStep(p: YouProps) {
             }}
           />
           <div className="min-w-0">
-            <p className="display text-[1.5rem] leading-[1.1] text-ink sm:text-[1.75rem]">{step.title}</p>
+            <p className="serif text-[1.375rem] leading-[1.15] text-ink sm:text-[1.625rem]">{step.title}</p>
             <p className="mt-1.5 line-clamp-1 text-[0.8125rem] leading-[1.125rem] text-ink-3" data-slot="next-incident">
               {step.effort}
               {step.doneBy > 0 && ` · ${count(step.doneBy)} ${step.doneBy === 1 ? "person has" : "people have"} done this`}
@@ -333,7 +331,7 @@ function NextStep(p: YouProps) {
       ) : (
         <div className="mt-3 flex items-center gap-4" data-slot="next-step">
           <CheckKey checked onChange={() => void set(steps.at(-1)!.id, false)} label="Every step is done. Untick the last one" />
-          <p className="display text-[1.5rem] leading-[1.1] text-ink">Every step is done.</p>
+          <p className="serif text-[1.375rem] leading-[1.15] text-ink">Every step is done.</p>
         </div>
       )}
       {error && (
@@ -360,7 +358,7 @@ function ContinueLine({ started, signedIn, onOpen }: { started: string[]; signed
           {left} of {total} {total === 1 ? "step" : "steps"} left
         </span>
       </p>
-      <button type="button" onClick={() => onOpen(first.item.id)} className="inline-flex h-9 flex-none items-center gap-1.5 rounded-full border-[1.5px] border-ink px-4 text-[0.8125rem] font-bold text-ink active:scale-[0.96]" data-slot="continue">
+      <button type="button" onClick={() => onOpen(first.item.id)} className="inline-flex h-9 flex-none items-center gap-1.5 rounded-[2px] border border-ink px-4 text-[0.8125rem] font-bold text-ink active:scale-[0.96]" data-slot="continue">
         Continue
         <ArrowRight aria-hidden className="size-4" />
       </button>

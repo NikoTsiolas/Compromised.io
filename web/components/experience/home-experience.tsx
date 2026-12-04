@@ -17,7 +17,7 @@
 // signed-out reader's in this browser. "Done" and "Got it" are kept in this browser. The
 // incidents touching the services come from /api/for-you, which stores nothing. Never says a
 // reader is safe or hit. Every incident appears once on the page.
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -25,6 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { ActContext, verbFor, type Act } from "@/components/experience/act";
 import { FeedCard, FeedRow } from "@/components/experience/feed-card";
 import { FixBoard } from "@/components/experience/fix-board";
+import { SectionHead } from "@/components/experience/section-head";
 import { CountInstrument, GlobeInstrument, YouInstrument, type BoardRow, type WeekPlace } from "@/components/experience/instruments";
 import { ShareSheet } from "@/components/experience/share-sheet";
 import { readTicks, StepsSheet } from "@/components/experience/steps-sheet";
@@ -359,12 +360,27 @@ export function HomeExperience({
 
   const leadItem = current?.lead ? (items.find((i) => i.id === current.lead!.id) ?? null) : null;
 
+  // the log's own day, in UTC like its timestamps (the page's clock is read once per request)
+  const dateline = `${new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, UTC`;
+
   return (
     <ActContext.Provider value={act}>
-      <div className="flex flex-col gap-16 pb-8 sm:gap-24" data-slot="home">
-        {/* ── the instruments: three shapes on the ground, no boxes ── */}
-        <section aria-label="At a glance" className="grid grid-cols-2 items-center gap-x-6 gap-y-10 lg:mr-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,2.4fr)] lg:gap-x-12" data-slot="widgets">
-          <div className="col-span-2 lg:order-2 lg:col-span-1">
+      <div className="flex flex-col gap-14 pb-8 sm:gap-20" data-slot="home">
+        {/* the dateline under the masthead: a rule that draws once, the date and the week in data */}
+        <div className="-mb-6 sm:-mb-10">
+          <hr className="rule-draw border-rule" />
+          <p className="data flex justify-between gap-4 py-2.5 text-[0.75rem] text-ink-2" data-slot="dateline">
+            <span>{dateline}</span>
+            <span>
+              {week.total} logged this week{names.length > 0 && !loading ? ` · ${mineThisWeek} name what you use` : ""}
+            </span>
+          </p>
+          <hr className="border-rule" />
+        </div>
+
+        {/* the instruments: three columns divided by hairlines, no boxes */}
+        <section aria-label="At a glance" className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,2.5fr)] lg:gap-0" data-slot="widgets">
+          <div className="col-span-2 lg:order-2 lg:col-span-1 lg:border-x lg:border-rule lg:px-10">
             <YouInstrument
               picking={picking || firstVisit || !names.length}
               board={board}
@@ -392,52 +408,50 @@ export function HomeExperience({
               onContinue={setSheet}
             />
           </div>
-          <div className="lg:order-1">
+          <div className="lg:order-1 lg:pr-10">
             <GlobeInstrument places={week.places} />
           </div>
-          <div className="lg:order-3">
-            <CountInstrument total={week.total} places={week.places} mine={names.length ? (loading ? null : mineThisWeek) : null} />
+          <div className="lg:order-3 lg:pl-10">
+            <CountInstrument total={week.total} mine={names.length ? (loading ? null : mineThisWeek) : null} />
           </div>
         </section>
 
         {hero && (
-          <div className="-mt-6 sm:-mt-14 lg:mr-12">
+          <section aria-label="Featured" className="border-t border-rule pt-8 sm:pt-10">
             <Featured item={hero} note={heroNote} />
-          </div>
+          </section>
         )}
 
         {rows.map((row) => (
           <Row key={row.id} id={row.id} title={row.title} line={row.line} href={row.href} count={row.items.length}>
             {row.items.map((item) => (
-              <li key={item.id} className="w-[72vw] max-w-[300px] flex-none snap-start sm:w-[268px]">
+              <li key={item.id} className="w-[76vw] max-w-[300px] flex-none snap-start border-rule sm:w-[280px] sm:border-r sm:pr-6 sm:last:border-r-0">
                 <Poster item={item} />
               </li>
             ))}
           </Row>
         ))}
 
-        {fixes.length > 0 && (
-          <div className="lg:mr-12">
-            <FixBoard items={fixes} />
-          </div>
-        )}
+        {fixes.length > 0 && <FixBoard items={fixes} />}
 
         {stream.length > 0 && (
-          <section aria-labelledby="feed-title" className="grid gap-8 lg:mr-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:gap-12">
-            <div className="lg:sticky lg:top-8 lg:self-start">
-              <h2 id="feed-title" className="display text-[2.5rem] leading-[0.95] text-ink sm:text-[3.25rem]">
-                Everything else
-              </h2>
-              <p className="mt-3 max-w-[30ch] text-[1rem] leading-6 text-ink-2">The rest of the log, newest first. Each one with the thing to do about it.</p>
-              <Link href="/everything" className="mt-5 inline-flex items-center gap-2 text-[0.9375rem] leading-5 font-bold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="see-everything">
-                See the whole log
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
-            <ol className="reading flex w-full max-w-[720px] flex-col" data-slot="feed">
+          <section aria-labelledby="feed-title">
+            <SectionHead
+              id="feed-title"
+              title="The latest"
+              line="The rest of the log, newest first, each with the thing to do about it."
+              count={`${stream.length} incidents`}
+              aside={
+                <Link href="/everything" className="inline-flex h-10 items-center gap-1.5 text-[0.875rem] font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" data-slot="see-everything">
+                  The whole log
+                  <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              }
+            />
+            <ol className="reading mx-auto flex w-full max-w-[1000px] flex-col" data-slot="feed">
               {stream.map((item) => (
-                <li key={item.id} className="border-b border-rule py-10 first:pt-0 last:border-b-0">
-                  {photoOf(item) ? <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} /> : <FeedRow item={marked(item)} />}
+                <li key={item.id} className="border-b border-rule py-9 last:border-b-0">
+                  {photoOf(item) ? <FeedCard item={item} canRespond={Boolean(signedIn)} respond={respondUseful} /> : <FeedRow item={marked(item)} canRespond={Boolean(signedIn)} respond={respondUseful} />}
                 </li>
               ))}
             </ol>
@@ -460,38 +474,37 @@ export function HomeExperience({
 
 const followName = (item: FeedItem) => item.victims?.[0]?.name ?? item.organization ?? null;
 
-/* ══ A sideways row of posters ════════════════════════════════════ */
+/* ══ A sideways row of cards, under a ruled head ═════════════════════ */
 function Row({ id, title, line, href, count: n, children }: { id: string; title: string; line: string; href: string; count: number; children: ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
-  const page = (dir: 1 | -1) =>
-    list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  const arrow = "grid size-11 place-items-center rounded-full border-[1.5px] border-rule text-ink hover:border-ink";
-  const spring = { type: "spring", stiffness: 520, damping: 22 } as const;
+  const still = useReducedMotion();
+  const page = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.8, behavior: still ? "auto" : "smooth" });
+  const arrow = "grid size-10 place-items-center rounded-[2px] border border-rule text-ink hover:border-ink";
+  const spring = still ? { duration: 0 } : ({ type: "spring", stiffness: 520, damping: 24 } as const);
   return (
     <section aria-labelledby={`row-${id}`} className="row" data-slot="row" data-row={id}>
-      <div className="flex items-end justify-between gap-6 lg:mr-12">
-        <div className="min-w-0">
-          <h2 id={`row-${id}`} className="display text-[2rem] leading-[1] text-ink sm:text-[2.5rem]">
-            {title} <span className="display-wide align-top text-[0.875rem] text-ink-3 tabular sm:text-[1rem]">{n}</span>
-          </h2>
-          <p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-[1.375rem] text-ink-2">{line}</p>
-        </div>
-        <div className="flex flex-none items-center gap-2">
-          <div className="row-arrows flex items-center gap-2 max-sm:hidden">
-            <motion.button type="button" whileTap={{ scale: 0.86 }} transition={spring} onClick={() => page(-1)} aria-label={`Back in ${title}`} className={arrow}>
-              <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={2} />
-            </motion.button>
-            <motion.button type="button" whileTap={{ scale: 0.86 }} transition={spring} onClick={() => page(1)} aria-label={`More in ${title}`} className={arrow}>
-              <ArrowRight aria-hidden className="size-[18px]" strokeWidth={2} />
-            </motion.button>
-          </div>
-          <Link href={href} className="ml-1 inline-flex h-11 items-center px-1 text-[0.9375rem] font-bold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
-            See all
-          </Link>
-        </div>
-      </div>
-      {/* the strip runs off the window's right edge, like film */}
-      <ul ref={list} className="strip strip-in -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pt-3 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-pl-0 lg:px-0 lg:pr-12" aria-label={title}>
+      <SectionHead
+        id={`row-${id}`}
+        title={title}
+        line={line}
+        count={`${n} ${n === 1 ? "incident" : "incidents"}`}
+        aside={
+          <>
+            <div className="row-arrows flex items-center gap-1.5 max-sm:hidden">
+              <motion.button type="button" whileTap={{ scale: 0.88 }} transition={spring} onClick={() => page(-1)} aria-label={`Back in ${title}`} className={arrow}>
+                <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
+              </motion.button>
+              <motion.button type="button" whileTap={{ scale: 0.88 }} transition={spring} onClick={() => page(1)} aria-label={`More in ${title}`} className={arrow}>
+                <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+              </motion.button>
+            </div>
+            <Link href={href} className="ml-1 inline-flex h-10 items-center text-[0.875rem] font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              See all
+            </Link>
+          </>
+        }
+      />
+      <ul ref={list} className="strip strip-in mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2" aria-label={title}>
         {children}
       </ul>
     </section>

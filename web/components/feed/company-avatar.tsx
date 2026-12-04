@@ -49,7 +49,8 @@ export function CompanyAvatar({
       data-avatar={logo ? "logo" : "lettermark"}
       data-tile={tintFor(organization)}
       className={cn(
-        "event-tile grid flex-none place-items-center overflow-hidden rounded-full",
+        // with no letter to fall back on, no disc either: a logo that fails leaves only space
+        noLetter ? "grid flex-none place-items-center overflow-hidden rounded-full" : "event-tile grid flex-none place-items-center overflow-hidden rounded-full",
         box,
         className,
       )}
