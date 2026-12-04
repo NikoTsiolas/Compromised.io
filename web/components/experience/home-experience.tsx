@@ -34,6 +34,7 @@ import type { PickerName } from "@/components/services/picker";
 import type { VerdictLevel } from "@/lib/api";
 import type { Service } from "@/lib/account";
 import type { FeedItem, Logo } from "@/lib/feed";
+import { BRAND } from "@/lib/brand";
 import { photoOf } from "@/lib/post";
 import { toggleWatch, useWatchlist } from "@/lib/watchlist";
 import type { LeadSteps } from "@/lib/your-home";
@@ -371,9 +372,7 @@ export function HomeExperience({
           <hr className="rule-draw border-rule" />
           <p className="data flex justify-between gap-4 py-2.5 text-[0.75rem] text-ink-2" data-slot="dateline">
             <span>{dateline}</span>
-            <span>
-              {week.total} logged this week{names.length > 0 && !loading ? ` · ${mineThisWeek} name what you use` : ""}
-            </span>
+            <span className="max-sm:hidden">{BRAND.tagline}</span>
           </p>
           <hr className="border-rule" />
         </div>
