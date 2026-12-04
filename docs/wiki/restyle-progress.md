@@ -41,3 +41,25 @@ Not done or not checked:
   the owner picked; deleting it also removes its specs, so it waits for the lead's word.
 - Trends keeps its layout (calendar, globe, chart), restyled only through the shared tokens.
 - Dark theme: the verdict pill is ink on an ink ground, kept visible with a faint white ring.
+
+## 2026-12-04: follow-ups on `claude/design-followups` (from `origin/mvp` at `e0ff34c`)
+
+1. Picture faults (`ac580f0`, `a3f5884`, CI green): pictures show as they arrive and first-screen
+   ones load with the page; "whole" pictures fill their frame (the frame takes the picture's shape
+   between 1.5:1 and 2.1:1, beyond that a centre crop), never small inside bands.
+2. Bencho components (this commit). Taken, each for a moment where a reader acts:
+   - `copy-field`: the copy icon's pages merge into a drawn check on Copy link (incident page and
+     share panel) and Copy a plain summary. Its sheen through the text was dropped.
+   - The handled stamp (already adapted from `stamp` for Home): lands beside "All done" when the
+     reader marks the last step of an incident; ticks saved from an earlier visit show it still.
+     It replaces the tracker's dot spray, so the finish is one gesture.
+   - The rolling number (already adapted from `rolling-counter`): "N people have done this" rolls
+     when the real count changes.
+   Rejected:
+   - `load-cards`: skeletons easing out of a blur; blur is banned and it leaves content pale.
+   - `filter-chips`: the picker's marks already toggle with a ring and a tick; chips would be a
+     second picker style.
+   - `expand-card`: a row opening into its incident; the picture already travels into the incident
+     page with a view transition (MediaMorph), and a second mechanism would compete with it.
+   - `check-key` on the incident's steps: the tracker's circles already tick with the same motion
+     language; Home's next step keeps `check-key`.

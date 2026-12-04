@@ -7,7 +7,9 @@
 // incident's own page and copy a plain summary to paste into a chat or an email. Reporting a
 // problem sits under the timeline, where a reader notices one (ReportProblem); the sources are a
 // section of the page, so they need no button.
-import { Check, ClipboardCopy, ExternalLink, Eye, Flag, Share } from "lucide-react";
+import { Check, ExternalLink, Eye, Flag, Share } from "lucide-react";
+
+import { CopyIcon } from "@/components/bencho-pro/copy-icon";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { command, primary } from "@/components/log/controls";
@@ -147,8 +149,8 @@ export function IncidentActions({
             )}
           </li>
           <li>
-            <button type="button" onClick={copySummary} className={cn(command, "pointer-coarse:h-11")}>
-              <ClipboardCopy aria-hidden className="size-4" />
+            <button type="button" onClick={copySummary} className={cn(command, "pointer-coarse:h-11")} data-copied={said === "Summary copied" || undefined}>
+              <CopyIcon className="size-4 flex-none" />
               Copy a plain summary
             </button>
           </li>
